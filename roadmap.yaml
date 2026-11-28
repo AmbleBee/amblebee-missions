@@ -78,6 +78,31 @@
   summary: Replace the approximate coordinates with real entrance, trailhead and parking pins.
 
 # ---------- Done ----------
+- title: Look Into It Knows Where, and a Tidier Back Office
+  status: done
+  date: 2026-11-28
+  tag: website
+  summary: "When a search comes up empty, **Look into it** can now tell us where you were looking, so a new mission lands in the right place. Behind the scenes, the inbox got safer and quicker."
+  items:
+    - "If you've set **Distance from**, Look into it sends that ZIP code or city with your search. The note under the button says exactly what's sent, and the ZIP code or city comes off after 90 days ([privacy](/privacy/#look-into))"
+    - "Every search you send is now followed up one by one, and can turn straight into a draft mission for your area"
+    - "Behind the scenes: a proper sign-in page, an automatic sign-out after two hours away, and a password check before anything goes to the site"
+    - "The inbox keeps itself up to date, so your messages and searches show up sooner"
+    - "Mission Management gets **Save and continue**, for working through a list of missions faster"
+
+- title: Look Into It When Nothing Fits, and Field Notes Series
+  status: done
+  date: 2026-11-27
+  tag: website
+  summary: "If your filters leave no missions, you can now ask us to look into it, and [Field notes](/fieldnotes/) posts can come in a series."
+  items:
+    - "Pick filters that leave nothing, like Free and Kids within 15 miles, and tap **Look into it** to tell us what you were after. It sends your ZIP code (or city), the distance and the filters, only when you tap ([privacy](/privacy/#look-into-filters))"
+    - "Field notes posts can belong to a series, like Developing AmbleBee, with each part numbered"
+    - "Field notes sits beside About at the top of every page, with a See more posts button and a count"
+    - "Amble Anywhere missions get a short note saying they work from wherever you are"
+    - "Visit counts now tell real people apart from scripts, and count only the state of a ZIP code, never the ZIP code itself ([how](/privacy/#visits))"
+    - "Behind the scenes: a publish queue, Ready to post, header backdrops and stats for Field notes"
+
 - title: Field Notes Get Their Own Pages
   status: done
   date: 2026-11-25
