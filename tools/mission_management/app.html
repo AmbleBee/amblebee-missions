@@ -716,6 +716,7 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
   <div class="df">
     <button class="btn small" type="button" id="diffBack">Keep editing</button>
     <button class="btn small primary" type="button" id="diffSave">Save these changes</button>
+    <button class="btn small primary" type="button" id="diffSaveNext" hidden title="Saves, then opens the next mission in your list">Save and continue</button>
   </div>
 </dialog>
 
@@ -1855,7 +1856,7 @@ async function saveMission(e, why = '') {
   if (approx.length) parts.push(`<div class="alert warn"><b>This mission will be live, but the file still has a note saying the pin needs checking:</b>
     <ul>${approx.map(l => `<li><code>${esc(l.trim())}</code></li>`).join('')}</ul>If you've checked it, delete the note in YAML view, or save anyway.</div>`);
   if ((b.removing || []).length) parts.push(`<div class="alert warn"><b>${b.removing.length === 1 ? 'This note' : 'These notes'} will be removed</b>
-    ${b.removing.some(c => (ed.rmNotes || []).every(i => ed.notes[i] !== c)) ? '(publishing also removes the note on the draft line)' : '(you chose to remove them)'}:
+    ${b.removing.some(c => (ed.rmNotes || []).every(i => ed.notes[i] !== c)) ? '(taking it out of draft also removes the note on the draft line)' : '(you chose to remove them)'}:
     <ul>${b.removing.map(c => `<li><code>${esc(c)}</code></li>`).join('')}</ul></div>`);
   if (b.lost.length) parts.push(`<div class="alert warn"><b>These notes are on lines you changed, so they'd be removed:</b>
     <ul>${b.lost.map(c => `<li><code>${esc(c)}</code></li>`).join('')}</ul>
@@ -1865,19 +1866,32 @@ async function saveMission(e, why = '') {
     green lines are added, red lines are removed. Nothing is written until you save.`;
   $('#diffBody').innerHTML = parts.join('') + diffHtml(b.diff);
   const canSave = () => !b.problems.length && (!b.lost.length || !!($('#dropOk') || {}).checked);
+  // taking it out of draft only saves here: it goes on the site with the Publish step after this, so the button says Save
+  pendingLive = publishing;
   $('#diffSave').disabled = !canSave();
-  $('#diffSave').textContent = publishing ? 'Publish' : ed.isNew ? 'Create mission' : 'Save these changes';
-  const dk = $('#dropOk'); if (dk) dk.onchange = () => { $('#diffSave').disabled = !canSave(); };
+  $('#diffSave').textContent = publishing ? 'Save' : ed.isNew ? 'Create mission' : 'Save these changes';
+  // Save and continue: saves, then opens the next mission in the list (the → arrow's), when there is one
+  const after = nextInList();
+  $('#diffSaveNext').hidden = !after;
+  $('#diffSaveNext').disabled = !canSave();
+  if (after) $('#diffSaveNext').title = `Saves, then opens ${after.name || after.id}`;
+  const dk = $('#dropOk'); if (dk) dk.onchange = () => { $('#diffSave').disabled = $('#diffSaveNext').disabled = !canSave(); };
   $('#diffDlg').showModal();
   (b.problems.length ? $('#diffBack') : $('#diffSave').disabled ? $('#dropOk') : $('#diffSave')).focus();
 }
-async function confirmSave() {
+let pendingLive = false;   // this save takes the mission out of draft
+function nextInList() {    // the mission after this one in the list the editor's arrows walk, or null
+  if (ONLY || ed.isNew) return null;
+  const i = stepIndex();
+  return i < 0 ? null : stepList()[i + 1] || null;
+}
+async function confirmSave(andNext = false) {
   if (!pending) return;
-  const published = $('#diffSave').textContent === 'Publish';
-  $('#diffSave').disabled = true;
+  const published = pendingLive, after = andNext === true ? nextInList() : null;
+  $('#diffSave').disabled = $('#diffSaveNext').disabled = true;
   const body = { ...pending, dropComments: !!($('#dropOk') || {}).checked };
   const r = await api('api/mission', { method: 'POST', body: JSON.stringify(body) });
-  $('#diffSave').disabled = false;
+  $('#diffSave').disabled = $('#diffSaveNext').disabled = false;
   const b = r.body;
   $('#diffDlg').close(); pending = null;
   if (r.ok) {
@@ -1885,8 +1899,9 @@ async function confirmSave() {
     if (b.unchanged) { setMsg('No changes to save.'); return; }
     const was = ed.isNew, pack = ed.pack, id = ed.id;
     ed.isNew = false;
-    toast(was ? 'Mission created' : published ? 'Mission published' : 'Mission saved');
+    toast(was ? 'Mission created' : published ? 'Saved, out of draft. Publish it to put it on the site' : 'Mission saved');
     await loadData(); render();
+    if (after && $('#editor').open) { await openEditor(after.pack, after.id); stepUi(); return; }   // Save and continue
     // refresh the editor with what's on disk now (and its new version), unless you've closed it or moved on
     if (!$('#editor').open || ed.pack !== pack || ed.id !== id) return;
     await openEditor(pack, id, true);
@@ -2052,7 +2067,8 @@ $('#yamlText').addEventListener('keydown', e => {
 document.querySelectorAll('input[name=edMode]').forEach(i => i.addEventListener('change', () => switchMode(i.value)));
 $('#edPublish').onclick = publish;
 $('#diffBack').onclick = () => { $('#diffDlg').close(); pending = null; };
-$('#diffSave').onclick = confirmSave;
+$('#diffSave').onclick = () => confirmSave(false);
+$('#diffSaveNext').onclick = () => confirmSave(true);
 $('#yamlBody').addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) gotoLine(+g.dataset.goto); });
 
 // ---------- map pins ----------
