@@ -6,7 +6,7 @@ who: [friends]
 place:
   name: Kanarra Falls Trailhead
   area: Kanarraville, near Cedar City
-  address: E 100 N, Kanarraville, UT 84742  # verify: public lot at the east end of 100 N
+  address: E 100 N, Kanarraville, UT 84742
   coords: [37.53760, -113.17640]  # APPROX: set at the trailhead before publishing
   website: https://kanarrafalls.com
 short: Wade up a red-rock creek into a slot canyon with your crew. Group photo under the falls.
