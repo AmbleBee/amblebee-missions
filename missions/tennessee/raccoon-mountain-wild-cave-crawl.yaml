@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 2
 name: Wild Cave Crawl
 mode: date
@@ -6,33 +7,35 @@ place:
   name: Raccoon Mountain Caverns
   area: Raccoon Mountain, Chattanooga
   address: 319 West Hills Dr, Chattanooga, TN 37419
-  coords: [35.0212, -85.4079]  # APPROX: Wikipedia cave coords; set at the entrance before publishing
+  coords: [35.02146, -85.40777]
   website: https://openroadresorts.com/raccoon-mountain-caverns/wild-cave
-short: Helmet up and crawl through a wild cave together. Get muddy, then get a mud-streaked selfie.
+short: Raccoon Mountain Caverns in Chattanooga. Helmet up, crawl a wild cave together, get muddy.
 description: >
-  Skip the walking tour and book a guided Wild Cave Expedition under Raccoon
-  Mountain, just outside Chattanooga. The Canyon Crawl is the entry-level
-  one: with helmets, pads, gloves and lights provided, you crawl, climb, slide
-  and squeeze through undeveloped passages with a small group and a guide. Expect mud and some
-  tight spots, so it's not for anyone claustrophobic, and wear clothes you
-  don't mind ruining. Get a photo of the two of you, lamps on and covered in
-  cave mud, when you crawl back out into daylight. Book ahead online (wild cave
-  tickets are non-refundable) and check the age, height and weight rules when
-  you do; there are no bathrooms in the cave.
+  Skip the walking tour and book the Canyon Crawl, the entry-level Wild Cave
+  Expedition under Raccoon Mountain. With helmets, pads, gloves and lights
+  provided, you crawl, climb, slide and squeeze through undeveloped passages
+  with a small group and a guide. Wear clothes you don't mind ruining and
+  bring a layer, since the cave stays cool year-round. Get a photo of the two
+  of you, lamps on and covered in cave mud, when you crawl back out into
+  daylight. Tickets are non-refundable, but you can reschedule with notice.
 about: >
-  In 1929 Leo Lambert, who also found Ruby Falls, followed cool air out of
-  cracks in the rock and found the decorated passages here. The cave opened
-  in 1931 as Tennessee Caverns, and more than five miles of passages have
-  been mapped since, most of them never opened to walking tours.
+  Farmers here used to cool off in front of cracks at the base of the
+  mountain that blew cold air. In 1929 they called in Leo Lambert, who had
+  just found Ruby Falls, and he widened the cracks into decorated passages.
+  He opened the cave in 1931 as Tennessee Caverns, and more than five and a
+  half miles of passages have been mapped since, with new ones still being
+  found.
 
-  On top of the mountain is a TVA reservoir that pumps water uphill at night
-  and lets it run back down to make power during the day.
+  The cave stays around 58°F all year, and there are no bathrooms inside.
+  On top of the mountain, a TVA reservoir pumps water uphill at night and
+  lets it run back down to make power during the day.
+caution: "Expect tight squeezes and crawling most of the way, so skip it if either of you is claustrophobic. Check the height and weight limits when you book."
 steps:
   - The two of you suited up before going in
   - The tightest squeeze you made it through
   - A formation in your headlamp beam
   - Muddy selfie back in daylight
-duration: half-day
+duration: short
 effort: moderate
 cost: $$$
 setting: indoor
@@ -41,5 +44,4 @@ time_of_day: daytime
 travel: local
 check_ahead: [reservation, tickets]
 themes: [caves, thrills, romantic]
-tags: [caving, cave, adventure, muddy, underground, chattanooga]
-credit:
+tags: [raccoon mountain caverns, wild cave tour, canyon crawl, spelunking, chattanooga caves, muddy date]

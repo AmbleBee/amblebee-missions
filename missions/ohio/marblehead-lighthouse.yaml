@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 2
 name: Lakeside Picnic at Marblehead Lighthouse
 mode: both
@@ -7,26 +8,29 @@ place:
   name: Marblehead Lighthouse State Park
   area: Marblehead
   address: 110 Lighthouse Dr, Marblehead, OH 43440
-  coords: [41.53630, -82.71160]  # APPROX: set at the park lot before publishing
+  coords: [41.53637, -82.71185]
   website: https://marbleheadlighthouseohio.org
-short: Picnic on the rocks by Marblehead Lighthouse, then climb the tower in summer.
+short: Marblehead Lighthouse in Marblehead, OH. Picnic on the lakeside rocks, climb the tower in summer.
 description: >
   The oldest lighthouse still working on the Great Lakes stands on a rocky
-  point over Lake Erie. Bring a picnic, find a flat rock by the water, and
-  watch the boats. In summer you can climb the tower for a few dollars, and
-  the keeper's house museum next door is free. Stay for sunset if you can. The
-  photo to get: you with the lighthouse and Lake Erie behind you.
+  point over Lake Erie. Bring a picnic to the tables on the grounds or find a
+  flat rock by the water, and watch the boats go by. In summer you can climb
+  the tower for a few dollars and look out over the lake and its islands, and
+  the old keeper's house next door is now a museum. Stay into the evening when
+  the light comes on. The photo to get: you with the lighthouse and Lake Erie
+  behind you.
 about: >
-  Marblehead Lighthouse was lit in 1822, which makes it the oldest
-  lighthouse in continuous use on the Great Lakes. Its first keeper was
-  Benajah Wolcott, and after he died his wife Rachel took over, the first
-  woman to keep a light on the Great Lakes.
+  Marblehead Lighthouse was first lit in 1822. Its first keeper was Benajah
+  Wolcott, a Revolutionary War veteran and one of the first settlers on the
+  peninsula. After he died of cholera in 1832, his wife Rachel took over,
+  becoming the first woman to keep a light on the Great Lakes.
 
-  The tower was raised to 65 feet in 1903. The rocky shore is limestone,
-  carved by waves, and on clear days you can see Kelleys Island and Cedar
-  Point across the water.
+  The limestone tower was originally 50 feet tall and was raised 15 feet
+  around 1900. The rocky shore is Columbus Limestone, the same durable stone
+  quarried here to build the Ohio Statehouse. On clear days you can see
+  Kelleys Island across the water.
 for_kids:
-  short: Lighthouse hunt! Find each thing.
+  short: Lighthouse hunt! Can you spot them all?
   steps:
     - The lighthouse
     - A boat on the lake
@@ -41,5 +45,5 @@ season: any
 time_of_day: any
 travel: day-trip
 check_ahead: [seasonal, conditions]
-themes: [beach, picnic, sunsets]
-tags: [lighthouse, lake-erie, picnic, sunset, free]
+themes: [history, picnic, views, lakes-rivers]
+tags: [marblehead lighthouse, lake erie, lighthouse tower climb, keepers house museum, marblehead peninsula, ohio lighthouse]

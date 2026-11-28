@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 2
 name: Turkey Run Ladder Canyons
 mode: adventure
@@ -7,37 +8,39 @@ place:
   name: Turkey Run State Park (Turkey Run Inn / suspension bridge trailhead)
   area: Sugar Creek, near Marshall
   address: 8121 E Park Rd, Marshall, IN 47859
-  coords: [39.88360, -87.20260]  # APPROX: set at the trailhead before publishing
+  coords: [39.88693, -87.20054]
   website: https://www.in.gov/dnr/state-parks/parks-lakes/turkey-run-state-park/
 short: Turkey Run State Park in Indiana. Cross the suspension bridge and climb ladders through canyons.
 description: >
-  Cross the suspension bridge over Sugar Creek and string together Turkey
-  Run's rugged trails: squeeze through the narrow sandstone canyons of Rocky
-  Hollow and Bear Hollow and climb the wooden ladders on Trail 3. Count the
-  ladders as you go and see who guesses the total closest. The photo to get:
-  looking up from the bottom of a ladder with the canyon walls on both
-  sides.
+  Cross the suspension bridge over Sugar Creek and take Trail 3, the park's
+  famous ladders trail. Squeeze through the narrow sandstone canyons of Rocky
+  Hollow and Bear Hollow, pass Wedge Rock and the Punch Bowl, and climb the
+  wooden ladders up the canyon wall. Guess how many ladders there are before
+  you start and see how close you get. The photo to get: looking up from the
+  bottom of a ladder with the canyon walls on both sides.
 about: >
-  Turkey Run opened in 1916 as Indiana's second state park. It's named for
-  the wild turkeys that once gathered in the sheltered canyons in winter.
-  Cool, shady hollows here still hold hemlock trees left over from the end of
-  the Ice Age, far south of where they usually grow.
+  Turkey Run opened in 1916 as Indiana's second state park. It's probably
+  named for the wild turkeys that huddled in the sheltered canyons in winter,
+  where pioneer hunters could herd them into the narrow runs. Cool, shady
+  hollows here still hold hemlock trees left over from the end of the Ice Age,
+  far south of where they usually grow.
 
-  Expect wet feet, slick rock and lots of up and down. Skip Trail 3 after
-  heavy rain, and leave small kids and dogs for the gentler trails. Save time
-  for the 1840s Lusk home and the old covered bridge.
+  Save time for the brick Lusk home, built in 1841 above the family's mill on
+  Sugar Creek, and the Narrows Covered Bridge from 1882, one of 31 covered
+  bridges in Parke County.
+caution: "Trail 3's ladders and slick rock aren't for small kids or dogs, and parts can be impassable after heavy rain."
 steps:
   - The suspension bridge over Sugar Creek
   - Looking up a ladder between the canyon walls
-  - The narrowest squeeze in Bear Hollow
+  - Squeezing through Crevice Rock
   - The covered bridge
-duration: all-day
-effort: hard
+duration: half-day
+effort: moderate
 cost: $
 setting: outdoor
 season: [spring, summer, fall]
 time_of_day: daytime
 travel: day-trip
 check_ahead: [conditions]
-themes: [hiking, lakes-rivers, rocks-fossils, parks]
-tags: [turkey run state park, trail 3 ladders, sandstone canyons, suspension bridge, sugar creek, indianapolis-day-trip]
+themes: [hiking, rocks-fossils, lakes-rivers, parks]
+tags: [turkey run state park, trail 3 ladders, sandstone canyons, suspension bridge, crevice rock, narrows covered bridge, indianapolis day trip]

@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 2
 name: Twelve Miles by Canoe
 mode: both
@@ -7,29 +8,28 @@ place:
   name: Downriver Canoe Company
   area: Bentonville, near Front Royal
   address: 884 Indian Hollow Rd, Bentonville, VA 22610
-  coords: [38.83570, -78.33950]  # APPROX: set at the outfitter's base before publishing
+  coords: [38.83843, -78.32962]
   website: https://www.downriver.com
   links:
     - label: Canoe trips
       url: https://www.downriver.com/canoe-trips
-short: Share one canoe for 12 miles down the Shenandoah. Lunch on a gravel bar, photo mid-river.
+short: Downriver Canoe Co. in Bentonville, VA. Paddle 12 miles down the Shenandoah, lunch on a gravel bar.
 description: >
-  Book a canoe for the longer day trips on the South Fork of the Shenandoah
-  with Downriver Canoe Company in Bentonville. They shuttle you upriver with
-  a map, and you paddle your way back to your car through quiet riffles
-  between the Massanutten ridge and the Blue Ridge, with no guide and no
-  schedule but your own. Pack a cooler lunch and pull out on a gravel bar
-  halfway. Get a photo of you from the canoe with the mountains
-  behind you. It's a long day of steady paddling, so bring sunscreen, water
-  and a dry bag, and reserve ahead on summer weekends.
+  Book the 12-mile Seekfords Landing trip on the South Fork of the Shenandoah
+  with Downriver Canoe Company. They shuttle you upriver, and you paddle your
+  own way back through quiet riffles between the Massanutten ridge and the
+  Blue Ridge, with no guide and no schedule. Pack a cooler lunch and pull out
+  on a gravel bar halfway. Get a photo of your crew mid-river with the
+  mountains behind you. It's a long day of steady paddling, so bring
+  sunscreen, plenty of water and a dry bag.
 about: >
   The Shenandoah flows north, so heading "up the valley" means going south.
   The South Fork winds between Massanutten Mountain and the Blue Ridge,
   through farmland that has been worked since the 1700s.
 
-  Front Royal calls itself the Canoe Capital of Virginia, and Shenandoah
-  National Park, created in 1935, runs along the ridge above the river.
-  Summer water is usually low and slow, which makes for easy paddling.
+  Front Royal was named the Canoe Capital of Virginia in 1999, and
+  Shenandoah National Park, created in 1935, runs along the ridge above the
+  river. Summer water is usually low and slow, which makes for easy paddling.
 steps:
   - You pushing off
   - Lunch on a gravel bar
@@ -49,5 +49,4 @@ time_of_day: daytime
 travel: drive
 check_ahead: [reservation, seasonal, conditions]
 themes: [lakes-rivers, boating, picnic]
-tags: [canoe, paddling, river, shenandoah-river, picnic, front-royal, bentonville]
-credit:
+tags: [shenandoah river, south fork shenandoah, seekfords landing, downriver canoe company, front royal, bentonville, canoe capital of virginia]

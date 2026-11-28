@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 2
 name: Ride the Tahoe Flume Trail
 mode: both
@@ -7,7 +8,7 @@ place:
   name: Flume Trail Bikes (Tunnel Creek)
   area: Incline Village, Lake Tahoe
   address: 1115 Tunnel Creek Rd, Incline Village, NV 89451
-  coords: [39.22900, -119.92800]  # APPROX: set at the shop before publishing
+  coords: [39.23376, -119.93051]
   website: https://www.flumetrailtahoe.com
 short: Tahoe Flume Trail from Incline Village. Mountain bike the cliffside trail high above the lake.
 description: >
@@ -18,18 +19,22 @@ description: >
   photo to get: your crew on a big boulder halfway along with the whole lake
   behind.
 about: >
-  In the 1870s, a wooden flume ran along this route carrying water and
-  timber toward the silver mines of Virginia City. Marlette Lake was dammed
-  to feed it. The trail follows the old flume's path.
+  In the 1870s, a wooden flume ran along this route carrying water from
+  Marlette Lake toward the silver mines of Virginia City. The lake's dam was
+  raised to feed it, and when the water finally reached town in August 1873,
+  people fired cannons and paraded in the streets. The trail follows the old
+  flume's path.
 
-  It's about 14 miles at around 8,000 feet, an intermediate to advanced ride.
-  The first stretch of the flume section is rocky and technical, and the
-  drop-off is real, so walk anything that spooks you. Book bikes and the
-  shuttle ahead.
+  The ride is about 14 miles at around 8,000 feet, starting with a steep climb
+  on a dirt road to Marlette Summit. The flume section itself is the last 4.5
+  miles, and its first stretch is rocky and technical. Some sections of the
+  trail alternate bike days and hiking days, so check the schedule and book
+  bikes and the shuttle ahead.
+caution: "The flume section runs along steep drop-offs high above the lake. Walk any stretch that spooks you."
 steps:
   - Marlette Lake from your picnic spot
   - You with Tahoe behind
-  - Muddy legs back at the shop
+  - Dusty legs back at the shop
 gear:
   - item: bikes
     rent: on-site
@@ -41,5 +46,5 @@ season: [summer, fall]
 time_of_day: daytime
 travel: local
 check_ahead: [reservation, seasonal, conditions]
-themes: [views, lakes-rivers, rocks-fossils, biking]
-tags: [tahoe flume trail, mountain biking lake tahoe, marlette lake, incline village, cliffside trail, lake-tahoe]
+themes: [biking, views, lakes-rivers, mountains]
+tags: [tahoe flume trail, mountain biking lake tahoe, marlette lake, incline village, cliffside trail, lake tahoe, lake tahoe nevada state park]

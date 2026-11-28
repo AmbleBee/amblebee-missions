@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 2
 name: Kanarra Falls Creek Walk
 mode: adventure
@@ -6,29 +7,30 @@ who: [friends]
 place:
   name: Kanarra Falls Trailhead
   area: Kanarraville, near Cedar City
-  address: E 100 N, Kanarraville, UT 84742
-  coords: [37.53760, -113.17640]  # APPROX: set at the trailhead before publishing
+  address: 345 E 100 N St, Kanarraville, UT 84742
+  coords: [37.53782, -113.17559]
   website: https://kanarrafalls.com
-short: Wade up a red-rock creek into a slot canyon with your crew. Group photo under the falls.
+short: Kanarra Falls in Kanarraville, UT. Wade a red-rock creek through a slot canyon to the falls.
 description: >
-  Grab permits and hike up Kanarra Creek from the little town of Kanarraville,
-  south of Cedar City. Most of the way you're splashing through ankle- to
-  knee-deep water between red canyon walls that pinch into a narrow slot, then
-  climb the ladder beside the first waterfall to keep going, turning back by
-  the second falls. Wear shoes you don't mind
-  soaking; the water stays cold even in summer. Get a group photo with the
-  falls pouring down behind you inside the slot. Everyone needs a permit, daily
-  permits are capped and sell out on busy days, so buy ahead; no dogs are
-  allowed (the creek is the town's water supply), and don't go when rain is
-  in the forecast: the canyon can flash flood.
+  Hike up Kanarra Creek from the little town of Kanarraville, south of Cedar
+  City. Most of the way you're splashing through ankle- to knee-deep water
+  between red canyon walls that pinch into a narrow slot. Climb the 20-foot
+  ladder beside the first waterfall to keep going, and turn back at the second
+  falls. Wear shoes you don't mind soaking; the water stays cold even in
+  summer. Everyone needs a permit and the daily spots sell out, so buy ahead.
+  Get a group photo with the falls pouring down behind you.
 about: >
-  The town of Kanarraville owns the canyon's access and set up a daily
-  permit system to protect it after crowds grew in the 2010s. The money pays
-  for the trail, parking and the ladder.
+  Kanarra Creek starts on Kanarra Mountain, a few miles north of the Kolob
+  Canyons section of Zion National Park, and cuts through Navajo sandstone,
+  the same rock as the Zion Narrows. A spring near the falls supplies
+  Kanarraville's drinking water, which is why dogs aren't allowed on the trail.
 
-  Kanarra Creek is the town's drinking water source, which is why dogs
-  aren't allowed. The canyon is carved from Navajo sandstone, the same rock
-  as the Zion Narrows, which isn't far away.
+  By the mid-2010s more than 40,000 people a year were hiking the canyon, and
+  the tiny town had no restrooms and no rules to protect its water. Kanarraville
+  worked out a lease for the land around the falls with the state and started a
+  daily permit system in the late 2010s. Your permit also covers parking at the
+  trailhead.
+caution: "This slot canyon can flash flood, so skip it if rain is forecast. The ladder at the first falls can be wet and slippery."
 steps:
   - The crew's feet in the creek
   - The narrowest spot in the slot
@@ -41,6 +43,5 @@ season: [spring, summer, fall]
 time_of_day: daytime
 travel: drive
 check_ahead: [tickets, conditions]
-themes: [hiking, waterfalls, lakes-rivers, swimming, rocks-fossils]
-tags: [hiking, slot-canyon, waterfall, creek, wading, cedar-city, kanarraville]
-credit:
+themes: [hiking, waterfalls, lakes-rivers]
+tags: [kanarra falls, slot canyon, creek hike, wading, ladder, kanarraville, cedar city utah]

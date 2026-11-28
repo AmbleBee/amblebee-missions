@@ -1,4 +1,6 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
+draft: true
 number: 2
 name: Paddle the Cypress Swamp at Trap Pond
 mode: adventure
@@ -6,24 +8,27 @@ who: [friends]
 place:
   name: Trap Pond State Park boathouse
   area: Near Laurel, Sussex County
-  address: 33587 Baldcypress Ln, Laurel, DE 19956  # verify
-  coords: [38.52850, -75.48100]  # APPROX: set at the dock before publishing
-  website: https://destateparks.com/PondsRivers/TrapPond
-short: Trap Pond State Park near Laurel, DE. Kayak through the northernmost wild bald cypress swamp.
+  address: 33587 Baldcypress Ln, Laurel, DE 19956
+  coords: [38.52722, -75.48074]
+  website: https://www.destateparks.com/park/trap-pond/
+short: Trap Pond State Park near Laurel, DE. Kayak one of the northernmost bald cypress swamps.
 description: >
-  Rent kayaks or canoes and follow the marked water trails out of the open
-  pond and into the narrow, tea-colored channels where cypress knees poke up
-  around you. Race to the far end of the pond, then drift back slowly looking
-  for turtles, herons and the occasional bald eagle. The photo to get: your
-  boats lined up among the cypress trunks. Finish with a picnic on shore.
+  Rent kayaks or canoes and follow the marked Terrapin Branch and James Branch
+  water trails out of the open pond and into narrow, tea-colored channels where
+  cypress knees poke up around you. Make it a goal to paddle out to the
+  Patriarch Tree, then drift back slowly looking for turtles, herons and the
+  occasional bald eagle. The photo to get: your boats lined up among the
+  cypress trunks. Finish with a picnic on shore.
 about: >
-  Trap Pond protects the northernmost natural stand of bald cypress trees in
+  Trap Pond protects one of the northernmost natural stands of bald cypress in
   the country, a little piece of the Deep South in Delaware. The pond itself
-  was made in the 1700s to power a sawmill that cut the swamp's timber.
+  was dammed in the late 1700s to power a sawmill that cut the swamp's cypress
+  for timber. In the 1930s the Civilian Conservation Corps rebuilt it as a
+  park, and in 1951 it became one of Delaware's first state parks.
 
-  Nearby Trussum Pond is home to some of the oldest cypress trees in the
-  area, centuries old. The water is tea-colored from tannins in the leaves,
-  not dirt. Rentals are seasonal, so check before you go.
+  The biggest celebrity here is the Patriarch Tree on the James Branch Water
+  Trail, a bald cypress more than 500 years old. The water is tea-colored from
+  tannins in the leaves, not dirt.
 gear:
   - item: kayak
     rent: on-site
@@ -38,4 +43,4 @@ time_of_day: daytime
 travel: drive
 check_ahead: [hours, seasonal, conditions]
 themes: [lakes-rivers, boating, forests, parks, wildlife]
-tags: [trap pond state park, bald cypress swamp, kayaking delaware, cypress knees, water trails, laurel]
+tags: [trap pond state park, bald cypress swamp, kayaking delaware, cypress knees, patriarch tree, water trails, laurel delaware]

@@ -1,30 +1,36 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 2
 name: Monhegan Island Day Trip
 mode: date
 place:
   name: Monhegan Boat Line dock
   area: Port Clyde, St. George
-  address: 880 Port Clyde Rd, Port Clyde, ME 04855  # verify: company address, should match the dock
-  coords: [43.92710, -69.26060]  # APPROX: set at the dock before publishing
+  address: 880 Port Clyde Rd, Port Clyde, ME 04855
+  coords: [43.92603, -69.25893]
   website: https://www.monheganboat.com
 short: Monhegan Island day trip from Port Clyde, Maine. Ferry out, hike the cliffs, catch the last boat.
 description: >
-  Take the morning ferry from Port Clyde out to Monhegan, a car-free fishing
-  island about an hour offshore. Climb up to the lighthouse for the view over
-  the harbor, walk the mossy Cathedral Woods, and follow the cliff trails to
-  the high headlands at White Head and Burnt Head. Each pick your favorite
-  painting in the village studios. The photo to get: the two of you on the
-  cliffs with nothing but ocean behind you.
+  Take the morning ferry from Port Clyde out to Monhegan, a tiny fishing
+  island about an hour offshore where visitors leave their cars behind. Climb
+  up to the lighthouse for the view over the harbor, walk the mossy Cathedral
+  Woods, and follow the cliff trails to the high headlands at White Head and
+  Burnt Head. Each pick your favorite painting in the village studios. The
+  photo to get: the two of you on the cliffs with nothing but ocean behind you.
 about: >
-  Monhegan has drawn painters for more than a century, including Rockwell
-  Kent and three generations of the Wyeth family, and only a small number
-  of people live there year-round. The lighthouse dates to the 1850s.
+  Monhegan has drawn painters for more than a century, from Rockwell Kent and
+  Edward Hopper to three generations of the Wyeth family. Jamie Wyeth still
+  paints here, in Kent's old house on Lobster Cove. Only about 60 people live
+  on the island year-round.
 
-  Look for the rusting wreck of a tugboat on the rocks at Lobster Cove, which
-  ran aground in the 1940s. The trails are rocky and steep in spots, and
-  same-day round trips only work when the boat runs more than once a day,
-  roughly mid-May to mid-October.
+  The light station was set up in 1824, and the granite tower you see today
+  went up in 1850. Down at Lobster Cove, look for the rusting wreck of the tug
+  D.T. Sheridan, which ran aground in fog in 1948. A local fisherman got the
+  whole crew ashore, and Kent painted the wreck the next year.
+
+  The trails are rocky and steep in spots. Same-day round trips work best from
+  mid-May to mid-October, when the boat runs at least twice a day.
+caution: "Watch the clock: miss the last ferry and you're on the island overnight. The cliffs drop into rough surf, so stay back from the edges."
 steps:
   - The harbor from the ferry deck
   - The lighthouse
@@ -37,5 +43,5 @@ season: [spring, summer, fall]
 time_of_day: daytime
 travel: day-trip
 check_ahead: [tickets, seasonal, conditions]
-themes: [hiking, beach, boating, rocks-fossils]
-tags: [monhegan island, port clyde ferry, cliff trails, cathedral woods, artist colony, midcoast]
+themes: [romantic, hiking, views, beach, boating, art]
+tags: [monhegan island, port clyde ferry, cliff trails, cathedral woods, monhegan lighthouse, lobster cove shipwreck, artist colony, midcoast maine]
