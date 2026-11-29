@@ -89,17 +89,18 @@ INFO_PAGES = {   # pages/<name>.html holds the words; edit those, not this
     "poll": ("AmbleBee poll", "Help AmbleBee decide what comes next. Cast your vote!"),
     "vote": ("You're invited to vote!", "Help your crew pick the plan. Cast your vote!"),
     "vote-new": ("Start a vote", "Pick a few AmbleBee missions, send your friends a link, and everyone votes."),
+    "map": ("Mission map", "Where the AmbleBee missions are: every state by how many it has, and each state as a honeycomb of areas."),
 }
 WIDE_PAGES = {"contribute": "page-wide contribute", **{n: "page-wide pg" for n in ("about", "contact", "faq", "privacy", "safety")},
-              "fieldnotes": "page-wide pg fieldnotes",
+              "fieldnotes": "page-wide pg fieldnotes", "map": "page-wide pg",
               **{n: "page-wide pg me-page" for n in ("me", "me-plans", "me-messages", "me-votes", "me-settings")}}   # laid out across the full width, not as a column of text
-NOINDEX_PAGES = {"suggest", "report", "status", "me", "me-settings", "me-plans", "me-messages", "me-votes", "vote", "vote-new", "poll"}   # useful only through a link: kept out of search engines and the sitemap
+NOINDEX_PAGES = {"map", "suggest", "report", "status", "me", "me-settings", "me-plans", "me-messages", "me-votes", "vote", "vote-new", "poll"}   # useful only through a link: kept out of search engines and the sitemap
 PAGE_PATHS = {"suggest-idea": "/suggest/idea/", "suggest-mission": "/suggest/mission/", "me-settings": "/me/settings/", "me-plans": "/me/plans/", "me-messages": "/me/messages/", "me-votes": "/me/votes/", "vote": "/vote/", "vote-new": "/vote/new/", "poll": "/poll/"}   # pages/<name>.html → this address
 
 # the small line above the title on each info page's share card
 CARD_EYEBROW = {"about": "Our story", "safety": "Before you go", "privacy": "Your info", "contact": "Say hello", "faq": "Quick answers",
                 "contribute": "Help shape AmbleBee", "fieldnotes": "The AmbleBee blog", "suggest": "Know a great spot?", "report": "Help keep it accurate", "status": "Your submission",
-                "suggest-idea": "Know a great spot?", "suggest-mission": "Know a great spot?", "me": "Your profile", "me-settings": "Your profile", "me-plans": "Your profile", "me-messages": "Your profile", "me-votes": "Your profile", "vote": "Votes with friends", "vote-new": "Votes with friends", "poll": "AmbleBee poll"}
+                "suggest-idea": "Know a great spot?", "suggest-mission": "Know a great spot?", "me": "Your profile", "me-settings": "Your profile", "me-plans": "Your profile", "me-messages": "Your profile", "me-votes": "Your profile", "vote": "Votes with friends", "vote-new": "Votes with friends", "poll": "AmbleBee poll", "map": "Where the missions are"}
 
 # the same wording as the labels at the top of site/js/core.js
 MODE = {"date": "Date", "adventure": "Adventure", "both": "Date or adventure"}
