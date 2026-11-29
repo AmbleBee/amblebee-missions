@@ -3390,6 +3390,41 @@ def t_fieldnotes_is_in_the_header_menu_and_footer(site, catalog):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "nothing wider than a phone"
 
 
+def t_map_draws_real_shapes_and_works_on_a_phone(site, catalog):
+    page = site.open("/map/")
+    page.wait_for_selector("#map-svg a.us-st")
+    states = page.eval_on_selector_all("#map-svg a.us-st:not(.tag)", "as => as.map(a => a.getAttribute('href'))")
+    assert len(states) == 50 and "#florida" in states, f"every state drawn: {len(states)}"
+    m = json.loads((site.folder / "usmap.json").read_text(encoding="utf-8"))
+    by = {}
+    for q, r, st in m["cells"]:
+        by.setdefault(st, set()).add((q, r))
+    for st, cells in by.items():      # each state is one piece: Florida hangs off the bottom of Georgia and Alabama
+        if st == "hi":
+            continue                   # islands
+        seen, todo = set(), [next(iter(cells))]
+        while todo:
+            c = todo.pop()
+            if c in seen or c not in cells:
+                continue
+            seen.add(c)
+            todo += [(c[0] + a, c[1] + b) for a, b in ((1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1))]
+        assert len(seen) == len(cells) or st in ("mi", "ak"), f"{st} is in pieces"
+    page.click("#map-svg a.tag[href='#rhode-island'] rect")
+    page.wait_for_function("() => location.hash === '#rhode-island' && document.querySelector('#map-crumbs b')")
+    phone = site.open("/map/", {"width": 390, "height": 844})
+    phone.wait_for_selector("#map-jump-sel")
+    phone.select_option("#map-jump-sel", "oregon")
+    phone.wait_for_function("() => location.hash === '#oregon'")
+    assert phone.locator("#map-jump-sel").count() == 0, "the state menu is only on the US map"
+    phone.wait_for_selector("#map-svg a[aria-label*='mission']:not([aria-label*=': 0 '])")
+    phone.locator("#map-svg a[aria-label$='missions']").first.click()
+    phone.wait_for_selector("#map-side li.mi")
+    svg, side = phone.locator("#map-svg").bounding_box(), phone.locator("#map-side").bounding_box()
+    assert side["y"] >= svg["y"] + svg["height"] - 1 and side["width"] > 300, "on a phone the missions go under the honeycomb, full width"
+    assert phone.locator("#map-side li.mi .tags i").count() > 0, "each mission has its tags"
+
+
 def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site"
     if not (folder / "catalog.json").exists():

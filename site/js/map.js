@@ -1,11 +1,12 @@
 /* The mission map (amblebee.com/map/, from pages/map.html), three levels deep:
-     US     every state as one honeycomb cell, shaded by how many live missions it has
+     US     every state in its real shape, as a group of small honeycomb cells (site/usmap.json), shaded by how many live
+            missions it has; the smallest states get a tag off the coast
      state  the state as its own honeycomb: faint cells where people live (the ZIP codes in /zips.json, the file
             "Distance from" uses, with gaps filled in), green cells holding missions with their count
      area   one cell and the six around it, drawn large; the picked one has a dark edge and its missions are listed beside
             the map. Tap a neighbour to move over to it.
    Resting the mouse on a cell shows a list of its missions to scroll through. The address keeps the place (#oregon,
-   #oregon/3,-2), so Back works and a link opens it. Reads only catalog.json and zips.json; sends nothing anywhere. */
+   #oregon/3,-2), so Back works and a link opens it. Reads only catalog.json, usmap.json and zips.json; sends nothing anywhere. */
 (function () {
   "use strict";
   var SVGNS = "http://www.w3.org/2000/svg";
@@ -16,13 +17,6 @@
     nm: "New Mexico", ny: "New York", nc: "North Carolina", nd: "North Dakota", oh: "Ohio", ok: "Oklahoma", or: "Oregon",
     pa: "Pennsylvania", ri: "Rhode Island", sc: "South Carolina", sd: "South Dakota", tn: "Tennessee", tx: "Texas", ut: "Utah",
     vt: "Vermont", va: "Virginia", wa: "Washington", wv: "West Virginia", wi: "Wisconsin", wy: "Wyoming" };
-  // where each state sits in the US honeycomb (column, row); odd rows shift right by half a cell
-  var TILES = { ak: [0, 0], me: [11, 0], vt: [10, 1], nh: [11, 1],
-    wa: [1, 2], id: [2, 2], mt: [3, 2], nd: [4, 2], mn: [5, 2], il: [6, 2], wi: [7, 2], mi: [8, 2], ny: [9, 2], ri: [10, 2], ma: [11, 2],
-    or: [1, 3], nv: [2, 3], wy: [3, 3], sd: [4, 3], ia: [5, 3], in: [6, 3], oh: [7, 3], pa: [8, 3], nj: [9, 3], ct: [10, 3],
-    ca: [1, 4], ut: [2, 4], co: [3, 4], ne: [4, 4], mo: [5, 4], ky: [6, 4], wv: [7, 4], va: [8, 4], md: [9, 4], de: [10, 4],
-    az: [2, 5], nm: [3, 5], ks: [4, 5], ar: [5, 5], tn: [6, 5], nc: [7, 5], sc: [8, 5],
-    ok: [4, 6], la: [5, 6], ms: [6, 6], al: [7, 6], ga: [8, 6], hi: [0, 7], tx: [4, 7], fl: [9, 7] };
   // shades (from, fill, edge, text, label): more missions, deeper green
   var US_STEPS = [[0, "#F8E9C8", "#D8A65A", "#7A5A42", "None yet"], [1, "#E3EAD6", "#A9BE8F", "#3F5235", "1–9"],
     [10, "#B9CBA2", "#8FA678", "#2F3D29", "10–24"], [25, "#7A9363", "#62794F", "#FFFDF8", "25–49"], [50, "#566B48", "#455A39", "#FFFDF8", "50+"]];
@@ -73,8 +67,10 @@
   function size() {
     var st = $("map-svg"), top = st.getBoundingClientRect().top + window.scrollY;
     var room = window.innerHeight - top - 78;
-    var area = $("map-main").classList.contains("area");
-    st.style.height = Math.max(280, Math.min(area ? 400 : 640, room)) + "px";
+    var area = $("map-main").classList.contains("area"), svg = st.querySelector("svg"), cap = Math.min(area ? 400 : 640, room);
+    var vb = svg && svg.viewBox && svg.viewBox.baseVal, natural = vb && vb.width ? st.clientWidth * vb.height / vb.width : cap;
+    // no taller than the map itself needs at this width (a wide map on a phone doesn't float in a tall box)
+    st.style.height = Math.round(Math.min(Math.max(280, cap), Math.max(Math.min(natural, 280), Math.min(natural, cap)))) + "px";
     $("map-side").style.maxHeight = Math.max(280, Math.min(area ? 720 : 640, room + 40)) + "px";
   }
   window.addEventListener("resize", size);
@@ -96,7 +92,7 @@
   // ---------- resting the mouse on a cell: its missions in a little list to scroll through ----------
   var pop = null, popTimer = null, hideTimer = null, canHover = window.matchMedia && matchMedia("(hover: hover)").matches;
   function hidePop() { clearTimeout(popTimer); if (pop) { pop.remove(); pop = null; } }
-  function hoverList(a, title, list) {
+  function hoverList(a, title, list, hint) {
     if (!canHover) return;
     a.addEventListener("mouseenter", function (e) {
       clearTimeout(hideTimer); clearTimeout(popTimer);
@@ -105,7 +101,7 @@
         hidePop();
         pop = h("div", { class: "map-pop", role: "dialog", "aria-label": title }, [h("h3", { text: title }),
           h("ul", {}, list.map(function (m) { return h("li", {}, [h("a", { href: "/missions/" + encodeURIComponent(m.id) + "/", text: m.name })]); })),
-          h("p", { class: "hint", text: "Click the cell to see this area up close." })]);
+          h("p", { class: "hint", text: hint || "Click the cell to see this area up close." })]);
         document.body.append(pop);
         var w = pop.offsetWidth, ht = pop.offsetHeight;
         pop.style.left = Math.min(window.innerWidth - w - 12, x + 14) + "px";
@@ -118,23 +114,68 @@
   }
 
   // ---------- the whole country ----------
+  // every state as a group of small cells in its real shape (site/usmap.json, made by tools/build_usmap.py), with an
+  // outline around each. States too small to tap get a label just off the coast that's a link too.
+  var usmap = null, SMALL = 5, EDGE_TO = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];   // the side of a cell each neighbor is on
   function drawUS() {
-    var R = 36, W = Math.sqrt(3) * R, g = el("g"), centers = [];
-    Object.keys(TILES).forEach(function (c) {
-      var col = TILES[c][0], row = TILES[c][1], n = counts[c] || 0, s = step(US_STEPS, n);
-      var cx = col * W + (row % 2 ? W / 2 : 0), cy = row * R * 1.5;
-      centers.push([cx, cy]);
-      var a = el("a", { href: "#" + slug(c), "aria-label": NAMES[c] + ": " + plural(n, "mission") }, [
-        hex(cx, cy, R - 2.5, s[1], s[2], 2, "c"), label(cx, cy + (n ? -1 : 6), c.toUpperCase(), 19, s[3]),
-        n ? label(cx, cy + 17, String(n), 14, s[3], 800) : null]);
+    if (!usmap) { stage(h("p", { class: "map-note", text: "The map couldn't load. Try again in a moment." })); return; }
+    var R = 10, W = Math.sqrt(3) * R, g = el("g"), boxes = [], own = {}, by = {}, narrow = $("map-svg").clientWidth < 600, big = narrow ? 1.6 : 1;
+    var at = function (q, r) { return [W * (q + r / 2), R * 1.5 * r]; };
+    usmap.cells.forEach(function (c) { own[c[0] + "," + c[1]] = c[2]; (by[c[2]] = by[c[2]] || []).push(c); });
+    var corners = function (x, y) { var p = []; for (var k = 0; k < 7; k++) { var a = Math.PI / 180 * (60 * k - 30); p.push([x + R * Math.cos(a), y + R * Math.sin(a)]); } return p; };
+    var f = function (v) { return v.toFixed(2); };
+    var small = [];
+    Object.keys(by).forEach(function (code) {
+      if (!NAMES[code]) return;
+      var n = counts[code] || 0, s = step(US_STEPS, n), cells = by[code], fill = "", edge = "";
+      cells.forEach(function (c) {
+        var xy = at(c[0], c[1]), p = corners(xy[0], xy[1]);
+        boxes.push(xy);
+        fill += "M" + p.slice(0, 6).map(function (v) { return f(v[0]) + "," + f(v[1]); }).join("L") + "Z";
+        EDGE_TO.forEach(function (d, k) {
+          if (own[(c[0] + d[0]) + "," + (c[1] + d[1])] !== code) edge += "M" + f(p[k][0]) + "," + f(p[k][1]) + "L" + f(p[k + 1][0]) + "," + f(p[k + 1][1]);
+        });
+      });
+      var lab = usmap.labels[code], lxy = at(lab[0], lab[1]), tiny = cells.length < SMALL;
+      var kids = [el("path", { d: fill, fill: s[1], stroke: s[1], "stroke-width": 0.6, class: "st" }),
+        el("path", { d: edge, fill: "none", stroke: s[2], "stroke-width": 1.4, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke", class: "edge" })];
+      if (!tiny) kids.push(label(lxy[0], lxy[1] + (n && !narrow ? -1 : 4 * big), code.toUpperCase(), 11 * big, s[3]),
+        n && !narrow ? label(lxy[0], lxy[1] + 11, String(n), 9, s[3], 800) : null);
+      var a = el("a", { href: "#" + slug(code), "aria-label": NAMES[code] + ": " + plural(n, "mission"), class: "us-st" }, kids);
       g.append(a);
-      hoverList(a, NAMES[c] + ": " + plural(n, "mission"), missions.filter(function (m) { return m.st === c; }).slice(0, 60));
+      hoverList(a, NAMES[code] + ": " + plural(n, "mission"), missions.filter(function (m) { return m.st === code; }).slice(0, 60), "Click to see where they are.");
+      if (tiny) small.push({ code: code, n: n, s: s, xy: lxy });
     });
-    stage(svgFor(fit(centers, R + 4), "Mission count by state", g));
-    crumbs([]); side(null); key(US_STEPS); ask(""); size();
+    // the little ones: a tag out in the Atlantic, in the same order as up the coast, with a line to the state
+    var right = Math.max.apply(null, boxes.map(function (b) { return b[0]; })) + W * 1.6, lastY = -Infinity;
+    small.sort(function (a, b) { return a.xy[1] - b.xy[1]; }).forEach(function (t) {
+      var y = Math.max(t.xy[1], lastY + 20 * big); lastY = y;
+      var w = (t.n && !narrow ? 44 : 30) * big, txt = t.code.toUpperCase() + (t.n && !narrow ? " " + t.n : "");
+      var a = el("a", { href: "#" + slug(t.code), "aria-label": NAMES[t.code] + ": " + plural(t.n, "mission"), class: "us-st tag" }, [
+        el("path", { d: "M" + f(t.xy[0]) + "," + f(t.xy[1]) + "L" + f(right) + "," + f(y), stroke: "var(--walnut-soft)", "stroke-width": 1, "vector-effect": "non-scaling-stroke", fill: "none" }),
+        el("circle", { cx: f(t.xy[0]), cy: f(t.xy[1]), r: 2, fill: "var(--walnut-soft)" }),
+        el("rect", { x: f(right), y: f(y - 8.5 * big), width: f(w), height: f(17 * big), rx: f(8.5 * big), fill: t.s[1], stroke: t.s[2], "stroke-width": 1.2, "vector-effect": "non-scaling-stroke", class: "edge" }),
+        label(right + w / 2, y + 3.8 * big, txt, 10.5 * big, t.s[3])]);
+      g.append(a); boxes.push([right + w, y]);
+      hoverList(a, NAMES[t.code] + ": " + plural(t.n, "mission"), missions.filter(function (m) { return m.st === t.code; }).slice(0, 60), "Click to see where they are.");
+    });
+    stage(svgFor(fit(boxes, R + 4), "Mission count by state", g));
+    crumbs([]); side(null); key(US_STEPS); ask(""); jump(true); size();
     $("map-hand").textContent = "Every state, by how many missions it has";
     var total = Object.keys(counts).reduce(function (t, c) { return t + counts[c]; }, 0);
     $("map-foot").textContent = plural(total, "mission") + " with a place, in " + Object.keys(counts).length + " states. Tap a state to see where they are.";
+  }
+
+  // on a phone, a menu of states under the US map: the small ones are too small to tap
+  function jump(show) {
+    var box = $("map-jump");
+    if (!show) { box.replaceChildren(); return; }
+    var sel = h("select", { id: "map-jump-sel", "aria-label": "Jump to a state" }, [h("option", { value: "", text: "Jump to a state…" })].concat(
+      Object.keys(NAMES).sort(function (a, b) { return NAMES[a].localeCompare(NAMES[b]); }).map(function (c) {
+        return h("option", { value: slug(c), text: NAMES[c] + " (" + (counts[c] || 0) + ")" });
+      })));
+    sel.addEventListener("change", function () { if (sel.value) location.hash = sel.value; });
+    box.replaceChildren(sel);
   }
 
   // ---------- one state's honeycomb, worked out once ----------
@@ -302,7 +343,7 @@
   }
 
   function route() {
-    hidePop();
+    hidePop(); jump(false);
     var parts = location.hash.slice(1).split("/"), code = bySlug[parts[0]];
     if (!code) return drawUS();
     var go = function () { if (parts[1] && /^-?\d+,-?\d+$/.test(parts[1])) drawArea(code, parts[1]); else drawState(code); window.scrollTo({ top: 0 }); };
@@ -312,6 +353,7 @@
       .then(function (j) { zips = j.zips || {}; }).catch(function () { zips = {}; }).then(go);
   }
 
+  var gotMap = fetch("/usmap.json", { cache: "force-cache" }).then(function (r) { return r.json(); }).then(function (j) { usmap = j; }).catch(function () { /* the note says so */ });
   fetch("/catalog.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (cat) {
     (cat.themes || []).forEach(function (t) { themeNames[t.id] = t.label; });
     (cat.missions || []).forEach(function (m) {
@@ -323,6 +365,6 @@
     });
     missions.sort(function (a, b) { return a.name.localeCompare(b.name); });
     window.addEventListener("hashchange", route);
-    route();
+    return gotMap.then(route);
   }).catch(function () { stage(h("p", { class: "map-note", text: "The map couldn't load. Try again in a moment." })); });
 })();

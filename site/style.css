@@ -1,4 +1,5 @@
 /* AmbleBee Missions: the scrapbook look from the Hive mockups (oat paper, sage, walnut, honey). */
+:root { color-scheme: light; }
 :root {
   --oat: #EFE7D8;
   --linen: #FAF5EC;
@@ -33,6 +34,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
     --oat: #211B16; --linen: #2A231D; --paper: #322A23; --line: #43382E; --line-strong: #54473A;
     --sage: #8FA078; --sage-deep: #9AAE85; --sage-shadow: #5F7550; --fill: #4F6443; --fill-hover: #5A704B; --fill-shadow: #39492F; --sage-tint: #33402B; --sage-ink: #D3E0C3;
     --walnut: #E9DCCB; --walnut-soft: #C9B79A; --ink: #F3E9DC; --honey: #E0B66E; --honey-tint: #4A3B22; --honey-deep: #E8C27E;
@@ -397,7 +399,7 @@ div.none { margin-bottom: 34px; }
 
 /* ---- dialog ---- */
 dialog {
-  border: 0; padding: 0; background: transparent; width: min(760px, calc(100vw - 24px));
+  border: 0; padding: 0; background: transparent; color: var(--walnut);   /* not the browser's black, in dark mode too */ width: min(760px, calc(100vw - 24px));
   max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: visible;
 }
 dialog::backdrop { background: rgba(42, 30, 22, .55); }
@@ -2208,3 +2210,28 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .fn-post .fn-dek .fn-meta { margin: 0 0 8px; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--walnut-soft); }
 .fn-dek-sum { margin: 0; font: italic 500 clamp(1.12rem, 2.2vw, 1.3rem)/1.45 var(--display); color: var(--ink); text-wrap: pretty; }
 @media (max-width: 600px) { .fn-dek { padding: 14px 16px 16px; } .fn-dek.lift { margin: -22px 10px 0; } }
+
+/* ---- dark mode: the vote, poll, home-note and feedback boxes had their own light colors ---- */
+.vote-expand { color: var(--walnut); }
+@media (prefers-color-scheme: dark) {
+  .vote-pick { background: var(--paper); }
+  .vote-option { background: var(--paper); }
+  .vote-option.is-picked, .podium .step { background: var(--honey-tint); }
+  .podium .step-1 { background: #5A4626; }
+  .podium .step b, .podium .step small { color: var(--ink); }
+  .poll-result { background: linear-gradient(90deg, #4A3B22 var(--share, 0%), var(--paper) var(--share, 0%)); }
+  .poll-result.is-winner { background: linear-gradient(90deg, #6B5429 var(--share, 0%), var(--honey-tint) var(--share, 0%)); }
+  .home-note-link { background: var(--honey-tint); color: var(--ink); }
+  .home-note-link:hover, .home-note-link:focus-visible { background: #5A4626; }
+  .done-fb { background: var(--honey-tint); }
+  .done-fb textarea, .vote-app input[type=text], .vote-app input[type=date], .vote-app input[type=search], .vote-app select,
+  .poll-app input[type=text], .poll-list li { background: var(--linen); color: var(--ink); }
+}
+
+/* ---- the privacy page's "what we keep" table: scrolls sideways on a phone ---- */
+.table-wrap { overflow-x: auto; margin: 14px 0 22px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.privacy-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: .92rem; line-height: 1.45; background: var(--paper); }
+.privacy-table th, .privacy-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.privacy-table thead th { background: var(--sand); color: var(--ink); font-weight: 800; }
+.privacy-table tbody th { color: var(--ink); font-weight: 800; width: 17%; }
+.privacy-table tbody tr:last-child > * { border-bottom: 0; }

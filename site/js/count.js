@@ -1,11 +1,12 @@
 /* Visits, counted by AmbleBee's own server (amblebee-intake's app/visits.py): no cookies, nothing stored in this
-   browser, no IP addresses kept. One short note per page (which page, and the site you came from), and a few actions
+   browser, and the IP address is never saved as it is (only scrambled, for two days). One short note per page (which page, and the site you came from), and a few actions
    by name: a mission opened, a plan added to a calendar, a vote started, a Field notes post read most of the way, and
    how long a Field notes post was on screen (seconds, added to that post's total). And a few more daily totals for
    Stats → Insights: a search that found nothing (not the words), directions or a place's website opened from a mission,
    how many missions one homepage visit dealt, a filter picked, a mission opened from a Field notes post, and a link to
    a page that doesn't exist.
-   Only on amblebee.com itself, never in test or scripted browsers, and not for browsers that send Global Privacy Control.
+   Only on amblebee.com itself, never in test or scripted browsers, and not for browsers that send Global Privacy Control
+   or Do Not Track.
    Real visitors: once per page, a note that someone did something a person does here (tapped, clicked, typed, moved the
    mouse or turned the wheel) or kept the page on screen for 10 seconds. Just that it happened, nothing about what. Stats
    shows real visitors next to everyone counted, so scripts that load pages without ever acting like a person stand out.
@@ -27,7 +28,10 @@
     }
     if (localStorage.getItem("amble.nocount")) return;
   } catch (e) { /* private mode: count as usual */ }
-  if (!/^(www\.)?amblebee\.com$/.test(location.hostname) || navigator.webdriver || navigator.globalPrivacyControl) return;
+  // Global Privacy Control or Do Not Track: not counted at all (amblebee.com/privacy/#dnt says so)
+  var dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+  if (!/^(www\.)?amblebee\.com$/.test(location.hostname) || navigator.webdriver || navigator.globalPrivacyControl ||
+      dnt === "1" || dnt === "yes") return;
   // scripted browsers that don't say so with navigator.webdriver
   if (/HeadlessChrome|PhantomJS|jsdom/i.test(navigator.userAgent || "") || window.callPhantom || window._phantom ||
       window.__nightmare || window.domAutomation || window.domAutomationController) return;
