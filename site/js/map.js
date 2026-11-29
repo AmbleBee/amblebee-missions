@@ -1,7 +1,11 @@
-/* The mission map (amblebee.com/map/, from pages/map.html): every state as one honeycomb cell, shaded by how many live
-   missions it has. Tap a state and it becomes its own honeycomb: the faint cells are where people live (the ZIP codes in
-   /zips.json, the same file "Distance from" uses), the colored ones hold missions, each with its count. Tap one of those
-   to list its missions. Reads only catalog.json and zips.json; sends nothing anywhere. #oregon in the address opens a state. */
+/* The mission map (amblebee.com/map/, from pages/map.html), three levels deep:
+     US     every state as one honeycomb cell, shaded by how many live missions it has
+     state  the state as its own honeycomb: faint cells where people live (the ZIP codes in /zips.json, the file
+            "Distance from" uses, with gaps filled in), green cells holding missions with their count
+     area   one cell and the six around it, drawn large; the picked one has a dark edge and its missions are listed beside
+            the map. Tap a neighbour to move over to it.
+   Resting the mouse on a cell shows a list of its missions to scroll through. The address keeps the place (#oregon,
+   #oregon/3,-2), so Back works and a link opens it. Reads only catalog.json and zips.json; sends nothing anywhere. */
 (function () {
   "use strict";
   var SVGNS = "http://www.w3.org/2000/svg";
@@ -12,152 +16,267 @@
     nm: "New Mexico", ny: "New York", nc: "North Carolina", nd: "North Dakota", oh: "Ohio", ok: "Oklahoma", or: "Oregon",
     pa: "Pennsylvania", ri: "Rhode Island", sc: "South Carolina", sd: "South Dakota", tn: "Tennessee", tx: "Texas", ut: "Utah",
     vt: "Vermont", va: "Virginia", wa: "Washington", wv: "West Virginia", wi: "Wisconsin", wy: "Wyoming" };
-  // where each state sits in the honeycomb (column, row); odd rows shift right by half a cell
+  // where each state sits in the US honeycomb (column, row); odd rows shift right by half a cell
   var TILES = { ak: [0, 0], me: [11, 0], vt: [10, 1], nh: [11, 1],
     wa: [1, 2], id: [2, 2], mt: [3, 2], nd: [4, 2], mn: [5, 2], il: [6, 2], wi: [7, 2], mi: [8, 2], ny: [9, 2], ri: [10, 2], ma: [11, 2],
     or: [1, 3], nv: [2, 3], wy: [3, 3], sd: [4, 3], ia: [5, 3], in: [6, 3], oh: [7, 3], pa: [8, 3], nj: [9, 3], ct: [10, 3],
     ca: [1, 4], ut: [2, 4], co: [3, 4], ne: [4, 4], mo: [5, 4], ky: [6, 4], wv: [7, 4], va: [8, 4], md: [9, 4], de: [10, 4],
     az: [2, 5], nm: [3, 5], ks: [4, 5], ar: [5, 5], tn: [6, 5], nc: [7, 5], sc: [8, 5],
     ok: [4, 6], la: [5, 6], ms: [6, 6], al: [7, 6], ga: [8, 6], hi: [0, 7], tx: [4, 7], fl: [9, 7] };
-  // shades: none yet, then more missions = deeper green (fill, edge, text)
+  // shades (from, fill, edge, text, label): more missions, deeper green
   var US_STEPS = [[0, "#F8E9C8", "#D8A65A", "#7A5A42", "None yet"], [1, "#E3EAD6", "#A9BE8F", "#3F5235", "1–9"],
     [10, "#B9CBA2", "#8FA678", "#2F3D29", "10–24"], [25, "#7A9363", "#62794F", "#FFFDF8", "25–49"], [50, "#566B48", "#455A39", "#FFFDF8", "50+"]];
   var CELL_STEPS = [[1, "#E3EAD6", "#A9BE8F", "#3F5235", "1"], [2, "#B9CBA2", "#8FA678", "#2F3D29", "2–3"],
     [4, "#7A9363", "#62794F", "#FFFDF8", "4–6"], [7, "#566B48", "#455A39", "#FFFDF8", "7+"]];
-  var slug = function (code) { return NAMES[code].toLowerCase().replace(/[^a-z0-9]+/g, "-"); };
+  var LAND = ["#F3E8D3", "#E6D7BC"], AROUND = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+  var slug = function (c) { return NAMES[c].toLowerCase().replace(/[^a-z0-9]+/g, "-"); };
   var bySlug = {}; Object.keys(NAMES).forEach(function (c) { bySlug[slug(c)] = c; });
   var $ = function (id) { return document.getElementById(id); };
-  var missions = [], counts = {}, zips = null;
+  var missions = [], counts = {}, zips = null, grids = {};
 
   function el(name, attrs, kids) {
     var e = document.createElementNS(SVGNS, name);
-    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
-    (kids || []).forEach(function (k) { e.appendChild(k); });
+    Object.keys(attrs || {}).forEach(function (k) { if (attrs[k] != null) e.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (k) { if (k) e.appendChild(k); });
     return e;
   }
-  function text(x, y, s, size, fill, weight) {
+  function h(tag, props, kids) {
+    var e = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) { if (k === "text") e.textContent = props[k]; else e.setAttribute(k, props[k]); });
+    (kids || []).forEach(function (k) { if (k) e.append(k); });
+    return e;
+  }
+  function label(x, y, s, size, fill, weight) {
     var t = el("text", { x: x, y: y, "text-anchor": "middle", "font-size": size, "font-weight": weight || 900, fill: fill,
-      "font-family": "Nunito, system-ui, sans-serif" });
+      "font-family": "Nunito, system-ui, sans-serif", "pointer-events": "none" });
     t.textContent = s; return t;
   }
   function hexPoints(cx, cy, r) {
     var p = [];
-    for (var k = 0; k < 6; k++) { var a = Math.PI / 180 * (60 * k - 30); p.push((cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a)).toFixed(1)); }
+    for (var k = 0; k < 6; k++) { var a = Math.PI / 180 * (60 * k - 30); p.push((cx + r * Math.cos(a)).toFixed(3) + "," + (cy + r * Math.sin(a)).toFixed(3)); }
     return p.join(" ");
   }
+  function hex(cx, cy, r, fill, edge, width, cls) {
+    return el("polygon", { points: hexPoints(cx, cy, r), fill: fill, stroke: edge, "stroke-width": width, "vector-effect": "non-scaling-stroke", class: cls || "" });
+  }
   function step(steps, n) { var s = steps[0]; steps.forEach(function (x) { if (n >= x[0]) s = x; }); return s; }
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
   function key(steps) {
     $("map-key").replaceChildren.apply($("map-key"), steps.map(function (s) {
-      var span = document.createElement("span"), i = document.createElement("i");
-      i.style.background = s[1]; span.append(i, s[4]); return span;
+      var i = h("i"); i.style.background = s[1]; return h("span", {}, [i, s[4]]);
     }));
   }
-  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+  function stage(svg) { $("map-svg").replaceChildren(svg); size(); }
+  // the map takes the room left on the screen below it (with its key underneath), so it never needs scrolling
+  function size() {
+    var st = $("map-svg"), top = st.getBoundingClientRect().top + window.scrollY;
+    var room = window.innerHeight - top - 78;
+    st.style.height = Math.max(280, Math.min(640, room)) + "px";
+    $("map-side").style.maxHeight = st.style.height;
+  }
+  window.addEventListener("resize", size);
+  function side(kids) { var s = $("map-side"); s.hidden = !kids; $("map-main").classList.toggle("two", !!kids); if (kids) s.replaceChildren.apply(s, kids); }
+  function crumbs(parts) {   // [[text, href]], the last one plain
+    $("map-crumbs").replaceChildren.apply($("map-crumbs"), parts.map(function (p, i) {
+      return i < parts.length - 1 ? [h("a", { href: p[1], text: (i === 0 ? "← " : "") + p[0] }), h("span", { text: "›", "aria-hidden": "true" })] : [h("b", { text: p[0] })];
+    }).reduce(function (a, b) { return a.concat(b); }, []));
+  }
+  function fit(boxes, pad) {   // a viewBox around [x, y] centers
+    var xs = boxes.map(function (b) { return b[0]; }), ys = boxes.map(function (b) { return b[1]; });
+    var x0 = Math.min.apply(null, xs) - pad, y0 = Math.min.apply(null, ys) - pad;
+    return [x0, y0, Math.max.apply(null, xs) + pad - x0, Math.max.apply(null, ys) + pad - y0].map(function (v) { return v.toFixed(3); }).join(" ");
+  }
+  function svgFor(viewBox, aria, g) {
+    return el("svg", { viewBox: viewBox, preserveAspectRatio: "xMidYMid meet", role: "group", "aria-label": aria }, [g]);
+  }
+
+  // ---------- resting the mouse on a cell: its missions in a little list to scroll through ----------
+  var pop = null, popTimer = null, hideTimer = null, canHover = window.matchMedia && matchMedia("(hover: hover)").matches;
+  function hidePop() { clearTimeout(popTimer); if (pop) { pop.remove(); pop = null; } }
+  function hoverList(a, title, list) {
+    if (!canHover) return;
+    a.addEventListener("mouseenter", function (e) {
+      clearTimeout(hideTimer); clearTimeout(popTimer);
+      var x = e.clientX, y = e.clientY;
+      popTimer = setTimeout(function () {
+        hidePop();
+        pop = h("div", { class: "map-pop", role: "dialog", "aria-label": title }, [h("h3", { text: title }),
+          h("ul", {}, list.map(function (m) { return h("li", {}, [h("a", { href: "/missions/" + encodeURIComponent(m.id) + "/", text: m.name })]); })),
+          h("p", { class: "hint", text: "Click the cell to see this area up close." })]);
+        document.body.append(pop);
+        var w = pop.offsetWidth, ht = pop.offsetHeight;
+        pop.style.left = Math.min(window.innerWidth - w - 12, x + 14) + "px";
+        pop.style.top = Math.max(12, Math.min(window.innerHeight - ht - 12, y - 20)) + "px";
+        pop.addEventListener("mouseenter", function () { clearTimeout(hideTimer); });
+        pop.addEventListener("mouseleave", function () { hideTimer = setTimeout(hidePop, 250); });
+      }, 380);
+    });
+    a.addEventListener("mouseleave", function () { clearTimeout(popTimer); hideTimer = setTimeout(hidePop, 300); });
+  }
 
   // ---------- the whole country ----------
   function drawUS() {
-    var R = 36, W = Math.sqrt(3) * R, g = el("g");
+    var R = 36, W = Math.sqrt(3) * R, g = el("g"), centers = [];
     Object.keys(TILES).forEach(function (c) {
       var col = TILES[c][0], row = TILES[c][1], n = counts[c] || 0, s = step(US_STEPS, n);
-      var cx = col * W + (row % 2 ? W / 2 : 0) + W / 2 + 4, cy = row * R * 1.5 + R + 4;
-      var a = el("a", { href: "#" + slug(c), "aria-label": NAMES[c] + ": " + plural(n, "mission") });
-      a.append(el("polygon", { points: hexPoints(cx, cy, R - 2.5), fill: s[1], stroke: s[2], "stroke-width": 2.5 }),
-        text(cx, cy + (n ? -1 : 6), c.toUpperCase(), 19, s[3]), n ? text(cx, cy + 17, String(n), 14, s[3], 800) : el("g"));
-      var t = el("title"); t.textContent = NAMES[c] + ": " + plural(n, "mission"); a.append(t);
+      var cx = col * W + (row % 2 ? W / 2 : 0), cy = row * R * 1.5;
+      centers.push([cx, cy]);
+      var a = el("a", { href: "#" + slug(c), "aria-label": NAMES[c] + ": " + plural(n, "mission") }, [
+        hex(cx, cy, R - 2.5, s[1], s[2], 2, "c"), label(cx, cy + (n ? -1 : 6), c.toUpperCase(), 19, s[3]),
+        n ? label(cx, cy + 17, String(n), 14, s[3], 800) : null]);
       g.append(a);
+      hoverList(a, NAMES[c] + ": " + plural(n, "mission"), missions.filter(function (m) { return m.st === c; }).slice(0, 60));
     });
-    var svg = el("svg", { viewBox: "0 0 " + Math.ceil(12 * W + 8) + " " + Math.ceil(7 * R * 1.5 + 2 * R + 8), role: "group", "aria-label": "Mission count by state" }, [g]);
-    $("map-svg").replaceChildren(svg);
-    $("map-top").replaceChildren();
+    stage(svgFor(fit(centers, R + 4), "Mission count by state", g));
+    crumbs([]); side(null); key(US_STEPS); size();
     $("map-hand").textContent = "Every state, by how many missions it has";
-    key(US_STEPS);
-    $("map-list").replaceChildren();
     var total = Object.keys(counts).reduce(function (t, c) { return t + counts[c]; }, 0);
     $("map-foot").textContent = plural(total, "mission") + " with a place, in " + Object.keys(counts).length + " states. Tap a state to see where they are.";
   }
 
-  // ---------- one state ----------
-  function drawState(code) {
-    var name = NAMES[code], mine = missions.filter(function (m) { return m.st === code; });
-    var back = document.createElement("a"); back.href = "#"; back.className = "map-back"; back.textContent = "← All states";
-    var h = document.createElement("h2"); h.textContent = name;
-    $("map-top").replaceChildren(back, h);
-    $("map-hand").textContent = plural(mine.length, "mission") + " in " + name;
-    $("map-list").replaceChildren();
-    var land = zips ? Object.keys(zips).filter(function (z) { return window.AmbleUtil && AmbleUtil.placeState(z) === code; })
-      .map(function (z) { return zips[z]; }) : [];
+  // ---------- one state's honeycomb, worked out once ----------
+  function cityOf(m) {
+    var a = (m.address || "").split(",").map(function (s) { return s.trim(); });
+    if (a.length >= 3) return a[a.length - 2];
+    var b = (m.area || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    return b.length ? b[b.length - 1] : "";
+  }
+  function grid(code) {
+    if (grids[code]) return grids[code];
+    var mine = missions.filter(function (m) { return m.st === code; });
+    var land = Object.keys(zips || {}).filter(function (z) { return AmbleUtil.placeState(z) === code; }).map(function (z) { return zips[z]; });
     var pts = land.concat(mine.map(function (m) { return m.at; }));
-    if (!pts.length) { $("map-svg").replaceChildren(); $("map-foot").textContent = "No missions here yet. Know one? Suggest it on the Contribute page."; key([]); return; }
-    // flat projection, squeezed by latitude so the state keeps its shape
+    if (!pts.length) return (grids[code] = { mine: mine, empty: true });
     var lat0 = pts.reduce(function (t, p) { return t + p[0]; }, 0) / pts.length, k = Math.cos(lat0 * Math.PI / 180);
-    var xy = function (p) { return [p[1] * k, -p[0]]; };
+    var xy = function (p) { return [p[1] * k * 69, -p[0] * 69]; };   // in miles
     var xs = pts.map(function (p) { return xy(p)[0]; }), ys = pts.map(function (p) { return xy(p)[1]; });
-    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-    var span = Math.max(x1 - x0, (y1 - y0) * 1.4, 0.05), WIDTH = 760, scale = WIDTH / span;
-    var R = Math.max(14, WIDTH / (15 * Math.sqrt(3)));        // about 15 cells across
-    var HW = Math.sqrt(3) * R;
-    function cell(p) {                                        // which honeycomb cell a place falls in (axial, rounded)
-      var q = xy(p), px = (q[0] - x0) * scale, py = (q[1] - y0) * scale;
-      var fq = (Math.sqrt(3) / 3 * px - py / 3) / R, fr = (2 / 3 * py) / R, fs = -fq - fr;
+    var spanMi = Math.max(Math.max.apply(null, xs) - Math.min.apply(null, xs), Math.max.apply(null, ys) - Math.min.apply(null, ys), 1);
+    var across = Math.min(45, Math.max(4, spanMi / 16));   // a cell's width in miles: about 16 across the state, 4 to 45 miles
+    var R = across / Math.sqrt(3);
+    function cell(p) {
+      var q = xy(p), fq = (Math.sqrt(3) / 3 * q[0] - q[1] / 3) / R, fr = (2 / 3 * q[1]) / R, fs = -fq - fr;
       var rq = Math.round(fq), rr = Math.round(fr), rs = Math.round(fs);
       var dq = Math.abs(rq - fq), dr = Math.abs(rr - fr), ds = Math.abs(rs - fs);
       if (dq > dr && dq > ds) rq = -rr - rs; else if (dr > ds) rr = -rq - rs;
       return rq + "," + rr;
     }
-    var center = function (key) { var a = key.split(",").map(Number); return [HW * (a[0] + a[1] / 2), R * 1.5 * a[1]]; };
-    var bg = {}, hits = {};
-    land.forEach(function (p) { bg[cell(p)] = 1; });
+    var land0 = {}, hits = {};
+    land.forEach(function (p) { land0[cell(p)] = 1; });
     mine.forEach(function (m) { var c = cell(m.at); (hits[c] = hits[c] || []).push(m); });
-    var all = Object.keys(bg).concat(Object.keys(hits)), cs = all.map(center);
-    var minX = Math.min.apply(null, cs.map(function (c) { return c[0]; })) - R, minY = Math.min.apply(null, cs.map(function (c) { return c[1]; })) - R;
-    var maxX = Math.max.apply(null, cs.map(function (c) { return c[0]; })) + R, maxY = Math.max.apply(null, cs.map(function (c) { return c[1]; })) + R;
-    var g = el("g");
-    Object.keys(bg).forEach(function (kk) { if (hits[kk]) return; var c = center(kk);
-      g.append(el("polygon", { points: hexPoints(c[0], c[1], R - 1.5), fill: "#F3E8D3", stroke: "#E6D7BC", "stroke-width": 1.5 })); });
+    // fill the gaps where few people live: close small gaps, then fill anything walled in
+    var nb = function (kk) { var a = kk.split(",").map(Number); return AROUND.map(function (d) { return (a[0] + d[0]) + "," + (a[1] + d[1]); }); };
+    var dil = {}; Object.keys(land0).forEach(function (kk) { dil[kk] = 1; nb(kk).forEach(function (n) { dil[n] = 1; }); });
+    var filled = {}; Object.keys(land0).forEach(function (kk) { filled[kk] = 1; });
+    Object.keys(dil).forEach(function (kk) { if (nb(kk).every(function (n) { return dil[n]; })) filled[kk] = 1; });
+    var qs = [], rs2 = [];
+    Object.keys(filled).forEach(function (kk) { var a = kk.split(",").map(Number); qs.push(a[0]); rs2.push(a[1]); });
+    if (qs.length) {
+      var q0 = Math.min.apply(null, qs) - 1, q1 = Math.max.apply(null, qs) + 1, r0 = Math.min.apply(null, rs2) - 1, r1 = Math.max.apply(null, rs2) + 1;
+      var out = {}, todo = [];
+      for (var q = q0; q <= q1; q++) for (var r = r0; r <= r1; r++) if (q === q0 || q === q1 || r === r0 || r === r1) { var kk = q + "," + r; if (!filled[kk]) { out[kk] = 1; todo.push(kk); } }
+      while (todo.length) nb(todo.pop()).forEach(function (n) {
+        var a = n.split(",").map(Number);
+        if (a[0] < q0 || a[0] > q1 || a[1] < r0 || a[1] > r1 || out[n] || filled[n]) return;
+        out[n] = 1; todo.push(n);
+      });
+      for (q = q0; q <= q1; q++) for (r = r0; r <= r1; r++) { kk = q + "," + r; if (!out[kk]) filled[kk] = 1; }
+    }
+    var center = function (kk) { var a = kk.split(",").map(Number); return [R * Math.sqrt(3) * (a[0] + a[1] / 2), R * 1.5 * a[1]]; };
+    var names = {};
     Object.keys(hits).forEach(function (kk) {
-      var c = center(kk), list = hits[kk], s = step(CELL_STEPS, list.length);
-      var a = el("a", { href: "#" + slug(code), "aria-label": plural(list.length, "mission") + " here" });
-      a.append(el("polygon", { points: hexPoints(c[0], c[1], R - 1.5), fill: s[1], stroke: s[2], "stroke-width": 2 }),
-        text(c[0], c[1] + R * 0.28, String(list.length), Math.round(R * 0.8), s[3]));
-      var t = el("title"); t.textContent = list.map(function (m) { return m.name; }).join("\n"); a.append(t);
-      a.addEventListener("click", function (e) { e.preventDefault(); showList(list, name); });
+      var tally = {}; hits[kk].forEach(function (m) { var c = cityOf(m); if (c) tally[c] = (tally[c] || 0) + 1; });
+      var best = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; })[0];
+      names[kk] = best ? best + " area" : "This area";
+    });
+    function nameOf(kk) {
+      if (names[kk]) return names[kk];
+      var c = center(kk), best = null, bd = Infinity;
+      Object.keys(hits).forEach(function (h2) { var d = center(h2); d = Math.hypot(d[0] - c[0], d[1] - c[1]); if (d < bd && names[h2] !== "This area") { bd = d; best = h2; } });
+      return best ? "Near " + names[best].replace(/ area$/, "") : "An open area";
+    }
+    return (grids[code] = { mine: mine, R: R, across: across, land: filled, hits: hits, center: center, nameOf: nameOf, nb: nb });
+  }
+
+  // ---------- one state ----------
+  function drawState(code) {
+    var G = grid(code), name = NAMES[code];
+    crumbs([["All states", "#"], [name]]);
+    $("map-hand").textContent = plural(G.mine.length, "mission") + " in " + name;
+    if (G.empty) { stage(h("p", { class: "map-note", text: "No missions here yet." })); side(null); key([]); return; }
+    var g = el("g"), centers = [], R = G.R;
+    Object.keys(G.land).forEach(function (kk) { if (G.hits[kk]) return; var c = G.center(kk); centers.push(c); g.append(hex(c[0], c[1], R * 0.94, LAND[0], LAND[1], 1)); });
+    Object.keys(G.hits).forEach(function (kk) {
+      var c = G.center(kk), list = G.hits[kk], s = step(CELL_STEPS, list.length);
+      centers.push(c);
+      var a = el("a", { href: "#" + slug(code) + "/" + kk, "aria-label": G.nameOf(kk) + ": " + plural(list.length, "mission") },
+        [hex(c[0], c[1], R * 0.94, s[1], s[2], 1.5, "c"), label(c[0], c[1] + R * 0.3, String(list.length), R * 0.85, s[3])]);
+      a.addEventListener("click", hidePop);
+      hoverList(a, G.nameOf(kk) + ": " + plural(list.length, "mission"), list);
       g.append(a);
     });
-    $("map-svg").replaceChildren(el("svg", { viewBox: [minX, minY, maxX - minX, maxY - minY].map(function (v) { return v.toFixed(0); }).join(" "),
-      role: "group", "aria-label": "Missions in " + name + ", grouped into areas" }, [g]));
-    key([["", "#F3E8D3", "", "", "No missions yet"]].concat(CELL_STEPS.map(function (s) { return s.slice(0, 4).concat([s[4] + " here"]); })));
-    $("map-foot").textContent = zips ? "Each cell is about " + Math.round(span / 15 * 69 * 1.2) + " miles across. Tap one to see its missions." :
-      "Tap a cell to see its missions.";
+    stage(svgFor(fit(centers, R * 1.1), "Missions in " + name + ", by area", g));
+    key([["", LAND[0], "", "", "No missions yet"]].concat(CELL_STEPS.map(function (s) { return s.slice(0, 4).concat([s[4] + " here"]); })));
+    $("map-foot").textContent = "Each cell is about " + Math.round(G.across) + " miles across. Tap one to see that area up close.";
+    size();
+    var top = Object.keys(G.hits).sort(function (a, b) { return G.hits[b].length - G.hits[a].length; });
+    side([h("h2", { text: name }), h("p", { class: "sub", text: plural(G.mine.length, "mission") + " in " + plural(top.length, "area") }),
+      h("ul", {}, top.slice(0, 12).map(function (kk) {
+        return h("li", {}, [h("span", { class: "n", text: String(G.hits[kk].length) }), h("a", { href: "#" + slug(code) + "/" + kk, text: G.nameOf(kk) })]);
+      }))]);
   }
-  function showList(list, where) {
-    var box = document.createElement("div"); box.className = "map-list";
-    var h = document.createElement("h3"); h.textContent = plural(list.length, "mission") + " here";
-    var ul = document.createElement("ul");
-    list.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).forEach(function (m) {
-      var li = document.createElement("li"), a = document.createElement("a");
-      a.href = "/missions/" + encodeURIComponent(m.id) + "/"; a.textContent = m.name; li.append(a); ul.append(li);
+
+  // ---------- one area: the cell and the six around it ----------
+  function drawArea(code, kk) {
+    var G = grid(code), name = NAMES[code];
+    if (G.empty) return drawState(code);
+    var R = G.R, here = G.hits[kk] || [], g = el("g"), centers = [];
+    var cells = [kk].concat(G.nb(kk));
+    cells.forEach(function (c2, i) {
+      var c = G.center(c2), list = G.hits[c2] || [], inState = G.land[c2] || list.length;
+      centers.push(c);
+      if (!inState) { g.append(hex(c[0], c[1], R * 0.94, "none", "#E6D7BC", 1.5)); return; }
+      var s = list.length ? step(CELL_STEPS, list.length) : [0, LAND[0], LAND[1], "#7A5A42"];
+      var now = i === 0;
+      var a = el("a", { href: "#" + slug(code) + "/" + c2, "aria-label": G.nameOf(c2) + ": " + plural(list.length, "mission") + (now ? " (showing)" : ""), "aria-current": now ? "true" : null },
+        [hex(c[0], c[1], R * 0.94, s[1], now ? "#3E2A1B" : s[2], now ? 4 : 1.5, now ? "" : "c"),
+          label(c[0], c[1] + (list.length ? R * 0.12 : R * 0.08), list.length ? String(list.length) : "0", R * (list.length ? 0.62 : 0.42), s[3]),
+          label(c[0], c[1] + R * 0.45, G.nameOf(c2).replace(/ area$/, "").slice(0, 16), R * 0.15, s[3], 800)]);
+      if (!now) hoverList(a, G.nameOf(c2) + ": " + plural(list.length, "mission"), list);
+      a.addEventListener("click", hidePop);
+      g.append(a);
     });
-    box.append(h, ul); $("map-list").replaceChildren(box);
-    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    stage(svgFor(fit(centers, R * 1.05), G.nameOf(kk) + " and the areas around it", g));
+    var area = G.nameOf(kk);
+    crumbs([["All states", "#"], [name, "#" + slug(code)], [area]]);
+    $("map-hand").textContent = area + ", " + name;
+    key([]); size();
+    $("map-foot").textContent = "Each cell is about " + Math.round(G.across) + " miles across. Tap a cell around it to move over.";
+    side([h("h2", { text: area }), h("p", { class: "sub", text: here.length ? plural(here.length, "mission") + " here" : "No missions here yet" }),
+      here.length ? h("ul", {}, here.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (m) {
+        return h("li", {}, [h("a", { href: "/missions/" + encodeURIComponent(m.id) + "/", text: m.name }), m.short ? h("small", { text: m.short }) : null]);
+      })) : h("p", { class: "empty" }, ["Know a spot around here? ", h("a", { href: "/contribute/#suggest", text: "Suggest it" }), " and it could become a mission."])]);
   }
 
   function route() {
-    var code = bySlug[location.hash.slice(1)];
+    hidePop();
+    var parts = location.hash.slice(1).split("/"), code = bySlug[parts[0]];
     if (!code) return drawUS();
-    if (zips) return drawState(code);
-    $("map-svg").replaceChildren(Object.assign(document.createElement("p"), { className: "map-note", textContent: "Loading " + NAMES[code] + "…" }));
+    var go = function () { if (parts[1] && /^-?\d+,-?\d+$/.test(parts[1])) drawArea(code, parts[1]); else drawState(code); window.scrollTo({ top: 0 }); };
+    if (zips) return go();
+    stage(h("p", { class: "map-note", text: "Loading " + NAMES[code] + "…" }));
     fetch("/zips.json", { cache: "force-cache" }).then(function (r) { return r.json(); })
-      .then(function (j) { zips = j.zips || {}; }).catch(function () { zips = {}; }).then(function () { drawState(code); });
+      .then(function (j) { zips = j.zips || {}; }).catch(function () { zips = {}; }).then(go);
   }
 
   fetch("/catalog.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (cat) {
     (cat.missions || []).forEach(function (m) {
-      var code = bySlug[m.pack], at = m.place && m.place.coords;
+      var code = bySlug[m.pack], p = m.place || {}, at = p.coords;
       if (!code || !at || at.length < 2) return;
-      missions.push({ id: m.id, name: m.name, st: code, at: [Number(at[0]), Number(at[1])] });
+      missions.push({ id: m.id, name: m.name, short: m.short || "", st: code, at: [Number(at[0]), Number(at[1])], address: p.address || "", area: p.area || "" });
       counts[code] = (counts[code] || 0) + 1;
     });
+    missions.sort(function (a, b) { return a.name.localeCompare(b.name); });
     window.addEventListener("hashchange", route);
     route();
-  }).catch(function () { $("map-svg").replaceChildren(Object.assign(document.createElement("p"), { className: "map-note", textContent: "The map couldn't load. Try again in a moment." })); });
+  }).catch(function () { stage(h("p", { class: "map-note", text: "The map couldn't load. Try again in a moment." })); });
 })();

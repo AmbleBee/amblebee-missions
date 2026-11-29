@@ -1,31 +1,43 @@
 <div id="map-page">
-<section class="pg-hero">
+<section class="pg-hero map-hero">
   <p class="eyebrow">Where the missions are</p>
   <h1>Mission map</h1>
   <p class="hand" id="map-hand">Every state, by how many missions it has</p>
 </section>
 <style>
-#map-page .mapbox{max-width:820px;margin:0 auto}
-#map-page svg{display:block;width:100%;height:auto;overflow:visible}
+.map-hero{padding-bottom:10px!important} .map-hero h1{font-size:clamp(2.2rem,5vw,3.2rem)!important}
+#map-page .map-crumbs{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;margin:0 0 10px;min-height:44px;font-weight:800}
+#map-page .map-crumbs:empty{display:none}
+#map-page .map-crumbs a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:#FFFDF8;box-shadow:inset 0 0 0 2px #E2D7C5;color:#3E2A1B;text-decoration:none}
+#map-page .map-crumbs a:hover{box-shadow:inset 0 0 0 2px #A9BE8F}
+#map-page .map-crumbs span{color:#7A5A42} #map-page .map-crumbs b{font:600 1.35rem Fraunces,Georgia,serif;color:#3E2A1B;margin-left:4px}
+#map-page .map-main{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+#map-page .map-main.two{grid-template-columns:minmax(0,1fr) minmax(280px,340px)}
+#map-page .map-stage{height:min(60vh,600px);min-height:280px}
+#map-page .map-stage svg{display:block;width:100%;height:100%}
 #map-page svg a{cursor:pointer;outline:none}
-#map-page svg a:focus-visible polygon,#map-page svg a:hover polygon{stroke:#3E2A1B;stroke-width:3}
-#map-page .map-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px;min-height:44px}
-#map-page .map-top h2{margin:0;font-size:1.7rem}
-#map-page .map-top:empty{display:none}
-#map-page .map-back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:#FFFDF8;box-shadow:inset 0 0 0 2px #E2D7C5;font-weight:800;color:#3E2A1B;text-decoration:none}
-#map-page .map-key{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin:16px 0 0;font-size:.92rem;font-weight:700;color:#5A3E2B}
-#map-page .map-key i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:6px;vertical-align:-3px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}
-#map-page .map-list{margin:18px auto 0;max-width:620px;background:#FFFDF8;border-radius:18px;padding:16px 22px;box-shadow:0 1px 2px rgba(58,39,22,.08)}
-#map-page .map-list h3{margin:0 0 8px;font-size:1.15rem}
-#map-page .map-list ul{margin:0;padding-left:20px} #map-page .map-list li{margin:4px 0}
-#map-page .map-note{text-align:center;color:#7A5A42;font-size:.9rem;margin:14px 0 0}
+#map-page svg a:hover polygon.c,#map-page svg a:focus-visible polygon.c{stroke:#3E2A1B;stroke-width:2.5}
+#map-page .map-key{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:10px 0 0;font-size:.88rem;font-weight:700;color:#5A3E2B}
+#map-page .map-key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}
+#map-page .map-note{text-align:center;color:#7A5A42;font-size:.88rem;margin:8px 0 0}
+#map-page .map-side{background:#FFFDF8;border-radius:18px;padding:18px 20px;box-shadow:0 1px 2px rgba(58,39,22,.08);max-height:min(64vh,600px);overflow:auto}
+#map-page .map-side h2{margin:0;font-size:1.35rem} #map-page .map-side .sub{margin:4px 0 12px;color:#7A5A42;font-weight:700;font-size:.92rem}
+#map-page .map-side ul{list-style:none;margin:0;padding:0} #map-page .map-side li{padding:9px 0;border-top:1px solid #EDE5D7}
+#map-page .map-side li:first-child{border-top:0} #map-page .map-side li a{font-weight:800;color:#3E2A1B}
+#map-page .map-side li small{display:block;color:#7A5A42;font-size:.85rem;line-height:1.35;margin-top:2px}
+#map-page .map-side .n{float:right;font-weight:800;color:#566B48}
+#map-page .map-side .empty{color:#7A5A42} #map-page .map-side .empty a{font-weight:800}
+.map-pop{position:fixed;z-index:30;width:270px;max-height:300px;overflow:auto;background:#FFFDF8;border-radius:14px;padding:12px 14px;
+box-shadow:0 12px 36px -10px rgba(40,25,10,.45),0 0 0 1px #E2D7C5;font-size:.92rem}
+.map-pop h3{margin:0 0 6px;font-size:1rem} .map-pop ul{margin:0;padding-left:18px} .map-pop li{margin:3px 0}
+.map-pop li a{color:#3E2A1B;font-weight:700} .map-pop .hint{margin:8px 0 0;color:#7A5A42;font-size:.8rem}
+@media (max-width:860px){#map-page .map-main.two{grid-template-columns:minmax(0,1fr)} #map-page .map-side{max-height:none!important}}
 </style>
-<div class="mapbox">
-  <div class="map-top" id="map-top"></div>
-  <div id="map-svg" aria-live="polite"><p class="map-note">Loading the map…</p></div>
-  <div class="map-key" id="map-key"></div>
-  <div id="map-list"></div>
-  <p class="map-note" id="map-foot"></p>
+<div class="map-crumbs" id="map-crumbs"></div>
+<div class="map-main" id="map-main">
+  <div><div class="map-stage" id="map-svg" aria-live="polite"><p class="map-note">Loading the map…</p></div>
+    <div class="map-key" id="map-key"></div><p class="map-note" id="map-foot"></p></div>
+  <aside class="map-side" id="map-side" hidden></aside>
 </div>
 </div>
 <script src="/js/map.js" defer></script>
