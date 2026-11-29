@@ -78,6 +78,20 @@
   summary: Replace the approximate coordinates with real entrance, trailhead and parking pins.
 
 # ---------- Done ----------
+- title: A Clearer Privacy Page, Dark Mode Everywhere, and More Safety Tips
+  status: done
+  date: 2026-11-29
+  tag: website
+  summary: "The [privacy page](/privacy/) now spells out exactly what we keep, why, and for how long, and a few things behind it got stricter to match. Dark mode reaches every pop-up, and the [safety page](/safety/) covers a lot more ground."
+  items:
+    - "A new table at the top of the privacy page: what we keep, how it's kept, why, and how long ([see it](/privacy/#store))"
+    - "Every company that touches your information is named, with what it sees: GitHub, Tailscale, Google and Squarespace ([who](/privacy/#hosting))"
+    - "Do Not Track now works like Global Privacy Control: our visit counter skips you entirely ([how](/privacy/#dnt))"
+    - "New sections on your rights, and on children: AmbleBee is for adults 18 and over, and isn't for anyone under 13"
+    - "Stricter behind the scenes: nightly backups leave out every scrambled code made from an IP address, and are kept for 7 days at most. Emails we send are cleared from our mailbox after 90 days, and a profile-link email within minutes"
+    - "Dark mode now reaches every pop-up, the vote and poll cards, the feedback box and the home page notes, with nothing stuck in light colors and no text that's hard to read"
+    - "The safety page has new tips for drinks, the road, the coast, hot springs, heat, cold and smoke, plus a non-emergency line and the Poison Help number"
+    - "Behind the scenes: Stats shows each visitor that didn't act like a person, with why, so a real person isn't mistaken for a script"
 - title: Look Into It Knows Where, and a Tidier Back Office
   status: done
   date: 2026-11-28
