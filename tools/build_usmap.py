@@ -46,6 +46,19 @@ def albers(lat, lon, lat0=23, lon0=-96, p1=29.5, p2=45.5):
     return 6371 * r * math.sin(t), -6371 * (r0 - r * math.cos(t))   # km; y grows downward (south)
 
 
+def albers_inv(x, y, lat0=23, lon0=-96, p1=29.5, p2=45.5):
+    """The reverse of albers(): km (y growing south) back to latitude and longitude."""
+    f0, l0, f1, f2 = map(math.radians, (lat0, lon0, p1, p2))
+    n = (math.sin(f1) + math.sin(f2)) / 2
+    c = math.cos(f1) ** 2 + 2 * n * math.sin(f1)
+    r0 = math.sqrt(c - 2 * n * math.sin(f0)) / n
+    X, Y = x / 6371, -y / 6371
+    rho = math.copysign(math.hypot(X, r0 - Y), n)
+    t = math.atan2(X, r0 - Y)
+    lat = math.asin(max(-1, min(1, (c - (rho * n) ** 2) / (2 * n))))
+    return round(math.degrees(lat), 3), round(math.degrees(l0 + t / n), 3)
+
+
 def to_cell(x, y, R):
     fq, fr = (SQ3 / 3 * x - y / 3) / R, (2 / 3 * y) / R
     fs = -fq - fr
@@ -134,6 +147,7 @@ def main():
     xs = [p[0] for p in low]
     R = (max(xs) - min(xs)) / ACROSS / SQ3
     cells = honeycomb(low, R)
+    where = {}   # each cell's center as latitude and longitude, so a state's own page can use this shape too
     # a stray bit cut off from the rest of its state (a ZIP code's center just over a border) joins the state around it
     for _ in range(3):
         moved = False
@@ -154,16 +168,20 @@ def main():
         cy = [center(q, r, R)[1] for q, r in cs]
         return min(cx), max(cx), min(cy), max(cy)
     x0, x1, y0, y1 = bounds(cells)
+    for c in cells:
+        where[c] = albers_inv(*center(*c, R))
 
     # Alaska, drawn at about a third of its size, and Hawaii at about the same size as the lower 48, in the bottom left.
     # Each is laid on the same grid, moved by whole cells so the honeycomb lines up.
     def inset(code, shrink, lat0, lon0, p1, p2, at_x, at_y):
         p = [(*[v / shrink for v in albers(lat, lon, lat0, lon0, p1, p2)], code) for lat, lon in pts[code]]
         mine = honeycomb(p, R, fill_gaps=code == "ak")
+        ll = {c: albers_inv(*[v * shrink for v in center(*c, R)], lat0, lon0, p1, p2) for c in mine}
         bx0, _, _, by1 = bounds(mine)
         # shift so its left edge sits at at_x and its bottom at at_y, by whole cells (r even, so rows keep their offset)
         dr = round((at_y - by1) / (R * 1.5) / 2) * 2
         dq = round((at_x - bx0) / (R * SQ3) - dr / 2)
+        where.update({(q + dq, r + dr): ll[(q, r)] for (q, r) in mine})
         return {(q + dq, r + dr): s for (q, r), s in mine.items()}
     cells.update(inset("ak", 3.2, 50, -154, 55, 65, x0, y1 + R * 1.5))
     cells.update(inset("hi", 1.0, 13, -157, 8, 18, x0 + (x1 - x0) * 0.24, y1 + R * 1.5))
@@ -187,8 +205,11 @@ def main():
         best = max(cs, key=lambda c: (depth(c), -math.hypot(center(*c, R)[0] - mx, center(*c, R)[1] - my)))
         labels[s] = [best[0], best[1], len(cs)]
 
-    out = {"source": "US Census ZIP code centers (data/zips.json), by tools/build_usmap.py", "cells": sorted([q, r, s] for (q, r), s in cells.items()),
-           "labels": labels}
+    # cells: [q, r, state, latitude, longitude] (the cell's center). km: how far a cell reaches from its center, in km on
+    # the ground, for each state (Alaska's cells are drawn smaller, so each covers more).
+    out = {"source": "US Census ZIP code centers (data/zips.json), by tools/build_usmap.py",
+           "cells": sorted([q, r, s, *where[(q, r)]] for (q, r), s in cells.items()),
+           "km": {"*": round(R, 2), "ak": round(R * 3.2, 2), "hi": round(R, 2)}, "labels": labels}
     (ROOT / "site/usmap.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
     counts = Counter(cells.values())
     print(f"{len(cells)} cells; smallest: " + ", ".join(f"{s} {n}" for s, n in sorted(counts.items(), key=lambda x: x[1])[:10]))

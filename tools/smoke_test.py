@@ -3397,7 +3397,7 @@ def t_map_draws_real_shapes_and_works_on_a_phone(site, catalog):
     assert len(states) == 50 and "#florida" in states, f"every state drawn: {len(states)}"
     m = json.loads((site.folder / "usmap.json").read_text(encoding="utf-8"))
     by = {}
-    for q, r, st in m["cells"]:
+    for q, r, st, *_ in m["cells"]:
         by.setdefault(st, set()).add((q, r))
     for st, cells in by.items():      # each state is one piece: Florida hangs off the bottom of Georgia and Alabama
         if st == "hi":
