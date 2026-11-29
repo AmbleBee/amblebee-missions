@@ -495,6 +495,7 @@
 
   function route() {
     hidePop(); jump(false);
+    $("map-main").classList.remove("area");   // the close-up's smaller map: only the close-up turns it back on
     var parts = location.hash.slice(1).split("/"), code = bySlug[parts[0]];
     if (!code) return drawUS();
     var go = function () { if (parts[1] && /^-?\d+,-?\d+$/.test(parts[1])) drawArea(code, parts[1]); else drawState(code); window.scrollTo({ top: 0 }); };

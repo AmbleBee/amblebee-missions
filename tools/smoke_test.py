@@ -3412,6 +3412,12 @@ def t_map_draws_real_shapes_and_works_on_a_phone(site, catalog):
         assert len(seen) == len(cells) or st in ("mi", "ak"), f"{st} is in pieces"
     page.click("#map-svg a.tag[href='#rhode-island'] rect")
     page.wait_for_function("() => location.hash === '#rhode-island' && document.querySelector('#map-crumbs b')")
+    tall = page.locator("#map-svg").bounding_box()["height"]
+    page.locator("#map-svg a[aria-label$='mission'] path, #map-svg a[aria-label$='missions'] path").first.click()
+    page.wait_for_selector("#map-side li.mi, #map-side .empty")
+    page.go_back()
+    page.wait_for_function("() => location.hash === '#rhode-island' && !document.getElementById('map-main').classList.contains('area')")
+    assert abs(page.locator("#map-svg").bounding_box()["height"] - tall) < 2, "back from a close-up, the state map is full size again"
     phone = site.open("/map/", {"width": 390, "height": 844})
     phone.wait_for_selector("#map-jump-sel")
     phone.select_option("#map-jump-sel", "oregon")
