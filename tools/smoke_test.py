@@ -3418,7 +3418,9 @@ def t_map_draws_real_shapes_and_works_on_a_phone(site, catalog):
     phone.wait_for_function("() => location.hash === '#oregon'")
     assert phone.locator("#map-jump-sel").count() == 0, "the state menu is only on the US map"
     phone.wait_for_selector("#map-svg a[aria-label*='mission']:not([aria-label*=': 0 '])")
-    phone.locator("#map-svg a[aria-label$='missions']").first.click()
+    # click the shape inside the link, as a mouse does: Firefox and WebKit give an SVG <a> no size of its own, so
+    # Playwright would wait for it to "become visible" forever
+    phone.locator("#map-svg a[aria-label$='missions'] path").first.click()
     phone.wait_for_selector("#map-side li.mi")
     svg, side = phone.locator("#map-svg").bounding_box(), phone.locator("#map-side").bounding_box()
     assert side["y"] >= svg["y"] + svg["height"] - 1 and side["width"] > 300, "on a phone the missions go under the honeycomb, full width"

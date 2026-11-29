@@ -105,12 +105,15 @@
           h("ul", {}, list.map(function (m) { return h("li", {}, [h("a", { href: "/missions/" + encodeURIComponent(m.id) + "/", text: m.name })]); })),
           h("p", { class: "hint", text: hint || "Click the cell to see this area up close." })]);
         document.body.append(pop);
-        var w = pop.offsetWidth, ht = pop.offsetHeight, r = (anchor || a).getBoundingClientRect(), gap = 12;
-        var left = r.right + gap;
-        if (left + w > window.innerWidth - 12) left = r.left - w - gap;          // no room on the right: the left side
-        if (left < 12) left = Math.max(12, window.innerWidth - w - 12);          // no room either side: the screen's edge
-        pop.style.left = left + "px";
-        pop.style.top = Math.max(12, Math.min(window.innerHeight - ht - 12, r.top + r.height / 2 - ht / 2)) + "px";
+        var w = pop.offsetWidth, ht = pop.offsetHeight, r = (anchor || a).getBoundingClientRect(), gap = 12, m = 12;
+        var vw = window.innerWidth, vh = window.innerHeight, clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
+        var midY = clamp(r.top + r.height / 2 - ht / 2, m, vh - ht - m), midX = clamp(r.left + r.width / 2 - w / 2, m, vw - w - m);
+        // to the right, the left, below, then above: never on top of what the mouse is on, so it can still be clicked
+        var spots = [[r.right + gap, midY], [r.left - w - gap, midY], [midX, r.bottom + gap], [midX, r.top - ht - gap]];
+        var spot = spots.filter(function (p) { return p[0] >= m && p[0] + w <= vw - m && p[1] >= m && p[1] + ht <= vh - m; })[0];
+        if (!spot) { hidePop(); return; }   // nowhere it fits without covering it (a narrow window): no list this time
+        pop.style.left = spot[0] + "px";
+        pop.style.top = spot[1] + "px";
         pop.addEventListener("mouseenter", function () { clearTimeout(hideTimer); clearTimeout(popTimer); });
         pop.addEventListener("mouseleave", function () { hideTimer = setTimeout(hidePop, 300); });
       }, POP_WAIT);
