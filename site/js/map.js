@@ -142,6 +142,71 @@
     layer.append(el("path", { d: d, fill: "none", stroke: "#FFFDF8", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke", opacity: 0.9 }),
       el("path", { d: d, fill: "none", stroke: "#3E2A1B", "stroke-width": 1.1, "stroke-linecap": "round", "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke", opacity: 0.7 }));
   }
+  // A state's label where it really fits: every spot in the state (cell centers, and the points between two or three
+  // of its cells) is tried, deepest first, and the label goes at the first spot where the whole of it sits inside the
+  // state. Two lines (KY over 2) when there's room, else one line (KY 2), else one smaller line.
+  function placeLabel(code, cells, n, big, color, at, R, own) {
+    var W = Math.sqrt(3) * R;
+    var inside = function (x, y) {
+      var fq = (Math.sqrt(3) / 3 * x - y / 3) / R, fr = (2 / 3 * y) / R, fs = -fq - fr;
+      var q = Math.round(fq), r = Math.round(fr), s = Math.round(fs);
+      var dq = Math.abs(q - fq), dr = Math.abs(r - fr), ds = Math.abs(s - fs);
+      if (dq > dr && dq > ds) q = -r - s; else if (dr > ds) r = -q - s;
+      return own[q + "," + r] === code;
+    };
+    var PAD = 3.5;   // clear of the border line too
+    var fits = function (x, y, w, h) {
+      w += PAD * 2; h += PAD * 2;
+      for (var i = 0; i <= 8; i++) for (var j = 0; j <= 4; j++) if (!inside(x - w / 2 + w * i / 8, y - h / 2 + h * j / 4)) return false;
+      return true;
+    };
+    var pts = [], mine = {};
+    cells.forEach(function (c) { mine[c[0] + "," + c[1]] = 1; });
+    cells.forEach(function (c) {
+      var p = at(c[0], c[1]); pts.push(p);
+      EDGE_TO.forEach(function (d, k) {
+        var nb = (c[0] + d[0]) + "," + (c[1] + d[1]);
+        if (!mine[nb]) return;
+        var p2 = at(c[0] + d[0], c[1] + d[1]); pts.push([(p[0] + p2[0]) / 2, (p[1] + p2[1]) / 2]);
+        var d2 = EDGE_TO[(k + 1) % 6], nb2 = (c[0] + d2[0]) + "," + (c[1] + d2[1]);
+        if (mine[nb2]) { var p3 = at(c[0] + d2[0], c[1] + d2[1]); pts.push([(p[0] + p2[0] + p3[0]) / 3, (p[1] + p2[1] + p3[1]) / 3]); }
+      });
+    });
+    var mx = pts.reduce(function (t, p) { return t + p[0]; }, 0) / pts.length, my = pts.reduce(function (t, p) { return t + p[1]; }, 0) / pts.length;
+    var room = function (p) {   // how far a spot can grow before it leaves the state, checked on rings around it
+      for (var rr = R * 0.5; rr < R * 6; rr += R * 0.5) for (var a = 0; a < 12; a++) {
+        if (!inside(p[0] + rr * Math.cos(a * Math.PI / 6), p[1] + rr * Math.sin(a * Math.PI / 6))) return rr;
+      }
+      return R * 6;
+    };
+    pts.forEach(function (p) { p.room = room(p); p.mid = Math.hypot(p[0] - mx, p[1] - my); });
+    pts.sort(function (a, b) { return b.room - a.room || a.mid - b.mid; });
+    // widths in Nunito Black, as a share of the font size: M and W are wide, I is narrow, digits about 0.62
+    var em = function (t) { return t.split("").reduce(function (w, ch) { return w + (/[MW]/.test(ch) ? 0.98 : ch === "I" ? 0.36 : /\d/.test(ch) ? 0.62 : ch === " " ? 0.28 : 0.78); }, 0); };
+    var ab = code.toUpperCase(), one = ab + " " + n;
+    var tries = n ? [
+      { lines: 2, fs: 11, w: Math.max(em(ab) * 11, em(String(n)) * 9), h: 20 },
+      { lines: 1, fs: 10.5, w: em(one) * 10.5, h: 9 },
+      { lines: 1, fs: 8.5, w: em(one) * 8.5, h: 7 }] : [
+      { lines: 1, fs: 11, w: em(ab) * 11, h: 9 },
+      { lines: 1, fs: 8.5, w: em(ab) * 8.5, h: 7 }];
+    var pick = null, spot = pts[0];
+    for (var t = 0; t < tries.length && !pick; t++) {
+      var tr = tries[t], w = tr.w * big, h = tr.h * big;
+      for (var i = 0; i < pts.length; i++) if (fits(pts[i][0], pts[i][1], w, h)) { pick = tr; spot = pts[i]; break; }
+    }
+    pick = pick || tries[tries.length - 1];
+    var fs = pick.fs * big, x = spot[0], y = spot[1], g = el("g");
+    if (pick.lines === 2) {
+      g.append(label(x, y - 1, ab, fs, color), label(x, y + 9.5, String(n), 9, color, 800));
+    } else {
+      var t1 = label(x, y + fs * 0.36, ab + (n ? " " : ""), fs, color);
+      if (n) { var sp = document.createElementNS(SVGNS, "tspan"); sp.setAttribute("font-weight", 800); sp.textContent = String(n); t1.append(sp); }
+      g.append(t1);
+    }
+    return g;
+  }
+
   // the outline of whatever the mouse is on (or the keyboard is on), drawn above everything so neighbors never hide it
   function highlighter(layer) {
     var line = el("path", { d: "", fill: "none", stroke: "#2B1D12", "stroke-width": 3.2, "stroke-linecap": "round", "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" });
@@ -172,8 +237,7 @@
       var body = el("path", { d: sh.fill, fill: s[1], stroke: s[1], "stroke-width": 0.6, class: "st" });
       var a = el("a", { href: "#" + slug(code), "aria-label": NAMES[code] + ": " + plural(n, "mission"), class: "us-st" }, [body]);
       fills.append(a); border(sh.edge, borders); mark(a, sh.edge);
-      if (!tiny) labels.append(label(lxy[0], lxy[1] + (n && !narrow ? -1 : 4 * big), code.toUpperCase(), 11 * big, s[3]),
-        n && !narrow ? label(lxy[0], lxy[1] + 11, String(n), 9, s[3], 800) : null);
+      if (!tiny) labels.append(placeLabel(code, cells, n && !narrow ? n : 0, big, s[3], at, R, own));
       hoverList(a, NAMES[code] + ": " + plural(n, "mission"), missions.filter(function (m) { return m.st === code; }).slice(0, 60), "Click to see where they are.", body);
       if (tiny) small.push({ code: code, n: n, s: s, xy: lxy, edge: sh.edge });
     });
@@ -424,7 +488,7 @@
       .then(function (j) { zips = j.zips || {}; }).catch(function () { zips = {}; }).then(go);
   }
 
-  var gotMap = fetch("/usmap.json", { cache: "force-cache" }).then(function (r) { return r.json(); }).then(function (j) { usmap = j; }).catch(function () { /* the note says so */ });
+  var gotMap = fetch("/usmap.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { usmap = j; }).catch(function () { /* the note says so */ });
   fetch("/catalog.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (cat) {
     (cat.themes || []).forEach(function (t) { themeNames[t.id] = t.label; });
     (cat.missions || []).forEach(function (m) {
