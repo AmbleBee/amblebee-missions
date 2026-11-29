@@ -383,7 +383,7 @@
      "type": "p"
     },
     {
-     "text": "So I went looking for another way, and it turns out I wasn't the first person to have this problem. A small analytics company had already figured out a clever way to count visitors without cookies at all. Instead of leaving something in your browser, they make up a new secret every day and use it to scramble a few details about your visit. The same visitor gets the same scramble that day, so you're only counted once. But the next day, the secret's gone, and so are you.",
+     "text": "So I went looking for another way, and it turns out I wasn't the first person to have this problem. A small analytics company had already figured out a clever way to count visitors without cookies at all. Instead of leaving something in your browser, they make up a new secret every day and use it to scramble a few details about your visit. The same visitor gets the same scramble that day, so you're only counted once. A couple of days later, the secret's gone, and so are you.",
      "type": "p"
     },
     {
@@ -495,7 +495,7 @@
      "type": "h2"
     },
     {
-     "text": "All of this runs on a server I manage myself, not on some giant company's cloud. Your suggestions, your profile, the little click counter: they all live in one place, backed up every night, looked after by one person.",
+     "text": "All of this runs on a server I manage myself, not on some giant company's cloud. Your suggestions, your profile, the little click counter: they all live in one place, backed up every night, looked after by one person. The emails I send you do go out through Gmail, and the copies Gmail keeps are deleted on the same 90-day clock, or within minutes if they hold your profile link.",
      "type": "p"
     },
     {
@@ -544,7 +544,7 @@
     }
    ],
    "cover": null,
-   "edited_at": "2026-11-27T17:01:22+00:00",
+   "edited_at": "2026-11-29T16:47:08+00:00",
    "header": {
     "backdrop": "/fieldnotes/backdrop/UR_uh9N3KA_szY1R.jpg",
     "phone_x": 0.5,
