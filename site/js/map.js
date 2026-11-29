@@ -28,7 +28,8 @@
     [10, "#B9CBA2", "#8FA678", "#2F3D29", "10–24"], [25, "#7A9363", "#62794F", "#FFFDF8", "25–49"], [50, "#566B48", "#455A39", "#FFFDF8", "50+"]];
   var CELL_STEPS = [[1, "#E3EAD6", "#A9BE8F", "#3F5235", "1"], [2, "#B9CBA2", "#8FA678", "#2F3D29", "2–3"],
     [4, "#7A9363", "#62794F", "#FFFDF8", "4–6"], [7, "#566B48", "#455A39", "#FFFDF8", "7+"]];
-  var LAND = ["#F3E8D3", "#E6D7BC"], AROUND = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+  var LAND = ["#F8E9C8", "#E5C78F"], AROUND = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+  // LAND: open land in a state, the same honey as "None yet" on the US map
   var slug = function (c) { return NAMES[c].toLowerCase().replace(/[^a-z0-9]+/g, "-"); };
   var bySlug = {}; Object.keys(NAMES).forEach(function (c) { bySlug[slug(c)] = c; });
   var $ = function (id) { return document.getElementById(id); };
