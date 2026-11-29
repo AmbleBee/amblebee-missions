@@ -113,10 +113,12 @@
   }
   function hasHeader(p) { return !!(p.header && p.header.backdrop); }
   // a series: posts that belong together (AmbleBee Intake, app/fieldnotes.py _series_public; tools/build_fieldnotes.py too)
-  function seriesPart(s) { return s.of > 1 ? "Part " + s.part + " of " + s.name : "The " + s.name + " series"; }
+  // "The Board's Annual Report" already has its "The": don't add another
+  function theSeries(name) { return (/^the\s/i.test(name) ? name : "The " + name) + " series"; }
+  function seriesPart(s) { return s.of > 1 ? "Part " + s.part + " of " + s.name : theSeries(s.name); }
   function seriesBox(s) {
     if (!s || s.of < 2) return null;
-    return el("nav", { class: "fn-series", "aria-label": "The " + s.name + " series" },
+    return el("nav", { class: "fn-series", "aria-label": theSeries(s.name) },
       el("p", { class: "fn-series-k", text: "A series in " + s.of + " parts" }), el("h2", { text: s.name }),
       el("ol", {}, (s.posts || []).map(function (x) {
         return x.current ? el("li", { "aria-current": "page" }, el("b", { text: x.title }), " ", el("span", { text: "You're here" }))

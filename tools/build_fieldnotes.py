@@ -257,7 +257,10 @@ def meta_bits(p):
 # ---------- a series: posts that belong together (AmbleBee Intake, app/fieldnotes.py _series_public) ----------
 def series_part(s):
     """"Part 2 of Developing AmbleBee", or just the series' name while it has one part."""
-    return f"Part {s['part']} of {s['name']}" if s.get("of", 1) > 1 else f"The {s['name']} series"
+    if s.get("of", 1) > 1:
+        return f"Part {s['part']} of {s['name']}"
+    name = s["name"]   # "The Board's Annual Report" already has its "The": don't add another
+    return f"{name} series" if name.lower().startswith("the ") else f"The {name} series"
 
 
 def series_box(s):
