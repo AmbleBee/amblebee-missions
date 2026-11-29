@@ -278,11 +278,24 @@
   }
 
   // ---------- one state's honeycomb, worked out once ----------
+  // The town an area is named after: "north of Fields" is Fields, "about 7 mi southwest of Spearfish" is Spearfish,
+  // "Central Park at E 64th St" is Central Park. Real names that start with a direction (North Platte) are left alone,
+  // and whatever's left starts with a capital.
+  var DIR = "(?:north|south|east|west|northeast|northwest|southeast|southwest)";
+  var LEAD = new RegExp("^(?:about [\\d.]+ ?(?:mi|miles|km)\\s+)?(?:" + DIR + "(?:\\s+(?:tip|side|end|edge|shore|coast))?\\s+of(?:\\s+the)?|" +
+    "(?:just\\s+)?outside(?:\\s+of)?|near(?:\\s+the)?|downtown|uptown|above|below|by(?:\\s+the)?|on(?:\\s+the)?|at(?:\\s+the)?|off(?:\\s+the)?)\\s+", "i");
+  function town(name) {
+    var n = (name || "").replace(/\s*\([^)]*\)/g, "").trim();
+    for (var i = 0; i < 3 && LEAD.test(n); i++) n = n.replace(LEAD, "");
+    n = n.replace(/\s+(?:at|near|by)\s+.*$/i, "").trim();
+    return n;
+  }
   function cityOf(m) {
     var a = (m.address || "").split(",").map(function (s) { return s.trim(); });
-    if (a.length >= 3) return a[a.length - 2];
     var b = (m.area || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
-    return b.length ? b[b.length - 1] : "";
+    var tries = (a.length >= 3 ? [a[a.length - 2]] : []).concat(b.slice().reverse()).map(town).filter(Boolean);
+    var best = tries.filter(function (t) { return /^[A-Z0-9]/.test(t); })[0] || tries[0] || "";
+    return best ? best.charAt(0).toUpperCase() + best.slice(1) : "";
   }
   function grid(code) {
     if (grids[code]) return grids[code];
