@@ -14,6 +14,14 @@
 #map-page .map-main{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
 #map-page .map-main.two{grid-template-columns:minmax(0,1fr) minmax(280px,340px)}
 #map-page .map-stage{height:min(60vh,600px);min-height:280px}
+#map-page .map-main.two.area{grid-template-columns:minmax(260px,.75fr) minmax(0,1.25fr)}
+#map-page .map-main.area .map-stage{max-height:400px}
+#map-page .map-main.area .map-side{padding:20px 24px}
+#map-page .map-side li.mi{padding:12px 0}
+#map-page .map-side li.mi a{font-size:1.05rem}
+#map-page .map-side .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+#map-page .map-side .tags i{font-style:normal;font-size:.76rem;font-weight:800;padding:3px 9px;border-radius:999px;background:#F3EBDD;color:#5A3E2B}
+#map-page .map-side .tags i.th{background:#E3EAD6;color:#3F5235} #map-page .map-side .tags i.md{background:#F6E6C6;color:#7A5A2A}
 #map-page .map-stage svg{display:block;width:100%;height:100%}
 #map-page svg a{cursor:pointer;outline:none}
 #map-page svg a:hover polygon.c,#map-page svg a:focus-visible polygon.c{stroke:#3E2A1B;stroke-width:2.5}
@@ -26,7 +34,10 @@
 #map-page .map-side li:first-child{border-top:0} #map-page .map-side li a{font-weight:800;color:#3E2A1B}
 #map-page .map-side li small{display:block;color:#7A5A42;font-size:.85rem;line-height:1.35;margin-top:2px}
 #map-page .map-side .n{float:right;font-weight:800;color:#566B48}
-#map-page .map-side .empty{color:#7A5A42} #map-page .map-side .empty a{font-weight:800}
+#map-page .map-side .empty{color:#7A5A42;margin:0 0 6px}
+#map-page .map-side .ask{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#F6E6C6;color:#3E2A1B;font-weight:700}
+#map-page .map-side .ask a{color:#3F5235;font-weight:900}
+#map-page .map-ask{text-align:center;margin:6px 0 0;font-weight:800;color:#3E2A1B} #map-page .map-ask a{color:#3F5235}
 .map-pop{position:fixed;z-index:30;width:270px;max-height:300px;overflow:auto;background:#FFFDF8;border-radius:14px;padding:12px 14px;
 box-shadow:0 12px 36px -10px rgba(40,25,10,.45),0 0 0 1px #E2D7C5;font-size:.92rem}
 .map-pop h3{margin:0 0 6px;font-size:1rem} .map-pop ul{margin:0;padding-left:18px} .map-pop li{margin:3px 0}
@@ -36,7 +47,8 @@ box-shadow:0 12px 36px -10px rgba(40,25,10,.45),0 0 0 1px #E2D7C5;font-size:.92r
 <div class="map-crumbs" id="map-crumbs"></div>
 <div class="map-main" id="map-main">
   <div><div class="map-stage" id="map-svg" aria-live="polite"><p class="map-note">Loading the map…</p></div>
-    <div class="map-key" id="map-key"></div><p class="map-note" id="map-foot"></p></div>
+    <div class="map-key" id="map-key"></div><p class="map-note" id="map-foot"></p>
+    <p class="map-ask" id="map-ask"></p></div>
   <aside class="map-side" id="map-side" hidden></aside>
 </div>
 </div>

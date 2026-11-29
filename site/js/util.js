@@ -46,6 +46,7 @@
     [889, 898, "nv"], [900, 961, "ca"], [967, 968, "hi"], [970, 979, "or"], [980, 994, "wa"], [995, 999, "ak"]];
   function zipState(zip) {
     if (!/^\d{5}$/.test(zip || "")) return "";
+    if (zip === "96799") return "as";   // American Samoa shares Hawaii's 967 start, 2,600 miles south of it
     var n = +zip.slice(0, 3);
     for (var i = 0; i < ZIP3.length; i++) if (n >= ZIP3[i][0] && n <= ZIP3[i][1]) return ZIP3[i][2];
     return "";

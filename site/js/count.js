@@ -46,7 +46,11 @@
   // the "this trail doesn't go anywhere" page (404.html) at an address that isn't a page: a broken link somewhere.
   // Field notes posts use that page too (site/js/fieldnotes.js), so they don't count.
   var missing = document.getElementById("nf") && !/^\/fieldnotes\/[^/]+\/$/.test(location.pathname);
-  send(missing ? { p: location.pathname, r: ref, nf: 1 } : { p: location.pathname, r: ref });
+  // h: the page loaded out of sight, which is what an app loading a link ahead of time looks like (Stats → "didn't act like
+  // people" in AmbleBee Intake). It says nothing else about you.
+  var hit = missing ? { p: location.pathname, r: ref, nf: 1 } : { p: location.pathname, r: ref };
+  if (document.visibilityState === "hidden" || document.prerendering) hit.h = 1;
+  send(hit);
 
   // a real visitor: the first thing a person does here (the browser marks it isTrusted; a script's events aren't), or
   // 10 seconds with the page on screen. Sent once per page.

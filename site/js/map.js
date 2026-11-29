@@ -33,7 +33,8 @@
   var slug = function (c) { return NAMES[c].toLowerCase().replace(/[^a-z0-9]+/g, "-"); };
   var bySlug = {}; Object.keys(NAMES).forEach(function (c) { bySlug[slug(c)] = c; });
   var $ = function (id) { return document.getElementById(id); };
-  var missions = [], counts = {}, zips = null, grids = {};
+  var missions = [], counts = {}, zips = null, grids = {}, themeNames = {};
+  var MODES = { date: "Date", adventure: "Adventure", both: "Date or adventure" }, COSTS = { free: "Free", "$": "$", "$$": "$$", "$$$": "$$$" };
 
   function el(name, attrs, kids) {
     var e = document.createElementNS(SVGNS, name);
@@ -72,11 +73,12 @@
   function size() {
     var st = $("map-svg"), top = st.getBoundingClientRect().top + window.scrollY;
     var room = window.innerHeight - top - 78;
-    st.style.height = Math.max(280, Math.min(640, room)) + "px";
-    $("map-side").style.maxHeight = st.style.height;
+    var area = $("map-main").classList.contains("area");
+    st.style.height = Math.max(280, Math.min(area ? 400 : 640, room)) + "px";
+    $("map-side").style.maxHeight = Math.max(280, Math.min(area ? 720 : 640, room + 40)) + "px";
   }
   window.addEventListener("resize", size);
-  function side(kids) { var s = $("map-side"); s.hidden = !kids; $("map-main").classList.toggle("two", !!kids); if (kids) s.replaceChildren.apply(s, kids); }
+  function side(kids) { var s = $("map-side"); $("map-main").classList.remove("area"); s.hidden = !kids; $("map-main").classList.toggle("two", !!kids); if (kids) s.replaceChildren.apply(s, kids); }
   function crumbs(parts) {   // [[text, href]], the last one plain
     $("map-crumbs").replaceChildren.apply($("map-crumbs"), parts.map(function (p, i) {
       return i < parts.length - 1 ? [h("a", { href: p[1], text: (i === 0 ? "← " : "") + p[0] }), h("span", { text: "›", "aria-hidden": "true" })] : [h("b", { text: p[0] })];
@@ -129,7 +131,7 @@
       hoverList(a, NAMES[c] + ": " + plural(n, "mission"), missions.filter(function (m) { return m.st === c; }).slice(0, 60));
     });
     stage(svgFor(fit(centers, R + 4), "Mission count by state", g));
-    crumbs([]); side(null); key(US_STEPS); size();
+    crumbs([]); side(null); key(US_STEPS); ask(""); size();
     $("map-hand").textContent = "Every state, by how many missions it has";
     var total = Object.keys(counts).reduce(function (t, c) { return t + counts[c]; }, 0);
     $("map-foot").textContent = plural(total, "mission") + " with a place, in " + Object.keys(counts).length + " states. Tap a state to see where they are.";
@@ -146,6 +148,14 @@
     if (grids[code]) return grids[code];
     var mine = missions.filter(function (m) { return m.st === code; });
     var land = Object.keys(zips || {}).filter(function (z) { return AmbleUtil.placeState(z) === code; }).map(function (z) { return zips[z]; });
+    // a stray place far from the rest of the state (a ZIP filed under the wrong state, an island chain's far end) would
+    // stretch the map to fit the empty miles between and shrink every cell, so places over 900 miles from the middle
+    // of the state's places are left off. Missions are always drawn.
+    if (land.length > 3) {
+      var mid = function (i) { var v = land.map(function (p) { return p[i]; }).sort(function (a, b) { return a - b; }); return v[v.length >> 1]; };
+      var mLat = mid(0), mLon = mid(1), kc = Math.cos(mLat * Math.PI / 180);
+      land = land.filter(function (p) { return Math.hypot((p[0] - mLat) * 69, (p[1] - mLon) * 69 * kc) <= 900; });
+    }
     var pts = land.concat(mine.map(function (m) { return m.at; }));
     if (!pts.length) return (grids[code] = { mine: mine, empty: true });
     var lat0 = pts.reduce(function (t, p) { return t + p[0]; }, 0) / pts.length, k = Math.cos(lat0 * Math.PI / 180);
@@ -203,9 +213,18 @@
     var G = grid(code), name = NAMES[code];
     crumbs([["All states", "#"], [name]]);
     $("map-hand").textContent = plural(G.mine.length, "mission") + " in " + name;
-    if (G.empty) { stage(h("p", { class: "map-note", text: "No missions here yet." })); side(null); key([]); return; }
+    if (G.empty) { stage(h("p", { class: "map-note", text: "No missions here yet." })); side(null); key([]); ask(name); return; }
     var g = el("g"), centers = [], R = G.R;
-    Object.keys(G.land).forEach(function (kk) { if (G.hits[kk]) return; var c = G.center(kk); centers.push(c); g.append(hex(c[0], c[1], R * 0.94, LAND[0], LAND[1], 1)); });
+    // open land: tap it to see the area, and send us a spot there
+    Object.keys(G.land).forEach(function (kk) {
+      if (G.hits[kk]) return;
+      var c = G.center(kk), where = G.nameOf(kk).replace(/^An open area$/, "Open area");
+      centers.push(c);
+      var t = el("title"); t.textContent = where + ": no missions yet. Tap to send us a spot here.";
+      var a = el("a", { href: "#" + slug(code) + "/" + kk, "aria-label": where + ": no missions yet" }, [hex(c[0], c[1], R * 0.94, LAND[0], LAND[1], 1, "c"), t]);
+      a.addEventListener("click", hidePop);
+      g.append(a);
+    });
     Object.keys(G.hits).forEach(function (kk) {
       var c = G.center(kk), list = G.hits[kk], s = step(CELL_STEPS, list.length);
       centers.push(c);
@@ -217,8 +236,8 @@
     });
     stage(svgFor(fit(centers, R * 1.1), "Missions in " + name + ", by area", g));
     key([["", LAND[0], "", "", "No missions yet"]].concat(CELL_STEPS.map(function (s) { return s.slice(0, 4).concat([s[4] + " here"]); })));
-    $("map-foot").textContent = "Each cell is about " + Math.round(G.across) + " miles across. Tap one to see that area up close.";
-    size();
+    $("map-foot").textContent = "Each cell is about " + Math.round(G.across) + " miles across. Tap any cell to see that area up close.";
+    ask(name); size();
     var top = Object.keys(G.hits).sort(function (a, b) { return G.hits[b].length - G.hits[a].length; });
     side([h("h2", { text: name }), h("p", { class: "sub", text: plural(G.mine.length, "mission") + " in " + plural(top.length, "area") }),
       h("ul", {}, top.slice(0, 12).map(function (kk) {
@@ -250,12 +269,36 @@
     var area = G.nameOf(kk);
     crumbs([["All states", "#"], [name, "#" + slug(code)], [area]]);
     $("map-hand").textContent = area + ", " + name;
-    key([]); size();
+    key([]); ask(placeFor(G, kk, name)); size();
     $("map-foot").textContent = "Each cell is about " + Math.round(G.across) + " miles across. Tap a cell around it to move over.";
     side([h("h2", { text: area }), h("p", { class: "sub", text: here.length ? plural(here.length, "mission") + " here" : "No missions here yet" }),
       here.length ? h("ul", {}, here.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (m) {
-        return h("li", {}, [h("a", { href: "/missions/" + encodeURIComponent(m.id) + "/", text: m.name }), m.short ? h("small", { text: m.short }) : null]);
-      })) : h("p", { class: "empty" }, ["Know a spot around here? ", h("a", { href: "/contribute/#suggest", text: "Suggest it" }), " and it could become a mission."])]);
+        return h("li", { class: "mi" }, [h("a", { href: "/missions/" + encodeURIComponent(m.id) + "/", text: m.name }),
+          m.short ? h("small", { text: m.short }) : null, tags(m)]);
+      })) : h("p", { class: "empty", text: "Nothing here yet, so this is a great place to start." }),
+      h("p", { class: "ask" }, [here.length ? "Know another spot around here? " : "Know a spot around here? ",
+        h("a", { href: suggestLink(placeFor(G, kk, name)), text: "Send it to us" }), here.length ? "" : " and it could become a mission."])]);
+    $("map-main").classList.add("area"); size();   // up close, the list is the point: a smaller map, a wider list
+  }
+
+  // a mission's little tags in the area list: its themes, then date or adventure, the cost, and indoors or out
+  function tags(m) {
+    var t = m.themes.slice(0, 2).map(function (id) { return [themeNames[id] || id, "th"]; });
+    if (MODES[m.mode]) t.push([MODES[m.mode], "md"]);
+    if (COSTS[m.cost]) t.push([COSTS[m.cost], "co"]);
+    if (m.setting === "indoor" || m.setting === "outdoor") t.push([m.setting === "indoor" ? "Indoors" : "Outdoors", "se"]);
+    return t.length ? h("span", { class: "tags" }, t.map(function (x) { return h("i", { class: x[1], text: x[0] }); })) : null;
+  }
+
+  // "Send us your spot": the idea form, started with the place (site/js/intake.js, prefillNear)
+  function suggestLink(near) { return "/suggest/idea/" + (near ? "?near=" + encodeURIComponent(near) : ""); }
+  function placeFor(G, kk, state) {
+    var n = G.nameOf(kk);
+    if (/^An open area$/.test(n)) return state;
+    return n.replace(/^Near /, "").replace(/ area$/, "") + ", " + state;
+  }
+  function ask(near) {
+    $("map-ask").replaceChildren("Not seeing what you're looking for? ", h("a", { href: suggestLink(near), text: "Send us your spot ›" }));
   }
 
   function route() {
@@ -270,10 +313,12 @@
   }
 
   fetch("/catalog.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (cat) {
+    (cat.themes || []).forEach(function (t) { themeNames[t.id] = t.label; });
     (cat.missions || []).forEach(function (m) {
       var code = bySlug[m.pack], p = m.place || {}, at = p.coords;
       if (!code || !at || at.length < 2) return;
-      missions.push({ id: m.id, name: m.name, short: m.short || "", st: code, at: [Number(at[0]), Number(at[1])], address: p.address || "", area: p.area || "" });
+      missions.push({ id: m.id, name: m.name, short: m.short || "", st: code, themes: m.themes || [], mode: m.mode || "", cost: m.cost || "",
+        setting: m.setting || "", at: [Number(at[0]), Number(at[1])], address: p.address || "", area: p.area || "" });
       counts[code] = (counts[code] || 0) + 1;
     });
     missions.sort(function (a, b) { return a.name.localeCompare(b.name); });

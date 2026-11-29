@@ -262,6 +262,7 @@
     if (nameInput && !nameInput.value && shown) filled(nameInput, shown);
     if (nameInput) tidyName(nameInput);
     if (kind === "report") prefillReport(form);
+    if (kind === "idea") prefillNear(form);
 
     form.addEventListener("input", function () {
       var d = fields(form); delete d.website;
@@ -328,6 +329,20 @@
         })
         .then(function () { btn.disabled = false; btn.textContent = label; });
     });
+  }
+
+  // The mission map's "Send us your spot" opens /suggest/idea/?near=<area, state>: an empty description starts with the place,
+  // so nobody has to type where. Plain words only, and never over a draft you'd already started.
+  function prefillNear(form) {
+    var near = (new URLSearchParams(location.search).get("near") || "").replace(/[^A-Za-z0-9 ,.'-]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+    var body = form.elements.body;
+    if (!near || !body || body.value) return;
+    body.value = "Near " + near + ": ";
+    var note = document.createElement("p");
+    note.className = "filled-note";
+    note.textContent = "✓ Started with the area you picked on the map";
+    body.insertAdjacentElement("afterend", note);
+    body.addEventListener("input", function () { note.remove(); }, { once: true });
   }
 
   // "Report a problem" on a mission opens /report/?id=<mission id>&name=<mission name>
