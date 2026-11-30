@@ -27,7 +27,7 @@
   var slug = function (c) { return NAMES[c].toLowerCase().replace(/[^a-z0-9]+/g, "-"); };
   var bySlug = {}; Object.keys(NAMES).forEach(function (c) { bySlug[slug(c)] = c; });
   var $ = function (id) { return document.getElementById(id); };
-  var missions = [], counts = {}, zips = null, grids = {}, themeNames = {};
+  var missions = [], counts = {}, zips = null, grids = {}, themeNames = {}, anywhere = [];   // anywhere: Amble Anywhere, no place to pin
   var MODES = { date: "Date", adventure: "Adventure", both: "Date or adventure" }, COSTS = { free: "Free", "$": "$", "$$": "$$", "$$$": "$$$" };
 
   function el(name, attrs, kids) {
@@ -245,9 +245,46 @@
       if (tiny) small.push({ code: code, n: n, s: s, xy: lxy, edge: sh.edge });
     });
     // the little ones: a tag out in the Atlantic, in the same order as up the coast, with a line to the state
-    var right = Math.max.apply(null, boxes.map(function (b) { return b[0]; })) + W * 1.6, lastY = -Infinity;
-    small.sort(function (a, b) { return a.xy[1] - b.xy[1]; }).forEach(function (t) {
-      var y = Math.max(t.xy[1], lastY + 20 * big); lastY = y;
+    var right = Math.max.apply(null, boxes.map(function (b) { return b[0]; })) + W * 1.6;
+    small.sort(function (a, b) { return a.xy[1] - b.xy[1]; });
+    function slots() { var last = -Infinity; small.forEach(function (t) { t.y = Math.max(t.xy[1], last + 20 * big); last = t.y; }); }
+    function crosses(a, b) {   // do the lines from two states to their tags cross?
+      var d = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); };
+      var p1 = a.xy, p2 = [right, a.y], p3 = b.xy, p4 = [right, b.y];
+      return d(p3, p4, p1) * d(p3, p4, p2) < 0 && d(p1, p2, p3) * d(p1, p2, p4) < 0;
+    }
+    slots();
+    for (var pass = 0; pass < small.length; pass++) {   // two states close together (Delaware and New Jersey): swap tags if their lines cross
+      var swapped = false;
+      for (var i = 0; i + 1 < small.length; i++) {
+        if (crosses(small[i], small[i + 1])) { var t0 = small[i]; small[i] = small[i + 1]; small[i + 1] = t0; slots(); swapped = true; }
+      }
+      if (!swapped) break;
+    }
+    // Amble Anywhere: a little island out in the Gulf, between Texas and Florida, for the missions that work wherever you
+    // are. Two rows of cells, wider than tall, so its name fits; it opens like a state (route: #anywhere)
+    if (anywhere.length) {
+      var gulfCells = (by.la || []).concat(by.ms || [], by.al || []);
+      var r0 = Math.max.apply(null, gulfCells.map(function (c) { return c[1]; })) + 3;
+      var gx = (at(usmap.labels.la[0], usmap.labels.la[1])[0] + at(usmap.labels.al[0], usmap.labels.al[1])[0]) / 2;
+      var q0 = Math.round(gx / W - r0 / 2), isle = [], mine = {};
+      for (var dq = -3; dq <= 3; dq++) isle.push([q0 + dq, r0]);
+      for (dq = -3; dq <= 2; dq++) isle.push([q0 + dq, r0 + 1]);
+      isle.forEach(function (c) { mine[c[0] + "," + c[1]] = 1; });
+      var gs = step(US_STEPS, anywhere.length);
+      var ish = shape(isle, at, R, function (q, r) { return !!mine[q + "," + r]; });
+      var ibody = el("path", { d: ish.fill, fill: gs[1], stroke: gs[1], "stroke-width": 0.6, class: "st" });
+      var any = el("a", { href: "#anywhere", "aria-label": "Amble Anywhere: " + plural(anywhere.length, "mission") + " you can do anywhere", class: "us-st any" }, [ibody]);
+      fills.append(any); border(ish.edge, borders); mark(any, ish.edge);
+      var mid = [W * (q0 + r0 / 2 + 0.25), R * 1.5 * (r0 + 0.5)];
+      labels.append(label(mid[0], mid[1] - (narrow ? -3 : 1.5) * big, "ANYWHERE", (narrow ? 7.5 : 10) * big, gs[3]));
+      if (!narrow) labels.append(label(mid[0], mid[1] + 9.5, String(anywhere.length), 9, gs[3], 800));
+      isle.forEach(function (c) { boxes.push(at(c[0], c[1])); });
+      hoverList(any, "Amble Anywhere: " + plural(anywhere.length, "mission"), anywhere.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).slice(0, 60),
+        "Click to see them all.", ibody);
+    }
+    small.forEach(function (t) {
+      var y = t.y;
       var w = (t.n && !narrow ? 44 : 30) * big, txt = t.code.toUpperCase() + (t.n && !narrow ? " " + t.n : "");
       var pill;
       var a = el("a", { href: "#" + slug(t.code), "aria-label": NAMES[t.code] + ": " + plural(t.n, "mission"), class: "us-st tag" }, [
@@ -262,7 +299,8 @@
     crumbs([]); side(null); key(US_STEPS); ask(""); jump(true); size();
     $("map-hand").textContent = "Every state, by how many missions it has";
     var total = Object.keys(counts).reduce(function (t, c) { return t + counts[c]; }, 0);
-    $("map-foot").textContent = plural(total, "mission") + " with a place, in " + Object.keys(counts).length + " states. Tap a state to see where they are.";
+    $("map-foot").textContent = plural(total, "mission") + " with a place, in " + Object.keys(counts).length + " states" +
+      (anywhere.length ? ", and " + anywhere.length + " you can do anywhere" : "") + ". Tap a state to see where they are.";
   }
 
   // on a phone, a menu of states under the US map: the small ones are too small to tap
@@ -272,7 +310,7 @@
     var sel = h("select", { id: "map-jump-sel", "aria-label": "Jump to a state" }, [h("option", { value: "", text: "Jump to a state…" })].concat(
       Object.keys(NAMES).sort(function (a, b) { return NAMES[a].localeCompare(NAMES[b]); }).map(function (c) {
         return h("option", { value: slug(c), text: NAMES[c] + " (" + (counts[c] || 0) + ")" });
-      })));
+      })).concat(anywhere.length ? [h("option", { value: "anywhere", text: "Amble Anywhere (" + anywhere.length + ")" })] : []));
     sel.addEventListener("change", function () { if (sel.value) location.hash = sel.value; });
     box.replaceChildren(sel);
   }
@@ -493,10 +531,31 @@
     $("map-ask").replaceChildren("Not seeing what you're looking for? ", h("a", { href: suggestLink(near), text: "Send us your spot ›" }));
   }
 
+  // Amble Anywhere: the one honeycomb on its own, with every mission in the list beside it
+  function drawAnywhere() {
+    var R = 60, g = el("g"), n = anywhere.length, s = n ? step(CELL_STEPS, n) : [0, LAND[0], LAND[1], "#7A5A42"];
+    g.append(el("g", {}, [hex(0, 0, R * 0.94, s[1], "#3E2A1B", 4), label(0, R * 0.12, String(n), R * 0.62, s[3]),
+      label(0, R * 0.45, "Anywhere", R * 0.15, s[3], 800)]));
+    stage(svgFor(fit([[0, 0]], R * 1.05), "Amble Anywhere: " + plural(n, "mission"), g));
+    crumbs([["All states", "#"], ["Amble Anywhere"]]);
+    $("map-hand").textContent = "Missions you can do anywhere";
+    key([]); ask("");
+    $("map-foot").textContent = "These work wherever you are, so they don't have a spot on the map.";
+    side([h("h2", { text: "Amble Anywhere" }), h("p", { class: "sub", text: plural(n, "mission") + ", from home or wherever you are" }),
+      h("ul", {}, anywhere.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (m) {
+        return h("li", { class: "mi" }, [h("a", { href: "/missions/" + encodeURIComponent(m.id) + "/", text: m.name }),
+          m.short ? h("small", { text: m.short }) : null, tags(m)]);
+      })),
+      h("p", { class: "ask" }, ["Have an idea that works anywhere? ", h("a", { href: suggestLink(""), text: "Send it to us" })])]);
+    $("map-main").classList.add("area"); size();
+    window.scrollTo({ top: 0 });
+  }
+
   function route() {
     hidePop(); jump(false);
     $("map-main").classList.remove("area");   // the close-up's smaller map: only the close-up turns it back on
     var parts = location.hash.slice(1).split("/"), code = bySlug[parts[0]];
+    if (parts[0] === "anywhere") return drawAnywhere();
     if (!code) return drawUS();
     var go = function () { if (parts[1] && /^-?\d+,-?\d+$/.test(parts[1])) drawArea(code, parts[1]); else drawState(code); window.scrollTo({ top: 0 }); };
     if (zips) return go();
@@ -509,6 +568,10 @@
   fetch("/catalog.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (cat) {
     (cat.themes || []).forEach(function (t) { themeNames[t.id] = t.label; });
     (cat.missions || []).forEach(function (m) {
+      if (m.pack === "anywhere") {
+        anywhere.push({ id: m.id, name: m.name, short: m.short || "", themes: m.themes || [], mode: m.mode || "", cost: m.cost || "", setting: m.setting || "" });
+        return;
+      }
       var code = bySlug[m.pack], p = m.place || {}, at = p.coords;
       if (!code || !at || at.length < 2) return;
       missions.push({ id: m.id, name: m.name, short: m.short || "", st: code, themes: m.themes || [], mode: m.mode || "", cost: m.cost || "",

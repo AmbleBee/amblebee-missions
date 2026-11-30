@@ -94,7 +94,7 @@ INFO_PAGES = {   # pages/<name>.html holds the words; edit those, not this
 WIDE_PAGES = {"contribute": "page-wide contribute", **{n: "page-wide pg" for n in ("about", "contact", "faq", "privacy", "safety")},
               "fieldnotes": "page-wide pg fieldnotes", "map": "page-wide pg",
               **{n: "page-wide pg me-page" for n in ("me", "me-plans", "me-messages", "me-votes", "me-settings")}}   # laid out across the full width, not as a column of text
-NOINDEX_PAGES = {"map", "suggest", "report", "status", "me", "me-settings", "me-plans", "me-messages", "me-votes", "vote", "vote-new", "poll"}   # useful only through a link: kept out of search engines and the sitemap
+NOINDEX_PAGES = {"suggest", "report", "status", "me", "me-settings", "me-plans", "me-messages", "me-votes", "vote", "vote-new", "poll"}   # useful only through a link: kept out of search engines and the sitemap
 PAGE_PATHS = {"suggest-idea": "/suggest/idea/", "suggest-mission": "/suggest/mission/", "me-settings": "/me/settings/", "me-plans": "/me/plans/", "me-messages": "/me/messages/", "me-votes": "/me/votes/", "vote": "/vote/", "vote-new": "/vote/new/", "poll": "/poll/"}   # pages/<name>.html → this address
 
 # the small line above the title on each info page's share card
@@ -137,7 +137,7 @@ def nav_html(current=""):
     # About and Field notes side by side: both are "more about AmbleBee"
     main = [("/about/", "About"), ("/fieldnotes/", "Field notes"), ("/missions/", "Every mission"), ("/missions/all/#search", "Search"),
             ("/roadmap.html", "Bee trail"), ("/contribute/", "Contribute")]
-    extra = [("/safety/", "Safety"), ("/privacy/", "Privacy"), ("/faq/", "FAQ"), ("/contact/", "Contact")]
+    extra = [("/map/", "Mission map"), ("/safety/", "Safety"), ("/privacy/", "Privacy"), ("/faq/", "FAQ"), ("/contact/", "Contact")]
 
     # When the links don't fit beside the logo, site/nav.js folds them into More, highest number first; 0 never folds
     FOLD = {"Bee trail": 6, "Field notes": 5, "About": 4, "Search": 3, "Every mission": 2}
@@ -253,7 +253,7 @@ def footer_html():
     <div class="foot-brand"><a class="foot-logo" href="/" aria-label="AmbleBee, home"><img src="/logo.webp" alt="" width="540" height="179" loading="lazy"></a>
       <p class="foot-tag">A little nudge to get out the door together.</p></div>
     {col("Missions", [("Give me a mission", "/", ""), ("Every mission", "/missions/", ""), ("All in one list", "/missions/all/", ""),
-                      ("Browse by vibe", "/#browse", ""), ("Suggest a mission →", "/contribute/#suggest", ' class="foot-suggest"')])}
+                      ("Browse by vibe", "/#browse", ""), ("Mission map", "/map/", ""), ("Suggest a mission →", "/contribute/#suggest", ' class="foot-suggest"')])}
     {col("AmbleBee", [("About", "/about/", ""), ("Contribute", "/contribute/", ""), ("Field notes", "/fieldnotes/", ""), ("Bee trail", "/roadmap.html", ""), ("FAQ", "/faq/", ""), ("Contact", "/contact/", "")])}
     <nav class="foot-col foot-social" aria-label="Follow along"><h2>Follow along</h2>{social}</nav>
   </div>
@@ -461,6 +461,34 @@ def welcome_html(pack, pack_path, live, collections):
   <div class="welcome-actions"><a class="btn primary" href="/">Open a mission</a>{more}</div>
   {ideas_html(collections)}
 </section>"""
+
+
+def mini_map(out, missions, packs):
+    """mini-map.svg for the home page's "Browse by map" tile: the mission map's honeycomb (site/usmap.json), every cell a
+    small light hexagon on the tile's green, brighter where the state has more missions (the same steps as the map)."""
+    usmap = json.loads((ROOT / "site" / "usmap.json").read_text(encoding="utf-8"))
+    names = dict(re.findall(r'(\w\w): "([^"]+)"', re.search(r"var NAMES = \{(.*?)\};", (ROOT / "site" / "js" / "map.js").read_text(encoding="utf-8"), re.S).group(1)))
+    code_of = {v: k for k, v in names.items()}
+    pack_code = {p["id"]: code_of.get(state_of(p) or "") for p in packs}
+    counts = {}
+    for m in missions:
+        code = pack_code.get(m.get("pack"))
+        if code and len((m.get("place") or {}).get("coords") or []) >= 2:
+            counts[code] = counts.get(code, 0) + 1
+    shade = lambda n: 0.95 if n >= 50 else 0.75 if n >= 25 else 0.55 if n >= 10 else 0.38 if n else 0.18  # noqa: E731
+    w3 = 3 ** 0.5
+    pts = [(w3 * (q + r / 2), 1.5 * r, st) for q, r, st, *_ in usmap["cells"]]
+    x0, y0 = min(p[0] for p in pts) - 1, min(p[1] for p in pts) - 1
+    by_shade = {}
+    for x, y, st in pts:
+        by_shade.setdefault(shade(counts.get(st, 0)), []).append((x - x0, y - y0))
+    r, dx = 0.86, 0.86 * w3 / 2   # a little smaller than the cell, so the honeycomb shows
+    paths = "".join(
+        f'<path fill="#FFFDF8" fill-opacity="{a}" d="' + "".join(f"M{x:.1f} {y - r:.2f}l{dx:.2f} {r / 2:.2f}v{r:.2f}l-{dx:.2f} {r / 2:.2f}l-{dx:.2f}-{r / 2:.2f}v-{r:.2f}z" for x, y in cells) + '"/>'
+        for a, cells in sorted(by_shade.items()))
+    w = max(p[0] for p in pts) - x0 + 1
+    h = max(p[1] for p in pts) - y0 + 1
+    (Path(out) / "mini-map.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.1f} {h:.1f}">{paths}</svg>', encoding="utf-8")
 
 
 def version_files(out):
@@ -948,6 +976,7 @@ def build_pages(out):
     (Path(out) / "cards").mkdir(parents=True, exist_ok=True)
     (Path(out) / "cards" / "cards.json").write_text(json.dumps(to_draw, ensure_ascii=False), encoding="utf-8")
     (Path(out) / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
+    mini_map(out, missions, catalog["packs"])
     for name, current in (("index.html", "index"), ("roadmap.html", "roadmap")):
         f = Path(out) / name
         text = f.read_text(encoding="utf-8")

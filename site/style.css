@@ -1716,6 +1716,17 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .every-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .every-text b { font-size: 1.2rem; font-weight: 800; }
 .every-text span { opacity: .92; }
+/* Every mission and Browse by map, side by side under the vibes; one above the other on a phone */
+.every-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.every-row .every-bar { margin-top: 0; }
+.map-bar { padding-top: 12px; padding-bottom: 12px; }
+.map-mini { flex: none; width: 130px; height: auto; margin: -2px 0; }
+@media (max-width: 760px) {
+  .every-row { grid-template-columns: 1fr; gap: 12px; }
+  .map-bar { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "icon text go" "icon map go"; column-gap: 16px; row-gap: 10px; }
+  .map-bar .vibe-icon { grid-area: icon; } .map-bar .every-text { grid-area: text; } .map-bar > svg:last-child { grid-area: go; }
+  .map-mini { grid-area: map; width: 100%; max-width: 220px; margin: 0; }
+}
 /* more than 4 vibes: a sliding row, cards a little narrower so the next one peeks in, < > at the ends */
 .vibe-slider { position: relative; display: flex; align-items: stretch; gap: 8px; }
 .vibe-row { flex: 1; min-width: 0; display: flex; gap: 16px;

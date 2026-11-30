@@ -78,6 +78,19 @@
   summary: Replace the approximate coordinates with real entrance, trailhead and parking pins.
 
 # ---------- Done ----------
+- title: A Map of Every Mission
+  status: done
+  date: 2026-11-29
+  tag: website
+  summary: "The new [mission map](/map/) shows every state by how many missions it has. Tap one to see it as a honeycomb of areas, then tap an area to see exactly what's there."
+  items:
+    - "Every state in its real shape, shaded by how many missions it has. The smallest states get a tag just off the coast"
+    - "Each state opens as a honeycomb: the more missions in an area, the darker its cell. Tap a cell to see that area up close, with its missions and their tags in a list beside it"
+    - "Missions you can do anywhere get their own honeycomb out in the Gulf, between Texas and Florida"
+    - "On a phone, a Jump to a state box makes even the smallest states easy to reach"
+    - "Find the map under More at the top of every page, in the footer, and on the home page under Browse by vibe"
+    - "Not seeing a spot you love? Every view has a link to send it to us, with the area already filled in"
+
 - title: A Clearer Privacy Page, Dark Mode Everywhere, and More Safety Tips
   status: done
   date: 2026-11-29
@@ -91,7 +104,11 @@
     - "Stricter behind the scenes: nightly backups leave out every scrambled code made from an IP address, and are kept for 7 days at most. Emails we send are cleared from our mailbox after 90 days, and a profile-link email within minutes"
     - "Dark mode now reaches every pop-up, the vote and poll cards, the feedback box and the home page notes, with nothing stuck in light colors and no text that's hard to read"
     - "The safety page has new tips for drinks, the road, the coast, hot springs, heat, cold and smoke, plus a non-emergency line and the Poison Help number"
+    - "Field notes series with a name that already starts with \"The\" no longer say it twice"
     - "Behind the scenes: Stats shows each visitor that didn't act like a person, with why, so a real person isn't mistaken for a script"
+    - "Behind the scenes: a Field notes post that's scheduled to go out later opens as a preview first, with the day it goes live, so nothing gets changed by accident"
+    - "Behind the scenes: Staff Stats, with a Work Timer, counts the hours that go into AmbleBee by kind of work, and keeps the hours we measured apart from the ones we estimated, so a yearly report can say honestly how much time this takes"
+
 - title: Look Into It Knows Where, and a Tidier Back Office
   status: done
   date: 2026-11-28

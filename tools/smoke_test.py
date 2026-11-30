@@ -3393,8 +3393,17 @@ def t_fieldnotes_is_in_the_header_menu_and_footer(site, catalog):
 def t_map_draws_real_shapes_and_works_on_a_phone(site, catalog):
     page = site.open("/map/")
     page.wait_for_selector("#map-svg a.us-st")
-    states = page.eval_on_selector_all("#map-svg a.us-st:not(.tag)", "as => as.map(a => a.getAttribute('href'))")
+    states = page.eval_on_selector_all("#map-svg a.us-st:not(.tag):not(.any)", "as => as.map(a => a.getAttribute('href'))")
     assert len(states) == 50 and "#florida" in states, f"every state drawn: {len(states)}"
+    if any(m["pack"] == "anywhere" for m in catalog["missions"]):   # Amble Anywhere: an island in the Gulf that opens its own list
+        page.click("#map-svg a.any path")
+        page.wait_for_selector("#map-side li.mi")
+        assert page.url.endswith("#anywhere"), f"Amble Anywhere opens #anywhere, not {page.url}"
+        n = sum(1 for m in catalog["missions"] if m["pack"] == "anywhere")
+        got = page.eval_on_selector_all("#map-side li.mi", "l => l.length")
+        assert got == n, f"Amble Anywhere lists {got} of {n} missions"
+        page.click("#map-crumbs a")
+        page.wait_for_selector("#map-svg a.us-st:not(.tag)")
     m = json.loads((site.folder / "usmap.json").read_text(encoding="utf-8"))
     by = {}
     for q, r, st, *_ in m["cells"]:
