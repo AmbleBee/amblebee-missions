@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 49
 name: Northwest Museum of Arts and Culture
 mode: both
@@ -6,29 +7,30 @@ who: [solo, friends, family, kids]
 place:
   name: Northwest Museum of Arts and Culture (the MAC)
   area: Browne's Addition, Spokane
-  address: 2316 W 1st Ave, Spokane, WA 99201
-  coords: [47.65500, -117.45000]  # APPROX: set at the entrance before publishing
+  address: "2316 W 1st Ave #100, Spokane, WA 99201"
+  coords: [47.65687, -117.44544]
   website: https://www.northwestmuseum.org
-short: Explore the MAC in Spokane, then tour the 1898 Campbell House mansion next door.
+short: The MAC in Spokane. Explore art and Plateau history, then tour the 1898 Campbell House mansion.
 description: >
   Explore the region's big museum of art, history and Indigenous culture,
-  with rotating art shows and one of the country's great collections of
-  Plateau tribal beadwork and baskets. Then walk next door into the Campbell
-  House, an 1898 mansion from Spokane's mining-boom days, and wander the
-  rooms. Each pick the room you'd claim as yours. Afterward, stroll the old
-  mansions of Browne's Addition and get a photo of you on one of
-  the grand porches. Open Tuesday through Sunday; the Campbell House has
-  shorter afternoon hours.
+  with rotating art shows and the largest known collection of Plateau tribal
+  art, from beadwork to baskets. Then walk next door into the Campbell House,
+  an 1898 mansion from Spokane's mining-boom days, and wander the rooms. Pick
+  the room you'd claim as yours. Afterward, stroll the old mansions of
+  Browne's Addition and get a photo on one of the grand porches. The museum
+  stays open late on the last Wednesday of the month.
 about: >
-  The museum started in 1916 as the Eastern Washington State Historical
-  Society and is a Smithsonian affiliate today. Its Plateau collection holds
-  work by tribes of the inland Northwest.
+  The museum started in 1916 as a local historical society and is a
+  Smithsonian affiliate today. Its Plateau collection holds work by tribes of
+  the inland Northwest.
 
   The Campbell House was built in 1898 by architect Kirtland Cutter for
-  Amasa Campbell, who made his fortune in mining. Browne's Addition was
-  Spokane's first fancy neighborhood, full of mansions from the 1890s.
+  Amasa Campbell, who made his fortune in the Coeur d'Alene mines. In 1925
+  his daughter donated the 13,000-square-foot house in memory of her mother,
+  and it became the museum's first home. Browne's Addition, Spokane's early
+  mansion district, is full of homes from the 1890s.
 for_kids:
-  short: Museum hunt! Find each thing.
+  short: Museum hunt! Can you spot them all?
   steps:
     - A beaded bag
     - A painting you like
@@ -44,4 +46,4 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [hours]
 themes: [history, museums, art]
-tags: [museum, art, history, mansion, rainy-day, spokane]
+tags: [northwest museum of arts and culture, the mac spokane, campbell house, plateau indian art, brownes addition, kirtland cutter, spokane]

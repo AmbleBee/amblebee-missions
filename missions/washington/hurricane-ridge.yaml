@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 22
 name: Hurricane Ridge
 mode: both
@@ -6,28 +7,28 @@ who: [solo, friends, family, kids]
 place:
   name: Hurricane Ridge parking area, Olympic National Park
   area: 17 miles south of Port Angeles
-  coords: [47.96950, -123.49820]  # APPROX: set at the Hurricane Ridge parking lot before publishing
+  coords: [47.96958, -123.49791]
   website: https://www.nps.gov/olym/planyourvisit/visiting-hurricane-ridge.htm
-short: Drive up to Hurricane Ridge for the Olympic Mountains. Spot a deer or marmot in the meadows.
+short: Hurricane Ridge in Olympic National Park. Meadow walks, snowy peaks, and deer or marmots.
 description: >
   Drive the winding road up to Hurricane Ridge, a mile up in the Olympic
   Mountains, and walk one of the short meadow trails for a wall of snowy peaks
   on one side and the Strait of Juan de Fuca on the other. Keep an eye out for
-  deer and marmots. There's no lodge or indoor facilities anymore (it burned
-  in 2023), so bring water, food and layers. In winter the road is usually
-  only open Friday through Sunday, weather permitting. The photo to get: you
-  on a meadow trail with the snowy Olympics behind you.
+  deer and marmots. The day lodge burned in 2023, and today there are only
+  restroom trailers, with no food or drinking water, so bring water, snacks
+  and layers. The photo to get: you on a meadow trail with the snowy Olympics
+  behind you.
 about: >
   Hurricane Ridge sits at about 5,240 feet and is named for its strong
   winds. The Olympics are home to plants and animals found nowhere else,
   like the Olympic marmot, because the range was cut off by ice during the
-  ice ages.
+  ice ages. Olympic National Park was created in 1938.
 
-  The day lodge burned down in 2023. Olympic National Park was created in
-  1938. Drivers should carry chains in winter, and it's often clear up top
-  when Port Angeles is in clouds.
+  In winter the road usually opens only Friday through Sunday and some
+  holidays, weather permitting, and every vehicle must carry chains. It's
+  often clear up top when Port Angeles is in clouds.
 for_kids:
-  short: Mountain hunt! Find each thing.
+  short: Mountain hunt! Can you spot them all?
   steps:
     - A snowy mountain
     - A deer
@@ -42,5 +43,5 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [seasonal, conditions]
-themes: [views, mountains, parks, wildlife]
-tags: [mountains, views, national-park, wildlife, olympic]
+themes: [views, mountains, walks, parks, wildlife]
+tags: [hurricane ridge, olympic national park, port angeles, olympic marmot, subalpine meadows, strait of juan de fuca]

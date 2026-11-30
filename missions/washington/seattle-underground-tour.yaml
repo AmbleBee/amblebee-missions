@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 47
 name: Seattle Underground Tour
 mode: both
@@ -7,27 +8,30 @@ place:
   name: Bill Speidel's Underground Tour
   area: Pioneer Square, Seattle
   address: 614 1st Ave, Seattle, WA 98104
-  coords: [47.60200, -122.33400]  # APPROX: set at the ticket counter before publishing
+  coords: [47.60228, -122.33387]
   website: https://www.undergroundtour.com
-short: Explore the buried streets under Pioneer Square on the Seattle Underground Tour.
+short: Seattle Underground Tour in Pioneer Square. Walk the buried streets left after the 1889 fire.
 description: >
   Walk the buried sidewalks and old storefronts hidden under Pioneer Square,
   left behind when the city rebuilt its streets a story higher after the Great
   Fire of 1889. A guide leads the 75-minute walk and tells the strange, funny
-  and slightly scandalous stories of early Seattle. Each pick the weirdest
-  thing you learned. Look up for the purple glass skylights in the sidewalk
-  overhead, and get a photo of you in the old underground
-  street. Buy tickets ahead on weekends.
+  and slightly scandalous stories of early Seattle. Pick the weirdest thing
+  you learned. Look up for the purple glass skylights in the sidewalk
+  overhead, and get a photo of you in the old underground street. Buy tickets
+  ahead on weekends.
 about: >
-  The Great Seattle Fire of 1889 started in a cabinet shop and burned about
-  25 blocks. When the city rebuilt, it raised the streets one to two stories
-  to fix flooding, leaving the old sidewalks and shopfronts underground.
+  The Great Seattle Fire of 1889 started when a pot of glue boiled over in a
+  basement cabinet shop, and it burned about 25 blocks. When the city
+  rebuilt, it raised the streets one to two stories to fix flooding, leaving
+  the old sidewalks and shopfronts underground. The glass skylights started
+  out clear and turned purple over the years, as sunlight reacted with
+  manganese in the glass.
 
   Bill Speidel, a local writer, started the tour in 1965 to help save
   Pioneer Square. The neighborhood's brick buildings are now a historic
   district.
 for_kids:
-  short: Underground hunt! Find each thing.
+  short: Underground hunt! Can you spot them all?
   steps:
     - An old door underground
     - Purple glass in the ceiling
@@ -39,8 +43,8 @@ effort: easy
 cost: $$
 setting: indoor
 season: any
-time_of_day: any
+time_of_day: daytime
 travel: local
 check_ahead: [tickets]
-themes: [caves, history, quirky]
-tags: [history, underground, tour, quirky, rainy-day, seattle]
+themes: [history, quirky, architecture]
+tags: [seattle underground, bill speidel, pioneer square, great seattle fire, purple glass skylights, rainy day seattle, seattle]

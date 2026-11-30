@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 42
 name: Museum of Glass, Tacoma
 mode: both
@@ -7,27 +8,30 @@ place:
   name: Museum of Glass
   area: Thea Foss Waterway, downtown Tacoma
   address: 1801 Dock St, Tacoma, WA 98402
-  coords: [47.24600, -122.43400]  # APPROX: set at the entrance before publishing
+  coords: [47.24627, -122.43445]
   website: https://museumofglass.org
-short: Watch glassblowers work in the Tacoma Museum of Glass hot shop. Then cross the Bridge of Glass.
+short: Museum of Glass in Tacoma. Watch glassblowers in the hot shop, then cross the Bridge of Glass.
 description: >
   Sit in the cone-shaped hot shop and watch artists blow and shape molten
-  glass in front of you, then wander the galleries of wild, colorful glass art.
-  Each pick the piece you'd take home. On the way out, walk across the Chihuly
-  Bridge of Glass, lined with glowing glass sculptures, and get a photo of
-  you under the blue glass ceiling. The bridge is free anytime. The
-  museum is open Wednesday through Sunday, and it's free on Third Thursday
-  evenings.
+  glass in front of you, then wander the galleries of wild, colorful glass
+  art. Pick the piece you'd take home. On the way out, walk across the
+  Chihuly Bridge of Glass, lined with glowing glass sculptures, and get a
+  photo under the blue glass ceiling. The bridge is free anytime, and the
+  museum is free on Third Thursday evenings.
 about: >
-  The Museum of Glass opened in 2002, and its tilted cone hot shop stands
-  about 90 feet tall. Tacoma is the birthplace of Dale Chihuly, and the
-  museum helped make the city a glass art center.
+  The Museum of Glass opened in 2002. Its tilted, 90-foot hot shop cone is
+  covered in 2,800 stainless steel panels and was inspired by the beehive
+  burners of the sawmills that once lined this waterway. Tacoma is the
+  birthplace of Dale Chihuly, and the museum helped make the city a glass
+  art center.
 
   The Chihuly Bridge of Glass, about 500 feet long, links the museum to
   downtown and the Washington State History Museum. Kids can submit drawings
-  that glassblowers turn into real pieces.
+  that the hot shop team turns into real glass pieces.
+caution: "The galleries are closed for renovation until December 12, 2026. The hot shop and the Bridge of Glass stay open."
+caution_until: 2026-12-12
 for_kids:
-  short: Glass hunt! Find each thing.
+  short: Glass hunt! Can you spot them all?
   steps:
     - Glowing hot glass
     - A glass flower
@@ -43,4 +47,4 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [hours]
 themes: [museums, art, architecture]
-tags: [art, glass, museum, rainy-day, tacoma]
+tags: [museum of glass, chihuly bridge of glass, hot shop, glassblowing, dale chihuly, rainy day tacoma, tacoma]

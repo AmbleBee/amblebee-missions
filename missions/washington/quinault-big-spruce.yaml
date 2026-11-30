@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 9
 name: Quinault Big Spruce Tree
 mode: both
@@ -6,25 +7,29 @@ who: [solo, friends, family, kids]
 place:
   name: Big Spruce Trailhead (World's Largest Spruce Tree)
   area: Lake Quinault, Olympic Peninsula
-  coords: [47.46560, -123.86160]  # APPROX: set at the trailhead before publishing
-short: Walk to the world's largest Sitka spruce. See how many of you it takes to hug it.
+  coords: [47.47587, -123.83065]
+  website: https://www.fs.usda.gov/r06/olympic/recreation/big-spruce-trailhead
+short: Big Spruce Tree at Lake Quinault, WA. Walk to the world's largest Sitka spruce and try to hug it.
 description: >
   Take the short trail off South Shore Road near Lake Quinault, on the Olympic
-  Peninsula, to a giant Sitka spruce more than a thousand years old, billed as
-  the largest spruce in the world. Stand at its base to see how tiny you are,
-  and try a group hug around the trunk to see how many people it takes. Then
-  explore the mossy rainforest trails around the lake. The photo to get: your
-  whole crew at the base of the tree, tiny against the trunk.
+  Peninsula, to a giant Sitka spruce billed as the largest spruce in the world.
+  Stand at its base to see how tiny you are, then stretch your arms along the
+  trunk and count how many arm spans it would take to hug it all the way
+  around. Afterward, explore the mossy rainforest trails around the lake, and
+  bring a rain jacket. The photo to get: you at the base of the tree, tiny
+  against the trunk.
 about: >
   The Big Spruce is a Sitka spruce about 1,000 years old, around 190 feet
   tall and nearly 60 feet around its base. It sits in the Quinault Valley,
-  known as the Valley of Rain Forest Giants.
+  known as the Valley of Rain Forest Giants. Oregon used to claim the title
+  with the Klootchy Creek Giant near Seaside, until a windstorm toppled it
+  in 2007.
 
   The valley gets about 12 feet of rain a year. Lake Quinault Lodge, built
-  in 1926, hosted Franklin D. Roosevelt in 1937, a visit that helped lead to
-  Olympic National Park being created the next year.
+  in 1926, hosted Franklin D. Roosevelt for lunch in 1937, a visit that
+  helped lead to Olympic National Park being created the next year.
 for_kids:
-  short: Giant tree hunt! Find each thing.
+  short: Giant tree hunt! Can you spot them all?
   steps:
     - The giant tree
     - Moss on a branch
@@ -38,5 +43,5 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [conditions]
-themes: [forests, hiking, lakes-rivers]
+themes: [forests, walks, lakes-rivers]
 tags: [worlds largest spruce tree, lake quinault, quinault rainforest, sitka spruce, olympic peninsula, big trees]

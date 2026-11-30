@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-29
 number: 2
 name: Wynwood Walls Street Art
 mode: both
@@ -6,27 +7,29 @@ who: [solo, friends, family, kids]
 place:
   name: Wynwood Walls
   area: Wynwood, Miami
-  coords: [25.80100, -80.19900]  # APPROX: set at the Wynwood Walls entrance before publishing
-short: Wynwood Walls in Miami. Wander blocks of giant murals and each find your favorite wall.
+  address: 2516 NW 2nd Ave, Miami, FL 33127
+  coords: [25.80100, -80.19901]
+  website: https://thewynwoodwalls.com
+short: Wynwood Walls in Miami. Wander blocks of giant murals and pick your favorite wall.
 description: >
-  Explore Wynwood, a neighborhood of old warehouses covered from top to bottom
-  in huge, colorful murals by artists from around the world. Start at the
+  Explore Wynwood, a neighborhood of old warehouses covered top to bottom in
+  huge, colorful murals by artists from around the world. Start at the
   Wynwood Walls, an outdoor gallery with a ticketed entry, then wander the
-  surrounding streets for free, where new murals go up all the time. Each
-  pick your favorite wall, and get a photo of you in front of it.
-  Grab Cuban coffee or ice cream along the way. Go in the morning to beat the
-  heat and the crowds.
+  surrounding streets for free, where new murals go up all the time. Pick a
+  favorite wall and get a photo in front of it. Grab Cuban coffee or ice cream
+  along the way, and go right when the Walls open to beat the heat and the
+  crowds.
 about: >
   Wynwood was a quiet neighborhood of warehouses until 2009, when developer
-  Tony Goldman invited artists to paint the walls. Today it's one of the
-  biggest outdoor street-art districts in the world.
+  Tony Goldman invited artists to paint the walls. The Wynwood Walls now
+  showcase more than 100 artists from around 30 countries, and the murals
+  spilled out into the blocks all around it.
 
-  New murals go up all the time, especially during Art Basel Miami Beach
-  every December. The Wynwood Walls itself has a ticketed entry, but the
-  streets around it are free to explore. Go in the morning to beat the heat
-  and crowds.
+  New work goes up every November during the Walls' annual Art Season, and
+  more appears during Art Basel Miami Beach every December, so the
+  neighborhood never looks quite the same twice.
 for_kids:
-  short: Mural hunt! Find each thing.
+  short: Mural hunt! Can you spot them all?
   steps:
     - A giant face
     - An animal painting
@@ -35,11 +38,11 @@ for_kids:
     - A selfie with a mural!
 duration: short
 effort: easy
-cost: $
+cost: $$
 setting: outdoor
 season: any
 time_of_day: daytime
 travel: local
-check_ahead: [hours]
-themes: [walks, art, food, quirky]
-tags: [wynwood walls, miami street art, murals, art basel, wynwood art district, miami]
+check_ahead: [hours, tickets]
+themes: [art, walks, quirky]
+tags: [wynwood walls, miami street art, murals, wynwood art district, art basel, miami]

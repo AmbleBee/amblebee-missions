@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-29
 number: 32
 name: Diablo Lake Vista Point
 mode: both
@@ -6,25 +7,28 @@ who: [solo, friends, family, kids]
 place:
   name: Diablo Lake Overlook, State Route 20
   area: North Cascades Highway
-  coords: [48.71200, -121.10000]  # APPROX: set at the overlook parking lot before publishing
-short: Drive the North Cascades Highway to Diablo Lake. Photograph that unreal turquoise water.
+  coords: [48.71013, -121.09633]
+  website: https://www.nps.gov/places/diablo-lake-overlook.htm
+short: Diablo Lake Overlook on the North Cascades Highway. Pull over for unreal turquoise water.
 description: >
   Drive the North Cascades Highway up the Skagit River into the mountains and
   pull into the Diablo Lake overlook, where glacier silt turns the lake an
-  impossible turquoise. Agree on one word for the color, then get a photo of
-  you with the lake and peaks behind you. Stop at the Gorge Creek Falls
-  pullout on the way. The highway beyond closes in winter and rockfall has
-  closed the road here before, so check WSDOT first.
+  impossible turquoise. Come up with one word for the color, then get a photo
+  of you with the lake and peaks behind you. Stop at the Gorge Creek Falls
+  pullout on the way. The color is brightest on sunny days from July to
+  September. Rockfall has closed the road near here before, so check WSDOT
+  first.
 about: >
   Diablo Lake formed behind Diablo Dam, finished by Seattle City Light in
   1930. Its color comes from glacial flour, rock ground fine by glaciers,
   which hangs in the water and reflects blue-green light.
 
   North Cascades National Park was created in 1968, and the North Cascades
-  Highway opened over the mountains in 1972. Seattle City Light also runs
-  tours of its dams and power houses in summer.
+  Highway opened over the mountains in 1972. The highway east of here closes
+  every winter, but the overlook sits just west of the winter gate. Seattle
+  City Light also runs tours of its dams and power houses in summer.
 for_kids:
-  short: Mountain drive! Find each thing.
+  short: Mountain drive! Can you spot them all?
   steps:
     - The blue-green lake
     - A snowy mountain
@@ -39,4 +43,4 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [seasonal, conditions]
 themes: [views, lakes-rivers, mountains, road-trips]
-tags: [lake, mountains, scenic-drive, views, north-cascades]
+tags: [diablo lake, north cascades highway, sr 20, turquoise lake, glacial flour, gorge creek falls, north cascades]

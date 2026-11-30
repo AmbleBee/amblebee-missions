@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 26
 name: Leavenworth Village of Lights
 mode: both
@@ -6,26 +7,30 @@ who: [friends, family, kids]
 place:
   name: Front Street Park, Leavenworth
   area: Downtown Leavenworth
-  coords: [47.59640, -120.66130]  # APPROX: set at Front Street Park before publishing
-short: Walk Leavenworth's Bavarian village lit with half a million lights. Mulled cider in hand.
+  address: 820 Front St, Leavenworth, WA 98826
+  coords: [47.59557, -120.66187]
+  website: https://cityofleavenworth.com/your-city-hall/departments/public-works/city-parks/front-street-park/
+short: Leavenworth, WA. Walk the Bavarian village under half a million lights, mulled cider in hand.
 description: >
   After dark, the whole Bavarian-style town glows with half a million lights.
   Wander Front Street with something warm to drink, listen for carolers, and
   each pick your favorite lit-up building. Christmastown festivities run from
   Thanksgiving to Christmas Eve, but the lights stay on through February, and
-  January and February are far less crowded. December weekends get packed, so
-  go midweek if you can. The photo to get: you in front of your favorite lit-
-  up building.
+  January and February are far less crowded. December weekends get packed and
+  downtown parking is paid, so go midweek or use the free park-and-ride. The
+  photo to get: you in front of your favorite lit-up building.
 about: >
-  Leavenworth began its Christmas lighting tradition in the 1960s, not long
-  after it remade itself as a Bavarian village. It has been called one of
-  the best Christmas towns in the country.
+  Leavenworth was a fading logging town in the early 1960s when local
+  business owners remade it as a Bavarian village. The first buildings and
+  the first Christmas lights went up in 1965, and today it's often called
+  the Christmas capital of the Pacific Northwest.
 
-  The town's December weekends bring parades, music and roasted nuts, and
-  the crowds that come with them. Parking in town fills up fast; shuttles
-  run from outside lots on busy days.
+  During Christmastown, the gazebo in Front Street Park is the heart of it
+  all, with free live music, carolers, roasting chestnuts and visits from
+  Santa. The lights are on from early morning until 11 p.m., so you can
+  come back after dinner.
 for_kids:
-  short: Light hunt! Find each thing.
+  short: Light hunt! Can you spot them all?
   steps:
     - The biggest Christmas tree
     - A nutcracker

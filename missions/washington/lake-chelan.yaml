@@ -1,27 +1,33 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 52
 name: Lake Chelan Wine and Water
 mode: date
 place:
-  name: Lake Chelan (downtown Chelan Riverwalk)
-  area: Chelan, south end of Lake Chelan
-  coords: [47.84000, -120.01700]  # APPROX: set at the Riverwalk Park before publishing
-short: Taste wine above Lake Chelan, then walk the Riverwalk at sunset.
+  name: Chelan Riverwalk Park
+  area: Downtown Chelan, south end of Lake Chelan
+  coords: [47.83912, -120.01851]
+  links:
+    - label: Riverwalk trail map
+      url: https://www.chelanpud.org/docs/default-source/default-document-library/riverwalk_loop_reach_1_trail_map.pdf
+short: Lake Chelan, WA. Taste wine above the water, then walk the Riverwalk at sunset.
 description: >
-  Spend a day at a 50-mile-long glacier lake in the sunny side of the
+  Spend a day at a 50-mile-long glacier lake on the sunny side of the
   Cascades. Visit a couple of the wineries on the hills above the water, each
-  pick a favorite glass, and take a bottle down to the shore. In summer, rent a
-  boat or paddleboard and swim in the clear water. End with a walk along the
-  Riverwalk in downtown Chelan as the sun sets, and get a photo of the two of
-  you by the lake. Plan a designated driver or book a wine tour.
+  pick a favorite glass, and bring a bottle home to open on a special day. In
+  summer, rent a boat or paddleboard and swim in the clear water. End with a
+  walk along the Riverwalk loop in downtown Chelan as the sun sets, and get a
+  photo of the two of you by the water. Plan a designated driver or book a
+  wine tour.
 about: >
-  Lake Chelan is about 50 miles long and nearly 1,500 feet deep, one of the
-  deepest lakes in the country. Its far end reaches the town of Stehekin,
-  which has no road in; the Lady of the Lake ferry takes visitors there.
+  Lake Chelan is about 50 miles long and 1,486 feet deep, the third deepest
+  lake in the country, so deep that its floor sits below sea level. Its far
+  end reaches the town of Stehekin, which has no road in; the Lady of the
+  Lake ferry takes visitors there.
 
   The Lake Chelan wine region became an official American Viticultural Area
-  in 2009. The lake's eastern side gets around 300 days of sunshine a year,
-  making summer busy.
+  in 2009 and now has more than 40 wineries and tasting rooms. Summer is the
+  busiest season, so book ahead for weekends.
 duration: all-day
 effort: easy
 cost: $$$
@@ -29,5 +35,6 @@ setting: outdoor
 season: any
 time_of_day: daytime
 travel: day-trip
+check_ahead: [hours]
 themes: [lakes-rivers, sunsets, drinks, romantic]
-tags: [wine, lake, sunset, romantic, central-washington]
+tags: [lake chelan, lake chelan wine, chelan riverwalk, lake chelan ava, stehekin, central washington]

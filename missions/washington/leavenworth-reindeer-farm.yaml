@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 25
 name: Leavenworth Reindeer Farm
 mode: both
@@ -7,26 +8,28 @@ place:
   name: Leavenworth Reindeer Farm
   area: Chumstick Highway, just outside Leavenworth
   address: 10395 Chumstick Hwy, Leavenworth, WA 98826
-  coords: [47.60280, -120.65250]  # APPROX: set at the farm entrance before publishing
+  coords: [47.60612, -120.64986]
   website: https://leavenworthreindeer.com
-short: Step inside the reindeer pen and hand-feed the herd. Then hot cocoa in Leavenworth.
+short: Leavenworth Reindeer Farm, WA. Step into the pen, hand-feed the herd, then cocoa in town.
 description: >
-  Take the farm tour, learn about the reindeer, then step right inside the
-  enclosure and feed them by hand. Get a photo with the biggest antlers you
-  can find. In November and December Santa visits every tour and tickets
-  sell out months ahead; January and February are snowy and quieter. Tours
-  are by reservation all year, so book ahead and wear clean boots.
+  Take the farm tour, learn about the reindeer, then head into the herd and
+  feed them by hand. Get a photo with the biggest antlers you can find. In
+  November and December you can also meet Santa, and those tours sell out
+  months ahead. The rest of the year is cheaper and quieter, and in spring
+  there are baby reindeer. Every tour needs a reservation, so book ahead and
+  wear boots you don't mind getting muddy.
 about: >
-  The Andersen family started the farm in 2014 and opened it to visitors in
-  2016, after a roadside sign drew about 300 people in a single day. Three
-  generations of the family run it now.
+  The Andersen family started the farm in 2014 with six reindeer from Palmer,
+  Alaska, who rode a ferry for six days to Bellingham, steering clear of
+  Canadian waters because of rules about shipping reindeer. In 2016 a folding
+  "meet our reindeer" sign by the holiday traffic drew about 300 people in a
+  single day. Three generations of the family run it now.
 
-  Reindeer are the domesticated cousin of caribou. Both males and females grow
-  antlers, which they shed and regrow every year. Tours run year-round by
-  reservation, and holiday dates sell out months ahead. Leavenworth is a few
-  minutes away for lunch after.
+  Reindeer and caribou are the same species; reindeer are the domesticated
+  ones. Both males and females grow antlers, which they shed and regrow every
+  year. Leavenworth's Bavarian village is about a mile away for lunch after.
 for_kids:
-  short: Reindeer farm! Find each thing.
+  short: Reindeer farm! Can you spot them all?
   steps:
     - A reindeer
     - Big antlers
@@ -39,6 +42,6 @@ setting: outdoor
 season: any
 time_of_day: daytime
 travel: day-trip
-check_ahead: [tickets, seasonal]
+check_ahead: [reservation, tickets, seasonal]
 themes: [wildlife, holidays, small-towns, playful]
-tags: [leavenworth reindeer farm, feed reindeer, christmas in leavenworth, family farm tour, reindeer, leavenworth]
+tags: [leavenworth reindeer farm, feed reindeer, baby reindeer, christmas in leavenworth, family farm tour, leavenworth]

@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-29
 number: 2
 name: Yellow Branch Falls
 mode: adventure
@@ -6,27 +7,27 @@ who: [solo, friends, family]
 place:
   name: Yellow Branch Picnic Area trailhead
   area: Sumter National Forest, near Walhalla
-  address: SC-28, Walhalla, SC 29691  # verify: picnic area entrance 6.8 mi west of Walhalla
-  coords: [34.79887, -83.12773]  # APPROX: from SC Trails listing; set at the trailhead before publishing
+  coords: [34.80583, -83.12870]
   website: https://www.fs.usda.gov/r08/francismarionsumter/recreation/yellow-branch-falls
-short: Hike the forest trail down to a 50-foot falls spilling over rock ledges. Photo at the base.
+short: Yellow Branch Falls near Walhalla, SC. Hike through the forest to a 50-foot falls over rock ledges.
 description: >
   Start at the Yellow Branch Picnic Area west of Walhalla and follow the
   nature trail to the falls trail, an out-and-back of about three miles
   through rhododendron and hardwood forest. The first stretch is easy, then the
-  trail drops more steeply along deep ravines and crosses a few creeks on
-  rocks and roots before you reach the falls, a wide veil of water sliding
-  down stacked rock ledges. Take your photo from the base of the falls, but
-  stay off the rocks around it. Go after a good rain; in a dry spell it can
-  shrink to a trickle.
+  trail drops more steeply along deep ravines and crosses the creek a few
+  times on rocks and roots before you reach the falls, a wide veil of water
+  sliding down stacked rock ledges. Get a photo from the base of the falls. Go
+  after a good rain; in a dry spell it can shrink to a trickle.
 about: >
   Yellow Branch Falls drops about 50 feet over a stack of thin rock ledges,
-  which spreads the water into a wide, lacy curtain. It's one of the many
-  waterfalls in Oconee County, which has more than 100 of them.
+  which spreads the water into a wide, lacy curtain. The picnic area at the
+  trailhead has tables and a big shelter with a stone fireplace, a nice
+  spot to rest after the hike.
 
-  The picnic area at the trailhead dates back decades and makes a nice stop
-  after the hike. The trail can be muddy and slick after rain, so wear shoes
-  with good grip.
+  If you still have energy, Stumphouse Tunnel Park is almost across the
+  highway, with a short walk to Issaqueena Falls. There's no cell service at
+  the trailhead, so download directions before you go.
+caution: "Wet rocks, logs and steps are slippery, and the trail skirts deep ravines. Don't climb on the rocks around the falls."
 steps:
   - A creek crossing on the way
   - The full falls from the base
@@ -39,5 +40,4 @@ time_of_day: daytime
 travel: drive
 check_ahead: [conditions]
 themes: [hiking, waterfalls, forests]
-tags: [hiking, waterfall, forest, solo, walhalla, oconee]
-credit:
+tags: [yellow branch falls, sumter national forest, walhalla, oconee county, upstate sc waterfalls, stumphouse tunnel]

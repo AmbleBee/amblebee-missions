@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 31
 name: Pacific Science Center
 mode: both
@@ -6,29 +7,30 @@ who: [friends, family, kids]
 place:
   name: Pacific Science Center
   area: Seattle Center, Seattle
-  address: 200 2nd Ave N, Seattle, WA 98109
-  coords: [47.61900, -122.35180]  # APPROX: set at the main entrance before publishing
+  address: 200 Sue Bird Ct N, Seattle, WA 98109
+  coords: [47.62002, -122.35158]
   website: https://pacificsciencecenter.org
-short: Explore Pacific Science Center. Walk through the butterfly house and catch a laser show.
+short: Pacific Science Center in Seattle. Walk through the butterfly house and catch a laser show.
 description: >
-  Spend a few hours with the hands-on science exhibits, the dinosaurs, and the
-  tropical butterfly house, where butterflies might land on you. Reserve a
-  planetarium or laser show (included, but they fill up), and each find the
-  exhibit that blew your mind. Photo under the white arches with the Space
-  Needle behind you.
+  Spend a few hours with the hands-on science exhibits and the tropical
+  butterfly house, where butterflies might land on you. Reserve a planetarium
+  or daytime laser show when you buy tickets (they're included, but they fill
+  up), and each find the exhibit that blew your mind. Get a photo under the
+  white arches with the Space Needle behind you.
 about: >
   The Pacific Science Center was built as the United States Science Pavilion
   for the 1962 Seattle World's Fair. Its white arches were designed by
-  Minoru Yamasaki, who later designed New York's World Trade Center.
+  Minoru Yamasaki, who later designed New York's World Trade Center. After
+  the fair it became one of the first science centers in the country.
 
-  After the fair it became one of the first science centers in the country.
-  The butterfly house is warm and humid all year, a good escape from Seattle
-  rain.
+  The Laser Dome started life as the Boeing Spacearium, a 78-foot dome where
+  you lie back and watch the show overhead. The butterfly house is warm and
+  humid all year, a good escape from Seattle rain.
 for_kids:
-  short: Science hunt! Find each thing.
+  short: Science hunt! Can you spot them all?
   steps:
     - A butterfly
-    - A dinosaur
+    - A planet in the planetarium
     - Something that lights up
     - An experiment you tried
     - A selfie under the arches!
@@ -41,4 +43,4 @@ time_of_day: daytime
 travel: local
 check_ahead: [hours, tickets]
 themes: [museums, science, stars, wildlife]
-tags: [pacific science center, seattle center, butterfly house, planetarium, laser show, seattle]
+tags: [pacific science center, seattle center, butterfly house, planetarium, laser dome, seattle]

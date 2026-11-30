@@ -1,31 +1,34 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 39
 name: Port Townsend and Fort Worden
 mode: both
 who: [solo, friends, family, kids]
 place:
-  name: Fort Worden Historical State Park
+  name: Fort Worden Historical State Park (Point Wilson beach parking)
   area: Port Townsend
-  coords: [48.13500, -122.76500]  # APPROX: set at the main parking area before publishing
-  website: https://fortworden.org  # verify
-short: Explore Port Townsend's Victorian streets, then the old bunkers at Fort Worden. Bring a flashlight.
+  address: 200 Battery Way, Port Townsend, WA 98368
+  coords: [48.14342, -122.75617]
+  website: https://parks.wa.gov/find-parks/state-parks/fort-worden-historical-state-park
+short: Port Townsend and Fort Worden. Victorian streets, then old army bunkers by flashlight.
 description: >
   Start in Port Townsend's Victorian downtown, with brick buildings, bookshops
   and an ice cream cone by the water. Then head to Fort Worden, an old army
   fort on the bluffs, and explore the dark concrete gun bunkers with a
   flashlight. Walk out to Point Wilson Lighthouse on the beach and get a photo
-  of you with the Olympic Mountains across the water. Each pick the
-  Victorian house you'd live in on the drive out.
+  of you with the Olympic Mountains across the water. Pick the Victorian house
+  you'd live in on the drive out. Parking at the fort takes a Discover Pass.
 about: >
   Port Townsend boomed in the 1880s, when people expected a railroad to make
   it a major seaport. The railroad never came, and the town's Victorian
   buildings were left mostly as they were.
 
-  Fort Worden was built around 1902 to guard Puget Sound. It was one of
-  three forts called the "Triangle of Fire." The movie An Officer and a
-  Gentleman was filmed here in 1981.
+  Fort Worden opened in 1902 to guard the entrance to Puget Sound. Together
+  with Fort Casey and Fort Flagler, it formed the "Triangle of Fire," though
+  no enemy ever came. Its officers' houses later starred in the 1982 movie An
+  Officer and a Gentleman.
 for_kids:
-  short: Fort hunt! Find each thing.
+  short: Fort hunt! Can you spot them all?
   steps:
     - A dark bunker
     - The lighthouse
@@ -39,5 +42,5 @@ setting: outdoor
 season: any
 time_of_day: daytime
 travel: day-trip
-themes: [beach, history, small-towns]
-tags: [history, small-town, bunkers, lighthouse, beach, olympic-peninsula]
+themes: [history, parks, beach, small-towns, spooky]
+tags: [fort worden, port townsend, point wilson lighthouse, battery kinzie, triangle of fire, victorian seaport]

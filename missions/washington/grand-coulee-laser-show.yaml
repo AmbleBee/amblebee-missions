@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 54
 name: Grand Coulee Dam Laser Show
 mode: both
@@ -6,27 +7,28 @@ who: [solo, friends, family, kids]
 place:
   name: Grand Coulee Dam Visitor Center
   area: Grand Coulee / Coulee Dam
-  coords: [47.95600, -118.98100]  # APPROX: set at the visitor center before publishing
+  coords: [47.95914, -118.98689]
   website: https://www.usbr.gov/pn/grandcoulee/visit/laser.html
-short: Watch the free laser show light up the face of Grand Coulee Dam on a summer night.
+short: Grand Coulee Dam, WA. Watch a free laser show light up the face of the dam on a summer night.
 description: >
-  Visit one of the biggest concrete dams on Earth, a wall of concrete almost a
-  mile long across the Columbia River. Tour the visitor center during the day,
-  then stay for "One River, Many Voices," a free laser show projected onto the
-  whole face of the dam after dark. Bring a blanket and snacks, get a spot on
-  the lawn early, and get a photo of you with the dam lit up. The
-  show runs nightly from late May through September.
+  Visit one of the biggest concrete dams on Earth, a wall of concrete just 57
+  feet short of a mile across the Columbia River. Tour the visitor center
+  during the day, then stay for "One River, Many Voices," a free laser show
+  projected onto the whole face of the dam after dark. Bring a blanket and
+  snacks, get a spot on the lawn early, and get a photo of you with the dam
+  lit up. The show runs nightly from late May through September, and it
+  starts as late as 10 p.m. in early summer, so plan around bedtimes.
 about: >
-  Grand Coulee Dam was built from 1933 to 1942, and it's about 550 feet tall
-  and nearly a mile long. It's the largest power producer in the United
-  States.
+  Grand Coulee Dam was built from 1933 to 1942, and it's 550 feet tall and
+  nearly a mile long. It's the largest hydropower producer in the United
+  States, making enough electricity for about 2 million homes.
 
   Woody Guthrie wrote "Roll On, Columbia" and other songs about the dam in
-  1941. The lake behind it, Lake Roosevelt, runs about 150 miles, and it
-  also flooded Kettle Falls, a fishing place used by tribes for thousands of
-  years.
+  1941, on a government contract. The lake behind it, Lake Roosevelt, runs
+  about 150 miles, and in 1940 its rising water flooded Kettle Falls, a
+  salmon-fishing place the tribes had used for thousands of years.
 for_kids:
-  short: Dam night! Find each thing.
+  short: Dam night! Can you spot them all?
   steps:
     - The giant dam
     - Water pouring down
@@ -37,9 +39,9 @@ duration: short
 effort: easy
 cost: free
 setting: outdoor
-season: [spring, summer]
+season: [spring, summer, fall]
 time_of_day: night
 travel: day-trip
 check_ahead: [seasonal]
 themes: [lakes-rivers, history, shows, science, architecture]
-tags: [dam, laser-show, night, free, history, central-washington]
+tags: [grand coulee dam, laser show, one river many voices, lake roosevelt, columbia river, woody guthrie, central washington]

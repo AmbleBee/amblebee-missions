@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 53
 name: Ohme Gardens
 mode: both
@@ -6,26 +7,30 @@ who: [solo, friends, family, kids]
 place:
   name: Ohme Gardens
   area: Bluff above Wenatchee
-  coords: [47.45700, -120.32600]  # APPROX: set at the entrance before publishing
-  website: https://ohmegardens.org  # verify
-short: Wander the alpine gardens of Ohme, built on a desert bluff above Wenatchee.
+  address: 3327 Ohme Rd, Wenatchee, WA 98801
+  coords: [47.47816, -120.32744]
+  website: https://ohmegardens.org
+short: Ohme Gardens in Wenatchee, WA. Wander an alpine garden built by hand on a desert bluff.
 description: >
   Explore an alpine garden that a family carved out of a bare desert bluff by
   hand over decades: stone paths, evergreens, waterfalls and little ponds,
   all perched high above the Columbia River and the orchards. Follow the paths
-  up to the lookout for the view over the valley, find the wishing well, and
-  get a photo of you on one of the rock stairways. Open from
-  mid-April through October.
+  up to the lookout for the view over the valley, find the Hidden Pool, and
+  get a photo of you on one of the rock stairways. The stone steps are uneven,
+  so ask for a free walking stick at the entrance.
 about: >
-  Herman and Ruth Ohme bought the bluff in 1929 and spent decades turning
-  bare rock and sagebrush into an alpine garden, hauling stone and planting
-  evergreens by hand. Their son kept it going after them.
+  Herman Ohme bought the bluff with an orchard in 1929, and he and his wife,
+  Ruth, spent decades turning bare rock and sagebrush into an alpine garden,
+  hauling stone and planting evergreens by hand. Visitors started paying a
+  small fee to see it in 1939. Their son Gordon later more than doubled the
+  garden to about nine acres, and he spent 20 years perfecting a paint color
+  that makes the pools glow blue-green like alpine lakes.
 
-  Chelan County bought the gardens in 1991 to keep them open. The garden
-  covers about nine acres, and in summer it stays cooler than the valley
+  Washington State Parks bought the gardens in 1991, and today Chelan County
+  owns and runs them. In summer the garden stays cooler than the valley
   below.
 for_kids:
-  short: Garden hunt! Find each thing.
+  short: Garden hunt! Can you spot them all?
   steps:
     - A little waterfall
     - A stone path
@@ -41,4 +46,4 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [hours, seasonal]
 themes: [views, gardens, relaxing]
-tags: [gardens, views, calm, central-washington, wenatchee]
+tags: [ohme gardens, alpine garden, wenatchee, columbia river views, chelan county parks, central washington]

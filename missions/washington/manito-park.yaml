@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 24
 name: Manito Park
 mode: both
@@ -6,25 +7,29 @@ who: [solo, friends, family, kids]
 place:
   name: Manito Park
   area: South Hill, Spokane
-  address: 1702 S Grand Blvd, Spokane, WA 99203  # verify against the city's park page
-  coords: [47.64050, -117.41200]  # APPROX: set at the Gaiser Conservatory before publishing
-short: Wander Manito Park's gardens. Each crown your favorite and warm up in the conservatory.
+  address: 1702 S Grand Blvd, Spokane, WA 99203
+  coords: [47.63891, -117.40809]
+  website: https://my.spokanecity.org/parks/major/manito/
+short: Manito Park in Spokane. Tour the gardens, crown a favorite, and warm up in the conservatory.
 description: >
   Spend a slow afternoon in Spokane's favorite park: the formal Duncan Garden,
-  the rose garden, the Japanese garden and the Gaiser Conservatory's tropical
-  greenhouse, which is warm even in winter. Each crown one garden the winner,
-  then feed the ducks at Mirror Pond. The gardens are free. The photo to get:
-  you in the garden that won.
+  Rose Hill, the lilac garden, the Japanese garden (open April to October) and
+  the Gaiser Conservatory's tropical greenhouse, which is warm even in winter.
+  Crown one garden the winner, then watch the ducks at Mirror Pond. The
+  gardens are free. The photo to get: you in the garden that won.
 about: >
-  Manito Park opened in the early 1900s and was shaped with help from the
-  Olmsted Brothers, the famous landscape architects. It once even had a zoo,
-  which closed in the 1930s.
+  Manito Park opened in 1904, and for nearly 30 years its biggest attraction
+  was a zoo with bears, elk and even an ostrich. The famous Olmsted Brothers
+  were hired to plan Spokane's parks, but they didn't design Manito. Their
+  report's main advice for it was to get rid of the zoo, which finally
+  closed in 1932. The Duncan Garden is named for John Duncan, the parks
+  superintendent who took many of their other ideas.
 
   The Japanese Garden, built with Spokane's sister city Nishinomiya, opened
-  in 1974. The Duncan Garden is a formal European-style garden, and the
-  lilac garden peaks in May, fitting for the Lilac City.
+  in 1974 in time for the Expo '74 world's fair. The lilac garden peaks in
+  May, fitting for the Lilac City.
 for_kids:
-  short: Garden hunt! Find each thing.
+  short: Garden hunt! Can you spot them all?
   steps:
     - A fountain
     - A duck
@@ -39,5 +44,5 @@ season: any
 time_of_day: daytime
 travel: local
 check_ahead: [hours, seasonal]
-themes: [gardens, relaxing, walks, wildlife]
-tags: [manito park, duncan garden, gaiser conservatory, japanese garden, rose garden, spokane]
+themes: [gardens, walks, relaxing]
+tags: [manito park, duncan garden, gaiser conservatory, japanese garden, rose hill, mirror pond, spokane]

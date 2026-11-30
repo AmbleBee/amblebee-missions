@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 12
 name: Dog Mountain Wildflowers
 mode: both
@@ -6,24 +7,31 @@ who: [solo, friends]
 place:
   name: Dog Mountain Trailhead
   area: Columbia River Gorge, Washington side (SR 14)
-  coords: [45.69940, -121.70830]  # APPROX: set at the trailhead before publishing
-short: Climb Dog Mountain in spring for the meadows of yellow balsamroot.
+  coords: [45.69918, -121.70802]
+  website: https://www.fs.usda.gov/r06/columbiarivergorge/recreation/dog-mountain-trailhead
+  links:
+    - label: Weekend permits
+      url: https://www.recreation.gov/ticket/facility/273800
+    - label: Free shuttle
+      url: https://www.ridecatbus.org/dog-mountain-shuttle/
+short: Dog Mountain in the Columbia River Gorge. Climb steep switchbacks to meadows of yellow balsamroot.
 description: >
   Climb Dog Mountain on the Washington side of the Columbia River Gorge, one
   of the Gorge's hardest classic hikes: steep and steady the whole way. In
   spring the upper slopes turn yellow with balsamroot wildflowers, with big
   views up and down the Columbia. Bring lots of water, take it slow, and pick
-  a spot at the top for lunch. On spring weekends you need a permit to park at
-  the trailhead, or you can take the shuttle instead. The photo to get: you in
-  the wildflowers with the river far below.
+  a spot at the top for lunch. On spring weekends, skip the parking hassle and
+  take the free shuttle from Stevenson, which counts as your permit. The photo
+  to get: you in the wildflowers with the river far below.
 about: >
   Dog Mountain tops out at about 2,950 feet, and the trail climbs around
   2,800 feet to get there. The big meadows near the summit are covered in
   yellow arrowleaf balsamroot, with peak bloom usually in May.
 
-  Weekend permits in spring were added to ease crowding and parking along
-  Highway 14. The summit is often windy, so bring a layer even on a warm
-  day.
+  Spring weekend permits were added because crowds were overflowing the
+  small lot and parking along Highway 14, which isn't allowed. Drivers need
+  both a permit and a recreation pass. The summit is often windy, so bring a
+  layer even on a warm day.
 duration: half-day
 effort: hard
 cost: $
@@ -32,5 +40,5 @@ season: [spring]
 time_of_day: morning
 travel: day-trip
 check_ahead: [reservation, seasonal, conditions]
-themes: [views, hiking, rocks-fossils, gardens]
-tags: [dog mountain, columbia river gorge, balsamroot wildflowers, gorge hike, spring wildflowers, washington]
+themes: [views, hiking, mountains]
+tags: [dog mountain, columbia river gorge, balsamroot wildflowers, spring wildflowers, dog mountain shuttle, gorge hike, washington]

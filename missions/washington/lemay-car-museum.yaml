@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 44
 name: LeMay America's Car Museum
 mode: both
@@ -6,25 +7,30 @@ who: [solo, friends, family, kids]
 place:
   name: LeMay America's Car Museum
   area: Next to the Tacoma Dome
-  coords: [47.23700, -122.43000]  # APPROX: set at the entrance before publishing
+  address: 2702 E D St, Tacoma, WA 98421
+  coords: [47.23558, -122.43026]
   website: https://americascarmuseum.org
-short: Walk four floors of classic cars at LeMay in Tacoma. Each pick your dream car.
+short: LeMay America's Car Museum in Tacoma. Walk four floors of classic cars and pick your dream car.
 description: >
-  Spiral down through four floors of hundreds of cars, from Model Ts and
-  big-finned 1950s cruisers to race cars and wild one-offs. Each pick the car
-  you'd drive home if you could, and get a photo of you next to it.
-  Try the racing simulators if you want to settle who's the better driver.
-  It's closed Tuesdays and Wednesdays, so check the hours before you go.
+  Start on the top floor and spiral down through four floors of hundreds of
+  cars, from Model Ts and big-finned 1950s cruisers to race cars and wild
+  one-offs. Pick the car you'd drive home if you could, and get a photo of
+  you next to it. Try the racing simulators to race your friends or try to
+  beat your own lap. Parking is included with your ticket, and the museum is
+  closed Tuesdays and Wednesdays.
 about: >
-  Harold LeMay, who ran a Tacoma garbage business, collected more than 3,000
-  vehicles, at one point the largest private car collection in the world.
-  The museum opened in 2012.
+  Harold "Lucky" LeMay started a Tacoma garbage business in 1942 with a
+  single truck and spent the rest of his life collecting cars, trying to own
+  at least one of every American model. By the late 1990s he had more than
+  3,000 vehicles, which Guinness named the largest private car collection in
+  the world.
 
-  Its building looks like a car's curved hood. Hundreds of cars are on
-  display at a time, and the collection changes, so return visits can look
-  different. The Tacoma Dome next door has big shows and concerts.
+  The museum opened in 2012, in a building shaped like a car's curved hood.
+  Hundreds of cars are on display at a time and the exhibits rotate, so
+  return visits can look different. The Tacoma Dome next door has big shows
+  and concerts.
 for_kids:
-  short: Car hunt! Find each thing.
+  short: Car hunt! Can you spot them all?
   steps:
     - A red car
     - A really old car
@@ -39,5 +45,5 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [hours]
-themes: [history, museums, vehicles]
-tags: [cars, museum, history, rainy-day, tacoma]
+themes: [vehicles, museums, history]
+tags: [lemay americas car museum, classic cars, harold lemay, racing simulators, tacoma dome, rainy day tacoma, tacoma]

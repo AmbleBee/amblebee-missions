@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 58
 name: Steptoe Butte Sunrise
 mode: both
@@ -6,28 +7,30 @@ who: [solo, friends, family, kids]
 place:
   name: Steptoe Butte State Park (summit)
   area: The Palouse, north of Colfax
-  coords: [47.03300, -117.29700]  # APPROX: set at the summit parking before publishing
-  website: https://parks.wa.gov  # verify: link the Steptoe Butte park page
-short: Drive up Steptoe Butte at sunrise and watch the light roll across the Palouse hills.
+  coords: [47.03237, -117.29683]
+  website: https://parks.wa.gov/find-parks/state-parks/steptoe-butte-state-park-heritage-site
+short: Steptoe Butte in the Palouse. Drive up at golden hour and watch the light roll across the hills.
 description: >
-  Drive the road that spirals to the top of Steptoe Butte, an island of old
-  rock rising over the rolling farm hills of the Palouse. Get there before
-  sunrise and watch the first light roll across miles of wheat fields, the
-  patterns of green or gold changing with every minute. Bring coffee and a
-  blanket, it's windy up top, and get a photo of you with the
-  hills glowing below. Late spring is greenest and late summer is golden.
-  Parking takes a Discover Pass.
+  Drive the road that spirals to the top of Steptoe Butte, an island of
+  ancient rock rising over the rolling farm hills of the Palouse. Watch the
+  low light roll across miles of wheat fields, the patterns of green or gold
+  changing with every minute. The park opens at 6 a.m., so come for sunrise
+  in spring and fall, and for sunset in summer, when the sun is up before
+  the gate. Bring coffee and a layer, since it's windy up top, and get a
+  photo of you with the hills glowing below. Late spring is greenest and
+  late summer is golden. Parking takes a Discover Pass.
 about: >
   Steptoe Butte rises about 1,000 feet above the hills and is a National
-  Natural Landmark. It's old granite that was surrounded by lava flows, and
-  geologists now use the word "steptoe" for any island of old rock like
-  this.
+  Natural Landmark. It's quartzite more than 400 million years old, far
+  older than the lava flows that surrounded it, and geologists now use the
+  word "steptoe" for any island of old rock like this. A hotel once stood on
+  the summit, and signs at the top tell its story.
 
   The Palouse hills were built from windblown silt, called loess, piled up
   over thousands of years. The road to the top spirals around the butte, so
   take it slowly.
 for_kids:
-  short: Hilltop hunt! Find each thing.
+  short: Hilltop hunt! Can you spot them all?
   steps:
     - The sunrise
     - A barn
@@ -39,8 +42,8 @@ effort: easy
 cost: $
 setting: outdoor
 season: [spring, summer, fall]
-time_of_day: morning
+time_of_day: any
 travel: day-trip
-check_ahead: [conditions]
-themes: [views, wildlife, sunsets]
-tags: [sunrise, views, farms, photography, palouse, eastern-washington]
+check_ahead: [hours, conditions]
+themes: [views, sunsets, parks]
+tags: [steptoe butte, palouse, palouse sunrise, wheat fields, national natural landmark, eastern washington]

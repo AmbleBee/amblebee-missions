@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 3
 name: Texas State Capitol
 mode: both
@@ -6,26 +7,30 @@ who: [solo, friends, family, kids]
 place:
   name: Texas State Capitol
   area: Downtown Austin
-  coords: [30.27470, -97.74040]  # APPROX: set at the south entrance before publishing
+  address: 1100 Congress Ave., Austin, TX 78701
+  coords: [30.27423, -97.74053]
   website: https://tspb.texas.gov/prop/tc/tc/capitol.html
-short: Tour the Texas Capitol, taller than the U.S. Capitol. Look straight up into the dome.
+short: Texas State Capitol in Austin. It's taller than the U.S. Capitol, so look straight up into the dome.
 description: >
-  Walk into the pink granite Texas Capitol, built to be taller than the one
-  in Washington. Stand in the center of the rotunda, look straight up at the
-  star in the dome, and whisper across the rotunda to hear the echo. Take a
-  free guided tour or wander on your own through the House and Senate
-  chambers and the underground extension with its skylights. Get a photo of you on the south steps with Congress Avenue behind you. It's
-  free; bring ID for security.
+  Walk into the pink granite Texas Capitol, which ended up taller than the
+  one in Washington. Stand in the center of the rotunda and look straight up
+  at the star in the dome. Take a free guided tour or wander on your own
+  through the House and Senate chambers and the underground extension with
+  its skylights. Get a photo of you on the south steps with Congress Avenue
+  behind you. It's free, but expect a security check at the door.
 about: >
   The Capitol was finished in 1888, built from pink "sunset red" granite
-  quarried near Marble Falls. Texas paid for it by trading about 3 million
-  acres of Panhandle land, which became the huge XIT Ranch.
+  quarried near Marble Falls by Texas convicts working alongside
+  stonecutters brought over from Scotland. Texas paid for it by trading about
+  3 million acres of Panhandle land, which became the huge XIT Ranch.
 
-  The dome rises about 15 feet higher than the US Capitol. The Goddess of
-  Liberty statue on top was replaced with an aluminum copy in 1986, lifted
-  into place by helicopter. The grounds cover 22 acres of monuments.
+  The building stands about 15 feet taller than the U.S. Capitol. The
+  Goddess of Liberty statue on top was replaced with an aluminum copy in
+  1986, lifted into place by helicopter; the original is now in the Bullock
+  Texas State History Museum a few blocks north. The grounds cover 22 acres
+  with 19 monuments.
 for_kids:
-  short: Capitol hunt! Find each thing.
+  short: Capitol hunt! Can you spot them all?
   steps:
     - The star in the dome
     - A big painting
@@ -41,5 +46,4 @@ time_of_day: daytime
 travel: local
 check_ahead: [hours]
 themes: [history, architecture, walks]
-tags: [history, government, architecture, free, rainy-day, austin]
-credit:
+tags: [texas state capitol, austin, capitol tour, sunset red granite, goddess of liberty, rainy day austin]

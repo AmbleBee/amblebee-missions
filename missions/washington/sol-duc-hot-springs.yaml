@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 50
 name: Sol Duc Hot Springs
 mode: both
@@ -6,27 +7,30 @@ who: [solo, friends, family, kids]
 place:
   name: Sol Duc Hot Springs Resort
   area: Sol Duc Valley, Olympic National Park
-  coords: [47.96900, -123.86300]  # APPROX: set at the resort parking before publishing
-  website: https://www.nps.gov/olym
-short: Hike to Sol Duc Falls in the old-growth forest, then soak in the hot springs pools.
+  coords: [47.96907, -123.86336]
+  website: https://www.olympicnationalparks.com/sol-duc-hot-springs-resort
+short: Sol Duc in Olympic National Park. Walk to the falls through old growth, then soak in hot springs.
 description: >
-  Walk an easy mile through cathedral-like old-growth forest to Sol Duc Falls,
-  where the river splits and pours into a narrow mossy canyon, and get a photo
-  of you on the bridge over the falls. Then soak in the mineral hot
-  springs pools at the resort just down the road, with the rainforest all
-  around you. The pools are seasonal, roughly spring through fall, and fill up
-  on weekends, so reserve a soak time ahead. You'll need a park entrance pass.
+  Drive to the end of the Sol Duc Road and walk under a mile through
+  cathedral-like old-growth forest to Sol Duc Falls, where the river splits
+  and pours into a narrow mossy canyon. Get a photo of you on the bridge over
+  the falls. Then soak in the mineral hot springs pools at the resort just
+  down the road, with the rainforest all around you. The pools are open from
+  spring through fall and fill up on weekends, so check the resort's pool
+  policy and get there early. You'll need a park entrance pass.
 about: >
-  Local tribes knew these springs long before an elaborate resort opened here
-  in 1912. That grand hotel burned down in 1916, and today's resort is much
-  simpler, with soaking pools heated naturally by the springs and a swimming
-  pool alongside.
+  These springs were known long before any resort. In the 1880s, a local
+  Native man shared them with a settler, and a timber baron later built an
+  elaborate resort here that opened in 1912, billed as the finest health
+  resort on the Pacific Coast. It burned down just a few years later, and
+  today's resort is much simpler, with soaking pools heated by the springs
+  and a freshwater pool alongside.
 
-  In fall, coho salmon jump up the Salmon Cascades on the Sol Duc River, a
-  short drive below the resort. The Sol Duc Valley is one of the park's
-  quieter corners, and its forest is old-growth.
+  In September and October, coho salmon leap up the Salmon Cascades on the
+  Sol Duc River, about 5 miles back down the road. The Sol Duc Valley is one
+  of the park's quieter corners, and its forest is old-growth.
 for_kids:
-  short: Forest soak! Find each thing.
+  short: Forest soak! Can you spot them all?
   steps:
     - The waterfall
     - A giant mossy tree
@@ -40,6 +44,6 @@ setting: outdoor
 season: [spring, summer, fall]
 time_of_day: daytime
 travel: day-trip
-check_ahead: [reservation, seasonal]
+check_ahead: [seasonal, conditions]
 themes: [waterfalls, swimming, forests, parks, relaxing]
-tags: [hot-springs, waterfall, forest, national-park, relaxing, olympic-peninsula]
+tags: [sol duc hot springs, sol duc falls, olympic national park, old growth forest, salmon cascades, olympic peninsula]

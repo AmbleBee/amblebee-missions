@@ -1,31 +1,34 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 19
 name: Skyline Trail at Mount Rainier
 mode: both
 who: [solo, friends]
 place:
-  name: Jackson Visitor Center, Paradise, Mount Rainier National Park
+  name: Skyline Trailhead (Muir Steps), Paradise
   area: Paradise, Mount Rainier National Park
-  coords: [46.78590, -121.73520]  # APPROX: set at the Skyline trailhead by the visitor center before publishing
-  website: https://www.nps.gov/mora/planyourvisit/paradise.htm
-short: Hike the Skyline Trail loop to Panorama Point. Lunch with Mount Rainier right in front of you.
+  address: 52415 Paradise Rd, Ashford, WA 98304
+  coords: [46.78641, -121.73642]
+  website: https://www.nps.gov/mora/planyourvisit/skyline-trail.htm
+short: Skyline Trail at Mount Rainier. Loop up to Panorama Point and eat lunch facing the mountain.
 description: >
   A real day hike: the Skyline Trail loops about five and a half miles up from
   Paradise through wildflower meadows to Panorama Point, with glaciers, marmots
   and Mount Rainier filling the view, plus Mount Adams and Mount St. Helens on a
   clear day. Eat lunch at the top, and get a photo with the mountain right
-  behind you. Snow can linger on the upper trail into July, so check conditions
-  and turn back if it's icy. Start early; Paradise parking fills fast.
+  behind you. Start early, since Paradise parking fills fast.
 about: >
   Paradise got its name in 1885 from Virinda Longmire, who was struck by the
-  wildflower meadows. It's also one of the snowiest places on Earth: about 670
-  inches fall in a typical year, and the winter of 1971-72 set a world record
-  of 1,122 inches.
+  wildflower meadows. It's also one of the snowiest places on Earth: about 640
+  inches fall in a typical year, and the winter of 1971-72 brought 1,122
+  inches, a world record that stood until 1998.
 
-  John Muir climbed Rainier from Paradise in 1888, and his words about the
-  meadows are carved into the stone Muir Steps at the start of the trail.
-  Panorama Point sits at about 6,800 feet, and Myrtle Falls is a short walk
-  from the start. The meadows are fragile, so stay on the trail.
+  The trail starts at the stone Muir Steps by the Jackson Visitor Center,
+  carved with John Muir's words about the meadows. He climbed Rainier from
+  Paradise in 1888. Panorama Point sits at about 6,800 feet, and Myrtle Falls
+  is a short walk from the start. The meadows are fragile, so stay on the
+  trail.
+caution: "Snow and ice can cover the upper trail into July. Without traction gear, turn back where it gets icy."
 duration: half-day
 effort: hard
 cost: $$
@@ -33,6 +36,6 @@ setting: outdoor
 season: [summer, fall]
 time_of_day: morning
 travel: day-trip
-check_ahead: [reservation, seasonal, conditions]
-themes: [views, hiking, mountains, parks, gardens]
-tags: [hiking, mountain, national-park, wildflowers, views]
+check_ahead: [seasonal, conditions]
+themes: [views, hiking, mountains, parks]
+tags: [skyline trail, mount rainier, paradise, panorama point, muir steps, myrtle falls, wildflower meadows]

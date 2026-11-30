@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 21
 name: Snoqualmie Falls
 mode: both
@@ -6,14 +7,15 @@ who: [solo, friends, family, kids]
 place:
   name: Snoqualmie Falls Park (upper observation deck)
   area: Snoqualmie
-  address: 6501 Railroad Ave SE, Snoqualmie, WA 98065  # verify against the park's site
-  coords: [47.54200, -121.83700]  # APPROX: set at the upper parking lot before publishing
-short: Watch Snoqualmie Falls thunder down 268 feet. Hike to the bottom and feel the spray.
+  address: 6501 Railroad Ave SE, Snoqualmie, WA 98065
+  coords: [47.54345, -121.83730]
+  website: https://snoqualmiefallsguide.com
+short: Snoqualmie Falls, WA. Watch 268 feet of water thunder down, then hike to the bottom for the spray.
 description: >
   Start at the upper viewing deck for the classic view of the falls dropping
   into the gorge, with the historic lodge perched on the edge. Then take the
   steep trail down to the river and the lower viewpoint, where the spray can
-  soak you in spring. Grab something warm at the lodge after. Winter and
+  soak you in spring. Grab something warm by the gift shop after. Winter and
   spring have the most water. The photo to get: you on the upper deck with the
   falls behind you.
 about: >
@@ -21,11 +23,12 @@ about: >
   In 1898, Charles Baker built a power plant carved into the rock behind it,
   one of the first underground power plants in the world.
 
-  The falls are a sacred place for the Snoqualmie Tribe. The lodge on the
-  edge is the Salish Lodge, famous from the opening of the TV show Twin
-  Peaks.
+  The falls are a sacred place for the Snoqualmie Tribe, whose traditional
+  burial site is just above them. In 2019 the tribe bought back the land
+  around the falls, including the Salish Lodge on the edge, which is famous
+  from the opening of the TV show Twin Peaks.
 for_kids:
-  short: Waterfall hunt! Find each thing.
+  short: Waterfall hunt! Can you spot them all?
   steps:
     - The big waterfall
     - The river at the bottom
@@ -33,10 +36,11 @@ for_kids:
     - A selfie with the falls!
 duration: short
 effort: moderate
-cost: $
+cost: free
 setting: outdoor
 season: any
 time_of_day: daytime
 travel: drive
+check_ahead: [conditions]
 themes: [views, hiking, waterfalls]
-tags: [snoqualmie falls, salish lodge, twin peaks, waterfall hike, snoqualmie, washington]
+tags: [snoqualmie falls, salish lodge, twin peaks, waterfall hike, snoqualmie tribe, snoqualmie, washington]

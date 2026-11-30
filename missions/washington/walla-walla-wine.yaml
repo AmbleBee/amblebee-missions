@@ -1,28 +1,33 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-28
+released: 2026-11-28
 number: 13
 name: Walla Walla Wine Tasting
 mode: date
 place:
-  name: Downtown Walla Walla
-  area: Walla Walla
-  coords: [46.06670, -118.33810]  # APPROX: set on Main Street downtown before publishing
-short: Make a weekend of Walla Walla wine country. Toast with your favorite pour.
+  name: Visit Walla Walla (downtown visitor center)
+  area: Downtown Walla Walla
+  address: 26 E Main St, Walla Walla, WA 99362
+  coords: [46.06667, -118.33912]
+  website: https://www.wallawalla.org/downtown-walla-walla
+short: Walla Walla, WA. Spend a day tasting your way down Main Street and toast your favorite pour.
 description: >
-  Head to Walla Walla for a weekend of wine tasting, with dozens of tasting
-  rooms right downtown and more out among the vineyards. Each pick your
-  favorite pour of the trip and bring a bottle home to open on a special day.
-  Between tastings, walk Main Street and find something made with Walla Walla
-  sweet onions if they're in season. Pick a designated driver or stay downtown
-  and walk. The photo to get: the two of you toasting with your favorite pour.
+  Start at the visitor center on Main Street and spend the day tasting your
+  way through downtown Walla Walla, where around 40 tasting rooms sit within
+  a few walkable blocks. Each pick your favorite pour of the day and bring a
+  bottle home to open on a special day. Between tastings, wander Main Street
+  and find something made with Walla Walla sweet onions if they're in season.
+  Walk between stops instead of driving. The photo to get: the two of you
+  toasting with your favorite pour.
 about: >
-  Walla Walla's modern wine scene took off in the 1970s with Leonetti Cellars,
-  and the valley became an official wine region (AVA) in 1984. It stretches
-  from southeast Washington into Oregon, with about 140 wineries, tasting
-  rooms and wine bars.
+  Walla Walla's modern wine scene started in 1977, when Gary Figgins opened
+  Leonetti Cellar. When the valley became an official wine region (AVA) in
+  1984, it had just four wineries. Today it has more than 120, and it was the
+  first official U.S. wine region to cross a state line, reaching from
+  southeast Washington into Oregon.
 
   The town is also famous for Walla Walla sweet onions, harvested in early
-  summer. Downtown's Main Street is walkable, so you can taste your way along
-  it without driving.
+  summer. With this many tasting rooms, it's easy to stretch the trip into a
+  weekend and save the vineyard wineries outside town for a second day.
 duration: all-day
 effort: easy
 cost: $$$
@@ -32,4 +37,4 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [hours, reservation]
 themes: [food, drinks, romantic, small-towns, road-trips]
-tags: [walla walla wine, wine tasting weekend, walla walla tasting rooms, washington wine country, sweet onions, walla walla]
+tags: [walla walla wine, downtown walla walla tasting rooms, washington wine country, leonetti cellar, sweet onions, walla walla]

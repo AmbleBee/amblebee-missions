@@ -1,32 +1,35 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-30
 number: 60
 name: Snow Tubing at Snoqualmie Pass
 mode: both
 who: [solo, friends, family, kids]
 place:
-  name: Summit Tubing Center, Summit at Snoqualmie
-  area: Snoqualmie Pass, I-90
-  coords: [47.42100, -121.41300]  # APPROX: set at the tubing center before publishing
+  name: Summit Tubing Park, Summit at Snoqualmie
+  area: Across from Summit Central, Snoqualmie Pass (I-90)
+  coords: [47.40678, -121.40707]
   website: https://summitatsnoqualmie.com/activities/snow-tubing
-short: Race each other down the snow tubing lanes at Snoqualmie Pass. The lift brings you back up.
+short: Summit Tubing Park at Snoqualmie Pass. Fly down groomed snow lanes, then ride the lift back up.
 description: >
   Grab a tube and fly down the groomed lanes at Snoqualmie Pass, no skiing
-  skills needed, while a lift carries you back to the top for another run.
-  Link your tubes and spin down together, then race side by side and keep
-  score. Book a timed session ahead, since weekends sell out, and check the
-  pass on WSDOT before you drive. Warm up with hot chocolate in the lodge
-  after. The photo to get: you at the bottom of the lane, covered in snow.
+  skills needed, while a covered conveyor carries you back to the top for
+  another run. Race your crew in side-by-side lanes or just chase your
+  fastest run. Tickets are sold online only and sessions sell out, so book
+  ahead. Warm up with hot chocolate after. The photo to get: you at the
+  bottom of the lane, covered in snow.
 about: >
-  Skiers were heading up to Snoqualmie Pass by the 1920s and 30s, and Webb
-  Moffett's ski area at the summit opened in 1937 with a rope tow. It became
-  the nation's second night-skiing area, and in 1949 Ski Acres next door built
-  the first chairlift in Washington.
+  Skiers were heading up to Snoqualmie Pass by the 1920s, and the first rope
+  tows went in at the summit in 1937, run by Webb Moffett, who later took
+  over the business. He made it the nation's second night-skiing area by
+  stringing up old gas station lights, and in 1949 Ski Acres next door built
+  the first chairlift in Washington. The tubing park, billed as the biggest
+  west of the Mississippi, sits across from the old Ski Acres base.
 
   The pass sits at about 3,000 feet on I-90, one of the busiest mountain
   passes in the country. It can close in storms, and traction tires or chains
   may be required, so check WSDOT before you drive up.
 for_kids:
-  short: Snow day! Find each thing.
+  short: Snow day! Can you spot them all?
   steps:
     - Your snow tube
     - The tube lift
@@ -42,4 +45,4 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [tickets, conditions]
 themes: [playful, thrills, mountains, romantic]
-tags: [snow, tubing, winter, playful, snoqualmie]
+tags: [summit tubing park, snow tubing, snoqualmie pass, summit at snoqualmie, winter fun, i-90]

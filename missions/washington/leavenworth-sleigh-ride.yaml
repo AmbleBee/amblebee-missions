@@ -1,32 +1,36 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-29
 number: 34
 name: Leavenworth Sleigh Ride
 mode: both
 who: [friends, family, kids]
 place:
-  name: Red Tail Canyon Farm
-  area: Freund Canyon, just outside Leavenworth
-  address: 11780 Freund Canyon Rd, Leavenworth, WA 98826
-  coords: [47.64000, -120.66500]  # APPROX: set at the farm entrance before publishing
-short: Bundle up under wool blankets for a horse-drawn sleigh ride through the snowy fields.
+  name: Leavenworth Sleigh Rides at Mountain Springs Lodge
+  area: Chiwawa Loop, 14 miles north of Leavenworth
+  address: 19115 Chiwawa Loop Rd, Leavenworth, WA 98826
+  coords: [47.76737, -120.65305]
+  website: https://www.leavenworthsleighrides.com
+  links:
+    - label: Mountain Springs Lodge
+      url: https://www.mtsprings.com
+short: Leavenworth Sleigh Rides at Mountain Springs Lodge. A horse-drawn sleigh through snowy woods.
 description: >
-  Ride a horse-drawn sleigh pulled by big draft horses through snowy woods and
-  fields outside Leavenworth, tucked under blankets, then warm up by the fire
-  with hot cider. Get a photo of you in the sleigh with the horses.
-  Rides depend on snow, and December dates sell out weeks ahead, so book early.
-  Finish in town under the lights.
+  Ride a horse-drawn sleigh through snowy woods and meadows north of
+  Leavenworth, then stop at the barn to warm up by the fire with hot apple
+  cider. Bring your own blankets to tuck under, or buy one at the gift shop.
+  Get a photo of you in the sleigh with the horses. Rides depend on snow, and
+  December dates sell out, so book early. Finish back in town under the
+  lights.
 about: >
-  Leavenworth was a logging and railroad town until the 1920s, when the
-  sawmill closed and the Great Northern moved its rail yards away. In the
-  1960s, with help from a University of Washington program called Project
-  LIFE, the town planned a comeback and remade itself in Bavarian style, and
-  it worked.
+  The rides run from Mountain Springs Lodge, about 14 miles north of
+  Leavenworth, so allow at least half an hour to drive up in winter. Each
+  ride lasts about 40 to 50 minutes, including the cider stop at the barn.
 
-  Red Tail Canyon Farm keeps a team of big draft horses, which pull wagons in
-  other seasons. Freund Canyon is just north of town, along the Chumstick
-  Highway.
+  Daily rides start in mid-December when there's enough snow, and run
+  through February. You can book a private sleigh or seats on a bigger
+  shared one, and January and February are cheaper than the holidays.
 for_kids:
-  short: Sleigh ride! Find each thing.
+  short: Sleigh ride! Can you spot them all?
   steps:
     - The big horses
     - The sleigh
@@ -35,11 +39,11 @@ for_kids:
     - A selfie in the sleigh!
 duration: short
 effort: easy
-cost: $$
+cost: $$$
 setting: outdoor
 season: [winter]
 time_of_day: daytime
 travel: day-trip
 check_ahead: [reservation, seasonal, conditions]
-themes: [wildlife, holidays, small-towns, forests]
-tags: [winter, horses, snow, christmas, leavenworth]
+themes: [holidays, romantic, forests, small-towns]
+tags: [leavenworth sleigh rides, mountain springs lodge, horse drawn sleigh, hot apple cider, christmas in leavenworth, leavenworth]

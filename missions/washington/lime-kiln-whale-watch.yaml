@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-11-29
+released: 2026-11-29
 number: 35
 name: Whale Watching at Lime Kiln
 mode: both
@@ -6,27 +7,30 @@ who: [solo, friends, family, kids]
 place:
   name: Lime Kiln Point State Park
   area: West side of San Juan Island
-  coords: [48.51600, -123.15200]  # APPROX: set at the park parking lot before publishing
-  website: https://parks.wa.gov  # verify: link the Lime Kiln Point park page
-short: Watch for orcas from the rocks at Lime Kiln on San Juan Island. Bring a picnic and be patient.
+  address: 1567 West Side Rd, Friday Harbor, WA 98250
+  coords: [48.51550, -123.14920]
+  website: https://parks.wa.gov/find-parks/state-parks/lime-kiln-point-state-park
+short: Lime Kiln Point on San Juan Island. Watch for orcas from the rocks with a picnic and patience.
 description: >
   Take the ferry from Anacortes to San Juan Island and drive across to Lime
-  Kiln Point, one of the best places in the world to see orcas from shore.
-  Find a spot on the rocks below the little white lighthouse, spread out a
-  picnic, and take turns on whale watch. Each guess what you'll spot first:
-  orca, porpoise, seal or eagle. Summer gives you the best odds, but whales
-  are never guaranteed, so enjoy the sunset either way and get a photo of
-  you by the lighthouse. Parking takes a Discover Pass.
+  Kiln Point, nicknamed Whale Watch Park and one of the best places in the
+  world to see orcas from shore. Find a spot on the rocks below the little
+  white lighthouse, spread out a picnic, and keep watch. Guess what you'll
+  spot first: orca, porpoise, seal or eagle. May through September gives you
+  the best odds, but whales are never guaranteed, so enjoy the sunset either
+  way and get a photo by the lighthouse. Parking takes a Discover Pass.
 about: >
-  The lighthouse was built in 1919, one of the last major lighthouses built
-  in Washington. The old lime kilns nearby burned limestone into lime from
-  the 1860s into the 1920s.
+  The lighthouse went into service in 1919, Washington's last major
+  lighthouse. Along the trail is a restored lime kiln that burned limestone
+  into lime until 1923, the largest single kiln still standing in the San
+  Juan Islands.
 
   The Southern Resident orcas, three pods named J, K and L, were listed as
-  endangered in 2005 and number only about 75. Boats must keep their
-  distance, so shore spots like this one are a gentle way to watch.
+  endangered in 2005, and the 2026 census counted just 76 of them. Boats
+  must keep their distance, so shore spots like this one are a gentle way to
+  watch.
 for_kids:
-  short: Whale watch! Find each thing.
+  short: Whale watch! Can you spot them all?
   steps:
     - The lighthouse
     - A boat on the water
@@ -35,11 +39,11 @@ for_kids:
     - A selfie on the rocks!
 duration: all-day
 effort: easy
-cost: $
+cost: $$
 setting: outdoor
 season: [spring, summer, fall]
 time_of_day: evening
 travel: day-trip
 check_ahead: [conditions]
-themes: [beach, boating, wildlife, sunsets]
-tags: [whales, wildlife, islands, sunset, lighthouse, ferry]
+themes: [wildlife, parks, beach, sunsets, boating]
+tags: [lime kiln point, whale watch park, san juan island, orcas, southern resident killer whales, lime kiln lighthouse]
