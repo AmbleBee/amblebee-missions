@@ -39,7 +39,5 @@ season: any
 time_of_day: morning
 travel: drive
 check_ahead: [reservation, conditions]
-caution: "Restrooms at the falls are closed for renovation through November 2026. There are portable toilets."
-caution_until: 2026-11-30
 themes: [waterfalls, hiking, views]
 tags: [multnomah falls, benson bridge, columbia river gorge, tallest waterfall in oregon, timed use permit]
