@@ -2782,6 +2782,56 @@ def t_vote_then_the_results_become_a_plan(site, catalog):
     assert friend.evaluate(f"JSON.parse(localStorage.getItem('amble.votes')).find(x => x.pub === '{pub}').seen") is True, "the ended vote's been seen"
 
 
+def t_expired_vote_links(site, catalog):
+    """WEB-4: a vote that was cancelled says so, and one that's gone (30 days after it ended) says it was removed.
+    Both offer to start a new one, and neither is an error."""
+    m1, m2 = catalog["missions"][2], catalog["missions"][3]
+    pub = "Vcancelled000001"
+    site.intake.votes[pub] = {"pub": pub, "kind": "friends", "style": "pick", "name": "Rainy Sunday", "for_date": "2026-01-04",
+                              "status": "cancelled", "closes_at": (datetime.now(timezone.utc) - timedelta(hours=5)).isoformat(),
+                              "profiles_only": False, "names_public": True, "creator": "someone-else", "started_by": "Max", "ballots": {},
+                              "options": [{"id": 1, "mission": m1["full_id"], "slug": m1["id"], "name": m1["name"], "place": "", "season": ["any"]},
+                                          {"id": 2, "mission": m2["full_id"], "slug": m2["id"], "name": m2["name"], "place": "", "season": ["any"]}]}
+    page = site.open("/vote/#" + pub)
+    page.wait_for_selector(".vote-head:has-text('cancelled')")
+    body = page.inner_text("#vote-app") if page.locator("#vote-app").count() else page.inner_text("main")
+    assert "no results" in body and page.locator("a[href='/vote/new/']").count() >= 1, body
+    assert page.locator(".vote-cast").count() == 0, "no voting on a cancelled vote"
+    page = site.open("/vote/#Vgone00000000001")
+    page.wait_for_selector("h2:has-text('This vote has been removed')")
+    assert "30 days after they end" in page.inner_text("main") and page.locator("a[href='/vote/new/']").count() >= 1
+    assert page.locator(".form-status.bad").count() == 0, "a removed vote isn't shown as an error"
+
+
+def t_a_failed_ballot_says_so_and_can_be_cast_again(site, catalog):
+    """WEB-4: casting a vote while the server is in trouble or unreachable says what happened, never "Your vote is in",
+    and the same vote goes through once it's back."""
+    m1, m2 = catalog["missions"][2], catalog["missions"][3]
+    pub = "Vfailedballot001"
+    site.intake.votes[pub] = {"pub": pub, "kind": "friends", "style": "pick", "name": "Friday night", "for_date": "2026-01-09",
+                              "status": "open", "closes_at": (datetime.now(timezone.utc) + timedelta(hours=5)).isoformat(),
+                              "profiles_only": False, "names_public": True, "creator": "someone-else", "started_by": "Max", "ballots": {},
+                              "options": [{"id": 1, "mission": m1["full_id"], "slug": m1["id"], "name": m1["name"], "place": "", "season": ["any"]},
+                                          {"id": 2, "mission": m2["full_id"], "slug": m2["id"], "name": m2["name"], "place": "", "season": ["any"]}]}
+    page = site.open("/vote/#" + pub)
+    page.wait_for_selector(".vote-option")
+    page.click(".vote-option >> nth=0 >> .vote-option-tap")
+    try:
+        site.intake.mode = "raw502"
+        page.click(".vote-cast")
+        page.wait_for_selector("text=hit a snag")
+        site.intake.mode = "down"
+        page.click(".vote-cast")
+        page.wait_for_selector("text=couldn't reach our server")
+        assert "Your vote is in" not in page.inner_text("main") and not site.intake.votes[pub]["ballots"]
+        assert page.is_enabled(".vote-cast"), "the button is back for another try"
+    finally:
+        site.intake.mode = "up"
+    page.click(".vote-cast")
+    page.wait_for_selector(".vote-in")
+    assert len(site.intake.votes[pub]["ballots"]) == 1
+
+
 def t_finishing_a_vote_asks_first(site, catalog):
     """Finish is easy to tap by mistake on a phone and can't be undone (Adam), so the first tap asks, the second finishes."""
     m1, m2 = catalog["missions"][2], catalog["missions"][3]
