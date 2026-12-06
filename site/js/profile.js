@@ -287,12 +287,16 @@
   // After a failed sync, try again on a widening schedule (WEB-33, Max 2026-12-06): 1, 2, 4, 8 and 15 minutes, then
   // every 30, so twice an hour at most. Each wait is spread ±15% so tabs that failed together don't retry together.
   // Only while the tab is visible (coming back to a hidden tab syncs at once, below); a success resets it.
+  // Only these background retries move the schedule along: a failed Try now or a sync on coming back to the tab leaves
+  // the next retry where it was, so clicking during an outage doesn't make the wait longer once we're back.
   // The intake allows 240 syncs an hour per visitor, so this stays far below it.
   var RETRY_MIN = [1, 2, 4, 8, 15, 30], tries = 0, retryTimer = null;
   function retryLater() {
-    clearTimeout(retryTimer); retryTimer = null;
     var st = load();
-    if (!live.error || !st || !st.key || st.gone || st.pinNeeded) { tries = 0; return; }   // fine, or nothing a retry can fix
+    if (!live.error || !st || !st.key || st.gone || st.pinNeeded) {                        // fine, or nothing a retry can fix
+      clearTimeout(retryTimer); retryTimer = null; tries = 0; return;
+    }
+    if (retryTimer) return;                                     // a retry is already waiting: keep its time
     var wait = RETRY_MIN[Math.min(tries, RETRY_MIN.length - 1)] * 60000 * (0.85 + Math.random() * 0.3);
     tries++;
     retryTimer = setTimeout(function () {

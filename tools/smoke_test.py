@@ -3584,8 +3584,8 @@ def t_profile_never_says_saved_when_the_sync_failed(site, catalog):
 
 
 def t_profile_retries_a_failed_sync_on_a_widening_schedule(site, catalog):
-    """WEB-33: after a failed sync the profile tries again at about 1, 2, 4, 8, 15, then every 30 minutes, and the bar
-    switches to saved on its own once a retry gets through."""
+    """WEB-33: after a failed sync the profile tries again at about 1, 2, 4, 8, 15, then every 30 minutes (failed Try now
+    clicks don't push that back), and the bar switches to saved on its own once a retry gets through."""
     ctx = site.browser.new_context(viewport=DESKTOP, reduced_motion="reduce")
     ctx.route(INTAKE + "/**", site.intake.handle)
     ctx.add_init_script("try { localStorage.setItem('amble.asked', '1') } catch (e) {}")
@@ -3603,8 +3603,10 @@ def t_profile_retries_a_failed_sync_on_a_widening_schedule(site, catalog):
     mark(page)
     page.clock.run_for(3000)                                     # the sync after Mark done fails
     page.wait_for_function("() => document.querySelector('.done-box .saved-where').textContent.includes('on this device')")
+    for _ in range(4):                                           # someone keeps pressing Try now while it's down
+        page.evaluate("AmbleProfile.sync(true)")
     n = tries()
-    page.clock.run_for(10 * 60_000)                              # ~1, ~3 and ~7 minutes in: three tries, and no more
+    page.clock.run_for(10 * 60_000)                              # still ~1, ~3 and ~7 minutes in: the clicks didn't push it back
     assert tries() - n == 3, f"{tries() - n} tries in 10 minutes"
     n = tries()
     page.clock.run_for(60 * 60_000)                              # the next hour: ~15, then every ~30 minutes
