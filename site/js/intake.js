@@ -51,6 +51,31 @@
     }, function (err) { clearTimeout(timer); throw err; });
   }
 
+  // A request ID for each thing being sent (WEB-35): sending the same words again, like a retry after a slow answer
+  // that looked like a failure, reuses it, so the intake keeps one copy; changing anything makes a new one. Kept for
+  // this tab, so a reload in between still counts as the same send. Cleared once the send goes through.
+  function newId() {
+    var a = new Uint8Array(16);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function requestId(kind, data) {
+    var sig = JSON.stringify(data, function (k, v) { return k === "elapsed_ms" || k === "request_id" ? undefined : v; });
+    var key = "amble.rid." + kind, was = null;
+    try { was = JSON.parse(sessionStorage.getItem(key) || "null"); } catch (e) { /* private mode: this send only */ }
+    if (was && was.id && was.sig === sig) return was.id;
+    var id = newId();
+    try { sessionStorage.setItem(key, JSON.stringify({ id: id, sig: sig })); } catch (e) { /* as above */ }
+    return id;
+  }
+  function sent(kind) { try { sessionStorage.removeItem("amble.rid." + kind); } catch (e) { /* nothing kept */ } }
+  // what a repeat says instead of a status link: the first send's link went to their email, if they gave one
+  function repeatNote(email) {
+    return el("p", { class: "hint repeat-note", text: "This had already reached us, so we kept just one copy." +
+      (email ? " Your status link is in the email we sent." : "") });
+  }
+
   // "up", "paused" (the server answered but isn't taking submissions) or "down" (no answer)
   function health() {
     return request("/health", {}, 3500).then(function (r) {
@@ -290,6 +315,7 @@
       var btn = $("button[type=submit]", form);
       var data = fields(form);
       data.elapsed_ms = Date.now() - started;
+      data.request_id = requestId(kind, data);
       btn.disabled = true;
       var label = btn.textContent;
       btn.textContent = "Sending…";
@@ -300,6 +326,7 @@
         .then(function (r) {
           if (r.status === 201 && r.body.ok) {
             save(DRAFT_KEY + kind, null);
+            sent(kind);
             form.reset();   // Firefox refills fields on reload from what's in them, so empty them once sent
             track(kind + "_sent");
             var title = kind === "report" ? (data.mission_name || data.mission_id) : (kind === "contact" ? (data.subject || "Your message to AmbleBee") : data.title);
@@ -308,6 +335,7 @@
             var mailed = String(data.email || "").trim();
             if (mailed && (kind === "idea" || kind === "contact" || (kind === "report" && data.follow))) done.append(spamNote(mailed));
             if (r.body.status_url) done.append(linkPanel(r.body.status_url, kind, title));
+            else if (r.body.repeat) done.append(repeatNote(mailed));
             form.hidden = true;
             done.hidden = false;
             done.focus();
@@ -554,7 +582,7 @@
   }
 
   // shared with site/js/builder.js (the full mission builder)
-  window.AmbleIntake = { API: API, BACKUP: BACKUP, request: request, health: health, el: el, $: $, $$: $$, load: load, signin: signin,
+  window.AmbleIntake = { API: API, BACKUP: BACKUP, request: request, requestId: requestId, sent: sent, repeatNote: repeatNote, health: health, el: el, $: $, $$: $$, load: load, signin: signin,
     save: save, track: track, linkPanel: linkPanel, renderMine: renderMine, spamNote: spamNote, started: started, shortName: shortName, tidyName: tidyName };
 
   $$(".intake[data-intake]").forEach(setup);

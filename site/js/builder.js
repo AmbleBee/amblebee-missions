@@ -347,10 +347,12 @@
     if (!m.season || !m.season.length) m.season = "any";
     var body = { mission: m, you_name: S.you.you_name || "", credit: !!S.you.credit, email: S.you.email || "",
       website: $("#b-website").value, elapsed_ms: Date.now() - X.started };
+    body.request_id = X.requestId("mission", body);
     X.request("/submit/mission", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) {
         if (r.status === 201 && r.body.ok) {
           X.save(DRAFT, null);
+          X.sent("mission");
           X.track("mission_sent");
           var done = $(".intake-done", box);
           done.textContent = "";
@@ -358,6 +360,7 @@
             el("p", { text: "Since you built the whole thing, all that's left for us is to check it. You can follow it from \"Received\" all the way to \"Live\"." }));
           if (S.you.email) done.append(X.spamNote(S.you.email));
           if (r.body.status_url) done.append(X.linkPanel(r.body.status_url, "mission", S.m.name));
+          else if (r.body.repeat) done.append(X.repeatNote(S.you.email));
           S = { m: {}, you: {}, step: 0, seen: 0 };
           form.hidden = true; done.hidden = false; done.focus();
           X.renderMine();

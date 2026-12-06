@@ -46,10 +46,12 @@ INTAKE = "https://amblebee-intake.tail58116.ts.net"   # API in site/js/intake.js
 
 class FakeIntake:
     """Answers like AmbleBee Intake would, so the forms can be tested without the real server.
-    mode: "up", "paused" (health says not accepting) or "down" (no answer at all)."""
+    mode: "up", "paused" (health says not accepting), "down" (no answer at all), "lost" (a form arrives but its answer
+    doesn't come back), or "raw429"/"raw502" (something in front of the intake answers)."""
 
     def __init__(self):
         self.mode, self.posts, self.answered = "up", [], False
+        self.kept = set()          # (path, request ID) of forms kept, so a repeat is answered "got it" (mode "lost")
         self.headers = []          # (path, request headers) for every POST: the forms carry the profile when signed in
         self.votes = {}
         self.feedback = []         # mission feedback, like amblebee-intake's app/feedback.py            # pub -> a vote, like amblebee-intake's app/polls.py (which has its own tests)
@@ -129,7 +131,7 @@ class FakeIntake:
         def reply(status, body):
             route.fulfill(status=status, headers=cors, body=json.dumps(body))
         if path == "/health":
-            return reply(200, {"ok": True, "accepting": self.mode in ("up", "raw429", "raw502")})
+            return reply(200, {"ok": True, "accepting": self.mode in ("up", "raw429", "raw502", "lost")})
         if self.mode in ("raw429", "raw502") and req.method == "POST":   # something in front of the intake answers, not the intake
             return route.fulfill(status=int(self.mode[3:]), headers={**cors, "content-type": "text/html"},
                                  body="<h1>Bad Gateway</h1><p>proxy 100.64.0.1</p>")
@@ -165,6 +167,13 @@ class FakeIntake:
             data = json.loads(req.post_data or "{}")
             self.posts.append((path, data))
             self.headers.append((path, dict(req.headers)))
+            if path in ("/submit/idea", "/submit/mission", "/report", "/contact"):   # like app/repeats.py (WEB-35)
+                rid = data.get("request_id")
+                if rid and (path, rid) in self.kept:
+                    return reply(201, {"ok": True, "repeat": True})
+                if self.mode == "lost":          # it arrives and is kept, but the answer never gets back
+                    self.kept.add((path, rid))
+                    return route.abort()
             if path.startswith("/profile"):
                 return self.profile(path, data, req.headers.get("authorization", ""), reply, req.headers.get("x-amble-device"))
             if path == "/status/msg123/close":
@@ -3531,6 +3540,49 @@ def t_failed_sends_say_what_happened(site, catalog):
     assert page.get_attribute(".form-status.bad:has-text('hit a snag') a", "href").startswith("https://forms.gle/"), "a 5xx offers the backup form"
     assert not page.is_visible(".intake-done"), "never a thank-you for a failed send"
     site.intake.mode = "up"
+
+
+def t_a_retry_after_a_lost_answer_is_kept_once(site, catalog):
+    """WEB-35: a send that arrived but whose answer was lost, sent again unchanged, carries the same request ID, so the
+    intake keeps one copy and the page says so. Changing the words makes it a new send."""
+    site.intake.mode = "lost"
+    page = site.open("/contact/")
+    page.wait_for_selector(".intake-form", state="visible")
+    for sel, text in (("#contact-name", "Riley"), ("#contact-email", "riley@example.com"), ("#contact-subject", "Hello"),
+                      ("#contact-message", "Just saying hi.")):
+        page.fill(sel, text)
+    page.wait_for_timeout(1200)
+    page.click(".intake-form button[type=submit]")
+    page.wait_for_selector(".form-status.bad:has-text(\"couldn't reach\")")
+    first = site.intake.posts[-1][1]["request_id"]
+    assert re.fullmatch(r"[A-Za-z0-9_-]{16,64}", first), first
+    site.intake.mode = "up"
+    page.click(".intake-form button[type=submit]")             # Send again, nothing changed
+    page.wait_for_selector(".intake-done", state="visible")
+    assert site.intake.posts[-1][1]["request_id"] == first, "the same send keeps its ID"
+    note = page.inner_text(".intake-done .repeat-note")
+    assert "already reached us" in note and "email we sent" in note, note
+    assert page.locator(".intake-done .link-box").count() == 0
+    assert page.evaluate("sessionStorage.getItem('amble.rid.contact')") is None, "the ID is let go once it's through"
+
+    site.intake.mode = "lost"
+    page = site.open("/suggest/idea/")
+    page.wait_for_selector(".intake-form", state="visible")
+    page.fill("#idea-title", "Tide pools")
+    page.fill("#idea-body", "Go at low tide and find three different sea stars.")
+    page.wait_for_timeout(1200)
+    page.click(".intake-form button[type=submit]")
+    page.wait_for_selector(".form-status.bad:has-text(\"couldn't reach\")")
+    first = site.intake.posts[-1][1]["request_id"]
+    page.reload()                                                # the draft comes back, and so does its ID
+    page.wait_for_selector(".intake-form", state="visible")
+    page.fill("#idea-title", "Tide pools")
+    page.fill("#idea-body", "Go at low tide and find four different sea stars.")   # changed: a new send
+    site.intake.mode = "up"
+    page.click(".intake-form button[type=submit]")
+    page.wait_for_selector(".intake-done .link-box")
+    assert site.intake.posts[-1][1]["request_id"] != first, "changed words get a new ID"
+    assert page.locator(".intake-done .repeat-note").count() == 0
 
 
 def t_late_errors_are_announced(site, catalog):
