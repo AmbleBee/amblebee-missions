@@ -3257,6 +3257,10 @@ def t_fieldnotes_list_pinned_search_and_topics(site, catalog):
     assert page.locator("#fn-list .fn-ph").count() == 1          # no cover or header: a placeholder picture
     pic = page.locator("#fn-list .fn-card").first.locator(".fn-pic").bounding_box()
     assert page.locator("#fn-list .fn-card .fnh").count() == 1 and pic["width"] > 200 and pic["height"] > 100, pic   # the header shows on its card
+    sizes = page.evaluate("[...document.querySelectorAll('.fnh img.bg')].map(i => [i.getAttribute('width'), i.getAttribute('height')])")
+    assert sizes and all(w == "1200" and h == "630" for w, h in sizes), f"every backdrop says its size, so its space is kept: {sizes}"
+    bg = page.locator("#fn-list .fn-card .fnh img.bg").bounding_box()
+    assert abs(bg["width"] - pic["width"]) < 2 and abs(bg["height"] - pic["height"]) < 2, (bg, pic)   # and still fills the header
     assert page.locator("#fn-more").is_hidden(), "no 'See more posts' when there aren't any"
     assert page.inner_text("#fn-count") == "3 posts", "everything's showing: just the count"
     assert page.locator(".fn-chip").all_inner_texts() == ["All", "Dates", "Hive", "Oregon", "Site updates"]
@@ -3384,6 +3388,8 @@ def t_fieldnotes_built_posts_open_without_the_intake(site, catalog):
         assert page.evaluate("[...document.querySelectorAll('.fn-gallery img')].every(i => i.src.includes('/fn-photos/') && i.naturalWidth > 0)"), \
             "every photo in a built post comes from this site"
         assert page.locator(".fn-photo-miss").count() == 0
+        assert page.evaluate("[...document.querySelectorAll('.fnh img.bg')].every(i => i.getAttribute('width') && i.getAttribute('height'))"), \
+            "built backdrops say their size too"
     finally:
         site.intake.mode = "up"
     page = site.open(f"/fieldnotes/{posts[0]}/")   # the intake says that post doesn't exist (its fake has other posts)

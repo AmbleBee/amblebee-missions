@@ -96,7 +96,8 @@
     if (pub && LOCAL.backdrops[pub[1]]) tries.push("/fn-backdrops/" + pub[1] + ".jpg");
     tries.push(API + h.backdrop);
     if (LOCAL.backdrops["default"]) tries.push("/fn-backdrops/default.jpg");
-    var bg = el("img", { class: "bg", src: tries.shift(), alt: "", loading: o.eager ? "eager" : "lazy", decoding: "async" });
+    // backdrops are always 1200 × 630: the size lets the browser keep their space while they load (CSS still fills the header)
+    var bg = el("img", { class: "bg", src: tries.shift(), alt: "", width: "1200", height: "630", loading: o.eager ? "eager" : "lazy", decoding: "async" });
     bg.addEventListener("error", function next() {
       if (tries.length) bg.src = tries.shift();
       else { bg.removeEventListener("error", next); bg.hidden = true; }   // no picture at all: the header's own color shows

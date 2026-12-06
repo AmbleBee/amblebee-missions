@@ -191,7 +191,7 @@ def header(p, page=False, compact=False, eager=False):
     chip = f'<span class="ch">{esc(topic)}</span>' if topic else ""
     no = ("Field Note No. " + (f"0{n}" if n < 10 else str(n))) if n else "Field Note"
     return (f'<div class="fnh {size_class(p.get("title"))}{" compact" if compact else ""}{" page" if page else ""}">'
-            f'<img class="bg" src="{esc(backdrop_src(h))}" alt="" loading="{"eager" if eager else "lazy"}" decoding="async" '
+            f'<img class="bg" src="{esc(backdrop_src(h))}" alt="" width="1200" height="630" loading="{"eager" if eager else "lazy"}" decoding="async" '
             f'style="object-position:{float(x) * 100:g}% 50%">'
             f'<div class="sh" style="background:{shade_fill(h.get("shade"))}"></div>'
             f'<div class="tx"><div class="no">{no}</div>'
