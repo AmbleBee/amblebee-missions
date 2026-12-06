@@ -278,9 +278,28 @@
       .then(function () {
         live.syncing = false; running = null; emit();
         if (again) { again = false; schedule(300); }
+        retryLater();
         return state();
       });
     return running;
+  }
+
+  // After a failed sync, try again on a widening schedule (WEB-33, Max 2026-12-06): 1, 2, 4, 8 and 15 minutes, then
+  // every 30, so twice an hour at most. Each wait is spread ±15% so tabs that failed together don't retry together.
+  // Only while the tab is visible (coming back to a hidden tab syncs at once, below); a success resets it.
+  // The intake allows 240 syncs an hour per visitor, so this stays far below it.
+  var RETRY_MIN = [1, 2, 4, 8, 15, 30], tries = 0, retryTimer = null;
+  function retryLater() {
+    clearTimeout(retryTimer); retryTimer = null;
+    var st = load();
+    if (!live.error || !st || !st.key || st.gone || st.pinNeeded) { tries = 0; return; }   // fine, or nothing a retry can fix
+    var wait = RETRY_MIN[Math.min(tries, RETRY_MIN.length - 1)] * 60000 * (0.85 + Math.random() * 0.3);
+    tries++;
+    retryTimer = setTimeout(function () {
+      retryTimer = null;
+      if (document.visibilityState === "hidden") { tries--; return; }   // waits for the tab to come back instead
+      sync(true);
+    }, wait);
   }
   function schedule(ms) {
     clearTimeout(timer);
@@ -580,7 +599,7 @@
   window.addEventListener("amble:done", function () { if (state().has) schedule(); });
   window.addEventListener("amble:note", function () { if (state().has) schedule(2500); });   // typing a note: wait for a pause
   window.addEventListener("storage", function (e) { if (e.key === STORE) emit(); });
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") sync(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") sync(!!live.error); });   // after a failure, really try
   window.addEventListener("online", function () { sync(true); });
   // start once every script on the page has run (the stamp book's included, so the first sync carries its stamp names):
   // deferred scripts run while the page is still "interactive", before DOMContentLoaded

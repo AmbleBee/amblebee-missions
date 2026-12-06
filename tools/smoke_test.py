@@ -3569,6 +3569,47 @@ def t_profile_never_says_saved_when_the_sync_failed(site, catalog):
     page.wait_for_selector(".profile-bar.is-saved:has-text('Saved to your profile')", timeout=15000)
     assert mission["full_id"] in [c["mission"] for c in site.intake.profiles[key]["done"].values()], "the waiting mission arrived"
 
+
+def t_profile_retries_a_failed_sync_on_a_widening_schedule(site, catalog):
+    """WEB-33: after a failed sync the profile tries again at about 1, 2, 4, 8, 15, then every 30 minutes, and the bar
+    switches to saved on its own once a retry gets through."""
+    ctx = site.browser.new_context(viewport=DESKTOP, reduced_motion="reduce")
+    ctx.route(INTAKE + "/**", site.intake.handle)
+    ctx.add_init_script("try { localStorage.setItem('amble.asked', '1') } catch (e) {}")
+    page = ctx.new_page()
+    page.set_default_timeout(TIMEOUT_MS)
+    page.clock.install()
+    tries = []
+    page.on("request", lambda r: tries.append(1) if r.url.endswith("/profile/sync") else None)
+    mission = catalog["missions"][5]
+    page.goto(site.base + f"/missions/{mission['id']}/")
+    key = give_profile(site, page)
+    site.intake.mode = "down"
+    mark(page)
+    page.clock.run_for(3000)                                     # the sync after Mark done fails
+    page.wait_for_function("() => document.querySelector('.done-box .saved-where').textContent.includes('on this device')")
+    tries.clear()
+    page.clock.run_for(10 * 60_000)                              # ~1, ~3 and ~7 minutes in: three tries, and no more
+    assert len(tries) == 3, f"{len(tries)} tries in 10 minutes"
+    tries.clear()
+    page.clock.run_for(60 * 60_000)                              # the next hour: ~15, then every ~30 minutes
+    assert 2 <= len(tries) <= 3, f"{len(tries)} tries in the next hour: twice an hour at most once it settles"
+    site.intake.mode = "up"                                      # back online: the next retry gets through
+    # move page time forward until the retry goes out, then stop the clock while it gets its answer (its own 15-second
+    # time limit runs on the same fake clock, so jumping on past it would cut the request off)
+    tries.clear()
+    for _ in range(40 * 6):
+        page.clock.run_for(10_000)
+        if tries:
+            break
+    page.wait_for_function("() => document.querySelector('.done-box .saved-where').textContent.includes('Saved to your profile')")
+    assert "Saved to your profile" in page.inner_text(".done-box .saved-where"), "the bar and hints switch on their own"
+    assert mission["full_id"] in [c["mission"] for c in site.intake.profiles[key]["done"].values()]
+    tries.clear()
+    page.clock.run_for(90 * 60_000)
+    assert len(tries) == 0, "once it's saved, the retries stop"
+    ctx.close()
+
 def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site"
     if not (folder / "catalog.json").exists():
