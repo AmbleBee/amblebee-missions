@@ -400,8 +400,8 @@
           el("h2", { id: "plans-later", text: "Someday" }),
           el("p", { class: "hint", text: "No day yet, so no reminders. Pick a day when you're ready, then add it to your calendar." }),
           el("ul", { class: "plan-list" }, later.map(function (p) { return upcomingRow(p, by); }))));
-        kids.push(el("p", { class: "hint", text: window.AmbleProfile && window.AmbleProfile.has() ? "Saved to your profile, so they show on all your devices." :
-          "Saved on this device only. Start a free profile in Settings to keep them on all your devices." }), live);
+        kids.push(window.AmbleUtil.savedLine("Saved to your profile, so they show on all your devices.",
+          "Saved on this device only. Start a free profile in Settings to keep them on all your devices."), live);
         root.replaceChildren.apply(root, kids.filter(Boolean));
       });
     }

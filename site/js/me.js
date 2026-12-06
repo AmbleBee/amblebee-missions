@@ -533,9 +533,13 @@
         "You opened a new link, so your recovery email is needed once to unlock them."),
         el("a", { href: "/me/settings/#profile", text: "Unlock my notes" }));
     } else if (st.has) {
-      bar.className = "profile-bar is-saved";
-      bar.replaceChildren(el("p", {}, el("b", { text: "✓ Saved to your profile" }),
-        st.syncing ? " · saving…" : st.error ? " · " + st.error : st.last ? " · synced " + ago(st.last) : ""),
+      // only claim "saved" once the profile has it (WEB-33): a failed sync says so plainly, and that nothing is lost
+      var w = P.where ? P.where() : "profile";
+      bar.className = "profile-bar " + (w === "device" ? "is-local" : "is-saved");
+      bar.replaceChildren(el("p", {},
+        w === "device" ? [el("b", { text: "Not synced yet" }), " · " + st.error]
+          : w === "saving" ? el("b", { text: "Saving to your profile…" })
+          : [el("b", { text: "✓ Saved to your profile" }), st.last ? " · synced " + ago(st.last) : ""]),
         el("a", { href: "/me/settings/#profile", text: "Profile link and recovery" }),
         st.email || nudgeLater() ? "" : el("p", { class: "profile-bar-nudge" },
           "Without an email, your link is the only way back in. If you lose it, your profile, missions and stamps are gone for good. ",

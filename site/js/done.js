@@ -701,8 +701,7 @@
       root.append.apply(root, [head, landing,
         el.apply(null, ["div", { class: "done-entries" }].concat(mine.map(entry))),
         el("div", { class: "done-foot" }, mark, el("a", { href: "/me/" }, "See your profile")),
-        el("p", { class: "hint", text: window.AmbleProfile && window.AmbleProfile.has() ? "Saved to your profile." :
-          "Saved on this device only. Start a free profile to keep it safe." }),
+        window.AmbleUtil.savedLine("Saved to your profile.", "Saved on this device only. Start a free profile to keep it safe."),
         live].filter(Boolean));   // landing is null when no stamp just landed
       if (focus === "new") { var s = root.querySelector(".done-entry summary"); if (s) s.focus(); }
       if (focus === "mark") mark.focus();

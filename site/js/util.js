@@ -112,9 +112,27 @@
     return fallback;
   }
 
+  // "Saved to your profile." only when it is (WEB-33). The line rewrites itself after each sync, so it never goes stale.
+  var SAVING = "Saving to your profile…", ON_DEVICE = "Saved on this device. It'll reach your profile when we're back online.";
+  function savedText(saved, local) {
+    var P = window.AmbleProfile, w = P && P.where ? P.where() : P && P.has && P.has() ? "profile" : "local";
+    return w === "profile" ? saved : w === "saving" ? SAVING : w === "device" ? ON_DEVICE : local;
+  }
+  function savedLine(saved, local) {
+    var p = document.createElement("p");
+    p.className = "hint saved-where";
+    p.textContent = savedText(saved, local);
+    p.dataset.saved = saved; p.dataset.local = local;
+    return p;
+  }
+  window.addEventListener("amble:profile", function () {
+    var all = document.querySelectorAll(".saved-where");
+    for (var i = 0; i < all.length; i++) all[i].textContent = savedText(all[i].dataset.saved, all[i].dataset.local);
+  });
+
   window.AmbleUtil = {
     API: "https://amblebee-intake.tail58116.ts.net",   // AmbleBee Intake; also in connect-src (CSP in tools/build_pages.py)
     add: add, el: el, pad: pad, ymd: ymd, today: today, load: load, save: save,
-    placeState: placeState, foreignCity: foreignCity, US_ONLY: US_ONLY, trouble: trouble, noteHidden: noteHidden, hideNote: hideNote, noteTapped: noteTapped, noteFollowed: noteFollowed
+    placeState: placeState, foreignCity: foreignCity, US_ONLY: US_ONLY, trouble: trouble, savedLine: savedLine, noteHidden: noteHidden, hideNote: hideNote, noteTapped: noteTapped, noteFollowed: noteFollowed
   };
 })();

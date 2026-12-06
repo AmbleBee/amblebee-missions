@@ -1893,13 +1893,12 @@ def t_start_a_profile_and_it_keeps_up(site, catalog):
     page.click('[data-rate="up"]')
     page.wait_for_function("() => (JSON.parse(localStorage.getItem('amble.done')).dirty || []).length === 0")
     assert [c["rating"] for c in prof["done"].values()] == ["up"], "a change follows on its own"
-    assert "Saved to your profile" in page.inner_text(".done-box .hint")
+    page.wait_for_selector(".done-box .hint:has-text('Saved to your profile')")   # once the sync has finished (WEB-33)
     page.click(".done-mark")
     page.wait_for_selector(".done-times")
     assert page.locator(".profile-dlg[open]").count() == 0, "with a profile, no more asking"
     page.goto(site.base + "/me/")
-    page.wait_for_selector(".profile-bar.is-saved")
-    assert "Saved to your profile" in page.inner_text(".profile-bar")
+    page.wait_for_selector(".profile-bar.is-saved:has-text('Saved to your profile')")
     page.goto(site.base + "/me/settings/")
     page.click(".me-show-link")
     assert page.input_value("#me-link").endswith("#" + key) and page.inner_text(".me-profile .recovery-code") == key
@@ -2477,7 +2476,7 @@ def t_plans_sync_with_the_profile(site, catalog):
     other.goto(site.base + "/me/plans/")
     other.wait_for_selector(".plan-item")
     assert other.locator(".plan-item").count() == 2 and "Sunday, July 4, 2027" in other.inner_text(".plans-app")
-    assert "Saved to your profile" in other.inner_text(".plans-app")
+    other.wait_for_selector(".plans-app .saved-where:has-text('Saved to your profile')")
     other.click(".plan-item:has-text('July 4, 2027') .plan-remove")
     other.wait_for_function("() => !JSON.parse(localStorage.getItem('amble.done')).plans_removed.length")
     assert len(site.intake.profiles[key]["plans"]) == 1, "the removal reached the profile"
@@ -3546,6 +3545,29 @@ def t_late_errors_are_announced(site, catalog):
     assert page.evaluate("document.activeElement && document.activeElement.tagName") == "H1", "focus moves to the message"
     site.intake.mode = "up"
 
+
+
+def t_profile_never_says_saved_when_the_sync_failed(site, catalog):
+    """WEB-33: with the intake down, nothing claims "Saved to your profile"; once it's back, the same lines say so."""
+    mission = catalog["missions"][3]
+    page = site.open(f"/missions/{mission['id']}/")
+    key = give_profile(site, page)
+    site.intake.mode = "down"
+    mark(page)
+    hint = page.locator(".done-box .saved-where")
+    page.wait_for_function("() => document.querySelector('.done-box .saved-where').textContent.includes('on this device')", timeout=15000)
+    assert "Saved to your profile" not in hint.inner_text() and "back online" in hint.inner_text()
+    page.goto(site.base + "/me/")
+    page.wait_for_selector(".profile-bar.is-local:has-text('Not synced yet')", timeout=15000)
+    bar = page.inner_text(".profile-bar")
+    assert "Saved to your profile" not in bar and "✓" not in bar, bar
+    page.goto(site.base + "/me/plans/")
+    page.wait_for_selector(".plans-app .saved-where")
+    page.wait_for_function("() => !document.querySelector('.plans-app .saved-where').textContent.includes('Saved to your profile')")
+    site.intake.mode = "up"                                      # back online: the next sync says saved, without a reload
+    page.goto(site.base + "/me/")
+    page.wait_for_selector(".profile-bar.is-saved:has-text('Saved to your profile')", timeout=15000)
+    assert mission["full_id"] in [c["mission"] for c in site.intake.profiles[key]["done"].values()], "the waiting mission arrived"
 
 def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site"

@@ -53,7 +53,22 @@
              locked: !!(st.key && !st.gone && st.locked), syncing: live.syncing, error: live.error,
              pin: !!st.pin, pinNeeded: !!(st.key && !st.gone && st.pinNeeded), unread: st.unread || 0,
              hadMySay: (st.key && !st.gone && st.hadMySay) || "", feedback: (st.key && !st.gone && st.feedback) || 0,
-             gifts: (st.key && !st.gone && st.gifts) || {} };
+             gifts: (st.key && !st.gone && st.gifts) || {}, waiting: waiting(st) };
+  }
+  // changes on this device that haven't reached the profile yet (never synced counts as waiting)
+  function waiting(st) {
+    if (!st.key || st.gone || !D || !D.pending) return false;
+    if (!st.since) return true;
+    var p = D.pending(false);
+    return !!(p.done.length || p.removed.length || p.prefs || p.plans.length || p.plans_removed.length);
+  }
+  // where the visitor's missions and plans are right now (WEB-33: never say "saved to your profile" when it isn't):
+  // "profile" saved there · "saving" on its way · "device" the last try failed, kept here and tried again · "local" no profile
+  function where() {
+    var s = state();
+    if (!s.has) return "local";
+    if (s.error) return "device";
+    return s.syncing || s.waiting ? "saving" : "profile";
   }
 
   // ---- locking notes ----
@@ -552,7 +567,7 @@
     });
   }
 
-  window.AmbleProfile = { has: function () { return state().has; }, state: state, sync: sync, create: create, open: open,
+  window.AmbleProfile = { has: function () { return state().has; }, state: state, where: where, sync: sync, create: create, open: open,
                           setEmail: setEmail, lost: lost, unlock: unlock, remove: remove, signOut: signOut, link: link, offer: offer,
                           unlockPin: unlockPin, setPin: setPin, devices: devices, signOutDevices: signOutDevices, deleteFeedback: deleteFeedback,
                           messages: messages, message: message, reply: reply, displayName: displayName, setDisplayName: setDisplayName,
