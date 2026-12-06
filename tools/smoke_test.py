@@ -3475,12 +3475,22 @@ def t_vote_date_box_says_the_day(site, catalog):
     page.click(".plan-slot .vote-start")
     page.wait_for_selector(".vote-builder")
     assert not page.is_visible("#v-day-said"), "nothing said before a day is picked"
-    year = datetime.now().year + 1
+    year = datetime.now().year + 1                               # next year: the year is shown
     page.fill("#v-day", f"{year}-11-28")
     page.dispatch_event("#v-day", "input")
-    said = datetime(year, 11, 28).strftime("%A, %B %-d, %Y")
+    said = datetime(year, 11, 28).strftime("%A, %b %-d, ") + str(year)
     page.wait_for_selector(f"#v-day-said:has-text('{said}')")
+    assert "passed" not in page.inner_text("#v-day-said")
     assert page.get_attribute("#v-day", "aria-describedby") == "v-day-said"
+    later = datetime.now() + timedelta(days=3)                   # this year: no year
+    if later.year == datetime.now().year:
+        page.fill("#v-day", later.strftime("%Y-%m-%d"))
+        page.dispatch_event("#v-day", "input")
+        page.wait_for_selector(f"#v-day-said:text-is('{later.strftime('%A, %b %-d')}')")
+    past = datetime.now() - timedelta(days=2)                    # a day gone by gets a gentle warning
+    page.fill("#v-day", past.strftime("%Y-%m-%d"))
+    page.dispatch_event("#v-day", "input")
+    page.wait_for_selector("#v-day-said.vote-day-past:has-text('already passed')")
 
 
 def t_failed_sends_say_what_happened(site, catalog):

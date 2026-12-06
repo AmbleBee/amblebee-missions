@@ -126,7 +126,16 @@
       // the day spelled out beside the box ("Saturday, November 28, 2026"), so a typo shows before "Start the vote"
       // (Adam, 2026-11-19). Only the note changes while typing; the box itself is never rebuilt.
       var daySaid = el("p", { id: "v-day-said", class: "hint vote-day-said", "aria-live": "polite" });
-      function sayDay() { daySaid.textContent = /^\d{4}-\d{2}-\d{2}$/.test(day.value) ? prettyDay(day.value) : ""; }
+      // "Saturday, Nov 28"; the year only when it isn't this year ("Saturday, Jan 2, 2027"). The visitor's own clock.
+      function sayDay() {
+        var v = day.value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { daySaid.textContent = ""; daySaid.classList.remove("vote-day-past"); return; }
+        var t = dayOf(v), now = new Date();
+        var said = DAYS[t.getDay()] + ", " + MONTHS[t.getMonth()].slice(0, 3) + " " + t.getDate() + (t.getFullYear() !== now.getFullYear() ? ", " + t.getFullYear() : "");
+        var past = v < ymd(now);
+        daySaid.textContent = said + (past ? " · That day has already passed." : "");
+        daySaid.classList.toggle("vote-day-past", past);
+      }
       day.setAttribute("aria-describedby", "v-day-said");
       day.addEventListener("input", sayDay);
       day.addEventListener("change", sayDay);

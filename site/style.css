@@ -2255,6 +2255,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 
 /* the day spelled out under the vote date box (site/js/votes.js) */
 .vote-day-said:empty { display: none; }
+.vote-day-said.vote-day-past { color: var(--alert); }
 
 /* a heading that takes focus after a page swap (site/js/fieldnotes.js) needs no ring */
 h1[tabindex="-1"]:focus { outline: none; }
