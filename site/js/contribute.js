@@ -42,20 +42,11 @@
         return el("li", {}, el("a", { href: "/poll/?p=" + x.pub }, el("b", { text: x.name })),
           extra ? el("small", { text: " · " + extra }) : null);   // no vote counts on public polls: a low number reads as "nobody's here"
       }
-      // each open poll as a card: its question, when it closes, and its options to pick from. Voting itself happens
-      // on the poll's own page: Vote opens it with the pick already filled in
-      var cards = el("div", { class: "poll-cards" });
+      // each open poll as one compact row: its question, when it closes, and Vote now. Choosing happens on the poll's own
+      // page (WEB-1, 2026-12-06: the option cards here were heavy, and picking on them didn't vote, which confused people).
+      // Rows draw straight from the list, so nothing waits on the missions catalog or one request per poll.
       if (d.open.length) {
-        parts.push(cards);
-        K.missions().then(function (by) {
-          d.open.forEach(function (x) {
-            var slot = el("div", { class: "poll-card" }, el("h3", { text: x.name }));
-            cards.append(slot);
-            K.api("/polls/" + x.pub).then(function (r) {
-              slot.replaceWith(r.status === 200 && r.body.kind === "official" ? pollCard(r.body, by) : simpleCard(x));
-            });
-          });
-        });
+        parts.push(el("ul", { class: "poll-rows" }, d.open.map(row)));
       } else parts.push(el("p", { class: "hint", text: "No polls open right now. Check back soon." }));
       if (soon.length) parts.push(el("h3", { text: "Coming up" }), el("ul", { class: "poll-list" }, soon));
       if (d.reviewing.length) parts.push(el("h3", { text: "Being reviewed" }), el("ul", { class: "poll-list" }, d.reviewing.map(function (x) { return item(x, "results soon"); })));
@@ -73,33 +64,19 @@
     var days = Math.ceil((new Date(v.closes_at) - Date.now()) / 864e5);
     return days <= 0 ? "Closes soon" : days === 1 ? "Closes in 1 day" : days <= 14 ? "Closes in " + days + " days" : "Closes " + day(v.closes_at);
   }
-  function simpleCard(x) {
-    return el("div", { class: "poll-card" }, el("div", { class: "poll-card-top" }, el("h3", { text: x.name }), el("span", { class: "poll-left", text: closes(x) })),
-      el("a", { class: "btn primary small", href: "/poll/?p=" + x.pub, text: "Open the poll →" }));
-  }
-  function pollCard(v, by) {
-    var pick = null, link = "/poll/?p=" + v.pub;
-    var go = el("a", { class: "btn primary small poll-go", href: link });
-    var opts = v.options.map(function (o) { return { id: String(o.id), name: o.name, small: o.explain || (by[o.mission] && by[o.mission].short) || o.place || "" }; });
-    if (v.allow_other) opts.push({ id: "other", name: "Other", small: "Tell us your idea. Only we see it." });
-    var list = el("div", { class: "poll-picks", role: "radiogroup", "aria-label": v.name });
-    function paint() {
-      list.replaceChildren.apply(list, opts.map(function (o) {
-        var on = pick === o.id;
-        return el("button", { type: "button", role: "radio", "aria-checked": String(on), class: "poll-pick" + (on ? " is-picked" : ""),
-          onclick: function () { pick = on ? null : o.id; paint(); } }, el("b", { text: o.name }), o.small ? el("small", { text: o.small }) : null);
-      }));
-      var chosen = opts.filter(function (o) { return o.id === pick; })[0];
-      go.href = link + (pick ? "&pick=" + encodeURIComponent(pick) : "");
-      go.textContent = v.you && v.you.voted ? "See your vote →" : chosen ? "Vote for " + chosen.name + " →" : "Vote →";
-    }
-    paint();
-    var note = v.you && v.you.voted ? "You've voted. You can change it on the poll until it closes."
-      : "Pick one here, and the poll opens with it filled in, ready to send." + (v.profile_required ? " This one needs a free profile." : "");
-    return el("div", { class: "poll-card" },
-      el("div", { class: "poll-card-top" }, el("h3", {}, el("a", { href: link, text: v.name })), el("span", { class: "poll-left", text: closes(v) })),
-      v.status === "open" && !v.opens_at ? list : null,
-      el("div", { class: "poll-card-go" }, go, el("p", { class: "hint", text: note })));
+  function row(x) {
+    var link = "/poll/?p=" + x.pub;
+    var meta = el("small", { class: "poll-row-meta", text: closes(x) + (x.profile_required ? " · Needs a free profile" : "") });
+    var go = el("a", { class: "btn primary small poll-go", href: link, text: "Vote now →", "aria-label": "Vote now: " + x.name });
+    var li = el("li", { class: "poll-row" },
+      el("div", { class: "poll-row-text" }, el("a", { class: "poll-row-name", href: link, text: x.name }), meta), go);
+    // signed in? Ask the poll itself whether this profile already voted, and say so (best effort: the row works without it)
+    if (P && P.has && P.has()) K.api("/polls/" + x.pub).then(function (r) {
+      if (r.status !== 200 || !r.body.you || !r.body.you.voted) return;
+      go.textContent = "See your vote →"; go.setAttribute("aria-label", "See your vote: " + x.name);
+      meta.textContent = "You voted · " + meta.textContent;
+    });
+    return li;
   }
 
   // ---------- one poll: /contribute/?p=<id> ----------

@@ -2994,26 +2994,35 @@ def t_contribute_page_polls(site, catalog):
                                           {"id": 2, "mission": m1["full_id"], "slug": m1["id"], "name": m1["name"], "place": "", "season": ["any"]},
                                           {"id": 3, "mission": None, "slug": None, "name": "Utah", "place": None, "explain": None, "season": ["any"]}]}
     page = site.open("/contribute/")
-    page.wait_for_selector(".poll-card .poll-pick")
+    page.wait_for_selector(".poll-rows .poll-row")
     assert page.locator(".suggest-paths a[href='/suggest/idea/']").count() == 1, "suggesting a mission moved here"
     assert page.locator(".contact-paths a[href='/report/']").count() == 1, "report a problem is linked"
-    card = page.locator(".poll-card")
-    assert "Which pack next?" in card.inner_text() and "Closes in" in card.inner_text(), "an open poll: its question and when it closes"
-    assert card.locator(".poll-pick").count() == 4, "its options, and Other"
-    assert page.get_attribute(".poll-go", "href") == f"/poll/?p={pub}", "nothing picked: Vote just opens the poll"
-    card.locator(".poll-pick", has_text="Montana").click()
-    assert page.inner_text(".poll-go") == "Vote for Montana →"
-    assert site.intake.votes[pub]["ballots"] == {}, "picking on Contribute doesn't vote"
-    page.click(".poll-go")
-    page.wait_for_selector(".vote-cast")
-    assert "pick=" not in page.url, "the pick leaves the address once it's filled in"
-    assert "Montana" in page.inner_text(".vote-option.is-picked"), "the poll opens with the pick filled in"
-    assert "filled in" in page.inner_text(".poll-app .form-status")
-    assert site.intake.votes[pub]["ballots"] == {}, "and still waits for Cast my vote"
-    page.goto(site.base + f"/poll/?p={pub}&pick=other")
+    row = page.locator(".poll-row")
+    assert row.count() == 1
+    text = row.inner_text()
+    assert "Which pack next?" in text and "Closes in" in text, "an open poll: its question and when it closes"
+    assert "Montana" not in text and page.locator(".poll-pick").count() == 0, "no options on Contribute: they're on the poll's page"
+    assert page.get_attribute(".poll-go", "href") == f"/poll/?p={pub}" and page.inner_text(".poll-go") == "Vote now →"
+    page.goto(site.base + f"/poll/?p={pub}&pick=other")         # a shared link with a pick still fills it in
     page.wait_for_function("() => document.activeElement && document.activeElement.id === 'poll-other'")
     page.goto(site.base + "/contribute/")
-    page.wait_for_selector(".poll-card .poll-pick")   # let the card's request finish: WebKit reports one cut off by a reload
+    page.wait_for_selector(".poll-rows .poll-row")
+    page.click(".poll-go")                                       # the whole voting process, from Contribute to a recorded vote
+    page.wait_for_url("**/poll/?p=" + pub)
+    page.wait_for_selector(".vote-cast")
+    page.locator(".vote-option", has_text="Montana").locator("button").first.click()
+    page.click(".vote-cast")
+    for _ in range(50):
+        if site.intake.votes[pub]["ballots"]: break
+        page.wait_for_timeout(100)
+    assert site.intake.votes[pub]["ballots"], "the vote is recorded"
+    for width in (390, 1280):                                    # phone and desktop: nothing spills sideways
+        page.set_viewport_size({"width": width, "height": 800})
+        page.goto(site.base + "/contribute/")
+        page.wait_for_selector(".poll-rows .poll-row")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), f"no sideways scroll at {width}px"
+        box = page.locator(".poll-go").bounding_box()
+        assert box and box["width"] > 40 and box["height"] >= 38, "Vote now is easy to tap"
     v = site.intake.votes[pub]
     v["opens_at"] = (datetime.now(timezone.utc) + timedelta(hours=2, minutes=5, seconds=30)).isoformat()
     page.reload()
