@@ -1223,6 +1223,8 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .profile-bar.is-saved { background: var(--sage-tint); color: var(--sage-ink); }
 .profile-bar.is-saved a { color: var(--sage-ink); }
 .profile-bar.is-local { background: var(--honey-tint); color: var(--ink); }
+.profile-bar .try-now { font-weight: 800; color: var(--sage-deep); white-space: nowrap; }
+.profile-bar .try-now:disabled { opacity: .6; cursor: wait; }
 .profile-bar.is-gone { background: color-mix(in srgb, var(--alert) 14%, var(--paper)); color: var(--ink); }
 .me-profile { margin: 22px 0; padding: 20px 22px; border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--sage); }
 .me-profile h2 { font-size: 1.35rem; margin: 0 0 .3rem; }

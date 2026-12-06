@@ -513,6 +513,13 @@
     if (nudgeHidden) return true;
     try { var t = parseInt(localStorage.getItem(NUDGE) || "0", 10); return !!t && Date.now() - t < 30 * 864e5; } catch (e) { return false; }
   }
+  // "Try now" on a failed sync (WEB-33): no countdown, since the retry waits widen and are spread at random.
+  // After a click the bar says "Saving…"; if that fails too, focus goes back to the new Try now button.
+  var tryAgainFocus = false;
+  function tryNow(btn) {
+    btn.disabled = true; tryAgainFocus = true;
+    P.sync(true);
+  }
   function profileBar() {
     var bar = document.querySelector(".profile-bar");
     if (!bar || !P) return;
@@ -535,9 +542,11 @@
     } else if (st.has) {
       // only claim "saved" once the profile has it (WEB-33): a failed sync says so plainly, and that nothing is lost
       var w = P.where ? P.where() : "profile";
+      if (w === "device" && st.syncing) w = "saving";            // a retry or Try now on its way: say so, not the old error
       bar.className = "profile-bar " + (w === "device" ? "is-local" : "is-saved");
       bar.replaceChildren(el("p", {},
-        w === "device" ? [el("b", { text: "Not synced yet" }), " · " + st.error]
+        w === "device" ? [el("b", { text: "Not synced yet" }), " · " + st.error + " ",
+                          el("button", { type: "button", class: "linkish try-now", text: "Try now", onclick: function () { tryNow(this); } })]
           : w === "saving" ? el("b", { text: "Saving to your profile…" })
           : [el("b", { text: "✓ Saved to your profile" }), st.last ? " · synced " + ago(st.last) : ""]),
         el("a", { href: "/me/settings/#profile", text: "Profile link and recovery" }),
@@ -548,6 +557,11 @@
             try { localStorage.setItem(NUDGE, String(Date.now())); } catch (e) { /* this visit only */ }
             nudgeHidden = true; profileBar();
           } })));
+      if (w !== "saving" && tryAgainFocus) {
+        tryAgainFocus = false;
+        var again = bar.querySelector(".try-now");
+        if (again) again.focus();
+      }
     } else if (st.gone) {
       bar.className = "profile-bar is-gone";
       bar.replaceChildren(el("p", {}, el("b", { text: "This profile's link has stopped working." }),

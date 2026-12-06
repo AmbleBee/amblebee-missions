@@ -199,7 +199,7 @@
         return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
       }, function (err) { clearTimeout(timer); throw err; });
   }
-  var OFFLINE = "We couldn't reach our server just now. Your missions are safe on this device; we'll try again.";
+  var OFFLINE = "We couldn't reach our server just now. Your missions are safe on this device, and we'll keep trying on our own.";
 
   // ---- syncing ----
   // the names of the stamps in this book ("first-steps", "our-year-2026"), nothing else: the server only counts them, for
