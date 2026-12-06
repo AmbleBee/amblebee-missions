@@ -374,10 +374,12 @@
     root.removeAttribute("aria-busy");
     root.replaceChildren(el("section", { class: "pg-hero" },
       el("p", { class: "eyebrow", text: "Field notes" }),
-      el("h1", { text: gone ? "This post isn't here" : "This post couldn't load" }),
+      el("h1", { tabindex: "-1", text: gone ? "This post isn't here" : "This post couldn't load" }),
       el("p", { class: "hand", text: gone ? "It may have moved or been taken down." : "Try again in a little while." }),
       el("div", { class: "ticket-actions" }, el("a", { class: "btn primary", href: "/fieldnotes/", text: "See all field notes" }),
         el("a", { class: "btn", href: "/", text: "Give me a mission" }))));
+    var said = root.querySelector("h1");   // swapped in after the page loaded: move focus so screen readers announce it
+    if (said) try { said.focus({ preventScroll: true }); } catch (e) { said.focus(); }
   }
 
   function draw(root, post, preview, catalog) {

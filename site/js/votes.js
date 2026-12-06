@@ -52,7 +52,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; }); },
             function () { return { status: 0, body: { error: "We couldn't reach our server just now. Please try again in a little while." } }; });
   }
-  function problem(r) { return (r.body && (r.body.error || (r.body.errors && Object.values(r.body.errors)[0]))) || "Something went wrong."; }
+  function problem(r) { return (r.body && (r.body.error || (r.body.errors && Object.values(r.body.errors)[0]))) || window.AmbleUtil.trouble(r.status, "Something went wrong."); }
 
   // this browser's votes: { pub, name, for_date, closes_at, role: "creator" | "voter", seen: true once its end was looked at }
   function mine() { return load(MINE, []).filter(function (x) { return x && x.pub; }); }
@@ -123,6 +123,14 @@
         });
       }
       day.addEventListener("change", function () { d.for_date = day.value; save(DRAFT, d); showSeason(); });
+      // the day spelled out beside the box ("Saturday, November 28, 2026"), so a typo shows before "Start the vote"
+      // (Adam, 2026-11-19). Only the note changes while typing; the box itself is never rebuilt.
+      var daySaid = el("p", { id: "v-day-said", class: "hint vote-day-said", "aria-live": "polite" });
+      function sayDay() { daySaid.textContent = /^\d{4}-\d{2}-\d{2}$/.test(day.value) ? prettyDay(day.value) : ""; }
+      day.setAttribute("aria-describedby", "v-day-said");
+      day.addEventListener("input", sayDay);
+      day.addEventListener("change", sayDay);
+      sayDay();
 
       var list = el("ul", { class: "vote-picks" });
       d.missions.forEach(function (id, i) {
@@ -167,7 +175,7 @@
       var form = el("form", { class: "vote-builder", novalidate: true },
         el("div", { class: "vote-card tilt-l" },
           el("label", { for: "v-name", class: "hand-label", text: "Name your vote" }), name,
-          el("label", { for: "v-day", class: "hand-label", text: "When's it for?" }), day),
+          el("label", { for: "v-day", class: "hand-label", text: "When's it for?" }), day, daySaid),
         el("div", { class: "vote-card tilt-r" },
           el("h2", { class: "hand-title" }, "The missions ", el("small", { text: d.missions.length + " of 10" })),
           d.missions.length ? list : el("p", { class: "hint", text: "Add at least 2. Open any mission and tap Start a vote, or search here." }),

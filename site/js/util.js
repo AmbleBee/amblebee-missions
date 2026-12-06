@@ -89,9 +89,32 @@
     if (go) go.addEventListener("click", noteTapped);
   }
 
+  // Well-known cities outside the US that also name US towns (London, OH / KY / AR…). Searching one of these with no
+  // state gives the US towns as usual, plus a note that AmbleBee covers the US only for now (todo: Adam's feedback).
+  var FOREIGN = ("london paris dublin toronto berlin rome madrid barcelona lisbon amsterdam brussels vienna prague " +
+    "moscow sydney melbourne auckland tokyo delhi cairo lima liverpool edinburgh " +
+    "glasgow belfast cardiff florence venice milan naples geneva zurich warsaw budapest stockholm " +
+    "oslo copenhagen helsinki montreal ottawa calgary edmonton winnipeg quebec halifax mexico guadalajara").split(" ");
+  function foreignCity(text) {
+    var name = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z ]/g, " ")
+      .replace(/\b(city|uk|england|france|ireland|canada|italy|spain|germany|australia)\b/g, " ").replace(/\s+/g, " ").trim();
+    return FOREIGN.indexOf(name) >= 0;
+  }
+  var US_ONLY = "Missions are US-only for now.";
+
+  // A send that failed without one of AmbleBee Intake's own messages (its errors always come as {"error": "…"}): say
+  // roughly what happened from the status alone, never the raw answer. A 429 or 5xx like this comes from something in
+  // front of the intake (the tunnel, a proxy), not the intake itself. kept = what's still safe ("Everything you typed is
+  // still here."), added after the 5xx wording. Anything else keeps the caller's own fallback.
+  function trouble(status, fallback, kept) {
+    if (status === 429) return "We're getting a lot right now. Please wait a minute and try again.";
+    if (status >= 500) return "Our server hit a snag." + (kept ? " " + kept : "") + " Please try again in a minute.";
+    return fallback;
+  }
+
   window.AmbleUtil = {
     API: "https://amblebee-intake.tail58116.ts.net",   // AmbleBee Intake; also in connect-src (CSP in tools/build_pages.py)
     add: add, el: el, pad: pad, ymd: ymd, today: today, load: load, save: save,
-    placeState: placeState, noteHidden: noteHidden, hideNote: hideNote, noteTapped: noteTapped, noteFollowed: noteFollowed
+    placeState: placeState, foreignCity: foreignCity, US_ONLY: US_ONLY, trouble: trouble, noteHidden: noteHidden, hideNote: hideNote, noteTapped: noteTapped, noteFollowed: noteFollowed
   };
 })();

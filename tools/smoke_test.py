@@ -129,7 +129,10 @@ class FakeIntake:
         def reply(status, body):
             route.fulfill(status=status, headers=cors, body=json.dumps(body))
         if path == "/health":
-            return reply(200, {"ok": True, "accepting": self.mode == "up"})
+            return reply(200, {"ok": True, "accepting": self.mode in ("up", "raw429", "raw502")})
+        if self.mode in ("raw429", "raw502") and req.method == "POST":   # something in front of the intake answers, not the intake
+            return route.fulfill(status=int(self.mode[3:]), headers={**cors, "content-type": "text/html"},
+                                 body="<h1>Bad Gateway</h1><p>proxy 100.64.0.1</p>")
         if path == "/schema":
             return reply(200, {"ok": True, **SCHEMA})
         if path == "/stamps":   # the stamp book's "x% have this stamp" (None until enough profiles have stamps)
@@ -3440,6 +3443,89 @@ def t_map_draws_real_shapes_and_works_on_a_phone(site, catalog):
     svg, side = phone.locator("#map-svg").bounding_box(), phone.locator("#map-side").bounding_box()
     assert side["y"] >= svg["y"] + svg["height"] - 1 and side["width"] > 300, "on a phone the missions go under the honeycomb, full width"
     assert phone.locator("#map-side li.mi .tags i").count() > 0, "each mission has its tags"
+
+
+
+# ---------- error handling audit follow-ups (WEB-4: WEB-9, WEB-10, WEB-34, WEB-36) ----------
+
+def t_zip_box_says_us_and_foreign_cities_say_us_only(site, catalog):
+    page = site.home()
+    assert "(US)" in page.get_attribute("#zip-input", "placeholder")
+    set_place(page, "London")                                    # London, OH / KY / AR…: the US towns, plus the note
+    page.wait_for_selector("#zip-status:has-text('US-only for now')")
+    assert "London, " in page.inner_text("#zip-status"), "the US Londons are still offered"
+    set_place(page, "Portland")                                  # a US city: no note
+    page.wait_for_function("!document.getElementById('zip-status').textContent.includes('Looking')")
+    assert "US-only" not in page.inner_text("#zip-status")
+    set_place(page, "Helsinki")                                  # no US town by that name
+    page.wait_for_selector("#zip-status:has-text('in the US. Missions are US-only for now.')")
+    pack = next(p for p in catalog["packs"] if p.get("count", 0) > 2 and p["id"] != "anywhere")
+    page = site.open(f"/packs/{pack['id']}/")
+    page.wait_for_selector(".pf-place")
+    assert "(US)" in page.get_attribute(".pf-place", "placeholder")
+    page.fill(".pf-place", "Paris")
+    page.press(".pf-place", "Enter")
+    page.wait_for_selector(".pf-place-msg:has-text('US-only for now')")
+
+
+def t_vote_date_box_says_the_day(site, catalog):
+    m1 = catalog["missions"][2]
+    page = site.open(f"/missions/{m1['id']}/")
+    give_profile(site, page)
+    page.click(".plan-slot .vote-start")
+    page.wait_for_selector(".vote-builder")
+    assert not page.is_visible("#v-day-said"), "nothing said before a day is picked"
+    year = datetime.now().year + 1
+    page.fill("#v-day", f"{year}-11-28")
+    page.dispatch_event("#v-day", "input")
+    said = datetime(year, 11, 28).strftime("%A, %B %-d, %Y")
+    page.wait_for_selector(f"#v-day-said:has-text('{said}')")
+    assert page.get_attribute("#v-day", "aria-describedby") == "v-day-said"
+
+
+def t_failed_sends_say_what_happened(site, catalog):
+    site.intake.mode = "raw429"                                  # a busy proxy, not the intake's own JSON
+    page = site.open("/contact/")
+    page.wait_for_selector(".intake-form", state="visible")
+    for sel, text in (("#contact-name", "Riley"), ("#contact-email", "riley@example.com"), ("#contact-subject", "Hello"),
+                      ("#contact-message", "Just saying hi.")):
+        page.fill(sel, text)
+    page.wait_for_timeout(1200)
+    page.click(".intake-form button[type=submit]")
+    page.wait_for_selector(".form-status.bad:has-text('getting a lot right now')")
+    assert "Bad Gateway" not in page.inner_text(".intake-form") and page.input_value("#contact-message") == "Just saying hi."
+    site.intake.mode = "raw502"
+    page = site.open("/suggest/idea/")
+    page.wait_for_selector(".intake-form", state="visible")
+    page.fill("#idea-title", "Tide pools")
+    page.fill("#idea-body", "Go at low tide and find three different sea stars.")
+    page.wait_for_timeout(1200)
+    page.click(".intake-form button[type=submit]")
+    page.wait_for_selector(".form-status.bad:has-text('hit a snag')")
+    status = page.inner_text(".form-status.bad:has-text('hit a snag')")   # (the sign-in box has its own, empty, error line)
+    assert "Everything you typed is still here" in status and "Bad Gateway" not in status and "100.64" not in status, status
+    assert page.get_attribute(".form-status.bad:has-text('hit a snag') a", "href").startswith("https://forms.gle/"), "a 5xx offers the backup form"
+    assert not page.is_visible(".intake-done"), "never a thank-you for a failed send"
+    site.intake.mode = "up"
+
+
+def t_late_errors_are_announced(site, catalog):
+    ctx = site.browser.new_context(viewport=DESKTOP, reduced_motion="reduce")
+    ctx.route("**/catalog.json*", lambda route: route.fulfill(status=500, body=""))
+    page = ctx.new_page()
+    page.set_default_timeout(TIMEOUT_MS)
+    page.goto(site.base + "/")
+    page.wait_for_selector("#ticket-slot [role=alert]:has-text(\"The missions didn't load\")")
+    ctx.close()
+    site.intake.mode = "down"
+    page = site.open("/contact/")
+    page.wait_for_selector(".intake-down[role=alert]", state="visible")
+    page = site.open("/suggest/idea/")
+    page.wait_for_selector(".intake-backup[role=alert]", state="visible")
+    page = site.open("/fieldnotes/not-a-post-here/")
+    page.wait_for_selector("h1:has-text(\"This post\")")
+    assert page.evaluate("document.activeElement && document.activeElement.tagName") == "H1", "focus moves to the message"
+    site.intake.mode = "up"
 
 
 def main():

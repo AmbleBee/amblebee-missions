@@ -84,12 +84,19 @@ async function findCity(text) {
   const inState = (c) => !state || c[1] === state;
   let found = S.cities.filter((c) => fold(c[0]) === name && inState(c));
   if (!found.length) found = S.cities.filter((c) => fold(c[0]).startsWith(name) && inState(c));
-  const use = (c) => { $("#zip-input").value = `${c[0]}, ${c[1]}`; setPlace(c[2], c[3], `${c[0]}, ${c[1]}`); };
-  if (!found.length) { status.textContent = `Couldn't find ${text}. Try adding the state, like Portland, OR, or use a ZIP code.`; return; }
+  // a well-known city outside the US ("London") with no state: say plainly that missions are US-only for now
+  const abroad = !state && window.AmbleUtil.foreignCity(text);
+  const usOnly = () => abroad ? h("span", { class: "zip-us-only" }, ` ${window.AmbleUtil.US_ONLY}`) : "";
+  const use = (c) => { $("#zip-input").value = `${c[0]}, ${c[1]}`; setPlace(c[2], c[3], `${c[0]}, ${c[1]}`); if (abroad) status.append(usOnly()); };
+  if (!found.length) {
+    status.textContent = abroad ? `Couldn't find ${text} in the US. ${window.AmbleUtil.US_ONLY}`
+      : `Couldn't find ${text}. Try adding the state, like Portland, OR, or use a ZIP code.`;
+    return;
+  }
   if (found.length === 1 || state) { use(found[0]); return; }
-  status.replaceChildren("Which one? ", ...found.slice(0, 6).map((c) =>
+  status.replaceChildren(abroad ? "US towns with that name: " : "Which one? ", ...found.slice(0, 6).map((c) =>
     h("button", { type: "button", class: "linkish zip-clear", onclick: () => use(c) }, `${c[0]}, ${c[1]}`)),
-  found.length > 6 ? h("span", { class: "zip-more" }, `Not listed? Add the state, like ${found[0][0]}, ${found[0][1]}.`) : "");
+  found.length > 6 ? h("span", { class: "zip-more" }, `Not listed? Add the state, like ${found[0][0]}, ${found[0][1]}.`) : "", usOnly());
 }
 // after "Use my location": the closest ZIP goes in the box and names the spot, already set, so it's easy to
 // see it looks right. Distances keep using the exact location. Worked out here in the browser.
@@ -235,7 +242,7 @@ async function start() {
     if (!r.ok) throw new Error(r.status);
     data = await r.json();
   } catch (e) {
-    $("#ticket-slot").replaceChildren(h("div", { class: "empty" }, h("p", { class: "hand" }, "The missions didn't load."), "Try refreshing the page."));
+    $("#ticket-slot").replaceChildren(h("div", { class: "empty", role: "alert" }, h("p", { class: "hand" }, "The missions didn't load."), "Try refreshing the page."));
     document.documentElement.classList.remove("arriving");
     return;
   }

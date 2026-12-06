@@ -2252,3 +2252,12 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .privacy-table thead th { background: var(--sand); color: var(--ink); font-weight: 800; }
 .privacy-table tbody th { color: var(--ink); font-weight: 800; width: 17%; }
 .privacy-table tbody tr:last-child > * { border-bottom: 0; }
+
+/* the day spelled out under the vote date box (site/js/votes.js) */
+.vote-day-said:empty { display: none; }
+
+/* a heading that takes focus after a page swap (site/js/fieldnotes.js) needs no ring */
+h1[tabindex="-1"]:focus { outline: none; }
+
+/* "Missions are US-only for now." on its own line under the ZIP or city results (site/js/main.js) */
+.zip-us-only { display: block; margin-top: 4px; }

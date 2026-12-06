@@ -551,7 +551,7 @@
         var info2 = { mission: c.mission, name: c.name, thumb: c.rating, text: st.text.trim() };
         fbPost("/feedback", info2).then(function (r) {
           if (r.status === 201 && r.body.ref) { st.ref = r.body.ref; st.step = "ask"; st.text = ""; st.error = ""; redraw(); return; }
-          st.error = r.status === 0 ? "We couldn't reach AmbleBee. Try again in a bit." : ((r.body.errors && Object.values(r.body.errors)[0]) || r.body.error || "Something went wrong.");
+          st.error = r.status === 0 ? "We couldn't reach AmbleBee. Try again in a bit." : ((r.body.errors && Object.values(r.body.errors)[0]) || r.body.error || window.AmbleUtil.trouble(r.status, "Something went wrong.", "Your feedback is still here."));
           redraw("#" + id);
         });
       } });

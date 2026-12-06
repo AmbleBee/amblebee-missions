@@ -370,7 +370,7 @@
           if (r.body.errors.general) status.textContent = r.body.errors.general;
           if (where !== undefined) { S.step = where; return showErrors(r.body.errors); }
         }
-        status.textContent = r.body.error || "Something went wrong. Please try again.";
+        status.textContent = r.body.error || window.AmbleUtil.trouble(r.status, "Something went wrong. Please try again.", "Everything is saved here.");
         status.className = "form-status bad";
       })
       .catch(function () {

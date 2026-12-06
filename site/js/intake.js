@@ -315,8 +315,10 @@
             return;
           }
           if (r.status === 400 && r.body.errors) showErrors(form, r.body.errors);
-          status.textContent = r.body.error || "Something went wrong. Please try again.";
+          status.textContent = r.body.error || U.trouble(r.status, "Something went wrong. Please try again.", "Everything you typed is still here.");
           status.className = "form-status bad";
+          var url5 = !r.body.error && r.status >= 500 ? backupUrl(kind, form) : null;   // our server's in trouble: the backup form still works
+          if (url5) status.append(" Or ", el("a", { href: url5, target: "_blank", rel: "noopener", text: "use our backup form" }), " (slower, and no status link).");
         })
         .catch(function () {
           status.textContent = "We couldn't reach the AmbleBee mailbox. Everything you typed is still here, so try again in a minute.";
@@ -407,7 +409,7 @@
         { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text }) })
         .then(function (r) {
           if (r.status === 201 && r.body.ok) { track("answer_sent"); justAnswered = true; showStatus(); return; }
-          bad((r.body.errors && r.body.errors.message) || r.body.error || "That didn't send. Please try again.");
+          bad((r.body.errors && r.body.errors.message) || r.body.error || U.trouble(r.status, "That didn't send. Please try again.", "Your answer is still here."));
         }, function () { bad("We couldn't reach AmbleBee just now. Your answer is still here, so please try again in a minute."); });
     });
     return form;
@@ -426,7 +428,7 @@
       .then(function (r) {
         if (r.status === 200 && r.body.ok) { track("conversation_closed"); justClosed = true; plainLink(token); showStatus(); return; }
         button.disabled = false;
-        if (note) { note.className = "form-status bad"; note.textContent = r.body.error || "That didn't work. Please try again."; }
+        if (note) { note.className = "form-status bad"; note.textContent = r.body.error || U.trouble(r.status, "That didn't work. Please try again."); }
       }, function () {
         button.disabled = false;
         if (note) { note.className = "form-status bad"; note.textContent = "We couldn't reach AmbleBee just now. Please try again in a minute."; }

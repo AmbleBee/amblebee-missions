@@ -221,7 +221,7 @@
     };
   }
   function drawUS() {
-    if (!usmap) { stage(h("p", { class: "map-note", text: "The map couldn't load. Try again in a moment." })); return; }
+    if (!usmap) { stage(h("p", { class: "map-note", role: "alert", text: "The map couldn't load. Try again in a moment." })); return; }
     var R = 10, W = Math.sqrt(3) * R, boxes = [], own = {}, by = {}, narrow = $("map-svg").clientWidth < 600, big = narrow ? 1.6 : 1;
     var at = function (q, r) { return [W * (q + r / 2), R * 1.5 * r]; }, f = f2;
     // layers, bottom to top: the states (what you tap), their borders, the hover outline, the labels, the coast tags
@@ -581,5 +581,5 @@
     missions.sort(function (a, b) { return a.name.localeCompare(b.name); });
     window.addEventListener("hashchange", route);
     return gotMap.then(route);
-  }).catch(function () { stage(h("p", { class: "map-note", text: "The map couldn't load. Try again in a moment." })); });
+  }).catch(function () { stage(h("p", { class: "map-note", role: "alert", text: "The map couldn't load. Try again in a moment." })); });
 })();

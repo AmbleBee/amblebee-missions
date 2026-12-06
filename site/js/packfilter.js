@@ -62,7 +62,7 @@
     const wanted = new URLSearchParams(location.search).get("pack");   // e.g. from a link to one state
     if (packSel && onPage[wanted]) packSel.value = wanted;
     // "Distance from": a ZIP (or "City, ST"), the same lookup files as the homepage; remembered ZIPs fill it in
-    const placeIn = h("input", { class: "pf-place", placeholder: "ZIP or city", autocomplete: "postal-code", "aria-label": "Distance from: ZIP code or city" });
+    const placeIn = h("input", { class: "pf-place", placeholder: "ZIP or city (US)", autocomplete: "postal-code", "aria-label": "Distance from: ZIP code or city" });
     const placeMsg = h("p", { class: "pf-place-msg", role: "status" });
     const placeForm = h("form", { class: "pf-from", novalidate: true },
       h("label", { class: "pf-from-lbl" }, "Distance from"), placeIn, h("button", { type: "submit", class: "btn small" }, "Set"));
@@ -168,10 +168,13 @@
       placeMsg.textContent = "Looking it up…";
       let p = null;
       try { p = await findPlace(text); } catch (e) { placeMsg.textContent = "Distance lookup isn't available right now."; return; }
-      if (!p) { placeMsg.textContent = /^\d+$/.test(text) ? `Couldn't find ${text}. A ZIP code is 5 numbers, like 97201.` : `Couldn't find ${text}. Try adding the state, like Portland, OR.`; return; }
+      const abroad = !/[,\s][a-z]{2}$/i.test(text) && window.AmbleUtil && window.AmbleUtil.foreignCity(text);   // "London", no state
+      const usOnly = abroad ? ` ${window.AmbleUtil.US_ONLY}` : "";
+      if (!p) { placeMsg.textContent = /^\d+$/.test(text) ? `Couldn't find ${text}. A ZIP code is 5 numbers, like 97201.`
+        : abroad ? `Couldn't find ${text} in the US.${usOnly}` : `Couldn't find ${text}. Try adding the state, like Portland, OR.`; return; }
       S.here = { lat: p.lat, lon: p.lon }; S.zip = p.label;
       placeIn.value = p.label;
-      placeMsg.textContent = `From ${p.label}, as the bee flies.`;
+      placeMsg.textContent = `From ${p.label}, as the bee flies.${usOnly}`;
       if (!quiet && sort.value !== "far") sort.value = "near";
       distances();
     }
