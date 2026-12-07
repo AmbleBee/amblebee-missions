@@ -6,6 +6,13 @@
   // ---- setting you might edit ----
   // How many done entries get full cards on the trail. Older ones fold into "Earlier on the trail".
   var TRAIL_DONE = 20;
+  // Long entries are cut at this height (px of the card's text) and fade into a Read more bar. Only the bullet points are
+  // cut: the title, summary and progress always show, and at least CUT_MIN px of points do. An entry has to run at
+  // least CUT_SLACK past the height to be cut, so nobody opens a card for one more line. The Latest card is never cut.
+  // (The intake's Roadmap preview reads these two numbers from this file, so it cuts in the same place.)
+  var CUT_PX = 460;
+  var CUT_SLACK = 80;
+  var CUT_MIN = 90;
 
   var STATUS = {
     doing: "Buzzing on it",
@@ -69,8 +76,9 @@
   function card(e, opts) {
     var when = e.date ? shortDate(e.date) : (e.when || "");
     var tag = e.tag ? '<span class="rm-tag t-' + esc(e.tag.replace(/[^a-z0-9-]/g, "")) + '">' + esc(e.tag) + "</span>" : "";
+    // only the bullet points can be cut (Read more); the title, summary and progress always show in full
     var items = e.items && e.items.length
-      ? "<ul>" + e.items.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ul>"
+      ? '<div class="rm-clip"' + (opts.latest ? "" : " data-cut") + "><ul>" + e.items.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ul></div>"
       : "";
     return (
       '<div class="rm-card">' +
@@ -86,6 +94,53 @@
         items +
       "</div>"
     );
+  }
+
+  /* Read more: cut the long ones, fading into a bar. All the text stays on the page (screen readers read it all);
+     a link or keyboard focus into the hidden part opens it. */
+  var clipN = 0;
+  function cutLong(root) {
+    root.querySelectorAll(".rm-clip[data-cut]").forEach(function (clip) {
+      if (clip.classList.contains("open")) return;        // opened by the reader: left alone
+      // how far down the card the points start (title, summary, progress above them are never cut)
+      var above = clip.getBoundingClientRect().top - clip.parentElement.getBoundingClientRect().top;
+      var long = above + clip.scrollHeight > CUT_PX + CUT_SLACK, b = clip.nextElementSibling;
+      var keep = Math.max(CUT_MIN, CUT_PX - above);
+      var has = b && b.classList.contains("rm-more");
+      if (!long) {                                        // fits after all (fonts loaded, wider screen)
+        clip.classList.remove("cut");
+        if (has) b.remove();
+        return;
+      }
+      clip.style.setProperty("--cut", keep + "px");
+      if (has) return;
+      clip.id = clip.id || "rm-clip-" + (++clipN);
+      clip.classList.add("cut");
+      b = document.createElement("button");
+      b.type = "button"; b.className = "rm-more"; b.setAttribute("aria-controls", clip.id); b.setAttribute("aria-expanded", "false");
+      b.innerHTML = '<span>Read more</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener("click", function () { setOpen(clip, !clip.classList.contains("open")); });
+      clip.after(b);
+      if (!clip.dataset.watch) {
+        clip.dataset.watch = "1";
+        clip.addEventListener("focusin", function (ev) {   // tabbing to a link that's under the fade
+          if (clip.classList.contains("cut") && ev.target.getBoundingClientRect().bottom - clip.getBoundingClientRect().top > parseFloat(clip.style.getPropertyValue("--cut")) - 50) setOpen(clip, true);
+        });
+      }
+    });
+  }
+  function setOpen(clip, open) {
+    var b = clip.nextElementSibling, card = clip.closest(".rm-card");
+    clip.classList.toggle("cut", !open); clip.classList.toggle("open", open);
+    b.setAttribute("aria-expanded", String(open));
+    b.querySelector("span").textContent = open ? "Read less" : "Read more";
+    if (!open && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: "start" });
+    window.dispatchEvent(new Event("resize"));   // the bee re-measures her stops
+  }
+  function openFor(hash) {   // a link into the hidden part of an entry opens it
+    var el = hash && hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
+    var clip = el && el.closest && el.closest(".rm-clip.cut");
+    if (clip) { setOpen(clip, true); el.scrollIntoView(); }
   }
 
   function stop(e, side, opts) {
@@ -201,6 +256,13 @@
       live.hidden = false;
     }
 
+    cutLong(trail);
+    // text can grow or shrink once the fonts arrive or the screen turns: cut again then (a resize also moves the bee)
+    var again = null;
+    addEventListener("resize", function () { clearTimeout(again); again = setTimeout(function () { cutLong(trail); }, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { cutLong(trail); window.dispatchEvent(new Event("resize")); });
+    openFor(location.hash);
+    addEventListener("hashchange", function () { openFor(location.hash); });
     reveal();
     bee();
   }
