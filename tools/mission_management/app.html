@@ -1755,7 +1755,8 @@ function attnHtml() {
         <button class="btn tiny" type="button" data-edit="${esc(o.pack)}/${esc(o.id)}">Open it</button>
         <button class="btn tiny" type="button" data-sameok="${esc(row.id)}|${esc(o.id)}">Different on purpose</button></li>`; }).join('')}</ul></div>`);
   const soft = row.issues.filter(i => !['fails-check', 'doubled', 'draft', 'twin'].includes(i));
-  if (soft.length) out.push(`<div class="alert warn"><b>Needs attention:</b><ul>${soft.map(i => `<li><b>${esc(D.attention[i].label)}.</b> ${esc(D.attention[i].help)}</li>`).join('')}</ul></div>`);
+  if (soft.length) out.push(`<div class="alert warn"><b>Needs attention:</b><ul>${soft.map(i => `<li><b>${esc(D.attention[i].label)}.</b> ${esc(D.attention[i].help)}`
+    + (i === 'units' && row.unitNotes ? `<ul>${row.unitNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + `</li>`).join('')}</ul></div>`);
   return out.join('');
 }
 function setPublishBtn(isDraft) { $('#edPublish').hidden = !isDraft; }

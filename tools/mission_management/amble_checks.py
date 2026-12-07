@@ -113,6 +113,123 @@ THEMES_REQUIRED = False  # flip to True once every mission has themes; until the
 PIN_NOTES_BLOCK_LIVE = True
 PIN_NOTE = re.compile(r"#.*?\b(approx|verify|placeholder|confirm before)", re.I)
 
+# ---------- units ----------
+# Temperatures and distances in mission text go in tokens: {30 F}, {-1 C}, {5 mi}, {2 km}, {200 ft}, {60 m}, a range like
+# {3-5 mi}, {10 F diff} for a difference ("{10 F diff} colder up top"), and adj for "a {10 mi adj} hike" (a 10-mile hike). A token keeps the unit it was typed in and is
+# shown in the reader's units: today every build shows US units (UNIT_SYSTEM); the reader's own choice comes with the
+# locale work (uk-version-PLAN.md). Until UNITS_REQUIRED is on, units written outside tokens are only a note.
+UNITS_REQUIRED = False   # flip to True once every mission's temperatures and distances are in tokens
+UNIT_SYSTEM = "us"       # what the website shows: "us" (°F, miles, feet) or "metric" (°C, km, m)
+UNIT_TOKEN = re.compile(r"\{\s*(-?\d+(?:\.\d+)?)(?:\s*[-–]\s*(-?\d+(?:\.\d+)?))?\s*(°?\s*[FfCc]|mi|km|ft|m)(?:\s+(diff|adj))?\s*\}")
+_BRACE = re.compile(r"\{[^{}\n]{1,40}\}")
+_NUM = r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?"
+LOOSE_UNITS = [   # (what it is, pattern) for units written outside a token
+    ("temperature", re.compile(rf"(?<![\w{{]){'(?:' + _NUM + ')'}\s*(?:°\s*[FC]\b|º\s*[FC]\b|degrees?(?:\s+(?:F|C|Fahrenheit|Celsius)\b)?)", re.I)),
+    ("distance", re.compile(rf"(?<![\w{{.]){'(?:' + _NUM + ')'}(?:\s*[-–]\s*(?:{_NUM}))?(?:\s*|-)(?:miles?|mi\b|kilomet(?:er|re)s?|km\b|feet|foot|ft\b|"
+                           rf"met(?:er|re)s?\b|yards?|yds?\b)", re.I)),
+]
+UNIT_TEXT_FIELDS = ("name", "short", "description", "about", "caution", "steps", "kids", "gear", "check_ahead")
+_TO = {"us": {"C": "F", "km": "mi", "m": "ft"}, "metric": {"F": "C", "mi": "km", "ft": "m"}}
+
+
+def _unit_key(raw):
+    u = raw.replace("°", "").strip()
+    return u.upper() if u.lower() in ("f", "c") else u.lower()
+
+
+def _convert(v, frm, to, diff):
+    if frm == to:
+        return v
+    if (frm, to) == ("F", "C"):
+        return v * 5 / 9 if diff else (v - 32) * 5 / 9
+    if (frm, to) == ("C", "F"):
+        return v * 9 / 5 if diff else v * 9 / 5 + 32
+    return v * {("mi", "km"): 1.609344, ("km", "mi"): 1 / 1.609344, ("ft", "m"): 0.3048, ("m", "ft"): 1 / 0.3048}[(frm, to)]
+
+
+def _fmt(v, unit, converted):
+    if unit in ("F", "C"):
+        n = round(v)
+    elif not converted:
+        n = int(v) if float(v).is_integer() else v
+    elif unit in ("mi", "km"):
+        n = round(v, 1) if v < 10 else round(v)
+    else:                                   # feet or meters, converted: a sensible round number
+        n = round(v / 10) * 10 if v >= 100 else round(v)
+    if isinstance(n, float) and n.is_integer():
+        n = int(n)
+    return f"{n:,}" if isinstance(n, int) else f"{n:,.1f}".rstrip("0").rstrip(".")
+
+
+def render_units(text, system=None):
+    """Mission text with every unit token written out in `system`'s units: "{30 F}" → "30°F", "{2 km}" → "1.2 miles"."""
+    if not isinstance(text, str) or "{" not in text:
+        return text
+    target = _TO[system or UNIT_SYSTEM]
+
+    def one(mt):
+        a, b, unit, flag = float(mt.group(1)), mt.group(2), _unit_key(mt.group(3)), mt.group(4)
+        to = target.get(unit, unit)
+        vals = [_fmt(_convert(x, unit, to, flag == "diff"), to, to != unit) for x in ([a] + ([float(b)] if b else []))]
+        num = "–".join(vals)
+        if to in ("F", "C"):
+            return f"{num}°{to}"
+        if flag == "adj":                    # "a {10 mi adj} hike": a 10-mile hike, a 16 km hike
+            return f"{num}-" + {"mi": "mile", "ft": "foot"}[to] if to in ("mi", "ft") else f"{num} {to}"
+        plural = not (len(vals) == 1 and vals[0] == "1")
+        return f"{num} " + {"mi": "miles" if plural else "mile", "ft": "feet" if plural else "foot", "km": "km", "m": "m"}[to]
+    return UNIT_TOKEN.sub(one, text)
+
+
+def render_mission_units(m, system=None):
+    """A copy of a mission with unit tokens written out in every piece of text (nested ones too)."""
+    def walk(v, key=""):
+        if isinstance(v, str):
+            return render_units(v, system) if key not in ("id", "pack", "file", "full_id") else v
+        if isinstance(v, list):
+            return [walk(x, key) for x in v]
+        if isinstance(v, dict):
+            return {k: walk(x, k) for k, x in v.items()}
+        return v
+    return walk(m)
+
+
+def _texts(m):
+    """(field, text) for every piece of mission text that can hold units."""
+    out = []
+
+    def walk(v, where):
+        if isinstance(v, str):
+            out.append((where, v))
+        elif isinstance(v, list):
+            for i, x in enumerate(v):
+                walk(x, f"{where}[{i + 1}]")
+        elif isinstance(v, dict):
+            for k, x in v.items():
+                walk(x, f"{where}.{k}")
+    for key in UNIT_TEXT_FIELDS:
+        if key in m:
+            walk(m[key], key)
+    place = m.get("place") if isinstance(m.get("place"), dict) else {}
+    if isinstance(place.get("notes"), str):
+        out.append(("place.notes", place["notes"]))
+    return out
+
+
+def unit_issues(m):
+    """[(field, what)] for one mission's raw text: units written outside a token, and braces that look like a token but
+    aren't one ("{30F}" is fine; "{30 degrees}" isn't). Read from the file as written, before tokens are rendered."""
+    found = []
+    for where, text in _texts(m):
+        for b in _BRACE.findall(text):
+            if re.search(r"\d", b) and not UNIT_TOKEN.fullmatch(b):
+                found.append((where, f"{b} isn't a unit token (like {{30 F}}, {{5 mi}}, {{3-5 mi}}, {{10 mi adj}} or {{10 F diff}})"))
+        bare = UNIT_TOKEN.sub(" ", text)
+        for kind, rx in LOOSE_UNITS:
+            for mt in rx.finditer(bare):
+                found.append((where, f"{kind} \"{mt.group(0).strip()}\" outside a token"))
+    return found
+
 
 def pin_notes(text):
     """Lines with a "check this before publishing" note, e.g. `coords: [...]  # APPROX: ...`."""
@@ -273,7 +390,9 @@ def load_catalog(root):
                 raise ValueError(f"{f}: not valid YAML ({e})") from e
             except ValueError as e:  # e.g. an impossible date like caution_until: 2026-13-40
                 raise ValueError(f"{f}: has a value that isn't valid ({e}); dates are YYYY-MM-DD") from e
-            m = {**DEFAULTS, **m, "id": f.stem, "pack": folder.name, "file": str(f)}
+            raw_units = unit_issues(m)
+            m = render_mission_units(m)     # every build shows plain units; the file keeps its tokens
+            m = {**DEFAULTS, **m, "id": f.stem, "pack": folder.name, "file": str(f), "unit_issues": raw_units}
             m["full_id"] = f"{source}/{f.stem}"
             for key in ("caution_until", "checked", "released"):   # dates travel as plain "YYYY-MM-DD" text
                 d = caution_until_date(m.get(key))
@@ -362,6 +481,11 @@ def check_catalog(root):
                 problems.append(f"{where}: line {n} still says the pin needs checking ({line[:70]}); check it and "
                                 "delete the note, or make the mission a draft again")
 
+    if UNITS_REQUIRED:
+        for m in missions:
+            for field, what in m.get("unit_issues") or []:
+                problems.append(f"{Path(m['file']).relative_to(root)}: {field}: {what}")
+
     seen_ids, seen_numbers = {}, {}
     for m in missions:
         where = Path(m["file"]).relative_to(root)
@@ -374,7 +498,7 @@ def check_catalog(root):
             if key not in m:
                 problems.append(f"{where}: missing '{key}'")
         for key in m:
-            if key not in KNOWN | {"id", "pack", "file", "full_id"}:
+            if key not in KNOWN | {"id", "pack", "file", "full_id", "unit_issues"}:
                 problems.append(f"{where}: unknown field '{key}' (typo?)")
         for key, allowed in ALLOWED.items():
             if key in m and m[key] not in allowed:

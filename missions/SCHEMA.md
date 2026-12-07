@@ -612,6 +612,32 @@ The validator checks these references for mistakes.
 
 Internal mission links are currently supported in `about`, not in other text fields.
 
+### Temperatures and Distances (Unit Tokens)
+
+Write every temperature and distance in curly braces, with the unit you're using. The website shows each one in the
+reader's units. Today that's always US units (°F, miles, feet). Letting each reader pick metric comes later, with the
+UK work.
+
+| You write | US readers see | Metric readers will see |
+|---|---|---|
+| `{30 F}` | 30°F | -1°C |
+| `{-1 C}` | 30°F | -1°C |
+| `{5 mi}` | 5 miles | 8 km |
+| `{2 km}` | 1.2 miles | 2 km |
+| `{200 ft}` | 200 feet | 61 m |
+| `a loop of {3-5 mi}` | a loop of 3–5 miles | a loop of 4.8–8 km |
+| `a {10 mi adj} hike` | a 10-mile hike | a 16 km hike |
+| `{10 F diff} colder up top` | 10°F colder up top | 6°C colder up top |
+
+- Units: `F`, `C`, `mi`, `km`, `ft`, `m`. A token keeps the unit you typed, so US readers see exactly what you wrote.
+- Use `adj` when the measurement describes a noun ("a 10-mile hike", "a 130-foot tower").
+- Use `diff` for a change in temperature ("{10 F diff} colder"). It converts without the 32° offset.
+- Tokens work in every text field: `short`, `description`, `about`, `caution`, steps and the kids' version.
+- If a value **starts** with a token, put the whole value in quotes: `short: "{30 F} nights up top"`. Mission
+  Management adds the quotes for you.
+- Until `UNITS_REQUIRED` is switched on, a temperature or distance written outside a token is only a reminder: the
+  checker prints a note, and Mission Management lists it under **Needs → Units outside tokens**.
+
 ---
 
 ## Photo Prompts and Kids' Versions

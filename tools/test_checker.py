@@ -158,5 +158,61 @@ class CheckerTest(unittest.TestCase):
         self.assertEqual(flagged, [])
 
 
+
+class UnitTokenTest(unittest.TestCase):
+    """{30 F}, {5 mi} and friends (uk-version-PLAN.md → Unit tokens): written out in US units by every build, and units
+    outside tokens are a reminder (UNITS_REQUIRED) until they're switched on."""
+
+    def test_us_units(self):
+        r = lib.render_units
+        self.assertEqual(r("It drops to {30 F} at night."), "It drops to 30°F at night.")
+        self.assertEqual(r("{-1 C}"), "30°F")
+        self.assertEqual(r("{1 mi} each way, a loop of {3-5 mi}"), "1 mile each way, a loop of 3–5 miles")
+        self.assertEqual(r("{2 km}"), "1.2 miles")
+        self.assertEqual(r("{4000 ft} up, a {60 m} cliff"), "4,000 feet up, a 200 feet cliff")
+        self.assertEqual(r("a {10 mi adj} hike, a {130 ft adj} tower"), "a 10-mile hike, a 130-foot tower")
+        self.assertEqual(r("{10 F diff} colder"), "10°F colder")
+        self.assertEqual(r("{30f}, {30 °F}"), "30°F, 30°F")
+        self.assertEqual(r("no tokens {here}"), "no tokens {here}")
+
+    def test_metric_units(self):
+        r = lambda t: lib.render_units(t, "metric")   # noqa: E731
+        self.assertEqual(r("{30 F}"), "-1°C")
+        self.assertEqual(r("{10 F diff} colder"), "6°C colder")
+        self.assertEqual(r("{5 mi}"), "8 km")
+        self.assertEqual(r("{1.5 mi}"), "2.4 km")
+        self.assertEqual(r("{200 ft}"), "61 m")
+        self.assertEqual(r("a {10 mi adj} hike"), "a 16 km hike")
+        self.assertEqual(r("{2 km}"), "2 km")
+
+    def test_units_outside_tokens_are_found(self):
+        found = lib.unit_issues({"short": "It hits 30°F, a 2-mile walk", "about": "4,000 feet up and 72 degrees. {30 F} is fine.",
+                                 "description": "Highway 101, room 12, 3 kids.", "kids": {"steps": ["Walk 5 miles"]}})
+        self.assertEqual(sorted(w for _, w in found), sorted(['temperature "30°F" outside a token', 'distance "2-mile" outside a token',
+                                                  'distance "4,000 feet" outside a token', 'temperature "72 degrees" outside a token',
+                                                  'distance "5 miles" outside a token']))
+        self.assertIn(("kids.steps[1]", 'distance "5 miles" outside a token'), found)
+
+    def test_a_brace_that_isnt_a_token_is_found(self):
+        self.assertEqual(len(lib.unit_issues({"short": "about {30 degrees} out"})), 1)
+
+    def test_load_catalog_writes_tokens_out_and_keeps_the_note(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        root = tmp / "missions"
+        (root / "oregon").mkdir(parents=True)
+        shutil.copy(ROOT / "missions" / "catalog.yaml", root / "catalog.yaml")
+        shutil.copy(ROOT / "missions" / "oregon" / "pack.yaml", root / "oregon" / "pack.yaml")
+        text = MISSION.format(draft="checked: 2026-11-01\n", note="", extra="about: The loop is {5 mi}, about 2 miles more.\n")
+        (root / "oregon" / "test-falls.yaml").write_text(text, encoding="utf-8")
+        _, _, ms = lib.load_catalog(root)
+        self.assertEqual(ms[0]["about"], "The loop is 5 miles, about 2 miles more.")
+        self.assertEqual(ms[0]["unit_issues"], [("about", 'distance "2 miles" outside a token')])
+        self.assertEqual(lib.check_catalog(root), [])           # a reminder, not a failure, while the switch is off
+        self.addCleanup(setattr, lib, "UNITS_REQUIRED", lib.UNITS_REQUIRED)
+        lib.UNITS_REQUIRED = True
+        self.assertTrue(any("outside a token" in p for p in lib.check_catalog(root)))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

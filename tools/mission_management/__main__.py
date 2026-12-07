@@ -310,6 +310,8 @@ ATTENTION = {        # code: (label shown on the dashboard, what it means)
     "link-broken": ("Broken link", "A website or extra link didn't work the last time links were checked"),
     "link-moved": ("Link moved", "A link now sends people somewhere else; check it still points to the right page"),
     "twin": ("Possible duplicate", "Very close to, or named like, another mission; open it to compare, or mark them different on purpose"),
+    "units": ("Units outside tokens", "A temperature or distance isn't in a token yet: write {30 F}, {5 mi}, {3-5 mi}, "
+              "{10 mi adj} (a 10-mile hike) or {10 F diff}. Only a reminder until units are switched on with themes"),
     "draft": ("Draft", "Waiting to be checked and published"),
 }
 
@@ -405,6 +407,10 @@ def attention(rows, packs, settings):
         if r["id"] in twins:
             issues.append("twin")
             r["twins"] = twins[r["id"]]
+        loose = lib.unit_issues(data) if isinstance(data, dict) else []
+        if loose:
+            issues.append("units")
+            r["unitNotes"] = [f"{f}: {w}" for f, w in loose]
         if data.get("draft"):
             issues.append("draft")
         r["issues"] = issues
@@ -766,6 +772,7 @@ def page_preview(m, pack_id):
             if not data.get("draft"):
                 live.add(f.stem)
     today = datetime.date.today().isoformat()
+    m = lib.render_mission_units(m)                 # the page shows {30 F} as the site does: 30°F
     try:
         ticket = bp.mission_html(m, pack, {"packs": pack_icons()}, today)
     except (KeyError, TypeError, ValueError) as e:
