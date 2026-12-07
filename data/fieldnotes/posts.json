@@ -256,7 +256,7 @@
    "posted_at": "2026-11-25T04:00:00+00:00",
    "series": {
     "name": "Developing AmbleBee",
-    "of": 3,
+    "of": 5,
     "part": 1,
     "posts": [
      {
@@ -276,6 +276,18 @@
       "number": 3,
       "slug": "the-life-of-a-mission",
       "title": "The Life of a Mission"
+     },
+     {
+      "current": false,
+      "number": 4,
+      "slug": "stamps-without-streaks",
+      "title": "Stamps Without Streaks"
+     },
+     {
+      "current": false,
+      "number": 5,
+      "slug": "unplanned-planning",
+      "title": "Unplanned Planning"
      }
     ]
    },
@@ -556,7 +568,7 @@
    "posted_at": "2026-11-25T04:00:00+00:00",
    "series": {
     "name": "Developing AmbleBee",
-    "of": 3,
+    "of": 5,
     "part": 2,
     "posts": [
      {
@@ -576,6 +588,18 @@
       "number": 3,
       "slug": "the-life-of-a-mission",
       "title": "The Life of a Mission"
+     },
+     {
+      "current": false,
+      "number": 4,
+      "slug": "stamps-without-streaks",
+      "title": "Stamps Without Streaks"
+     },
+     {
+      "current": false,
+      "number": 5,
+      "slug": "unplanned-planning",
+      "title": "Unplanned Planning"
      }
     ]
    },
@@ -1044,7 +1068,7 @@
    "posted_at": "2026-11-25T04:00:00+00:00",
    "series": {
     "name": "Developing AmbleBee",
-    "of": 3,
+    "of": 5,
     "part": 3,
     "posts": [
      {
@@ -1064,6 +1088,18 @@
       "number": 3,
       "slug": "the-life-of-a-mission",
       "title": "The Life of a Mission"
+     },
+     {
+      "current": false,
+      "number": 4,
+      "slug": "stamps-without-streaks",
+      "title": "Stamps Without Streaks"
+     },
+     {
+      "current": false,
+      "number": 5,
+      "slug": "unplanned-planning",
+      "title": "Unplanned Planning"
      }
     ]
    },
@@ -1076,6 +1112,900 @@
     "Missions",
     "Research",
     "Developing AmbleBee"
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "**URGENT:** Your adventure streak is about to expire.\nOur records indicate that you haven't experienced anything noteworthy in seven days.\n\nComplete a qualifying adventure before midnight to preserve your progress. Failure to do so will result in the removal of previously earned achievements.\n\nWe understand that life occasionally interferes with our commitment to having fun, which is why we've introduced AmbleBee Adventure Insurance™. For just $4.99 a month, you can take a weekend off without consequence.\n\nCompleted more than one adventure today? You've reached your daily reward limit. Please come back tomorrow to collect your remaining stamps.\n\nFor your convenience, daily reminders have been enabled, and your adventure companions have been notified of your inactivity.\n\nThank you for making time for what matters to us!\n\n— AmbleBee Department of Research",
+     "type": "quote"
+    },
+    {
+     "text": "Manufacturing Something To Lose",
+     "type": "h2"
+    },
+    {
+     "text": "One of the more fascinating things about modern software is that you can give someone something that costs you virtually nothing and, with a little patience, make them genuinely afraid of losing it. A little picture of a flame, a number beside their name, or a colorful badge. On their own, none of these things means much of anything. But give someone a few hundred days to become emotionally invested in one, and suddenly you've got something rather valuable.",
+     "type": "p"
+    },
+    {
+     "text": "The trick, of course, is to make their continued ownership of it conditional. Establish an arbitrary expiration date, give them a little warning when it approaches, and make sure the only way to prevent that loss is to come back. It doesn't matter why they come back, or whether they even enjoy themselves when they do. All that matters is their continued devotion.",
+     "type": "p"
+    },
+    {
+     "text": "And if they don't? Well, that's a God-given business opportunity. For a small fee, you can forgive them for their absence and return the very thing you deliberately took away. You've manufactured something of emotional value, manufactured the anxiety surrounding its loss, and conveniently made salvation available for purchase. You've become the judge, jury, executioner and savior all in one fell swoop.",
+     "type": "p"
+    },
+    {
+     "text": "What makes this particularly unsettling is that at no point did you need to make your product any better. You simply made it more uncomfortable to walk away from.",
+     "type": "p"
+    },
+    {
+     "text": "All in the name of engagement.",
+     "type": "p"
+    },
+    {
+     "text": "God bless the shareholders.",
+     "type": "p"
+    },
+    {
+     "text": "The Weight of Nothing",
+     "type": "h2"
+    },
+    {
+     "text": "It's easy to sit here and wonder how someone could possibly become so emotionally invested in a number on a screen. But I think that dramatically underestimates how much of ourselves we put into the things we do.",
+     "type": "p"
+    },
+    {
+     "text": "I'm personally affected by this every day.",
+     "type": "p"
+    },
+    {
+     "text": "On Sunday, August 28th, 2011, I was sitting at my dad's house looking for something to occupy my time. I stumbled across an online game, signed up, and played for a few hours. It was weird, but fun. A text-based game that, at its most basic level, amounted to watching numbers on a screen go up. One, then two, then three. I know it sounds dumb, but I kept logging in. Day after day, I came back, chatted with friends I'd made, and leveled up my character.",
+     "type": "p"
+    },
+    {
+     "text": "And here we are, fifteen years later.",
+     "type": "p"
+    },
+    {
+     "text": "You have been playing ****** for 28644 hours and 10 minutes.\n\nYou joined ****** 5568 days ago.",
+     "type": "quote"
+    },
+    {
+     "text": "That's a rather embarrassing amount of my life dedicated to making a number bigger. That's the equivalent of 1,193.5 consecutive days of playtime, or watching all nine Star Wars movies roughly 1,400 times.",
+     "type": "p"
+    },
+    {
+     "text": "But here's the interesting part: the game had no streak for me to lose. Nothing I'd accomplished was threatened with being taken away if I didn't log in tomorrow. I came back because I enjoyed that game, the people I'd met, and the little sense of accomplishment that came with watching that number grow.",
+     "type": "p"
+    },
+    {
+     "text": "The developers gave me a number. I gave it fifteen years of meaning.",
+     "type": "p"
+    },
+    {
+     "text": "Now imagine taking that emotional investment and introducing the threat of loss. Imagine adding social pressure, the fear of disappointing a friend, a loved one, a parent. A little countdown reminding you that your time is running out, and the guilt of knowing that if you lose it all, it's because you failed to show up.",
+     "type": "p"
+    },
+    {
+     "text": "There's a phenomenon in behavioral economics known as loss aversion. We tend to place more psychological weight on what we stand to lose than on what we stand to gain. The satisfaction of adding another day to a 365-day streak is unlikely to compare to the discomfort of losing it altogether.",
+     "type": "p"
+    },
+    {
+     "text": "Now, whose bright idea was it to make that a shared responsibility?",
+     "type": "p"
+    },
+    {
+     "text": "With some social media streaks, your failure to show up doesn't just cost you something. It costs someone else something, too. You've been given a responsibility you never really needed, and someone you care about has been given a reason to hold you accountable for it.",
+     "type": "p"
+    },
+    {
+     "text": "And the company doesn't even need to remind you anymore. Your friends will do that for them.",
+     "type": "p"
+    },
+    {
+     "text": "At some point, the nature of the interaction changes. You're no longer reaching out to someone because you have something to say, or because you're curious about how their day went. You're sending them a photograph of your bedroom ceiling because neither of you wants to be responsible for resetting a number.",
+     "type": "p"
+    },
+    {
+     "text": "The conversation has become a formality. The friendship has become a means of maintaining engagement, and the responsibility of retaining a customer has, in part, been handed to another customer.",
+     "type": "p"
+    },
+    {
+     "text": "And to think, they don't even have to put your friends on the payroll.",
+     "type": "p"
+    },
+    {
+     "text": "I'll be honest: I thought about all of it. Daily limits. Cooldowns. Why give you five stamps today when I could get five days out of you instead?",
+     "type": "p"
+    },
+    {
+     "text": "I know those tactics work. I have 28,644 hours, 11 minutes and… 43 seconds of proof.",
+     "type": "p"
+    },
+    {
+     "text": "But whose interest would that serve? Certainly not yours.",
+     "type": "p"
+    },
+    {
+     "text": "Granted, it's easy to take the high road when the only shareholders are me and two cats.",
+     "type": "p"
+    },
+    {
+     "text": "Life Doesn't Run on a Streak",
+     "type": "h2"
+    },
+    {
+     "text": "I have enough obligations. I have a job to show up to, bills to pay, a house to keep clean, and two shareholders who seem to think they deserve food every twenty minutes. The last thing I need is another obligation disguised as something I enjoy.",
+     "type": "p"
+    },
+    {
+     "text": "And I'm guessing you don't need one either.",
+     "type": "p"
+    },
+    {
+     "text": "The whole point of AmbleBee is to get you out the door. So why would I build something that makes you feel like a failure the first time life gets in the way?",
+     "type": "p"
+    },
+    {
+     "text": "People get sick. Money gets tight. Cars break down. Sometimes the weather has other plans, and sometimes a lazy weekend on the couch is exactly what you need. If you spend an entire summer on adventures and then disappear for six months, congratulations, you've learned to hibernate.",
+     "type": "p"
+    },
+    {
+     "text": "I hibernate every year. I sort my hobbies by the weather. Above 55 degrees and dry, I'm out riding my motorcycle, hiking, swimming, camping and being a general menace to society. Below that and wet, which in Oregon is about nine months of the year, I'm tinkering with electronics, playing video games, reading, doing puzzles and being a general menace to the internet.",
+     "type": "p"
+    },
+    {
+     "text": "My motorcycle has never once sent me a passive-aggressive reminder in January.",
+     "type": "p"
+    },
+    {
+     "text": "And you know what? Every one of those adventures still happened. You haven't failed at anything, and you certainly don't owe me an explanation.",
+     "type": "p"
+    },
+    {
+     "text": "AmbleBee is supposed to give you something to look forward to, not something else to keep up with.",
+     "type": "p"
+    },
+    {
+     "text": "Earned, Not Rented",
+     "type": "h2"
+    },
+    {
+     "text": "So once you've earned a stamp, it's yours. Forever. No expiration date, no maintenance schedule, and no AmbleBee Adventure Insurance™. ~~Coming soon.~~",
+     "type": "p"
+    },
+    {
+     "text": "If you manage to earn five stamps in a single afternoon, you'll get five stamps in a single afternoon. I'm not going to make you come back tomorrow to collect something you earned today. I've never managed it myself, so if you do, [I want to hear about it](/contact/).",
+     "type": "p"
+    },
+    {
+     "text": "Some stamps do take time. I can't do much about there being twelve months between anniversaries, and despite my best efforts, I haven't figured out how to make summer arrive any sooner in Oregon. But there's a rather important distinction between an accomplishment that takes time and one that's deliberately withheld.",
+     "type": "p"
+    },
+    {
+     "text": "One is a consequence of living your life. The other is a consequence of my own design.",
+     "type": "p"
+    },
+    {
+     "text": "My personal favorite is *Our Year of Adventures*. Every year gets its own, and it doesn't care whether you crammed everything into July or spread it across all twelve months. No missed days, no empty weeks to explain, and no obligation to outdo yourself next year.",
+     "type": "p"
+    },
+    {
+     "text": "Some years are more adventurous than others, and that's perfectly fine.",
+     "type": "p"
+    },
+    {
+     "text": "I'm Not Going to Tell You",
+     "type": "h2"
+    },
+    {
+     "text": "You may have noticed that I haven't told you how to earn any of these.",
+     "type": "p"
+    },
+    {
+     "text": "That's on purpose.",
+     "type": "p"
+    },
+    {
+     "text": "When I built the milestone stamps, I considered putting a little progress bar under each one. It seemed reasonable. Everyone likes watching a bar fill up, and we've already established that I'm particularly susceptible to watching numbers get bigger.",
+     "type": "p"
+    },
+    {
+     "text": "But if you knew you were two missions away from your next stamp, would you pick an adventure because it sounded interesting? Or would you just mark two missions done from the couch and call it a day?",
+     "type": "p"
+    },
+    {
+     "text": "We've become remarkably efficient at taking the surprise out of our own accomplishments. Everything has a progress bar, a percentage, a countdown, or a little checklist telling us exactly what to do next.",
+     "type": "p"
+    },
+    {
+     "text": "I'd rather you stumble upon a milestone while living your life than spend your life deliberately working towards one.",
+     "type": "p"
+    },
+    {
+     "text": "Now, that won't stop someone from posting a guide to the fastest and easiest way to collect every stamp, and I'm not going to stop you from reading it. Just know you'd be speedrunning a scrapbook.",
+     "type": "p"
+    },
+    {
+     "text": "But if you skip it, there's something special about being congratulated for something you didn't even realize you'd done.",
+     "type": "p"
+    },
+    {
+     "text": "Signed, Stamped and Personally Delivered",
+     "type": "h2"
+    },
+    {
+     "text": "Every stamp on AmbleBee is awarded automatically and instantly. Apart from three. Those require the intervention of a somewhat unreliable biological component of the server.",
+     "type": "p"
+    },
+    {
+     "text": "Me.",
+     "type": "p"
+    },
+    {
+     "text": "*Mission Maker*, *The Reporter* and *Valuable Feedback* are the only stamps I hand out personally. They're also the only ones I'll tell you about, because there's no shortcut to them. Filling out a form won't earn you one, and neither will filling out twelve.",
+     "type": "p"
+    },
+    {
+     "text": "I'll be upfront: they're subjective. Not every suggestion that becomes a mission earns *Mission Maker*. Not every report that gets fixed earns *The Reporter*. Not every piece of feedback earns *Valuable Feedback*, even when it changes something. Sometimes it comes down to the little stuff, like a place I'd never have found on my own, a bug I'd have stared past for months, or an idea that made me stop and rethink something.",
+     "type": "p"
+    },
+    {
+     "text": "When I see it, I'll know it. Probably. It's a judgment call, and I'm going to get it wrong from time to time.",
+     "type": "p"
+    },
+    {
+     "text": "I could have automated them: a stamp for every five suggestions, every ten reports. But then I'd be rewarding volume. And to be real with you, I don't need twelve reports telling me I'm using the wrong shade of green. I'm color deficient. I know it's wrong. I just don't know *how* wrong.",
+     "type": "p"
+    },
+    {
+     "text": "Some of the best things on AmbleBee came from people who had no idea they were contributing anything significant. A little observation here, or a place someone loved enough to share with a stranger on the internet. Those deserve more than an automated \"congratulations on your participation.\"",
+     "type": "p"
+    },
+    {
+     "text": "So if one of these ever shows up in your Stamp Book, it's because I sat there, read what you sent, and decided it earned one.",
+     "type": "p"
+    },
+    {
+     "text": "I might automate parts of this someday. But while it's still just a few of us here, consider it my handwritten thank-you note.",
+     "type": "p"
+    },
+    {
+     "text": "Counting Without Competing",
+     "type": "h2"
+    },
+    {
+     "text": "Once enough people have earned stamps, you'll start seeing a little percentage next to each one, showing how common or uncommon it is. I like that sort of thing. Not to see who's winning, but to see what everyone else has been out experiencing.",
+     "type": "p"
+    },
+    {
+     "text": "What it won't tell you is whether you're any better at having fun than anyone else. Someone with the time and money to explore ten different states hasn't necessarily had a better year than someone who spent their weekends finding little places around their hometown. I don't think either of them needs to be told where they stand.",
+     "type": "p"
+    },
+    {
+     "text": "I learned that one the hard way. I once chased a rank in an FPS, and somewhere along the way, every match had to be perfect. Every mistake felt like a step backwards. When I *finally* hit that rank, I realized I hadn't been playing a game. I'd been working a job, and it didn't even pay.",
+     "type": "p"
+    },
+    {
+     "text": "Getting every achievement is fun, right up until it costs you the reason you were playing in the first place.",
+     "type": "p"
+    },
+    {
+     "text": "The numbers are there to satisfy a little curiosity, not to establish a hierarchy.",
+     "type": "p"
+    },
+    {
+     "text": "The Small Print",
+     "type": "h2"
+    },
+    {
+     "text": "There are exactly two ways to lose your stamps, and I had nothing to do with either of them.",
+     "type": "p"
+    },
+    {
+     "text": "Without a profile, your Stamp Book lives in your browser, so clearing your browser data clears your stamps along with it. With a profile, the only way to lose them is to lose your profile link without a recovery email set. I can't get it back for you. That one's between you and your bookmarks.",
+     "type": "p"
+    },
+    {
+     "text": "Building something around life's little moments also means accounting for some of life's little peculiarities.",
+     "type": "p"
+    },
+    {
+     "text": "February 29th, for example.",
+     "type": "p"
+    },
+    {
+     "text": "Somewhere in the process of building the *Our Anniversary* stamp, I realized I'd accidentally sentenced everyone with a leap-day anniversary to earning it once every four years. An unfortunate punishment for something neither of them had any control over. ~~Unless one of you planned it that way to get out of yearly anniversary celebrations. But that's none of my business, and you'll have to take it up with your partner.~~",
+     "type": "p"
+    },
+    {
+     "text": "So in years without a February 29th, AmbleBee recognizes February 28th instead. You don't have to wait another three years to celebrate, and I'm certainly not going to introduce a subscription that makes February a little longer.",
+     "type": "p"
+    },
+    {
+     "text": "It's a small detail, and one that the overwhelming majority of people will never run into. But somewhere, two people are going to open their Stamp Book after their anniversary, and they deserve their stamp too.",
+     "type": "p"
+    },
+    {
+     "text": "The anniversary stamp is still in the workshop, too. Life doesn't always line up with the calendar. We work late, traffic is terrible, the restaurant is booked solid. So I've been toying with a seven-day window: three days before, the day of, and three days after.",
+     "type": "p"
+    },
+    {
+     "text": "If that sounds right to you, [let me know](/contact/). I'd love to hear what you think, instead of endlessly programming into the void.",
+     "type": "p"
+    },
+    {
+     "text": "I suppose that's the difference between building around a calendar and building around the people who live by it.",
+     "type": "p"
+    },
+    {
+     "text": "A Souvenir, Not a Score",
+     "type": "h2"
+    },
+    {
+     "text": "The developers of that game gave me a number, and I gave it fifteen years of meaning.",
+     "type": "p"
+    },
+    {
+     "text": "AmbleBee gives you stamps. What they mean is up to you.",
+     "type": "p"
+    },
+    {
+     "text": "No streaks. No timers. No daily limits. No AmbleBee Adventure Insurance™. Just a little record of where you've been and who you were with.",
+     "type": "p"
+    },
+    {
+     "text": "My goal was always to build a site, write some missions, and then get the hell out of your way.",
+     "type": "p"
+    },
+    {
+     "text": "I've spent countless hours building a website whose entire purpose is to convince you to close it.",
+     "type": "p"
+    },
+    {
+     "text": "So close it. Go somewhere. Your stamps will be here when you get back.",
+     "type": "p"
+    }
+   ],
+   "cover": null,
+   "edited_at": "2026-11-30T03:08:42+00:00",
+   "header": {
+    "backdrop": "/fieldnotes/backdrop/4fzguq5EEIx-QZGK.jpg",
+    "phone_x": 0.81,
+    "shade": 0.5
+   },
+   "minutes": 12,
+   "number": 4,
+   "posted_at": "2026-12-07T14:00:00+00:00",
+   "series": {
+    "name": "Developing AmbleBee",
+    "of": 5,
+    "part": 4,
+    "posts": [
+     {
+      "current": false,
+      "number": 1,
+      "slug": "amblebee-a-developing-story",
+      "title": "AmbleBee: A Developing Story"
+     },
+     {
+      "current": false,
+      "number": 2,
+      "slug": "why-amblebee-doesnt-want-your-data",
+      "title": "The Board Wants Your Data"
+     },
+     {
+      "current": false,
+      "number": 3,
+      "slug": "the-life-of-a-mission",
+      "title": "The Life of a Mission"
+     },
+     {
+      "current": true,
+      "number": 4,
+      "slug": "stamps-without-streaks",
+      "title": "Stamps Without Streaks"
+     },
+     {
+      "current": false,
+      "number": 5,
+      "slug": "unplanned-planning",
+      "title": "Unplanned Planning"
+     }
+    ]
+   },
+   "slug": "stamps-without-streaks",
+   "summary": "Manufacture something to lose, threaten to take it away, sell the relief. Why AmbleBee's stamps are earned, not rented.",
+   "title": "Stamps Without Streaks",
+   "topics": [
+    "Behind The Scenes",
+    "Story",
+    "Developing AmbleBee"
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "In late November, I sat down to organize my AmbleBee to-do list.",
+     "type": "p"
+    },
+    {
+     "text": "That was the entire plan. Open each note, sort tasks, maybe give a few of them priorities if I was feeling ambitious. I planned to give it an afternoon, maybe two if I got distracted, which I usually do. What I ended up with 3 days later was a self-hosted project management server, five separate projects, 41 modules, 19 tags, a written handbook with its own document number, and a growing collection of organizational policies.",
+     "type": "p"
+    },
+    {
+     "text": "At no point did I decide to do any of that. Each step just seemed like the obvious next thing, right up until I looked back and realized that I'd built a small bureaucracy for an organization of one.",
+     "type": "p"
+    },
+    {
+     "text": "This is the story of how that happened, why I think it was mostly worth it, and why I've finally accepted that my head is not a filing system. But first, a quick status update on the one thing I actually set out to do.",
+     "type": "p"
+    },
+    {
+     "text": "**Items checked off the original to-do list: 0**",
+     "type": "p"
+    },
+    {
+     "text": "The Problem With My Head",
+     "type": "h2"
+    },
+    {
+     "text": "AmbleBee didn't start out complicated. It was a website that suggested places to go. Then it picked up Intake, our self-hosted backend. Then plans for other countries. Then security policies, organizational policies, and the AmbleBee Hive hardware, which is its own separate field of things I'm still learning to do wrong.",
+     "type": "p"
+    },
+    {
+     "text": "None of that was a problem on its own. The problem was where I kept track of it all.",
+     "type": "p"
+    },
+    {
+     "text": "The plans were spread across Markdown files, GitHub, personal notes, and several development plans. None of them were complete, and none of them agreed with each other. The only place where everything came together was my head.",
+     "type": "p"
+    },
+    {
+     "text": "My head is a horrible place for this.",
+     "type": "p"
+    },
+    {
+     "text": "If my brain were a server, it would be a single drive with no RAID, no backups, and a habit of quietly dropping writes. Things go in, but only some of them come back out.",
+     "type": "p"
+    },
+    {
+     "text": "The thing that finally got me was Intake, which you'll likely never see, since it's our management backend. It has several small features I'd been planning to add, and while going through my notes, I found the Work Timer feature spread across five different notes, all contradicting each other. Some said to do it next, some said to do it later, and some said it wasn't even important. I only found them all because I was already going through my notes for something else.",
+     "type": "p"
+    },
+    {
+     "text": "Then there's the unfinished work. I start a task, and then either a more interesting one walks by or something blocks what I'm doing, so I go work on that instead. I never really make it back to the original task until something else breaks that relied on it.",
+     "type": "p"
+    },
+    {
+     "text": "None of this came from not caring or not working hard. I was putting plenty of hours into AmbleBee. They just weren't adding up, because a lot of that effort was going into re-making decisions, re-finding plans, and rediscovering work I'd already started.",
+     "type": "p"
+    },
+    {
+     "text": "So the real question wasn't whether I should get organized. It was whether I was going to keep pretending I could hold all of it at once.",
+     "type": "p"
+    },
+    {
+     "text": "I couldn't. Time to write it down.",
+     "type": "p"
+    },
+    {
+     "text": "**Items checked off the original to-do list: 0**",
+     "type": "p"
+    },
+    {
+     "text": "Step One: Build Something to Hold the List",
+     "type": "h2"
+    },
+    {
+     "text": "There were plenty of perfectly good ways to solve this. A notes app. A spreadsheet. A sticky note on my monitor that said \"STOP STARTING NEW THINGS.\" Any project management service would have had me up and running in about ten minutes.",
+     "type": "p"
+    },
+    {
+     "text": "Instead, I decided to self-host open-source project management software on our own server.",
+     "type": "p"
+    },
+    {
+     "text": "I had good reasons. I didn't want another monthly subscription. AmbleBee's data already lives on hardware I own, and I'd rather keep it that way. And I like knowing exactly where my stuff is and who can get to it.",
+     "type": "p"
+    },
+    {
+     "text": "There's also a less noble reason. I apparently can't use anything I haven't deployed myself first. It's less a philosophy and more a condition.",
+     "type": "p"
+    },
+    {
+     "text": "So I deployed it in containers on our own server, with remote access locked down to a private network so it's only reachable by me and the devices I let in. That was the plan. The reality was containers, databases, networking, reverse proxies, authentication, and access permissions, each one working fine right up until it needed one more small adjustment.",
+     "type": "p"
+    },
+    {
+     "text": "I'm not going to walk through the full setup here. This isn't that kind of post, and there are better guides written by people who knew what they were doing at the time. What matters is the irony I didn't notice until it was too late.",
+     "type": "p"
+    },
+    {
+     "text": "I'd set out to organize my work. Setting up the tool to organize my work was, itself, work. It had steps. It had blockers. It had things I meant to come back to. If I'd had a project management system, I would have filed a ticket for setting up the project management system.",
+     "type": "p"
+    },
+    {
+     "text": "I didn't have one yet. That was the whole problem.",
+     "type": "p"
+    },
+    {
+     "text": "By the time the new system was actually running, the original to-do list hadn't moved. If anything, it had grown, because every snag along the way came with a note to myself about something to fix properly later.",
+     "type": "p"
+    },
+    {
+     "text": "**Items checked off the original to-do list: 0**",
+     "type": "p"
+    },
+    {
+     "text": "Five Projects, One Guy",
+     "type": "h2"
+    },
+    {
+     "text": "Once the new system was running, I had to answer a question I'd been avoiding for months: what is AmbleBee, actually?",
+     "type": "p"
+    },
+    {
+     "text": "That's a surprisingly philosophical question to answer in a dropdown menu.",
+     "type": "p"
+    },
+    {
+     "text": "After a lot of rearranging, it came out as five projects:",
+     "type": "p"
+    },
+    {
+     "items": [
+      "**WEB:** Website and Development",
+      "**INT:** Intake",
+      "**SEC:** Security and Infrastructure",
+      "**OPS:** Global Operations",
+      "**HIVE:** AmbleBee Hive"
+     ],
+     "type": "list"
+    },
+    {
+     "text": "Each one has its own responsibilities, boundaries, dependencies, resources, modules, and tags. On paper, that sounds tidy. Getting there meant deciding, for every single thing AmbleBee does, whose job it is.",
+     "type": "p"
+    },
+    {
+     "text": "Security was the one that broke my brain. Is a security policy a security thing? Obviously. Except the policy itself is an organizational decision, which makes it Operations. But someone has to actually set up the servers and lock things down, which is Infrastructure. And the website and Intake each have their own security needs that only make sense inside their own code, which makes those WEB and INT problems.",
+     "type": "p"
+    },
+    {
+     "text": "So now it works like this: Global Operations sets the security policies, Security and Infrastructure handles the technical side, and each project handles the requirements specific to it. Three departments, one clear chain of responsibility.",
+     "type": "p"
+    },
+    {
+     "text": "All three departments are me.",
+     "type": "p"
+    },
+    {
+     "text": "On paper, that's a well-structured organization. In practice, it means I sometimes file a work item in OPS asking SEC to do something, then switch projects and get assigned the thing I just asked for. I haven't gotten mad at myself about it yet, but there's still time.",
+     "type": "p"
+    },
+    {
+     "text": "Global Operations is also the project doing the most work for a future that doesn't exist yet. If AmbleBee ever expands into other countries, it'll run into privacy laws that work very differently from the ones here. So the framework is going in now: each region gets its own data controller, who decides how that region's data is handled under its own laws. The ideal plan is for personally identifiable information to stay in the region it was collected in, with the US side keeping its hands off and nobody stepping on anybody's toes. If that turns out not to be possible, I'll write another long-winded post explaining why.",
+     "type": "p"
+    },
+    {
+     "text": "Either way, it's a lot easier to plan for that now, while there's nothing to untangle, than to bolt it on later with someone else's users' data already sitting on my server.",
+     "type": "p"
+    },
+    {
+     "text": "The point of splitting things up wasn't to pretend AmbleBee is bigger than it is. It was to give every task a home, so the next time I find a note about something, I know exactly where it goes. No more five notes about the Work Timer. One work item, one project, one answer.",
+     "type": "p"
+    },
+    {
+     "text": "**Items checked off the original to-do list: 0**",
+     "type": "p"
+    },
+    {
+     "text": "Same Rules, Every Project",
+     "type": "h2"
+    },
+    {
+     "text": "With the projects sorted, I moved on to making them all work the same way. If every project followed its own rules, I'd just be back to five notes that disagree with each other, only now with nicer colors.",
+     "type": "p"
+    },
+    {
+     "text": "So I standardized everything:",
+     "type": "p"
+    },
+    {
+     "items": [
+      "Seven workflow states, shared by every project",
+      "Six effort estimates, ranging from \"under 30 minutes\" to \"over 24 hours\"",
+      "41 modules",
+      "19 tags, 12 of them used in every project",
+      "77 individual project tag assignments",
+      "A consistent hex color for every state and tag",
+      "Standards for priorities, parent and sub-items, and cross-project blocking relationships",
+      "Rules for naming work items, documenting them, testing them, publishing them, and calling them finished"
+     ],
+     "type": "list"
+    },
+    {
+     "text": "Every line on that list was a decision. Most of them were quick. Some of them were not, and I'll be keeping those to myself.",
+     "type": "p"
+    },
+    {
+     "text": "I know how this looks. Spending real time on states, tags, and hex colors is exactly the kind of thing that makes people roll their eyes at project management. But the alternative is what I had before: a pile of tasks with no way to tell the quick cleanups from the big jobs, the things that are ready to go from the things that are waiting on something else, or the nice-to-haves from the things that will quietly break if I ignore them.",
+     "type": "p"
+    },
+    {
+     "text": "None of this does the work. It just tells me what kind of work something is, how big it is, and what it's waiting on, before I've forgotten.",
+     "type": "p"
+    },
+    {
+     "text": "And when there's only one person doing everything, knowing that before you start is half the battle.",
+     "type": "p"
+    },
+    {
+     "text": "**Items checked off the original to-do list: 0**",
+     "type": "p"
+    },
+    {
+     "text": "A Handbook for a Staff of None",
+     "type": "h2"
+    },
+    {
+     "text": "A system that only exists in my head is just my head again, with extra steps. So once everything was set up, I had to write down how it worked.",
+     "type": "p"
+    },
+    {
+     "text": "That became the AmbleBee Project Management Handbook.",
+     "type": "p"
+    },
+    {
+     "text": "Yes, it has an official document number. Yes, it's the first one. Yes, I enjoyed giving it a document number far more than a reasonable person should.",
+     "type": "p"
+    },
+    {
+     "text": "The handbook explains how AmbleBee organizes, classifies, manages, and finishes work. It covers what belongs in each of the five projects, how they depend on each other, how work items should be written, and what \"done\" actually means. It even covers how the handbook itself should be maintained, because apparently even the rules need rules.",
+     "type": "p"
+    },
+    {
+     "text": "What I worked hardest on, though, was what to leave out.",
+     "type": "p"
+    },
+    {
+     "text": "There's nothing in it about current progress, what I'm working on this month, or when anything will be released. That's deliberate. All of that changes constantly, and it already lives in the project management software, where it's supposed to change. A handbook that needs rewriting every few weeks isn't a handbook. It's a status update with delusions of grandeur.",
+     "type": "p"
+    },
+    {
+     "text": "The handbook is for the things that should still be true a year from now. The project management software is for everything else. Keeping those two apart is most of what keeps either of them useful.",
+     "type": "p"
+    },
+    {
+     "text": "It started as a short reference. It is no longer a short reference. It currently stands at 10,650 words, and it's still a draft. The saving grace is that it's broken into sections and easy to scan, so you can find what you need when you need it. Not sure what a tag means? Search for it in the handbook, and it'll tell you what the tag is for and what should use it. Not sure whether a big task needs to be broken into sub-tasks? There's a section for that, and it tells you when.",
+     "type": "p"
+    },
+    {
+     "text": "**Items checked off the original to-do list: 0**",
+     "type": "p"
+    },
+    {
+     "text": "Paperwork, Expanded",
+     "type": "h2"
+    },
+    {
+     "text": "Once I had one official document, it got lonely. So I started on a few more:",
+     "type": "p"
+    },
+    {
+     "items": [
+      "Global Mission Standards",
+      "Visual Identity",
+      "Global Voice",
+      "Mission, Vision & Values",
+      "Commercial Activity",
+      "Strategic Roadmap",
+      "Organizational Decision Register",
+      "Staff Handbook"
+     ],
+     "type": "list"
+    },
+    {
+     "text": "AmbleBee has no staff.",
+     "type": "p"
+    },
+    {
+     "text": "I want to be honest about where these stand. Some are established. Some are still being written. Some are, at this point, a title and good intentions. Nobody should picture a filing cabinet. Picture a folder with a lot of headings in it.",
+     "type": "p"
+    },
+    {
+     "text": "But the one I care about most is the Organizational Decision Register, because it gets at the real reason for all of this. I don't just want to record what AmbleBee does. I want to record why. Why a policy exists. Why we chose one approach over another. What we considered and turned down.",
+     "type": "p"
+    },
+    {
+     "text": "Decisions are easy to remember for about a week. The reasons behind them disappear much faster. Writing them down means future me doesn't have to reverse-engineer past me, which, based on the Work Timer, is not a job either of us is good at.",
+     "type": "p"
+    },
+    {
+     "text": "**Items checked off the original to-do list: 0**",
+     "type": "p"
+    },
+    {
+     "text": "Productive Planning or Elaborate Procrastination?",
+     "type": "h2"
+    },
+    {
+     "text": "This is the obvious question, and I've asked it myself more than once, usually while picking hex colors for tags.",
+     "type": "p"
+    },
+    {
+     "text": "There's absolutely a version of this that's procrastination. Building systems feels productive. It's satisfying in a way that fixing the bug you've been avoiding for two weeks is not. You get to make decisions, see things line up, and finish things quickly, which is a nice change from the actual work. I'm not immune to that. Nobody who self-hosts their own to-do list is immune to that.",
+     "type": "p"
+    },
+    {
+     "text": "But here's where I've landed. The problem I had wasn't a lack of effort. It was effort leaking out the sides. Half-finished features. Decisions I made twice because I forgot I'd already made them. Plans that lived in four places and were up to date in none of them. Work that got started because it was interesting and never finished because nothing reminded me it was still open.",
+     "type": "p"
+    },
+    {
+     "text": "Structure doesn't do the work for me. What it does is make it much harder to lose the work. An open item stays open where I can see it. A decision gets written down once, with the reasoning attached. A blocker is actually marked as a blocker, instead of being something I vaguely remember being worried about.",
+     "type": "p"
+    },
+    {
+     "text": "The test, I think, is whether the structure serves the project or the project starts serving the structure. AmbleBee is still very small. There's no office, no real budget, and no staff, whatever the Staff Handbook implies. I'm not trying to pretend to be a corporation. I'm trying to build just enough scaffolding that the project doesn't depend on one person's memory, and keep it light enough that I don't spend more time maintaining the scaffolding than the building.",
+     "type": "p"
+    },
+    {
+     "text": "Ask me in a few months which side of that line I ended up on.",
+     "type": "p"
+    },
+    {
+     "text": "Building for People Who Aren't Here Yet",
+     "type": "h2"
+    },
+    {
+     "text": "There's one more reason for all of this, and it's the one that actually convinced me.",
+     "type": "p"
+    },
+    {
+     "text": "Right now, everything AmbleBee knows lives with me. If AmbleBee ever grows, even a little, anyone who joins would have to ask me why everything is the way it is. Why the projects are split this way. Why a policy exists. Why a task is tagged the way it is. (I have answers. Some of them are long.)",
+     "type": "p"
+    },
+    {
+     "text": "I'd rather they could just look it up.",
+     "type": "p"
+    },
+    {
+     "text": "I'll admit I'm an optimist about this. AmbleBee is small, but I think it has real room to grow, and that's a big part of why I'm doing any of this. If people do join, I don't want them stuck waiting on me. They should be able to open the project management software, pick up a task, find what they need in the handbook, and get to work, without messaging me about every little thing. A new volunteer shouldn't need a meeting with me to find out what a tag means.",
+     "type": "p"
+    },
+    {
+     "text": "Maybe that day comes soon. Maybe it takes a while. Either way, writing things down costs me a little time now, and not writing them down costs someone, maybe me, a lot more time later.",
+     "type": "p"
+    },
+    {
+     "text": "Because the person most likely to need all this documentation isn't some future volunteer. It's me, six months from now, staring at a decision and wondering what I was thinking. Past me has already proven he can't be trusted to remember. The least he can do is leave notes.",
+     "type": "p"
+    },
+    {
+     "text": "What Happens Now",
+     "type": "h2"
+    },
+    {
+     "text": "Building the system was the easy part. Using it is the part that actually matters.",
+     "type": "p"
+    },
+    {
+     "text": "So here's the plan for the rest of 2026: no new features. Instead, I'm spending what's left of the year tying up loose ends, finishing what I've already started, and taking a much deeper look at what actually needs doing, as opposed to what I've been telling myself needs doing.",
+     "type": "p"
+    },
+    {
+     "text": "That means going back to the half-finished work. The features that are 80% done. The fixes I meant to come back to. The things I started because they were interesting and abandoned the moment something more interesting walked by. Every one of them now has a home, and every one of them is staring at me.",
+     "type": "p"
+    },
+    {
+     "text": "It also means changing how I start things.",
+     "type": "p"
+    },
+    {
+     "text": "Up until now, my process for starting a task was, roughly, \"start it.\" I'd dive in, get halfway through, and discover the thing I needed didn't exist yet, or depended on something else, or broke something I hadn't thought about. So I'd go fix that, and then the thing that fix needed, and somewhere along the way the original task would quietly slip back into the pile. That's how you end up with a Work Timer spread across five notes.",
+     "type": "p"
+    },
+    {
+     "text": "Moving forward, every task gets researched and written up before I start it. What it needs, what it touches, and what could get in the way. The goal is simple: when I start something, I should be able to finish it, without stopping halfway to go build something it was depending on.",
+     "type": "p"
+    },
+    {
+     "text": "And when that research turns up a blocker, that's not wasted time. That's the planning doing its job. The blocker gets marked, the task waits, and the blocker becomes the thing to work on next. Finding that out before I start is a lot cheaper than finding it out halfway through.",
+     "type": "p"
+    },
+    {
+     "text": "That's what all of this has been for. Not the handbook, not the tags, not the colors. Being able to start something and actually finish it.",
+     "type": "p"
+    },
+    {
+     "text": "There's also a bigger reason for the timing. I have big plans for AmbleBee in 2027, and they're going to need a lot more organization than anything I've done so far. I'd rather walk into them with the small stuff already handled than try to juggle both at once from a single drive with no backups.",
+     "type": "p"
+    },
+    {
+     "text": "The Irony, in Full",
+     "type": "h2"
+    },
+    {
+     "text": "To recap: I stopped developing AmbleBee to organize the development of AmbleBee, and organizing it became one of the biggest development projects AmbleBee has had.",
+     "type": "p"
+    },
+    {
+     "text": "I wrote a project management handbook for the project of implementing project management. It's 10,650 words long, and it's mostly about how to write things down. I wrote a staff handbook for a staff of zero. And I gave my to-do list its own server.",
+     "type": "p"
+    },
+    {
+     "text": "But for the first time, I can see all of AmbleBee in one place: what's done, what's half done, what's waiting on what, and why every decision was made. None of it depends on me remembering it anymore, which is good news for everyone, especially me.",
+     "type": "p"
+    },
+    {
+     "text": "Front-end development picks back up on January 1st. When it does, it'll have a home: every task tracked, every dependency mapped, and every decision written down somewhere other than my head.",
+     "type": "p"
+    },
+    {
+     "text": "As for the original to-do list, the one I sat down to organize in late November, it's finally organized. Every item has a project, a module, a tag, a priority, and a state. Three days and one small bureaucracy later, I can officially say I finished the one thing I set out to do.",
+     "type": "p"
+    },
+    {
+     "text": "**Items checked off the original to-do list: 1**\n**Items added to the new to-do list: 126**",
+     "type": "p"
+    }
+   ],
+   "cover": null,
+   "edited_at": "2026-12-06T16:38:43+00:00",
+   "header": {
+    "backdrop": "/fieldnotes/backdrop/4fzguq5EEIx-QZGK.jpg",
+    "phone_x": 0.81,
+    "shade": 0.5
+   },
+   "minutes": 15,
+   "number": 5,
+   "posted_at": "2026-12-07T14:00:00+00:00",
+   "series": {
+    "name": "Developing AmbleBee",
+    "of": 5,
+    "part": 5,
+    "posts": [
+     {
+      "current": false,
+      "number": 1,
+      "slug": "amblebee-a-developing-story",
+      "title": "AmbleBee: A Developing Story"
+     },
+     {
+      "current": false,
+      "number": 2,
+      "slug": "why-amblebee-doesnt-want-your-data",
+      "title": "The Board Wants Your Data"
+     },
+     {
+      "current": false,
+      "number": 3,
+      "slug": "the-life-of-a-mission",
+      "title": "The Life of a Mission"
+     },
+     {
+      "current": false,
+      "number": 4,
+      "slug": "stamps-without-streaks",
+      "title": "Stamps Without Streaks"
+     },
+     {
+      "current": true,
+      "number": 5,
+      "slug": "unplanned-planning",
+      "title": "Unplanned Planning"
+     }
+    ]
+   },
+   "slug": "unplanned-planning",
+   "summary": "How organizing a to-do list became one of AmbleBee's biggest projects, and why I think it was worth it.",
+   "title": "Unplanned Planning",
+   "topics": [
+    "Behind The Scenes",
+    "Developing AmbleBee",
+    "Research"
    ]
   }
  ]
