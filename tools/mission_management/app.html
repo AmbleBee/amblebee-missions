@@ -227,6 +227,11 @@ dialog.small::backdrop { background: rgba(40, 28, 20, .35); }
 .sheet-head h2 { font-size: 24px; }
 .sheet-head .path { font-size: 13px; color: var(--ink-3); font-family: ui-monospace, monospace; }
 .sheet-body { overflow-y: auto; padding: 4px 22px 30px; flex: 1; }
+/* a live mission, or one waiting to publish, opens behind a warning: Edit anyway lifts it */
+.edgate { display: flex; gap: 12px 16px; align-items: center; flex-wrap: wrap; margin: 12px 22px 4px; padding: 14px 16px; border-radius: 14px;
+  background: var(--honey-tint); box-shadow: inset 0 0 0 2px var(--honey); }
+.edgate p { margin: 0; flex: 1 1 260px; } .edgate .btns { display: flex; gap: 8px; }
+#editor.gated .sheet-body, #editor.gated .modeswitch { opacity: .45; pointer-events: none; user-select: none; }
 .sheet-foot { padding: 12px 22px 16px; border-top: 1px solid var(--line-strong); background: var(--paper); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .sheet-foot .msg { font-size: 14px; flex: 1 1 200px; }
 .sheet-foot .msg:empty { display: none; }
@@ -1758,11 +1763,37 @@ function setMode(mode) {
   $('#yamlBody').hidden = mode !== 'yaml';
   if (mode === 'yaml') yamlLines();
 }
+// A live mission (or one with changes already waiting) opens read-only behind a warning, so nothing that's on the site
+// or about to go there changes by accident. Edit anyway lifts it for that mission until the page reloads. Edits still
+// only reach the site through Publish (in the intake, with the password of someone who can publish missions).
+const gateOk = new Set();
+let RUN_BY_SERVER = /[?&]only=/.test(location.search);   // inside the intake (its report pages always are); api/lock says for sure
+function gateEditor() {
+  const state = pubState({ pack: ed.pack, id: ed.id, draft: !!ed.m.draft }), key = `${ed.pack}/${ed.id}`;
+  const parts = ['#edBody', '#yamlBody', '.modeswitch'].map(q => $('#editor').querySelector(q));
+  const old = $('#edGate'); if (old) old.remove();
+  const gated = !ed.isNew && state !== 'draft' && !gateOk.has(key);
+  $('#editor').classList.toggle('gated', gated);
+  parts.forEach(el => { if (el) el.inert = gated; });
+  ['#edSave', '#edPublish', '#edDelete'].forEach(q => { $(q).disabled = gated; });
+  if (!gated) return;
+  const say = !RUN_BY_SERVER
+    ? (state === 'live' ? '<b>This mission is live on amblebee.com.</b> Edits save to its file here; the site changes once they\'re committed and pushed.'
+                        : '<b>This mission already has changes waiting to go live.</b> More edits join them in the next commit.')
+    : state === 'live'
+    ? '<b>This mission is live on amblebee.com.</b> Edits save here, then wait on Publish: the site keeps it as it is until someone who can publish missions sends them.'
+    : '<b>This mission already has changes waiting to publish.</b> More edits join them. If Publish is already open, it asks for a fresh look (and the password) before sending.';
+  $('#edBody').insertAdjacentHTML('beforebegin', `<div class="edgate" id="edGate" role="alert"><p>${say}</p><div class="btns">
+    <button type="button" class="btn small" id="gateNo">Not now</button><button type="button" class="btn small primary" id="gateGo">Edit anyway</button></div></div>`);
+  $('#gateGo').onclick = () => { gateOk.add(key); gateEditor(); };
+  $('#gateNo').onclick = () => $('#edCancel').click();
+}
 async function openEditor(pack, id, keepMode = false) {
   const mode = keepMode ? ed.mode : 'form';
   Object.assign(ed, { pack, id, isNew: false, dirty: false, dropComments: false, base: '', text: '', rmNotes: [], snapshot: null, since: '', sessionSnap: null });
   $('#edDelete').hidden = false;
   $('#edTitle').textContent = 'Loading…'; $('#edPath').textContent = `missions/${pack}/${id}.yaml`;
+  { const g = $('#edGate'); if (g) g.remove(); $('#editor').classList.remove('gated'); }
   $('#edBody').innerHTML = ''; setMsg(''); setMode('form');
   showSheet();
   const r = await api(`api/mission?pack=${encodeURIComponent(pack)}&id=${encodeURIComponent(id)}`);
@@ -1793,6 +1824,7 @@ async function openEditor(pack, id, keepMode = false) {
   $('#yamlText').value = r.body.text; yamlStatus('');
   $('#yamlAttn').innerHTML = attnHtml();
   setMode(mode);
+  gateEditor();
   offerRestore();
   checkMissionLinks(pack, id);
 }
@@ -1805,7 +1837,7 @@ function startNew(pack, id, name) {
   $('#edPath').textContent = `missions/${pack}/${id}.yaml · new · ${packName(pack)}`;
   setMsg('Not saved yet.'); setPublishBtn(true); stepUi();
   $('#yamlAttn').innerHTML = ''; yamlStatus('');
-  setMode('form'); showSheet(); renderForm();
+  setMode('form'); showSheet(); renderForm(); gateEditor();
   sessionSnaps[`${pack}/${id}`] = Object.fromEntries(Object.entries(fieldValues()).map(([k, v]) => [k, v === 'false' ? v : '']));
 }
 
@@ -2941,6 +2973,7 @@ $('#lockOff').onclick = async () => {     // back to the start-up key (there's a
 };
 $('#lockBtn').onclick = () => lockDlg($('#lockBtn').getAttribute('aria-pressed') === 'true' ? 'locked' : 'set');
 fetch('api/lock', { headers: KEY ? { 'X-Amble-Key': KEY } : {} }).then(x => x.json()).then(r => {
+  RUN_BY_SERVER = !!r.managed;
   if (r.managed) { $('#lockBtn').hidden = true; $('#stopBtn').hidden = true; return; }   // run by a server: it handles both
   lockUi(!!r.custom);
   if (!r.ok && KEY) rememberKey('');         // the manager restarted since; the old key is gone (it asks for the new one)
