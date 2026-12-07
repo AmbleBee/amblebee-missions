@@ -35,5 +35,6 @@ season: any
 time_of_day: evening
 travel: local
 check_ahead: [hours, tickets]
+min_age: 21
 themes: [food, movies, relaxing]
 tags: [mcmenamins, kennedy school, movie theater, detention bar, historic school, northeast portland]

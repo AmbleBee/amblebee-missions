@@ -6,7 +6,9 @@ function ticket(m, { titleId, heading = "h3" } = {}) {
   const pack = S.packById[m.pack] || { name: m.pack };
   const isKids = (m.who || []).includes("kids") && m.for_kids;
 
+  const age = ageLabel(m);
   const tags = [
+    age ? h("li", { class: "age", title: `Ages ${m.min_age} and up` }, age) : null,
     h("li", { class: "sage" }, L.mode[m.mode] || m.mode),
     h("li", {}, L.duration[m.duration] || m.duration),
     h("li", {}, L.effort[m.effort] || m.effort),
@@ -17,6 +19,7 @@ function ticket(m, { titleId, heading = "h3" } = {}) {
   ];
 
   const notes = [];
+  if (age) notes.push(h("p", { class: "age-note" }, svg(ICON.id, 18), AGE_NOTE(m.min_age)));
   if (m.who && m.who.length) {
     notes.push(h("p", {}, svg(ICON.compass, 18), `Good with ${joinList(m.who.map((w) => L.who[w] || w))}`));
   }

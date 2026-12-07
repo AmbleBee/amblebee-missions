@@ -30,5 +30,6 @@ season: any
 time_of_day: evening
 travel: local
 check_ahead: [tickets]
+min_age: 21
 themes: [walks, history, drinks]
 tags: [new orleans cocktail tour, sazerac, ramos gin fizz, carousel bar, french quarter, new-orleans]

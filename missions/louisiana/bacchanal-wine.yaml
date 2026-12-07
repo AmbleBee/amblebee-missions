@@ -32,5 +32,6 @@ season: any
 time_of_day: evening
 travel: local
 check_ahead: [hours]
+min_age: 21
 themes: [food, drinks, shows]
 tags: [bacchanal wine, bywater, backyard wine bar, live jazz, wine and cheese, new-orleans]

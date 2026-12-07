@@ -107,6 +107,56 @@ class CheckerTest(unittest.TestCase):
             self.assertTrue(lib.pin_notes(f"coords: [1, 2]  {note}"), note)
         self.assertFalse(lib.pin_notes("coords: [1, 2]  # entrance on the north side"))
 
+    # ---- min_age and the 21+ reminder (Global Guidelines rule 1.6) ----
+    def reminders(self, extra="", desc=None, ok=None):
+        text = MISSION.format(draft="checked: 2026-11-01\n", note="", extra=extra)
+        if desc:
+            text = text.replace("Walk the short trail to the falls, pick the best spot together, and take a photo of you with the falls.", desc)
+        (self.root / "oregon" / "test-falls.yaml").write_text(text, encoding="utf-8")
+        if ok is not None:
+            (self.root / lib.AGE_OK_FILE).write_text(ok, encoding="utf-8")
+        _, _, missions = lib.load_catalog(self.root)
+        return lib.check_catalog(self.root), [m["id"] for m, _ in lib.needs_min_age(missions, self.root)]
+
+    def test_min_age_21_passes(self):
+        self.assertEqual(self.problems(extra="min_age: 21\n"), [])
+
+    def test_bad_min_age_fails(self):
+        for bad in ("min_age: 21+\n", "min_age: 16\n", "min_age: 18\n", "min_age: 99\n", "min_age: true\n", "min_age: 21.5\n"):
+            self.assertProblem(self.problems(extra=bad), "min_age should be")
+
+    def test_brewery_without_min_age_gets_a_reminder_but_passes(self):
+        problems, flagged = self.reminders(desc="Split a flight at the brewery, then walk to the falls.")
+        self.assertEqual(problems, [])
+        self.assertEqual(flagged, ["test-falls"])
+
+    def test_brewery_with_min_age_is_not_flagged(self):
+        _, flagged = self.reminders(extra="min_age: 21\n", desc="Split a flight at the brewery, then walk to the falls.")
+        self.assertEqual(flagged, [])
+
+    def test_age_ok_list_silences_the_reminder(self):
+        problems, flagged = self.reminders(desc="Split a flight at the brewery, then walk to the falls.", ok="- test-falls\n")
+        self.assertEqual((problems, flagged), ([], []))
+
+    def test_age_ok_list_with_a_missing_mission_fails(self):
+        problems, _ = self.reminders(ok="- no-such-mission\n")
+        self.assertProblem(problems, "lists no-such-mission")
+
+    def test_gold_and_gravel_bars_are_not_drinks(self):
+        _, flagged = self.reminders(desc="Lift a gold bar, then eat lunch on a gravel bar by the falls.")
+        self.assertEqual(flagged, [])
+
+    def test_drink_words_are_found(self):
+        for desc in ("Find a rooftop bar.", "Taste three wines.", "Tour the distillery.", "Order cocktails.", "Visit a pub."):
+            self.assertTrue(lib.drink_words({"description": desc}), desc)
+        self.assertFalse(lib.drink_words({"description": "Grab a drink at the café.", "about": "It was a brewery in 1900."}))
+
+    def test_no_reminders_where_the_drinking_age_is_18(self):
+        self.addCleanup(setattr, lib, "DRINKING_AGE", lib.DRINKING_AGE)
+        lib.DRINKING_AGE = 18
+        _, flagged = self.reminders(desc="Split a flight at the brewery, then walk to the falls.")
+        self.assertEqual(flagged, [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

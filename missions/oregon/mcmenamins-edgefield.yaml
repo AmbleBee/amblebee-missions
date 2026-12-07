@@ -11,11 +11,12 @@ place:
   website: https://www.mcmenamins.com/edgefield
 short: Spend a cozy day at Edgefield. Find every hidden little bar on the grounds.
 description: >
-  Wander the old poor farm turned hotel, through painted hallways, gardens and
-  little bars tucked into sheds and odd corners. Try to find every bar on the
-  property, take a photo toasting in the tiny Little Red Shed, and pick your
-  favorite for one last drink. If you have time, add a round on the par-3 pub
-  golf course or a movie at the Power Station Theater.
+  Wander the old poor farm turned hotel, through painted hallways, gardens
+  and little bars tucked into sheds and odd corners. Try to find every bar
+  on the property (you don't need a drink in each), take a photo toasting in
+  the tiny Little Red Shed, and pick your favorite for one last drink. If
+  you have time, add a round on the par-3 pub golf course or a movie at the
+  Power Station Theater.
 about: >
   Edgefield opened in 1911 as the county poor farm, where people with nowhere
   else to go lived and worked the land; at its peak in 1935 it housed more
@@ -36,5 +37,6 @@ season: any
 time_of_day: daytime
 travel: drive
 check_ahead: [hours, reservation]
+min_age: 21
 themes: [drinks, quirky, history, relaxing]
 tags: [mcmenamins edgefield, troutdale, little red shed, pub golf, poor farm, columbia gorge]

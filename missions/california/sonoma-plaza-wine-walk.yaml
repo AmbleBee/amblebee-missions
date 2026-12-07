@@ -30,5 +30,6 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [hours]
+min_age: 21
 themes: [walks, picnic, drinks, romantic]
 tags: [sonoma plaza, wine walk, bear flag revolt, mission san francisco solano, picnic, wine-country]

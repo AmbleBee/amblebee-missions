@@ -1,0 +1,20 @@
+# Missions that use a drink word (bar, wine, brewery...) without being about drinking, so they don't need min_age.
+# The checker's 21+ reminder skips these. Alcohol missions get `min_age: 21` instead (Global Guidelines rule 1.6).
+- alcatraz                      # looking out through the cell bars
+- aperture-cinema-date-night    # "wine" tag only; the mission is a movie
+- billy-bobs-texas              # dance hall and bull riding; all ages with a parent
+- cape-disappointment           # the Columbia River bar
+- dust-bowl-lanes-tulsa         # bowling; already says to check the age policy
+- exploratorium-after-dark      # adults-night science museum (18+); the bar is a side note
+- garden-bowl-detroit           # bowling; already says to check the age rules
+- german-village                # a beer hall is one snack option
+- ground-kontrol                # arcade; already says to check the age rules
+- gruene-hall-dancing           # dance hall, all ages
+- kc-fed-money-museum           # lifting a gold bar
+- kennedy-school-soaking-pool   # the soaking pool; the bars are a side note
+- maple-hall-basement-bowling   # bowling; already says to check the age policy
+- old-sacramento-tower-bridge-night   # old saloon buildings
+- pearl-farmers-market          # a farmers market in an old brewery
+- sip-and-paint                 # at home; wine is one of several drink choices
+- smith-tower-observatory       # observation deck, all ages welcome
+- vermont-comedy-club-night     # comedy show

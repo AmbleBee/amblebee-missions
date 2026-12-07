@@ -310,17 +310,29 @@ def card(href, top, title, short, meta, level=2):
             f'<h{level}>{esc(title)}</h{level}><p class="s">{esc(short)}</p><span class="meta">{tags}</span></a>')
 
 
+def age_label(m):
+    """ "21+" for a mission with min_age (alcohol, Global Guidelines rule 1.6), like ageLabel() in site/js/core.js."""
+    a = m.get("min_age")
+    return f"{a}+" if isinstance(a, int) and not isinstance(a, bool) and a > 18 else ""
+
+
+def age_note(m):
+    return f"Ages {m['min_age']} and up. Bring ID, and plan a sober ride home."
+
+
 def mission_html(m, pack, icons, today):
     """The ticket, in the same markup as ticket() in site/js/ticket.js, with the title as the page's h1."""
-    tags = [("sage", MODE[m["mode"]]), ("", DURATION[m["duration"]]), ("", EFFORT[m["effort"]]),
-            ("", COST[m["cost"]]), ("", SETTING[m["setting"]])]
+    age = age_label(m)
+    tags = [("age", age)] if age else []
+    tags += [("sage", MODE[m["mode"]]), ("", DURATION[m["duration"]]), ("", EFFORT[m["effort"]]),
+             ("", COST[m["cost"]]), ("", SETTING[m["setting"]])]
     if m.get("season") not in (None, "any"):
         tags.append(("honey", join(m["season"]).capitalize()))
     if m.get("time_of_day") in TIME:
         tags.append(("", TIME[m["time_of_day"]]))
     tag_html = "".join(f'<li{f" class={chr(34)}{c}{chr(34)}" if c else ""}>{esc(t)}</li>' for c, t in tags)
 
-    notes = []
+    notes = [age_note(m)] if age else []
     if m.get("who"):
         notes.append("Good with " + join(WHO[w] for w in m["who"]))
     if m.get("check_ahead"):
@@ -741,18 +753,18 @@ def build_pages(out):
         state = state_of(pack)
         where = ", ".join(x for x in (place.get("area"), state) if x and x != m["name"])
         title = f"{m['name']}, {where} · {SITE_NAME}" if where else f"{m['name']} · {SITE_NAME}"
-        facts = " · ".join(x for x in (MODE[m["mode"]], DURATION[m["duration"]], COST[m["cost"]], where) if x)
+        facts = " · ".join(x for x in (age_label(m), MODE[m["mode"]], DURATION[m["duration"]], COST[m["cost"]], where) if x)
         short = str(m["short"]).strip()
         short = short if short[-1:] in ".!?" else short + "."
         desc = f"{short} {facts}."
         if len(desc) > META_MAX:   # too long for the search snippet: drop the place, then all the facts
-            desc = f"{short} " + " · ".join(x for x in (MODE[m["mode"]], DURATION[m["duration"]], COST[m["cost"]])) + "."
+            desc = f"{short} " + " · ".join(x for x in (age_label(m), MODE[m["mode"]], DURATION[m["duration"]], COST[m["cost"]]) if x) + "."
         if len(desc) > META_MAX:
             desc = short
         image = share_card(f"mission-{m['id']}", f"{m['name']}: {short}", badge=icons["packs"].get(pack.get("icon"), ""),
                            eyebrow=pack.get("name"), sub=re.sub(r"\s*\([^)]*\)", "", where) if place else "Do it anywhere",
                            corner=f"Mission {m['number']}", title=m["name"], text=short,
-                           chips=[MODE[m["mode"]], DURATION[m["duration"]], COST[m["cost"]]])
+                           chips=[MODE[m["mode"]], DURATION[m["duration"]], COST[m["cost"]]], **({"age": age_label(m)} if age_label(m) else {}))
         scripts = (until_script if 'data-until="' in main else "") + done_script
         write(path, page(title, desc, path, main, ld, brand, scripts, image=image))
         f = dates.get(f"missions/{m['pack']}/{m['id']}.yaml")

@@ -65,6 +65,13 @@ function joinList(parts) {
   const comma = parts.length > 2 || parts.some((t) => / and /.test(t));
   return parts.slice(0, -1).join(", ") + (comma ? ", and " : " and ") + parts[parts.length - 1];
 }
+// min_age (alcohol missions, Global Guidelines rule 1.6): "21+" when a mission needs everyone older than the site's 18+
+function ageLabel(m) {
+  const a = m && m.min_age;
+  return Number.isInteger(a) && a > 18 ? `${a}+` : "";
+}
+const AGE_NOTE = (age) => `Ages ${age} and up. Bring ID, and plan a sober ride home.`;
+
 // "caution" (one short warning, website only) shows until the end of its caution_until day, if it has one.
 // Dates are compared as YYYY-MM-DD text in the visitor's own time zone.
 function cautionText(m) {
@@ -129,6 +136,7 @@ const ICON = {   // interface artwork only (never mission data). Pack icons come
   mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
   tag: '<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.6 1.6 0 0 1 0 2.2l-6.6 6.6a1.6 1.6 0 0 1-2.2 0z"/><circle cx="8" cy="8" r="1.5"/>',
   download: '<path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
+  id: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.6 16c.6-1.3 1.6-2 2.9-2s2.3.7 2.9 2M14 10h4M14 13.5h3"/>',
   caution: '<path d="M10.3 4.3L2.7 17.5a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><path d="M12 17h.01"/>',
 };
 // pack icons: icons.json is built from icons/packs/*.svg by tools/build_icons.py (checked to be plain shapes)

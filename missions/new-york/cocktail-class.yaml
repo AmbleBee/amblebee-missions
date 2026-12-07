@@ -33,5 +33,6 @@ season: any
 time_of_day: evening
 travel: local
 check_ahead: [reservation]
+min_age: 21
 themes: [drinks, make-something, playful]
 tags: [cocktail making class, mixology class nyc, learn bartending, signature drink, cocktails, nyc]

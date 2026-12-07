@@ -11,8 +11,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from amble_checks import (PIN_NOTES_BLOCK_LIVE, THEMES_REQUIRED, check_catalog, expired_cautions,  # noqa: E402
-                          load_catalog, pin_notes)
+from amble_checks import (AGE_OK_FILE, DRINKING_AGE, PIN_NOTES_BLOCK_LIVE, THEMES_REQUIRED, check_catalog,  # noqa: E402
+                          expired_cautions, load_catalog, needs_min_age, pin_notes)
 
 
 def find_missions():
@@ -42,6 +42,14 @@ if old:
     print(f"\nNote: {len(old)} caution(s) have ended; delete the caution and caution_until lines:")
     for m, d in old:
         print(f"  - {Path(m['file']).relative_to(folder)} (ended {d.isoformat()})")
+# alcohol missions without a 21+ marking (Global Guidelines rule 1.6). A reminder, never a failure: a word list
+# can't tell a winery tour from a farmers market in an old brewery
+age = needs_min_age(missions, folder)
+if age:
+    print(f"\nNote: {len(age)} mission(s) mention alcohol but have no `min_age: {DRINKING_AGE}`. Add it if the mission is "
+          f"about drinking, or list the mission in missions/{AGE_OK_FILE} if it isn't:")
+    for m, words in age:
+        print(f"  - {Path(m['file']).relative_to(folder)} ({', '.join(words)})")
 # themes are optional for now; this shows how far along the backfill is (never a failure)
 if not THEMES_REQUIRED:
     missing = [m for m in missions if not m.get("themes")]

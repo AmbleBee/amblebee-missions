@@ -14,7 +14,8 @@ description: >
   the wine trail, from historic stone cellars downtown to hilltop vineyards
   over the Missouri River. Each pick your favorite pour, then buy one bottle
   together to save for a special occasion. The photo to get: the two of you
-  in the vineyard rows with the river valley behind you.
+  in the vineyard rows with the river valley behind you. Pick a designated
+  driver, or stay the night in town.
 about: >
   German settlers founded Hermann in 1837 and planted vineyards on the river
   bluffs, and the area became known as the Missouri Rhineland. By the
@@ -32,5 +33,6 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [hours]
+min_age: 21
 themes: [lakes-rivers, history, food, drinks, small-towns]
 tags: [hermann wine trail, missouri wine country, stone hill winery, german river town, wine tasting, hermann]

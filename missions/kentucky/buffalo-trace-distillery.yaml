@@ -13,9 +13,10 @@ short: Buffalo Trace Distillery in Frankfort. Take the free tour and tasting, th
 description: >
   Take a free guided tour of one of the oldest distilleries in the country,
   with a tasting at the end for anyone 21 and up. Each of you picks a
-  favorite pour, then buy one bottle together to open on a special day.
-  The photo to get: the two of you among the barrels in the warehouse. Then
-  walk the grounds along the Kentucky River.
+  favorite pour, then buy one bottle together to open on a special day. The
+  photo to get: the two of you among the barrels in the warehouse. Then walk
+  the grounds along the Kentucky River. Pick a designated driver for the
+  ride home.
 about: >
   The distillery is named for an ancient buffalo path that crossed the
   Kentucky River here. It's a National Historic Landmark, and it was one of
@@ -33,5 +34,6 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [reservation]
+min_age: 21
 themes: [drinks, history, romantic, lakes-rivers]
 tags: [buffalo trace distillery, bourbon tour, free distillery tour, kentucky bourbon trail, frankfort, "21+"]

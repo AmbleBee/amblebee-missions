@@ -46,6 +46,7 @@ p { font: 600 38px/1.3 N; margin: 0; display: -webkit-box; -webkit-line-clamp: 2
 .chips { display: flex; gap: 14px; }
 .chips span { background: #FFFDF8; box-shadow: inset 0 0 0 3px #D9CDB6; border-radius: 30px; padding: 10px 24px;
   font: 800 30px N; white-space: nowrap; }
+.chips span.age { background: #4A3323; color: #FFFDF8; box-shadow: none; font-weight: 900; }
 .note { font: 700 46px C; color: #566B48; padding-right: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand { display: flex; align-items: center; gap: 12px; flex: none; }
 .brand b { font: 650 48px F; color: #4A3323; }
@@ -68,14 +69,15 @@ def hive(size):
 
 def card_html(c):
     """One card from its spec: badge (a pack icon's SVG markup, or "hive"), eyebrow, sub, corner, title, text,
-    and either chips or a handwritten note at the bottom."""
+    and either chips (plus an optional "age" chip, e.g. 21+) or a handwritten note at the bottom."""
     badge = hive(74) if c.get("badge") == "hive" else (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" '
         f'stroke-linejoin="round">{c.get("badge", "")}</svg>')
     sub = f'<div class="sub">{esc(c["sub"])}</div>' if c.get("sub") else ""
     corner = f'<div class="corner">{esc(c["corner"])}</div>' if c.get("corner") else ""
     logo = hive(80).replace(' class="hive"', "")
-    left = (f'<div class="chips">{"".join(f"<span>{esc(x)}</span>" for x in c["chips"])}</div>' if c.get("chips")
+    age = f'<span class="age">{esc(c["age"])}</span>' if c.get("age") else ""   # 21+ (alcohol missions) goes first
+    left = (f'<div class="chips">{age}{"".join(f"<span>{esc(x)}</span>" for x in c["chips"])}</div>' if c.get("chips")
             else f'<div class="note">{esc(c.get("note", ""))}</div>')
     return (f'<div class="card"><div class="top"><div class="badge">{badge}</div>'
             f'<div class="labels"><div class="eyebrow">{esc(c["eyebrow"])}</div>{sub}</div>{corner}</div>'

@@ -31,5 +31,6 @@ setting: outdoor
 season: any
 time_of_day: night
 travel: local
+min_age: 21
 themes: [drinks, shows, history, quirky, walks]
 tags: [bourbon street, french quarter nightlife, live music, lafittes blacksmith shop, new orleans bars, new-orleans]

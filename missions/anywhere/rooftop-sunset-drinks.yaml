@@ -26,5 +26,6 @@ season: any
 time_of_day: evening
 travel: local
 check_ahead: [reservation]
+min_age: 21
 themes: [views, sunsets, drinks, playful]
 tags: [rooftop bar sunset, sunset drinks, date night, golden hour, views, dress-up]

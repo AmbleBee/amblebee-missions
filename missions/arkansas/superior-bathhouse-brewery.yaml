@@ -35,5 +35,6 @@ season: any
 time_of_day: any
 travel: local
 check_ahead: [hours]
+min_age: 21
 themes: [parks, history, drinks]
 tags: [superior bathhouse brewery, bathhouse row, hot springs national park, thermal water, brewery, hot-springs]

@@ -56,13 +56,15 @@ async function drawMission(m, gift) {
   const pack = S.packById[m.pack] || { name: m.pack };
   const c = coordsOf(m);
   const warn = cautionText(m);
-  const [packImg, pinImg, clockImg, beeImg, tagImg, cautionImg] = await Promise.all([
+  const age = ageLabel(m);   // "21+" on alcohol missions
+  const [packImg, pinImg, clockImg, beeImg, tagImg, cautionImg, idImg] = await Promise.all([
     svgImage(packIcon(pack), { size: 64, stroke: "#FFFDF8" }),
     svgImage(ICON.pin, { size: 40, stroke: IMGC.sageDeep }),
     svgImage(ICON.clock, { size: 36, stroke: IMGC.walnutSoft }),
     svgImage(BEE, { size: 84, viewBox: "0 0 28 26", stroke: "none", fill: "none" }),
     svgImage(ICON.tag, { size: 36, stroke: IMGC.walnutSoft }),
     warn ? svgImage(ICON.caution, { size: 38, stroke: IMGC.honeyDeep }) : null,
+    age ? svgImage(ICON.id, { size: 36, stroke: IMGC.walnutSoft }) : null,
   ]);
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
@@ -120,16 +122,18 @@ async function drawMission(m, gift) {
     y += shortLines.length * 50 + 30;
 
     // tags
-    const tags = [L.mode[m.mode] || m.mode, L.duration[m.duration] || m.duration, L.effort[m.effort] || m.effort,
+    const tags = [age || null, L.mode[m.mode] || m.mode, L.duration[m.duration] || m.duration, L.effort[m.effort] || m.effort,
       L.cost[m.cost] || m.cost, L.setting[m.setting] || m.setting,
       m.season && m.season !== "any" ? cap(joinList(m.season)) : null].filter(Boolean);
+    const sageAt = age ? 1 : 0;   // the mode chip is sage; a 21+ chip before it is dark ink
     ctx.font = IMGF.body(800, 28);
     let tx = inX, ty = y;
     tags.forEach((t, i) => {
       const tw = ctx.measureText(t).width + 40;
       if (tx + tw > inX + inW) { tx = inX; ty += 60; }
-      if (draw) { rrect(ctx, tx, ty, tw, 48, 24); ctx.fillStyle = i === 0 ? IMGC.sageTint : IMGC.sand; ctx.fill();
-        ctx.fillStyle = i === 0 ? IMGC.sageInk : IMGC.walnut; ctx.textBaseline = "middle"; ctx.fillText(t, tx + 20, ty + 25); }
+      const dark = age && i === 0;
+      if (draw) { rrect(ctx, tx, ty, tw, 48, 24); ctx.fillStyle = dark ? IMGC.ink : i === sageAt ? IMGC.sageTint : IMGC.sand; ctx.fill();
+        ctx.fillStyle = dark ? IMGC.paper : i === sageAt ? IMGC.sageInk : IMGC.walnut; ctx.textBaseline = "middle"; ctx.fillText(t, tx + 20, ty + 25); }
       tx += tw + 12;
     });
     y = ty + 48 + 34;
@@ -169,6 +173,14 @@ async function drawMission(m, gift) {
       y = by + 28;
     }
 
+    // 21+: who can come, and the sober-ride reminder (Global Guidelines rule 1.6)
+    if (age) {
+      ctx.font = IMGF.body(800, 30);
+      const lines = wrapLines(ctx, AGE_NOTE(m.min_age), inW - 56, 3);
+      if (draw) { if (idImg) ctx.drawImage(idImg, inX, y + 2, 36, 36); ctx.fillStyle = IMGC.walnutSoft; ctx.textBaseline = "alphabetic";
+        lines.forEach((l, i) => ctx.fillText(l, inX + 54, y + 30 + i * 42)); }
+      y += lines.length * 42 + 24;
+    }
     // check before you go
     if (m.check_ahead && m.check_ahead.length) {
       ctx.font = IMGF.body(800, 30);

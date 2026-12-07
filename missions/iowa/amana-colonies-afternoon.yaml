@@ -16,7 +16,7 @@ description: >
   at the brewery or a winery, and each pick a favorite. Finish with a big
   family-style dinner where the platters keep coming until you give up. The
   photo to get: the two of you under the sign of the oldest building you can
-  find.
+  find. Pick a designated driver for the ride home.
 about: >
   German religious settlers founded the Amana Colonies in 1855 and lived
   communally for almost 80 years. They shared everything, including their
@@ -37,5 +37,6 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [hours, reservation]
+min_age: 21
 themes: [history, food, drinks, small-towns]
 tags: [amana colonies, german village iowa, family-style dinner, amana woolen mill, brewery, iowa-city]

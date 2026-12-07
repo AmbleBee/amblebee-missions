@@ -34,6 +34,7 @@ season: any
 time_of_day: night
 travel: local
 check_ahead: [tickets]
+min_age: 21
 themes: [drinks, shows, romantic]
 tags: [music, nightlife, dancing, romantic, austin]
 credit:

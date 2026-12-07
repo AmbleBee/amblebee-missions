@@ -12,7 +12,8 @@ description: >
   head out among the vineyards for a winery or two. Each pick your favorite
   pour of the day, then buy one bottle together and write today's date on
   it, to open on a special occasion. The photo to get: the two of you
-  between the vine rows with your glasses raised.
+  between the vine rows with your glasses raised. Pick a designated driver
+  or book a tour.
 about: >
   Napa became world famous in 1976 at the "Judgment of Paris," a blind
   tasting where French judges picked California wines over famous French
@@ -29,5 +30,6 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [reservation, hours]
+min_age: 21
 themes: [views, food, drinks]
 tags: [napa valley wine tasting, downtown napa, winery tour, judgment of paris, wine country, napa]

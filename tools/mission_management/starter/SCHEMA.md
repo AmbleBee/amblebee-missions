@@ -147,6 +147,7 @@ missions/
 | `_template.yaml` | Starting template for new missions |
 | `same-spot-ok.yaml` | Records locations intentionally shared by different missions |
 | `links-ok.yaml` | Stores links manually confirmed as valid |
+| `age-ok.yaml` | Missions that mention a drink word but are not about drinking, so they don't need `min_age` |
 
 Files beginning with `_` are ignored when loading missions.
 
@@ -366,6 +367,7 @@ Effort should reflect what visitors reasonably need to complete the mission.
 | `travel` | Travel category | `local` |
 | `check_ahead` | Information visitors should check before going | None |
 | `discounts` | Groups offered discounts by a destination | None |
+| `min_age` | Minimum age for alcohol missions, such as `21`; shown as a 21+ badge | None |
 | `caution` | Important website-only safety or visitor warning | None |
 | `caution_until` | Expiration date for a temporary warning | None |
 | `checked` | Date the mission was last verified | None |
@@ -968,6 +970,36 @@ Do not use an expiration date for permanent conditions such as unreliable cell c
 
 The validator reports expired cautions for cleanup, but an expired warning does not cause the build to fail.
 
+### Alcohol and Minimum Age
+
+AmbleBee is for adults (18+), but the US legal drinking age is 21. A mission built around alcohol, such as a bar, brewery, winery, distillery, pub, cocktail class or wine tasting, must say so with `min_age`:
+
+```yaml
+min_age: 21
+```
+
+The website shows a **21+** badge on the mission ticket, the mission's page and its share card, with a reminder to bring ID and plan a sober ride home. The value is also published in `catalog.json`.
+
+Rules:
+
+- `min_age` is a whole number above 18 (the site's own minimum). Leave it out when 18+ is enough.
+- Use it when the drinking is the point of the mission, or when the venue itself is 21+.
+- Don't use it when a drink is just one option (a café patio, a movie with popcorn and a drink, a farmers market in an old brewery). Write "a drink" rather than naming wine or beer, so the mission works for everyone.
+- Never encourage drinking and driving. If a mission moves between wineries, breweries or bars, say to pick a designated driver, book a tour or walk.
+- Never build a mission around getting drunk: no drinking games, no "a drink at every stop".
+
+These follow the AmbleBee Global Guidelines (rule 1.6).
+
+The validator reminds you about missions whose name, short line, description, photo prompts or tags mention bars, breweries, wineries, distilleries, pubs, cocktails, wine or beer but have no `min_age`. The background in `about` is not searched. The reminder never fails the build.
+
+When a mission uses one of those words without being about drinking ("lunch on a gravel bar", "a farmers market in an old brewery"), add its file name to `missions/age-ok.yaml`:
+
+```yaml
+- pearl-farmers-market   # a farmers market in an old brewery
+```
+
+A site where the legal drinking age is 18 sets `DRINKING_AGE = 18` in the checker, and the reminder turns itself off.
+
 ---
 
 ## Drafts, Verification, and Publication
@@ -1153,6 +1185,7 @@ Validation includes:
 - Maximum text lengths.
 - Gear and rental values.
 - Theme IDs and theme limits.
+- `min_age` values (and a reminder for alcohol missions without one).
 - Kids' version requirements.
 - Verification dates and draft status.
 - Internal mission references.

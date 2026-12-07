@@ -12,11 +12,12 @@ place:
   website: https://www.saluticellars.com/solutions
 short: Saluti Cellars in Somerset. Taste foothill wine, then meet the shaggy Highland cattle.
 description: >
-  Spend an afternoon at a small family winery in the Sierra foothills,
-  where a guided tasting comes with a vineyard tour and a visit to the
-  ranch's herd of shaggy, long-horned Highland cattle. Taste your way
-  through the flight and each pick a favorite bottle, then head out to the
-  pasture to meet the cows. The photo to get: you with the fluffiest one.
+  Spend an afternoon at a small family winery in the Sierra foothills, where
+  a guided tasting comes with a vineyard tour and a visit to the ranch's
+  herd of shaggy, long-horned Highland cattle. Taste your way through the
+  flight and each pick a favorite bottle, then head out to the pasture to
+  meet the cows. The photo to get: you with the fluffiest one. Pick a
+  designated driver for the ride home.
 about: >
   Highland cattle come from the Scottish Highlands, where their long, shaggy
   coats and big horns help them handle cold, wet weather. They're one of
@@ -35,5 +36,6 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [reservation, hours]
+min_age: 21
 themes: [wildlife, drinks, quirky]
 tags: [saluti cellars, highland cattle, fair play wine, foothill wineries, somerset, sierra-foothills]

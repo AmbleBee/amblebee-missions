@@ -29,5 +29,6 @@ season: any
 time_of_day: evening
 travel: day-trip
 check_ahead: [hours]
+min_age: 21
 themes: [walks, beach, art, drinks, romantic]
 tags: [funk zone, santa barbara wine walk, urban wine trail, stearns wharf, street murals, santa-barbara]

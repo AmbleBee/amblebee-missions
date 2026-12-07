@@ -32,6 +32,7 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [reservation]
+min_age: 21
 themes: [food, drinks, romantic, small-towns]
 tags: [wine, small-town, romantic, food, hill-country]
 credit:

@@ -17,7 +17,8 @@ description: >
   cracks, and over to Chimney Rock, an outcrop looking out over the valley.
   Each guess how many miles away the farthest hill is. The photo to get: the
   two of you sitting at the edge of Chimney Rock. Then drive about ten
-  minutes to Catoctin Breeze Vineyard for a tasting on the stone patio.
+  minutes to Catoctin Breeze Vineyard for a tasting on the stone patio. Pick
+  a designated driver for the ride home.
 about: >
   Catoctin Mountain Park began in 1936, when the government bought worn-out
   farmland and crews from the WPA and the Civilian Conservation Corps turned
@@ -42,5 +43,6 @@ season: [spring, summer, fall]
 time_of_day: daytime
 travel: drive
 check_ahead: [hours, reservation, conditions]
+min_age: 21
 themes: [views, hiking, drinks, romantic]
 tags: [chimney rock catoctin, wolf rock, catoctin mountain park, catoctin breeze vineyard, hike and wine, thurmont]

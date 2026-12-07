@@ -36,5 +36,6 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [hours, reservation]
+min_age: 21
 themes: [food, drinks, romantic, small-towns, road-trips]
 tags: [walla walla wine, downtown walla walla tasting rooms, washington wine country, leonetti cellar, sweet onions, walla walla]

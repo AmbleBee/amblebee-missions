@@ -38,5 +38,6 @@ season: any
 time_of_day: evening
 travel: local
 check_ahead: [hours, tickets]
+min_age: 21
 themes: [walks, history, drinks, shows]
 tags: [million dollar cowboy bar, saddle bar stools, jackson town square, elk antler arches, live country music, jackson]

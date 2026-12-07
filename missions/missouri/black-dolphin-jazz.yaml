@@ -35,5 +35,6 @@ season: any
 time_of_day: night
 travel: local
 check_ahead: [hours]
+min_age: 21
 themes: [shows, romantic, drinks, history]
 tags: [black dolphin, green lady lounge, kansas city jazz, live jazz lounge, crossroads district, kansas city date night]

@@ -36,5 +36,6 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [hours]
+min_age: 21
 themes: [lakes-rivers, sunsets, drinks, romantic]
 tags: [lake chelan, lake chelan wine, chelan riverwalk, lake chelan ava, stehekin, central washington]

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-CHECKER_VERSION = 3   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`
+CHECKER_VERSION = 4   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`
 
 # pack.yaml `places`: whether this pack's missions are about a real spot.
 #   required  every mission needs a place with coords (state packs: Near you and distances use them)
@@ -46,7 +46,7 @@ LIST_ALLOWED = {
     "discounts": {"senior", "military", "first-responder", "healthcare", "educator", "student", "government", "local", "birthday"},
 }
 KNOWN = set(REQUIRED) | set(ALLOWED) | set(LIST_ALLOWED) | {"place", "for_kids", "steps", "routine", "tags", "gear", "credit", "suggestion",
-                                                              "caution", "caution_until", "draft", "themes", "checked", "released", "about"}
+                                                              "caution", "caution_until", "draft", "themes", "checked", "released", "about", "min_age"}
 GEAR = {
     # Water
     "kayak", "canoe", "paddleboard", "life-jackets", "wetsuit", "river-tube", "fishing-gear",
@@ -129,6 +129,19 @@ MISSION_LINK = re.compile(r"\[\[([a-z0-9-]+)\]\]")   # [[wallowa-lake-tramway]] 
 ABOUT_MAX = 1500   # the "About this place" section on a mission's web page; a few short paragraphs at most
 DESCRIPTION_MAX = 800   # the mission card on the Hive and the top of the ticket: what to do, not the whole story (aim for about 400)
 CAUTION_MAX = 200  # the yellow box on the website ticket; about 3 lines on a phone, so shorter is better
+# min_age: everyone has to be at least this old, because the place or the activity needs it (today: alcohol). The
+# website shows it as a "21+" badge. Global Guidelines rule 1.6: alcohol missions show the local legal drinking age.
+SITE_MIN_AGE = 18      # AmbleBee is for adults, so a min_age only matters above this
+DRINKING_AGE = 21      # the US legal drinking age. A site where it's 18 (the UK) sets this to 18 and nothing is flagged
+MIN_AGE_MAX = 25       # anything higher is a typo
+AGE_OK_FILE = "age-ok.yaml"   # in missions/: missions that use a drink word without being about drinking
+# words that suggest a mission is built around alcohol. Only the mission itself is searched (name, short,
+# description, photo prompts, tags), not about, where a brewery's history or a bar menu is just background.
+DRINK_WORDS = re.compile(r"\b(bars?|brewery|breweries|brewpubs?|taprooms?|beers?|wines?|winery|wineries|vineyards?|"
+                         r"tasting rooms?|distillery|distilleries|bourbon|whiske?y|pubs?|cocktails?|saloons?|"
+                         r"honky-tonks?|margaritas?|sangria|mimosas?|happy hour)\b", re.I)
+NOT_A_BAR = {"gold", "gravel", "sand", "candy", "chocolate", "granola", "snack", "salad", "oyster", "tasting", "maple",
+             "monkey", "grab", "cell", "jail", "prison", "sushi", "juice", "coffee", "espresso", "dessert", "taco"}
 # wording that assumes a couple. Fine on date-only missions, wrong once friends, family or one person can go
 COUPLE_WORDS = re.compile(r"\b(the two of you|you two|both of you|your partner|your date|hold hands)\b", re.I)
 
@@ -156,6 +169,48 @@ def expired_cautions(missions, today=None):
         d = caution_until_date(m.get("caution_until"))
         if m.get("caution") and d and d < today:
             out.append((m, d))
+    return out
+
+
+def drink_words(m):
+    """The alcohol words in a mission's own text (sorted, lower case); "gold bar", "gravel bar" and the like don't count."""
+    parts = [m.get("name"), m.get("short"), m.get("description"), *(m.get("steps") or []), *(m.get("tags") or [])]
+    text = " ".join(str(x) for x in parts if isinstance(x, (str, int, float)))
+    found = set()
+    for mt in DRINK_WORDS.finditer(text):
+        word = mt.group(0).lower()
+        if word in ("bar", "bars"):
+            before = text[:mt.start()].split()[-1:]
+            if before and before[0].lower().strip(",.;:()\"'") in NOT_A_BAR:
+                continue
+        found.add(word)
+    return sorted(found)
+
+
+def age_ok(root):
+    """Mission ids in missions/age-ok.yaml: drink words on purpose, no 21+ needed (e.g. "a gravel bar for lunch")."""
+    f = Path(root) / AGE_OK_FILE
+    if not f.is_file():
+        return set()
+    data = yaml.safe_load(f.read_text(encoding="utf-8")) or []
+    return {str(x).strip() for x in data if str(x).strip()} if isinstance(data, list) else set()
+
+
+def needs_min_age(missions, root, ok=None):
+    """[(mission, words)] for missions that mention bars, breweries, wineries, cocktails... but have no
+    min_age of at least DRINKING_AGE. A reminder, never an error: words can't tell a brewery tour from a
+    farmers market in an old brewery. Fix it with `min_age: 21`, or list the mission in age-ok.yaml."""
+    if DRINKING_AGE <= SITE_MIN_AGE:
+        return []
+    ok = age_ok(root) if ok is None else ok
+    out = []
+    for m in missions:
+        age = m.get("min_age")
+        if m["id"] in ok or (isinstance(age, int) and not isinstance(age, bool) and age >= DRINKING_AGE):
+            continue
+        words = drink_words(m)
+        if words:
+            out.append((m, words))
     return out
 
 
@@ -463,6 +518,12 @@ def check_catalog(root):
                 problems.append(f"{where}: caution_until is set but there's no caution for it to end")
             if not caution_until_date(m["caution_until"]):
                 problems.append(f"{where}: caution_until should be a date like 2026-12-01 (YYYY-MM-DD)")
+        # min_age: a whole number above the site's own 18+, like 21 for a brewery (shown as a "21+" badge)
+        if "min_age" in m and m["min_age"] not in (None, ""):
+            age = m["min_age"]
+            if isinstance(age, bool) or not isinstance(age, int) or not SITE_MIN_AGE < age <= MIN_AGE_MAX:
+                problems.append(f"{where}: min_age should be a whole number like {DRINKING_AGE} (everyone must be at least "
+                                f"that old); leave it out when {SITE_MIN_AGE}+ is enough")
         # checked: the day the mission was last confirmed (place, hours and pin; for Amble Anywhere, that it still
         # makes sense). Shown on the ticket as "Checked November 2026". Every live mission needs it, or draft: true.
         if "checked" in m and m["checked"] not in (None, ""):
@@ -505,4 +566,6 @@ def check_catalog(root):
                 problems.append(f"{where}: about links to [[{target}]], but there's no mission with that file name (typo?)")
             elif target == m["id"]:
                 problems.append(f"{where}: about links to itself with [[{target}]]")
+    for gone in sorted(age_ok(root) - all_ids):
+        problems.append(f"{AGE_OK_FILE}: lists {gone}, but there's no mission with that file name (typo, or was it removed?)")
     return problems

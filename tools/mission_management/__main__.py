@@ -221,6 +221,7 @@ def dashboard_data():
         "source": {k: (lib.load_catalog(MISSIONS)[0] or {}).get(k) for k in ("name", "source_id", "author")},
         "attention": {k: {"label": v[0], "help": v[1]} for k, v in ATTENTION.items()},
         "themes": lib.THEMES, "themeGroups": THEME_GROUPS, "themesMax": lib.THEMES_MAX,
+        "drinkingAge": lib.DRINKING_AGE, "siteMinAge": lib.SITE_MIN_AGE,
         "minMissions": settings["min_missions"], "git": git_changes(), "publish": publish_states(),
         "schema": {
             "allowed": {k: sorted(v) for k, v in lib.ALLOWED.items()},
@@ -299,6 +300,8 @@ ATTENTION = {        # code: (label shown on the dashboard, what it means)
     "no-address": ("Draft with no address", "Drafts only (trailheads and viewpoints don't need one, so live missions aren't flagged)"),
     "no-pin": ("No pin yet", "Its pack needs a place for every mission, and this one has no coords"),
     "caution-expired": ("Expired caution", "The caution_until date has passed; delete both caution lines"),
+    "needs-21": ("Alcohol, no 21+", "Mentions bars, breweries, wine or cocktails but isn't marked 21+. Tick 21+ if it's about "
+                 "drinking, or add it to missions/age-ok.yaml if it isn't (Global Guidelines rule 1.6)"),
     "stale": ("Checked 6+ months ago", "Worth a fresh look: hours, prices and places change"),
     "no-themes": ("No themes", "Won't show under any of the website's theme chips"),
     "no-about": ("No 'About this place'", "Missions with a place only; the page is thinner without it"),
@@ -357,6 +360,7 @@ def attention(rows, packs, settings):
         by_file.setdefault(where, []).append(msg or p)
     today = datetime.date.today()
     link_marks = linkcheck.marks()
+    age_ok = lib.age_ok(MISSIONS)
     twins = {}
     for d in duplicate_pairs():
         twins.setdefault(d["a"], []).append({"id": d["b"], "why": d["why"]})
@@ -380,6 +384,8 @@ def attention(rows, packs, settings):
         until = lib.caution_until_date(data.get("caution_until"))
         if data.get("caution") and until and until < today:
             issues.append("caution-expired")
+        if lib.needs_min_age([{**data, "id": r["id"]}], MISSIONS, ok=age_ok):
+            issues.append("needs-21")
         checked = lib.caution_until_date(data.get("checked"))
         if not data.get("draft") and checked and (today - checked).days > settings["stale_days"]:
             issues.append("stale")
@@ -655,6 +661,9 @@ def scan():
         return {"errors": errors or [{"file": "", "msg": str(e)}], "notes": [], "extra": [], "ok": False}
     for m, d in lib.expired_cautions(missions):
         notes.append({"file": f"{m['pack']}/{m['id']}.yaml", "msg": f"caution ended {d.isoformat()}; delete the caution lines"})
+    for m, words in lib.needs_min_age(missions, MISSIONS):
+        notes.append({"file": f"{m['pack']}/{m['id']}.yaml",
+                      "msg": f"mentions {', '.join(words)} but has no min_age: {lib.DRINKING_AGE}; add it, or list it in {lib.AGE_OK_FILE}"})
     notes += [{"file": "", "msg": n} for n in number_gaps(missions)]
     for pid, pk in packs.items():
         if pid == "general":

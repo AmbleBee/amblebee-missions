@@ -2550,6 +2550,30 @@ def t_add_to_calendar_in_the_popup(site, catalog):
 
 
 
+def t_21_plus_badge_only_on_alcohol_missions(site, catalog):
+    """min_age (Global Guidelines rule 1.6): a 21+ badge and the sober-ride note on the popup and the mission's page."""
+    age = next(m for m in catalog["missions"] if m.get("min_age"))
+    plain = next(m for m in catalog["missions"] if not m.get("min_age"))
+    page = site.home()
+    for m, want in ((age, True), (plain, False)):
+        page.goto(site.base + "/#mission=" + m["full_id"].replace("/", "%2F") + "&from=page")
+        page.wait_for_selector("#reveal-title")
+        page.wait_for_function("t => document.querySelector('#reveal-title').textContent.includes(t)", arg=m["name"])
+        badge = page.locator(".ticket .tags li.age")
+        if want:
+            assert badge.inner_text().strip() == f"{age['min_age']}+", "the popup shows 21+"
+            assert "sober ride" in page.inner_text(".ticket .age-note")
+        else:
+            assert badge.count() == 0 and page.locator(".ticket .age-note").count() == 0, "no badge without min_age"
+        mp = site.open(f"/missions/{m['id']}/")
+        if want:
+            assert mp.inner_text(".ticket .tags li.age").strip() == f"{age['min_age']}+", "the mission page shows 21+"
+            assert "sober ride" in mp.inner_text(".ticket .notes")
+            assert "21+" in mp.get_attribute('meta[name="description"]', "content")
+        else:
+            assert mp.locator(".ticket .tags li.age").count() == 0
+
+
 
 # ---------- branch 2: profiles and messages (calendar-voting-PLAN.md, decisions 39 and 44 to 49) ----------
 

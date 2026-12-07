@@ -198,6 +198,8 @@ main { width: 100%; flex: 1 0 auto; max-width: 1200px; margin: 0 auto; padding: 
 }
 .tags li.sage { background: var(--sage-tint); color: var(--sage-ink); }
 .tags li.honey { background: var(--honey-tint); }
+/* 21+ (min_age): alcohol missions, Global Guidelines rule 1.6. Ink on paper, flipped, so it stands out in both themes */
+.tags li.age { background: var(--ink); color: var(--paper); font-weight: 900; letter-spacing: .02em; }
 .notes { margin: 1rem 0 0; display: grid; gap: 6px; }
 .notes p { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-weight: 700; font-size: .95rem; color: var(--walnut); }
 .notes svg { flex-shrink: 0; margin-top: 3px; }

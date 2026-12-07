@@ -1401,7 +1401,7 @@ const DEFAULTS = { cost: '$', setting: 'either', season: 'any', time_of_day: 'an
 // the keys this form owns; anything else in a file is passed through untouched
 const MANAGED = ['draft', 'checked', 'released', 'number', 'name', 'mode', 'who', 'place', 'short', 'description', 'about', 'steps',
   'for_kids', 'gear', 'duration', 'effort', 'cost', 'setting', 'season', 'time_of_day', 'travel', 'check_ahead',
-  'discounts', 'routine', 'caution', 'caution_until', 'themes', 'tags', 'credit'];
+  'discounts', 'min_age', 'routine', 'caution', 'caution_until', 'themes', 'tags', 'credit'];
 const LABELS = {
   mode: { date: 'Date', both: 'Both', adventure: 'Adventure' },
   duration: { short: 'Short (1–3 hrs)', 'half-day': 'Half day', 'all-day': 'All day' },
@@ -1553,6 +1553,8 @@ function renderForm(info = {}) {
     <div class="f"><span class="lbl">Check ahead</span>${chips('fCheck', D.schema.lists.check_ahead, m.check_ahead || [])}</div>
     <div class="f"><span class="lbl">Discounts the place offers</span>${chips('fDisc', D.schema.lists.discounts, m.discounts || [])}</div>
     <label class="toggle" style="margin-top:12px"><input type="checkbox" id="fRoutine" ${m.routine ? 'checked' : ''}> Repeatable routine</label>
+    ${D.drinkingAge > D.siteMinAge ? `<label class="toggle" style="margin-top:12px"><input type="checkbox" id="fAge" ${Number(m.min_age) >= D.drinkingAge ? 'checked' : ''}> ${D.drinkingAge}+ (built around alcohol: a bar, brewery, winery, distillery or cocktails)</label>
+    <p class="help" style="margin:4px 0 0">Shows a ${D.drinkingAge}+ badge on the website. Keep the wording safe: no drinking and driving, nothing built around getting drunk.</p>` : ''}
   </fieldset>
 
   <fieldset><legend>Gear</legend>
@@ -1726,6 +1728,7 @@ function collect() {
   set('time_of_day', v('fTime')); set('travel', v('fTravel'));
   set('check_ahead', keepOrder('check_ahead', checked('fCheck'))); set('discounts', keepOrder('discounts', checked('fDisc')));
   set('routine', $('#fRoutine').checked);
+  if ($('#fAge')) set('min_age', $('#fAge').checked ? (Number(ed.orig.min_age) >= D.drinkingAge ? ed.orig.min_age : D.drinkingAge) : '');
   set('caution', v('fCaution').trim()); set('caution_until', v('fCautionUntil'));
   set('themes', keepOrder('themes', THEME_KEYS.filter(t => checked('fTheme').includes(t))));
   set('tags', v('fTags').split(',').map(t => t.trim()).filter(Boolean));
