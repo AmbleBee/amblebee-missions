@@ -182,7 +182,7 @@ FRIENDS_PIC = ("vote-preview-friends.png", "You're invited to vote! Help your cr
 VOTE_PREVIEWS = {"poll": POLL_PIC, "contribute": POLL_PIC, "vote": FRIENDS_PIC, "vote-new": FRIENDS_PIC}
 
 
-def page(title, description, path, main, jsonld, brand, extra_script="", current="", image=None):
+def page(title, description, path, main, jsonld, brand, extra_script="", current="", image=None, canonical=True):
     url = BASE + path
     if 'class="card"' in main and "/js/done.js" not in main + extra_script:
         extra_script += ('<script src="/js/done.js" defer></script>\n'      # the "Done" chip on cards of missions you've done
@@ -201,8 +201,7 @@ def page(title, description, path, main, jsonld, brand, extra_script="", current
 <meta name="description" content="{esc(description)}">
 <meta name="theme-color" content="#EFE7D8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#211B16" media="(prefers-color-scheme: dark)">
-<link rel="canonical" href="{esc(url)}">
-<meta property="og:title" content="{esc(title)}">
+{f'<link rel="canonical" href="{esc(url)}">' + chr(10) if canonical else ""}<meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{SITE_NAME}">
@@ -962,8 +961,10 @@ def build_pages(out):
                 lastmod[path] = max(days)
 
     body = (ROOT / "pages" / "404.html").read_text(encoding="utf-8")
+    # no canonical: every missing address serves this page, and it's noindex with a real 404 status anyway
     text = page(f"Page not found · {SITE_NAME}", "This page doesn't exist on AmbleBee.", "/404.html",
-                f'<div class="page info">\n{body}{fieldnotes.local_marker()}</div>', {"@context": "https://schema.org", "@type": "WebPage", "name": "Page not found"}, brand)
+                f'<div class="page info">\n{body}{fieldnotes.local_marker()}</div>', {"@context": "https://schema.org", "@type": "WebPage", "name": "Page not found"}, brand,
+                canonical=False)
     # A Field notes post published in the last few minutes, before its own page is built, is shown by this page too
     # (site/js/fieldnotes.js), so a shared post's link preview reads as
     # AmbleBee rather than "Page not found". The tab's own title still says what happened.

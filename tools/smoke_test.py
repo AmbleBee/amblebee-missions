@@ -978,6 +978,20 @@ def t_files_have_versions_and_404_is_branded(site, catalog):
     assert page.locator('link[href*="style.css?v="]').count() == 1
 
 
+def t_404_page_has_no_canonical(site, catalog):
+    """A missing address gets the branded 404 (real 404 status, noindex) with no canonical link; real pages keep theirs."""
+    mission = catalog["missions"][0]
+    page = site.open("/missions/not-a-mission/")
+    status = page.request.get(site.base + "/missions/not-a-mission/").status
+    assert status == 404, f"status {status}"
+    assert "doesn't go anywhere" in page.inner_text("h1")
+    assert page.locator('meta[name="robots"][content="noindex"]').count() == 1
+    assert page.locator('link[rel="canonical"]').count() == 0, "the 404 page has no canonical"
+    for path in ("/", f"/missions/{mission['id']}/", f"/packs/{mission['pack']}/", "/faq/"):
+        found = site.open(path).locator('link[rel="canonical"]')
+        assert found.count() == 1 and found.get_attribute("href").endswith(path), f"{path} keeps its canonical"
+
+
 def t_time_of_day_filter_keeps_any_time_missions(site, catalog):
     page = site.home()
     more_filters(page)
