@@ -612,31 +612,46 @@ The validator checks these references for mistakes.
 
 Internal mission links are currently supported in `about`, not in other text fields.
 
-### Temperatures and Distances (Unit Tokens)
+### Measurements (Unit Tokens)
 
-Write every temperature and distance in curly braces, with the unit you're using. The website shows each one in the
-reader's units. Today that's always US units (°F, miles, feet). Letting each reader pick metric comes later, with the
-UK work.
+Write every measurement in curly braces, with the unit you're using: temperatures, distances, areas, speeds, weights
+and volumes. The website shows each one in the reader's units. Today that's always US units. Letting each reader pick
+metric comes later, with the UK work.
 
 | You write | US readers see | Metric readers will see |
 |---|---|---|
-| `{30 F}` | 30°F | -1°C |
-| `{-1 C}` | 30°F | -1°C |
-| `{5 mi}` | 5 miles | 8 km |
-| `{2 km}` | 1.2 miles | 2 km |
-| `{200 ft}` | 200 feet | 61 m |
+| `{30 F}` / `{-1 C}` | 30°F | -1°C |
+| `{5 mi}` / `{2 km}` | 5 miles / 1.2 miles | 8 km / 2 km |
+| `{200 ft}` / `{60 m}` | 200 feet / 200 feet | 61 m / 60 m |
+| `{40 yd}` | 40 yards | 37 m |
+| `{3 in}` / `{30 cm}` / `{5 mm}` | 3 inches / 12 inches / 0.2 inches | 7.6 cm / 30 cm / 5 mm |
+| `{2 acres}` / `{2 ha}` | 2 acres / 4.9 acres | 0.8 hectares / 2 hectares |
+| `{35 sq ft}` / `{3 sq m}` | 35 square feet / 32 square feet | 3.3 m² / 3 m² |
+| `{25 mph}` / `{40 km/h}` | 25 mph | 40 km/h |
+| `{5 lb}` / `{2 kg}` | 5 pounds / 4.4 pounds | 2.3 kg / 2 kg |
+| `{8 oz}` / `{500 g}` | 8 ounces / 18 ounces | 227 g / 500 g |
+| `{2 gal}` / `{4 L}` | 2 gallons / 1.1 gallons | 7.6 L / 4 L |
 | `a loop of {3-5 mi}` | a loop of 3–5 miles | a loop of 4.8–8 km |
 | `a {10 mi adj} hike` | a 10-mile hike | a 16 km hike |
+| `a {35 sq ft adj} room` | a 35-square-foot room | a 3.3 m² room |
 | `{10 F diff} colder up top` | 10°F colder up top | 6°C colder up top |
 
-- Units: `F`, `C`, `mi`, `km`, `ft`, `m`. A token keeps the unit you typed, so US readers see exactly what you wrote.
-- Use `adj` when the measurement describes a noun ("a 10-mile hike", "a 130-foot tower").
+- Units: `F`, `C`, `mi`, `km`, `ft`, `m`, `yd`, `in`, `cm`, `mm`, `acres` (or `acre`, `ac`), `ha`, `sq ft` (or
+  `ft2`, `ft²`), `sq m` (or `m2`, `m²`), `mph`, `km/h`, `lb`, `kg`, `oz`, `g`, `gal`, `L`. Capitals don't matter:
+  `{80 FT}` works.
+- A token keeps the number and unit you typed, so US readers see exactly what you wrote (`{0.25 mi}` → 0.25 miles).
+  Converted values are rounded to friendly numbers, and very large ones move up a unit (`{72 oz}` → 2 kg, not 2,041 g).
+- Use `adj` when the measurement describes a noun ("a 10-mile hike", "a 130-foot tower", "a 35-square-foot room").
 - Use `diff` for a change in temperature ("{10 F diff} colder"). It converts without the 32° offset.
-- Tokens work in every text field: `short`, `description`, `about`, `caution`, steps and the kids' version.
+- Tokens work in every text field: `short`, `description`, `about`, `caution`, steps and the kids' version. Mission
+  names aren't checked (they're proper names, like "The 72-ounce Steak Challenge"), but tokens work there too.
 - If a value **starts** with a token, put the whole value in quotes: `short: "{30 F} nights up top"`. Mission
   Management adds the quotes for you.
-- Until `UNITS_REQUIRED` is switched on, a temperature or distance written outside a token is only a reminder: the
-  checker prints a note, and Mission Management lists it under **Needs → Units outside tokens**.
+- Length limits count the text as US readers see it: `{2.4 mi}` counts as "2.4 miles", and the braces don't count.
+  If a field fits in US units but runs over in metric, that's only a note.
+- Durations and prices are never tokens: write "30 minutes" and "$5" as plain text.
+- Until `UNITS_REQUIRED` is switched on, a measurement written outside a token is only a reminder: the checker prints
+  a note, and Mission Management lists it under **Needs → Units outside tokens**.
 
 ---
 

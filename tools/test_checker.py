@@ -2,7 +2,9 @@
 
     python tools/test_checker.py
 """
+import json
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -169,11 +171,89 @@ class UnitTokenTest(unittest.TestCase):
         self.assertEqual(r("{-1 C}"), "30°F")
         self.assertEqual(r("{1 mi} each way, a loop of {3-5 mi}"), "1 mile each way, a loop of 3–5 miles")
         self.assertEqual(r("{2 km}"), "1.2 miles")
-        self.assertEqual(r("{4000 ft} up, a {60 m} cliff"), "4,000 feet up, a 200 feet cliff")
+        self.assertEqual(r("{4000 ft} up, a {60 m adj} cliff"), "4,000 feet up, a 200-foot cliff")
         self.assertEqual(r("a {10 mi adj} hike, a {130 ft adj} tower"), "a 10-mile hike, a 130-foot tower")
         self.assertEqual(r("{10 F diff} colder"), "10°F colder")
         self.assertEqual(r("{30f}, {30 °F}"), "30°F, 30°F")
         self.assertEqual(r("no tokens {here}"), "no tokens {here}")
+
+    def test_typed_numbers_stay_as_typed(self):
+        r = lib.render_units
+        self.assertEqual(r("{0.25 mi}, {12.5 acres}, {1.0 mi}, {4000 ft}"), "0.25 miles, 12.5 acres, 1 mile, 4,000 feet")
+
+    def test_any_capitals(self):
+        r = lib.render_units
+        self.assertEqual(r("{80 FT}, {5 MI}, {2 Km}, {30 f}"), "80 feet, 5 miles, 1.2 miles, 30°F")
+        self.assertEqual(r("a {10 MI ADJ} hike, {10 F DIFF} colder"), "a 10-mile hike, 10°F colder")
+        self.assertEqual(lib.unit_issues({"short": "{80 FT} and {3 IN}"}), [])
+
+    def test_more_units(self):
+        cases = {   # token: (US readers, metric readers)
+            "{3 in}": ("3 inches", "7.6 cm"), "{1 in}": ("1 inch", "2.5 cm"), "{30 cm}": ("12 inches", "30 cm"),
+            "{5 mm}": ("0.2 inches", "5 mm"), "{40 yd}": ("40 yards", "37 m"), "{2 acres}": ("2 acres", "0.8 hectares"),
+            "{1 acre}": ("1 acre", "0.4 hectares"), "{2 ha}": ("4.9 acres", "2 hectares"),
+            "{35 sq ft}": ("35 square feet", "3.3 m²"), "{35 ft2}": ("35 square feet", "3.3 m²"),
+            "{35 ft²}": ("35 square feet", "3.3 m²"), "{3 sq m}": ("32 square feet", "3 m²"), "{3 m²}": ("32 square feet", "3 m²"),
+            "{3 m2}": ("32 square feet", "3 m²"), "{55000 sq ft}": ("55,000 square feet", "5,110 m²"),
+            "{25 mph}": ("25 mph", "40 km/h"), "{40 km/h}": ("25 mph", "40 km/h"), "{5 lb}": ("5 pounds", "2.3 kg"),
+            "{8 oz}": ("8 ounces", "227 g"), "{500 g}": ("18 ounces", "500 g"), "{2 gal}": ("2 gallons", "7.6 L"),
+            "{4 L}": ("1.1 gallons", "4 L"), "{1 gal}": ("1 gallon", "3.8 L"),
+            "a {35 sq ft adj} room": ("a 35-square-foot room", "a 3.3 m² room"),
+            "a {72 oz adj} steak": ("a 72-ounce steak", "a 2 kg steak"), "a {500 acre adj} park": ("a 500-acre park", "a 202-hectare park"), "{100 in}": ("100 inches", "2.5 m"),
+            "{40 oz}": ("40 ounces", "1.1 kg"),
+        }
+        for token, (us, metric) in cases.items():
+            self.assertEqual((lib.render_units(token), lib.render_units(token, "metric")), (us, metric), token)
+
+    def test_more_units_outside_tokens_are_found(self):
+        found = [w for _, w in lib.unit_issues({"about": "Its 120 acres hold a 55,000-square-foot hall; trains hit 65 mph, "
+                                                         "the steak is 72 ounces, the tank holds 400,000 gallons, "
+                                                         "and the snow drifts 30 inches deep 40 yards out."})]
+        self.assertEqual(sorted(w.split(" ")[0] for w in found), ["area", "area", "distance", "distance", "speed", "volume", "weight"], found)
+        self.assertEqual(lib.unit_issues({"name": "The 72-ounce Steak Challenge"}), [])   # names are proper nouns
+
+    def test_metric_overflow_is_only_a_note(self):
+        short = "Walk " + "x" * 80 + " {2 mi}"                                  # 93 characters in US units, more in metric
+        self.assertLessEqual(len(lib.render_units(short)), lib.SHORT_MAX)
+        self.assertEqual(lib.metric_long({"short": short}), [])
+        short2 = "Walk " + "x" * 83 + " {2 acres}"                              # 97 in US units ("2 acres"), 101 in metric
+        notes = lib.metric_long({"short": short2})
+        self.assertEqual([f for f, _ in notes], ["short"], (len(lib.render_units(short2)), len(lib.render_units(short2, "metric"))))
+
+    def test_limits_count_what_readers_see(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        root = tmp / "missions"
+        (root / "oregon").mkdir(parents=True)
+        shutil.copy(ROOT / "missions" / "catalog.yaml", root / "catalog.yaml")
+        shutil.copy(ROOT / "missions" / "oregon" / "pack.yaml", root / "oregon" / "pack.yaml")
+        long_raw = "Hike " + "y" * 83 + " {2 mi} {3 F diff}"      # 106 typed, 100 as shown ("2 miles 3°F")
+        self.assertEqual(len(lib.render_units(long_raw)), lib.SHORT_MAX)
+        text = MISSION.format(draft="checked: 2026-11-01\n", note="", extra="").replace(
+            "short: ", f'short: "{long_raw}"\nx_old_short: ', 1)
+        text = "\n".join(line for line in text.splitlines() if not line.startswith("x_old_short:"))
+        (root / "oregon" / "test-falls.yaml").write_text(text, encoding="utf-8")
+        self.assertEqual([p for p in lib.check_catalog(root) if "short" in p], [])
+
+    def test_the_editors_counter_agrees_with_the_site(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node isn't installed")
+        html = (ROOT / "tools" / "mission_management" / "app.html").read_text(encoding="utf-8")
+        js = html[html.index("// units:start"):html.index("// units:end")]
+        schema = {"token": lib.UNIT_TOKEN.pattern, "system": lib.UNIT_SYSTEM, "spelling": lib._SPELLING,
+                  "units": {k: [v[1], v[2], v[3]] for k, v in lib.UNITS.items()},
+                  "factor": [[a, b, f] for (a, b), f in lib._FACTOR.items()], "promote": {k: list(v) for k, v in lib.PROMOTE.items()}}
+        texts = ["{30 F}", "{-1 c}", "{80 FT}", "{10 F DIFF} colder", "a {10 MI ADJ} hike", "{2 km}", "{4000 ft}", "{60 m}",
+                 "{1.5 mi}", "a loop of {3-5 mi}", "{3 in}", "{30 cm}", "{5 mm}", "{40 yd}", "{2 acres}", "{2 ha}",
+                 "{35 sq ft}", "{3 m²}", "{55000 sq ft}", "a {35 sq ft adj} room", "{25 mph}", "{40 km/h}", "{5 lb}",
+                 "{8 oz}", "{500 g}", "{2 gal}", "{4 L}", "{12.5 acres}", "{0.5 mi}", "{1 mi}", "no {token} here",
+                 "a {72 oz adj} steak", "{100 in}", "{400000 gal}", "{2.5 F diff}", "{-40 F}", "{0.25 mi}", "{1005 sq ft}",
+                 "{12.50 acres}", "{1.0 mi}", "{0.75 mi}", "{2.35 km}"]
+        script = (f"const D = {{schema: {{units: {json.dumps(schema)}}}}};\n{js}\n"
+                  f"const T = {json.dumps(texts)};\nconsole.log(JSON.stringify(T.map(t => [renderUnits(t, 'us'), renderUnits(t, 'metric')])));")
+        out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [[lib.render_units(t, "us"), lib.render_units(t, "metric")] for t in texts])
 
     def test_metric_units(self):
         r = lambda t: lib.render_units(t, "metric")   # noqa: E731

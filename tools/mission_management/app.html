@@ -1631,6 +1631,53 @@ function markChanges() {
   changed.forEach(b => { b.classList.add('changed'); b.classList.toggle('earlier', !fresh.has(b)); });
 }
 
+// units:start (unit tokens written out the way the site shows them; mirrors amble_checks.render_units)
+function renderUnits(text, system) {
+  const U = D.schema.units;
+  if (!U || typeof text !== 'string' || !text.includes('{')) return text;
+  const twin = (system || U.system) === 'us' ? 0 : 1;
+  const conv = (v, frm, to, diff) => {
+    if (frm === to) return v;
+    if (frm === 'F' && to === 'C') return diff ? v * 5 / 9 : (v - 32) * 5 / 9;
+    if (frm === 'C' && to === 'F') return diff ? v * 9 / 5 : v * 9 / 5 + 32;
+    for (const [a, b, f] of U.factor) { if (a === frm && b === to) return v * f; if (a === to && b === frm) return v / f; }
+    if (frm === 'cm' && to === 'mm') return v * 10;
+    return v;
+  };
+  const roundTo = (v, d) => { const p = 10 ** d; return Math.sign(v) * Math.round(Math.abs(v) * p + 1e-9) / p; };
+  const pyRound = v => { const f = Math.floor(v), r = v - f; return r > 0.5 ? f + 1 : r < 0.5 ? f : (f % 2 === 0 ? f : f + 1); };
+  const friendly = (v, u) => {
+    const a = Math.abs(v);
+    if (['F', 'C', 'mph', 'kmh', 'g'].includes(u)) return pyRound(v);
+    if (['ft', 'm', 'yd'].includes(u)) return a < 10 ? roundTo(v, 1) : a < 100 ? pyRound(v) : pyRound(v / 10) * 10;
+    if (['sqft', 'm2'].includes(u)) return a < 10 ? roundTo(v, 1) : a < 1000 ? pyRound(v) : pyRound(v / 10) * 10;
+    return a < 10 ? roundTo(v, 1) : pyRound(v);
+  };
+  const typedText = t => { const neg = t.startsWith('-'), [whole, frac = ''] = t.replace('-', '').split('.');
+    return (neg ? '-' : '') + Number(whole).toLocaleString('en-US') + (/[1-9]/.test(frac) ? '.' + frac : ''); };
+  const fmt = (v, u, converted, typed) => {
+    if (!converted && typed !== undefined) return typedText(typed);
+    const n = converted ? friendly(v, u) : v;
+    return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  };
+  const re = new RegExp(U.token, 'gi');
+  return text.replace(re, (whole, a, b, spelled, flag) => {
+    const key = U.spelling[spelled.trim().toLowerCase().replace(/\s+/g, ' ').replace('° ', '°')];
+    if (!key) return whole;
+    let to = U.units[key][twin];
+    const diff = (flag || '').toLowerCase() === 'diff', adj = (flag || '').toLowerCase() === 'adj';
+    const typed = [a, b].filter(x => x !== undefined);
+    let raw = typed.map(x => conv(parseFloat(x), key, to, diff));
+    const P = U.promote || {};
+    while (to !== key && P[to] && Math.max(...raw.map(Math.abs)) >= P[to][1]) { const [up, by] = P[to]; raw = raw.map(v => v / by); to = up; }
+    const vals = raw.map((v, i) => fmt(v, to, to !== key, typed[i]));
+    const num = vals.join('–'), words = U.units[to][2];
+    if (typeof words === 'string') return words.startsWith('°') ? num + words : `${num} ${words}`;
+    if (adj) return `${num}-${words[2]}`;
+    return `${num} ${vals.length === 1 && vals[0] === '1' ? words[0] : words[1]}`;
+  });
+}
+// units:end
 // counters, theme cap, kids section, map link
 function refreshLive() {
   const L = D.schema.limits;
@@ -1638,7 +1685,7 @@ function refreshLive() {
   for (const [id, [max, aim]] of Object.entries(counts)) {
     const el = document.getElementById(id), c = document.querySelector(`[data-count="${id}"]`);
     if (!el || !c) continue;
-    const n = el.value.split(/\s+/).join(' ').trim().length;
+    const n = renderUnits(el.value).split(/\s+/).join(' ').trim().length;   // what readers see: {2.4 mi} counts as "2.4 miles"
     c.textContent = `${n} / ${max}`;
     c.className = 'count' + (n > max ? ' over' : aim && n > aim ? ' aim' : '');
   }
@@ -1756,7 +1803,8 @@ function attnHtml() {
         <button class="btn tiny" type="button" data-sameok="${esc(row.id)}|${esc(o.id)}">Different on purpose</button></li>`; }).join('')}</ul></div>`);
   const soft = row.issues.filter(i => !['fails-check', 'doubled', 'draft', 'twin'].includes(i));
   if (soft.length) out.push(`<div class="alert warn"><b>Needs attention:</b><ul>${soft.map(i => `<li><b>${esc(D.attention[i].label)}.</b> ${esc(D.attention[i].help)}`
-    + (i === 'units' && row.unitNotes ? `<ul>${row.unitNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + `</li>`).join('')}</ul></div>`);
+    + (i === 'units' && row.unitNotes ? `<ul>${row.unitNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
+    + (i === 'metric-long' && row.metricNotes ? `<ul>${row.metricNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + `</li>`).join('')}</ul></div>`);
   return out.join('');
 }
 function setPublishBtn(isDraft) { $('#edPublish').hidden = !isDraft; }

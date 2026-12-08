@@ -230,6 +230,12 @@ def dashboard_data():
             "limits": {"short": lib.SHORT_MAX, "description": lib.DESCRIPTION_MAX, "about": lib.ABOUT_MAX,
                        "caution": lib.CAUTION_MAX, "credit": lib.CREDIT_MAX, "links": lib.LINKS_MAX,
                        "linkLabel": lib.LINK_LABEL_MAX},
+            # unit tokens, so the live character counts count what readers see ({2.4 mi} = "2.4 miles"); app.html's
+            # renderUnits() mirrors amble_checks.render_units, and test_checker.py checks they agree
+            "units": {"token": lib.UNIT_TOKEN.pattern, "system": lib.UNIT_SYSTEM,
+                      "spelling": lib._SPELLING, "units": {k: [v[1], v[2], v[3]] for k, v in lib.UNITS.items()},
+                      "factor": [[a, b, f] for (a, b), f in lib._FACTOR.items()],
+                      "promote": {k: list(v) for k, v in lib.PROMOTE.items()}},
         },
     }
 
@@ -310,8 +316,11 @@ ATTENTION = {        # code: (label shown on the dashboard, what it means)
     "link-broken": ("Broken link", "A website or extra link didn't work the last time links were checked"),
     "link-moved": ("Link moved", "A link now sends people somewhere else; check it still points to the right page"),
     "twin": ("Possible duplicate", "Very close to, or named like, another mission; open it to compare, or mark them different on purpose"),
-    "units": ("Units outside tokens", "A temperature or distance isn't in a token yet: write {30 F}, {5 mi}, {3-5 mi}, "
-              "{10 mi adj} (a 10-mile hike) or {10 F diff}. Only a reminder until units are switched on with themes"),
+    "units": ("Units outside tokens", "A measurement isn't in a token yet: write {30 F}, {5 mi}, {3-5 mi}, "
+              "{10 mi adj} (a 10-mile hike), {35 sq ft}, {25 mph}, {8 oz} or {10 F diff}. Only a reminder until units are "
+              "switched on with themes"),
+    "metric-long": ("Long in metric", "Fits its limit in US units, but runs over when shown in metric. Nothing to do "
+                    "for the US site; worth a trim before readers can pick metric"),
     "draft": ("Draft", "Waiting to be checked and published"),
 }
 
@@ -411,6 +420,10 @@ def attention(rows, packs, settings):
         if loose:
             issues.append("units")
             r["unitNotes"] = [f"{f}: {w}" for f, w in loose]
+        longm = lib.metric_long(data) if isinstance(data, dict) else []
+        if longm:
+            issues.append("metric-long")
+            r["metricNotes"] = [f"{f}: {w}" for f, w in longm]
         if data.get("draft"):
             issues.append("draft")
         r["issues"] = issues

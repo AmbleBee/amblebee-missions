@@ -62,9 +62,16 @@ if not UNITS_REQUIRED:
     loose = [m for m in missions if m.get("unit_issues")]
     if loose:
         spots = sum(len(m["unit_issues"]) for m in loose)
-        print(f"\nNote: {len(loose)} mission(s) have {spots} temperature(s) or distance(s) outside a unit token. Write "
-              "{30 F}, {5 mi}, {3-5 mi}, {10 mi adj} or {10 F diff}; Mission Management's Needs filter lists them "
-              "(Units outside tokens).")
+        print(f"\nNote: {len(loose)} mission(s) have {spots} measurement(s) outside a unit token. Write "
+              "{30 F}, {5 mi}, {3-5 mi}, {10 mi adj}, {35 sq ft} or {10 F diff}; Mission Management's Needs filter "
+              "lists them (Units outside tokens).")
+# fits in US units but runs over its limit in metric (only matters once readers can pick metric; never a failure)
+long_metric = [m for m in missions if m.get("metric_long")]
+if long_metric:
+    print(f"\nNote: {len(long_metric)} mission(s) fit their limits in US units but run over in metric:")
+    for m in long_metric:
+        for field, words in m["metric_long"]:
+            print(f"  - {Path(m['file']).relative_to(folder)}: {field}: {words}")
 # live missions whose file still says the pin needs checking (a reminder until PIN_NOTES_BLOCK_LIVE is on)
 if not PIN_NOTES_BLOCK_LIVE:
     noted = [m for m in missions if not m.get("draft") and pin_notes(Path(m["file"]).read_text(encoding="utf-8"))]

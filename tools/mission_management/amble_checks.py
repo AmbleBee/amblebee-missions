@@ -114,48 +114,111 @@ PIN_NOTES_BLOCK_LIVE = True
 PIN_NOTE = re.compile(r"#.*?\b(approx|verify|placeholder|confirm before)", re.I)
 
 # ---------- units ----------
-# Temperatures and distances in mission text go in tokens: {30 F}, {-1 C}, {5 mi}, {2 km}, {200 ft}, {60 m}, a range like
-# {3-5 mi}, {10 F diff} for a difference ("{10 F diff} colder up top"), and adj for "a {10 mi adj} hike" (a 10-mile hike). A token keeps the unit it was typed in and is
-# shown in the reader's units: today every build shows US units (UNIT_SYSTEM); the reader's own choice comes with the
-# locale work (uk-version-PLAN.md). Until UNITS_REQUIRED is on, units written outside tokens are only a note.
-UNITS_REQUIRED = False   # flip to True once every mission's temperatures and distances are in tokens
-UNIT_SYSTEM = "us"       # what the website shows: "us" (°F, miles, feet) or "metric" (°C, km, m)
-UNIT_TOKEN = re.compile(r"\{\s*(-?\d+(?:\.\d+)?)(?:\s*[-–]\s*(-?\d+(?:\.\d+)?))?\s*(°?\s*[FfCc]|mi|km|ft|m)(?:\s+(diff|adj))?\s*\}")
+# Measurements in mission text go in tokens: {30 F}, {5 mi}, {200 ft}, {3 in}, {40 yd}, {2 acres}, {35 sq ft},
+# {25 mph}, {5 lb}, {8 oz}, {2 gal} (or their metric twins), a range like {3-5 mi}, {10 F diff} for a temperature change
+# ("{10 F diff} colder up top"), and adj before a noun ("a {10 mi adj} hike" → a 10-mile hike). Any capitals.
+# A token keeps the unit it was typed in and is shown in the reader's units: today every build shows US units
+# (UNIT_SYSTEM); the reader's own choice comes with the locale work (uk-version-PLAN.md). Until UNITS_REQUIRED is on,
+# units written outside tokens are only a note. Spec: claude/unit-tokens.md in the project.
+UNITS_REQUIRED = False   # flip to True once every mission's measurements are in tokens
+UNIT_SYSTEM = "us"       # what the website shows: "us" (°F, miles, feet…) or "metric" (°C, km, m…)
+
+# canonical unit: (spellings accepted in a token, US twin, metric twin, words for display)
+# words: (singular, plural, adjective) for word units, or a symbol shown after the number (°F, km, m²…)
+UNITS = {
+    "F":    (("f", "°f"), "F", "C", "°F"),
+    "C":    (("c", "°c"), "F", "C", "°C"),
+    "mi":   (("mi", "mile", "miles"), "mi", "km", ("mile", "miles", "mile")),
+    "km":   (("km",), "mi", "km", "km"),
+    "ft":   (("ft", "foot", "feet"), "ft", "m", ("foot", "feet", "foot")),
+    "m":    (("m",), "ft", "m", "m"),
+    "yd":   (("yd", "yds", "yard", "yards"), "yd", "m", ("yard", "yards", "yard")),
+    "in":   (("in", "inch", "inches"), "in", "cm", ("inch", "inches", "inch")),
+    "cm":   (("cm",), "in", "cm", "cm"),
+    "mm":   (("mm",), "in", "mm", "mm"),
+    "acre": (("acre", "acres", "ac"), "acre", "ha", ("acre", "acres", "acre")),
+    "ha":   (("ha", "hectare", "hectares"), "acre", "ha", ("hectare", "hectares", "hectare")),
+    "sqft": (("sq ft", "sqft", "ft2", "ft²", "sq feet", "square feet"), "sqft", "m2",
+             ("square foot", "square feet", "square-foot")),
+    "m2":   (("sq m", "sqm", "m2", "m²"), "sqft", "m2", "m²"),
+    "mph":  (("mph",), "mph", "kmh", "mph"),
+    "kmh":  (("km/h", "kmh", "kph"), "mph", "kmh", "km/h"),
+    "lb":   (("lb", "lbs", "pound", "pounds"), "lb", "kg", ("pound", "pounds", "pound")),
+    "kg":   (("kg",), "lb", "kg", "kg"),
+    "oz":   (("oz", "ounce", "ounces"), "oz", "g", ("ounce", "ounces", "ounce")),
+    "g":    (("g",), "oz", "g", "g"),
+    "gal":  (("gal", "gallon", "gallons"), "gal", "l", ("gallon", "gallons", "gallon")),
+    "l":    (("l", "liter", "liters", "litre", "litres"), "gal", "l", "L"),
+}
+_SPELLING = {sp: key for key, (sps, *_rest) in UNITS.items() for sp in sps}
+_FACTOR = {   # how many of the second unit make one of the first
+    ("mi", "km"): 1.609344, ("ft", "m"): 0.3048, ("yd", "m"): 0.9144, ("in", "cm"): 2.54, ("in", "mm"): 25.4,
+    ("acre", "ha"): 0.40468564, ("sqft", "m2"): 0.09290304, ("mph", "kmh"): 1.609344, ("lb", "kg"): 0.45359237,
+    ("oz", "g"): 28.349523, ("gal", "l"): 3.7854118,
+}
+PROMOTE = {"g": ("kg", 1000), "cm": ("m", 100), "mm": ("cm", 10)}   # a converted value this big reads better in the next unit up
+_UNIT_ALT = "|".join(sorted((re.escape(sp).replace(r"\ ", r"\s*") for sp in _SPELLING), key=len, reverse=True))
+UNIT_TOKEN = re.compile(r"\{\s*(-?\d+(?:\.\d+)?)(?:\s*[-–]\s*(-?\d+(?:\.\d+)?))?\s*(" + _UNIT_ALT + r")(?:\s+(diff|adj))?\s*\}", re.I)
 _BRACE = re.compile(r"\{[^{}\n]{1,40}\}")
 _NUM = r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?"
-LOOSE_UNITS = [   # (what it is, pattern) for units written outside a token
+_N = rf"(?<![\w{{.])(?:{_NUM})(?:\s*[-–]\s*(?:{_NUM}))?(?:\s*|-)"
+LOOSE_UNITS = [   # (what it is, pattern) for measurements written outside a token
     ("temperature", re.compile(rf"(?<![\w{{]){'(?:' + _NUM + ')'}\s*(?:°\s*[FC]\b|º\s*[FC]\b|degrees?(?:\s+(?:F|C|Fahrenheit|Celsius)\b)?)", re.I)),
-    ("distance", re.compile(rf"(?<![\w{{.]){'(?:' + _NUM + ')'}(?:\s*[-–]\s*(?:{_NUM}))?(?:\s*|-)(?:miles?|mi\b|kilomet(?:er|re)s?|km\b|feet|foot|ft\b|"
-                           rf"met(?:er|re)s?\b|yards?|yds?\b)", re.I)),
+    ("area", re.compile(_N + r"(?:acres?\b|hectares?\b|square[\s-](?:feet|foot|met(?:er|re)s?)\b|sq\.?\s*(?:ft|feet|m)\b|ft²|ft2\b|m²|m2\b)", re.I)),
+    ("distance", re.compile(_N + r"(?:miles?\b|mi\b|kilomet(?:er|re)s?\b|km\b|feet\b|foot\b|ft\b|met(?:er|re)s?\b|yards?\b|yds?\b|"
+                            r"inch(?:es)?\b|centimet(?:er|re)s?\b|cm\b|millimet(?:er|re)s?\b|mm\b)", re.I)),
+    ("speed", re.compile(_N + r"(?:mph\b|km/h\b|kph\b|miles per hour\b|kilomet(?:er|re)s per hour\b)", re.I)),
+    ("weight", re.compile(_N + r"(?:pounds?\b|lbs?\b|ounces?\b|oz\b|kilo(?:gram)?s?\b|kg\b|grams?\b)", re.I)),
+    ("volume", re.compile(_N + r"(?:gallons?\b|gal\b|lit(?:er|re)s?\b)", re.I)),
 ]
-UNIT_TEXT_FIELDS = ("name", "short", "description", "about", "caution", "steps", "kids", "gear", "check_ahead")
-_TO = {"us": {"C": "F", "km": "mi", "m": "ft"}, "metric": {"F": "C", "mi": "km", "ft": "m"}}
+UNIT_TEXT_FIELDS = ("short", "description", "about", "caution", "steps", "kids", "gear", "check_ahead")   # not names: proper nouns
 
 
 def _unit_key(raw):
-    u = raw.replace("°", "").strip()
-    return u.upper() if u.lower() in ("f", "c") else u.lower()
+    """The canonical unit for a spelling in a token: "FT" → "ft", "°f" → "F", "sq ft" → "sqft"."""
+    return _SPELLING[re.sub(r"\s+", " ", raw.strip().lower()).replace("° ", "°")]
 
 
-def _convert(v, frm, to, diff):
+def _convert(v, frm, to, diff=False):
     if frm == to:
         return v
     if (frm, to) == ("F", "C"):
         return v * 5 / 9 if diff else (v - 32) * 5 / 9
     if (frm, to) == ("C", "F"):
         return v * 9 / 5 if diff else v * 9 / 5 + 32
-    return v * {("mi", "km"): 1.609344, ("km", "mi"): 1 / 1.609344, ("ft", "m"): 0.3048, ("m", "ft"): 1 / 0.3048}[(frm, to)]
+    if (frm, to) in _FACTOR:
+        return v * _FACTOR[(frm, to)]
+    if (to, frm) in _FACTOR:
+        return v / _FACTOR[(to, frm)]
+    if frm == "cm" and to == "mm":
+        return v * 10
+    raise KeyError((frm, to))
 
 
-def _fmt(v, unit, converted):
-    if unit in ("F", "C"):
-        n = round(v)
-    elif not converted:
-        n = int(v) if float(v).is_integer() else v
-    elif unit in ("mi", "km"):
-        n = round(v, 1) if v < 10 else round(v)
-    else:                                   # feet or meters, converted: a sensible round number
-        n = round(v / 10) * 10 if v >= 100 else round(v)
+def _round(v, unit):
+    """A friendly number for a converted value: no false precision."""
+    a = abs(v)
+    if unit in ("F", "C", "mph", "kmh"):
+        return round(v)
+    if unit in ("ft", "m", "yd"):
+        return round(v, 1) if a < 10 else round(v) if a < 100 else round(v / 10) * 10
+    if unit in ("sqft", "m2"):
+        return round(v, 1) if a < 10 else round(v) if a < 1000 else round(v / 10) * 10
+    if unit == "g":
+        return round(v)
+    return round(v, 1) if a < 10 else round(v)        # mi, km, in, cm, mm, acre, ha, lb, kg, oz, gal, l
+
+
+def _typed(t):
+    """A number exactly as typed, with thousands separators: "4000" → "4,000", "0.25" → "0.25"."""
+    whole, _, frac = t.lstrip("-").partition(".")
+    return ("-" if t.startswith("-") else "") + f"{int(whole):,}" + (f".{frac}" if frac.strip("0") else "")
+
+
+def _fmt(v, unit, converted, typed=None):
+    if not converted and typed is not None:
+        return _typed(typed)
+    n = _round(v, unit) if converted else (int(v) if float(v).is_integer() else v)
     if isinstance(n, float) and n.is_integer():
         n = int(n)
     return f"{n:,}" if isinstance(n, int) else f"{n:,.1f}".rstrip("0").rstrip(".")
@@ -165,19 +228,23 @@ def render_units(text, system=None):
     """Mission text with every unit token written out in `system`'s units: "{30 F}" → "30°F", "{2 km}" → "1.2 miles"."""
     if not isinstance(text, str) or "{" not in text:
         return text
-    target = _TO[system or UNIT_SYSTEM]
+    twin = 1 if (system or UNIT_SYSTEM) == "us" else 2
 
     def one(mt):
-        a, b, unit, flag = float(mt.group(1)), mt.group(2), _unit_key(mt.group(3)), mt.group(4)
-        to = target.get(unit, unit)
-        vals = [_fmt(_convert(x, unit, to, flag == "diff"), to, to != unit) for x in ([a] + ([float(b)] if b else []))]
-        num = "–".join(vals)
-        if to in ("F", "C"):
-            return f"{num}°{to}"
-        if flag == "adj":                    # "a {10 mi adj} hike": a 10-mile hike, a 16 km hike
-            return f"{num}-" + {"mi": "mile", "ft": "foot"}[to] if to in ("mi", "ft") else f"{num} {to}"
-        plural = not (len(vals) == 1 and vals[0] == "1")
-        return f"{num} " + {"mi": "miles" if plural else "mile", "ft": "feet" if plural else "foot", "km": "km", "m": "m"}[to]
+        a, b, unit, flag = float(mt.group(1)), mt.group(2), _unit_key(mt.group(3)), (mt.group(4) or "").lower()
+        to = UNITS[unit][twin]
+        typed = [mt.group(1)] + ([b] if b else [])
+        raw = [_convert(float(x), unit, to, flag == "diff") for x in typed]
+        while to != unit and to in PROMOTE and max(abs(v) for v in raw) >= PROMOTE[to][1]:   # 2,041 g → 2 kg
+            to, raw = PROMOTE[to][0], [v / PROMOTE[to][1] for v in raw]
+        vals = [_fmt(v, to, to != unit, t) for v, t in zip(raw, typed)]
+        num, words = "–".join(vals), UNITS[to][3]
+        if isinstance(words, str):                       # a symbol: 30°F, 8 km, 3.3 m², 40 km/h
+            return f"{num}{words}" if words.startswith("°") else f"{num} {words}"
+        one_, many, adj = words
+        if flag == "adj":                                # "a {10 mi adj} hike": a 10-mile hike
+            return f"{num}-{adj}"
+        return f"{num} " + (one_ if len(vals) == 1 and vals[0] == "1" else many)
     return UNIT_TOKEN.sub(one, text)
 
 
@@ -223,12 +290,26 @@ def unit_issues(m):
     for where, text in _texts(m):
         for b in _BRACE.findall(text):
             if re.search(r"\d", b) and not UNIT_TOKEN.fullmatch(b):
-                found.append((where, f"{b} isn't a unit token (like {{30 F}}, {{5 mi}}, {{3-5 mi}}, {{10 mi adj}} or {{10 F diff}})"))
+                found.append((where, f"{b} isn't a unit token (like {{30 F}}, {{5 mi}}, {{3-5 mi}}, {{10 mi adj}}, {{35 sq ft}} or {{10 F diff}})"))
         bare = UNIT_TOKEN.sub(" ", text)
         for kind, rx in LOOSE_UNITS:
             for mt in rx.finditer(bare):
                 found.append((where, f"{kind} \"{mt.group(0).strip()}\" outside a token"))
     return found
+
+
+def metric_long(m):
+    """[(field, words)] for text that fits its limit in US units but runs over when shown in metric. Only a note: the
+    limits count what US readers see (the website today), so this never blocks."""
+    out = []
+    for key, cap in (("short", SHORT_MAX), ("description", DESCRIPTION_MAX), ("about", ABOUT_MAX), ("caution", CAUTION_MAX)):
+        v = m.get(key)
+        if not isinstance(v, str) or not UNIT_TOKEN.search(v):
+            continue
+        us, metric = (len(" ".join(render_units(v, sys_).split())) for sys_ in ("us", "metric"))
+        if us <= cap < metric:
+            out.append((key, f"{metric} characters in metric units (limit {cap}); fine on the US site"))
+    return out
 
 
 def pin_notes(text):
@@ -390,9 +471,10 @@ def load_catalog(root):
                 raise ValueError(f"{f}: not valid YAML ({e})") from e
             except ValueError as e:  # e.g. an impossible date like caution_until: 2026-13-40
                 raise ValueError(f"{f}: has a value that isn't valid ({e}); dates are YYYY-MM-DD") from e
-            raw_units = unit_issues(m)
-            m = render_mission_units(m)     # every build shows plain units; the file keeps its tokens
-            m = {**DEFAULTS, **m, "id": f.stem, "pack": folder.name, "file": str(f), "unit_issues": raw_units}
+            raw_units, long_metric = unit_issues(m), metric_long(m)
+            m = render_mission_units(m)     # every build shows plain units, and limits count those; the file keeps its tokens
+            m = {**DEFAULTS, **m, "id": f.stem, "pack": folder.name, "file": str(f), "unit_issues": raw_units,
+                 "metric_long": long_metric}
             m["full_id"] = f"{source}/{f.stem}"
             for key in ("caution_until", "checked", "released"):   # dates travel as plain "YYYY-MM-DD" text
                 d = caution_until_date(m.get(key))
@@ -498,7 +580,7 @@ def check_catalog(root):
             if key not in m:
                 problems.append(f"{where}: missing '{key}'")
         for key in m:
-            if key not in KNOWN | {"id", "pack", "file", "full_id", "unit_issues"}:
+            if key not in KNOWN | {"id", "pack", "file", "full_id", "unit_issues", "metric_long"}:
                 problems.append(f"{where}: unknown field '{key}' (typo?)")
         for key, allowed in ALLOWED.items():
             if key in m and m[key] not in allowed:
