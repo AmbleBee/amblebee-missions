@@ -210,6 +210,16 @@ body.only.only-missing > main { display: block; }
 body.only.only-missing main > :not(#view) { display: none; }
 .sheet-head .headbtns { margin-left: auto; display: flex; gap: 2px; align-items: center; }
 .sheet-head .headbtns .x { margin-left: 0; }
+.sheet-head .headbtns .hlbtn { margin-right: 8px; white-space: nowrap; }
+.hlbtn[aria-pressed=true] { background: var(--fill); color: #FFFDF8; box-shadow: none; }
+/* Highlight units: a copy of the field's text sits behind it, with the measurements marked */
+.hlmirror { position: absolute; z-index: 0; overflow: hidden; pointer-events: none; color: transparent; border-style: solid; border-color: transparent; margin: 0; }
+.hlmirror mark, .pv mark.hl-tok, .pv mark.hl-loose { border-radius: 3px; padding: 0; }
+.hlmirror mark { color: transparent; }
+.hlmirror mark.hl-tok, .pv mark.hl-tok { background: #cfe5b4; box-shadow: 0 0 0 2px #cfe5b4; }
+.hlmirror mark.hl-loose, .pv mark.hl-loose { background: #f6d58f; box-shadow: 0 0 0 2px #f6d58f; }
+.pv mark.hl-tok, .pv mark.hl-loose { color: inherit; }
+.hl-on { position: relative; z-index: 1; background-color: transparent !important; }
 .x.fs { font-size: 22px; padding: 0 8px; }
 .since { background: var(--sage-tint); box-shadow: inset 4px 0 0 var(--sage); border-radius: 12px; padding: 8px 12px; margin-top: 12px; font-size: 14px; }
 #lockBtn[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--honey); }
@@ -648,6 +658,7 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
         </div></div>
       </div>
       <div class="headbtns">
+        <button class="btn tiny hlbtn" type="button" id="edHl" aria-pressed="false" title="Mark every measurement in the form and the preview: green for unit tokens, amber for ones still written as plain text">Highlight units</button>
         <button class="x fs" type="button" id="edFull" aria-pressed="false" title="Full width" aria-label="Full width">⤢</button>
         <button class="x" type="button" id="edClose" aria-label="Close">×</button>
       </div>
@@ -720,6 +731,7 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
   <div class="db" id="diffBody"></div>
   <div class="df">
     <button class="btn small" type="button" id="diffBack">Keep editing</button>
+    <button class="btn small" type="button" id="diffPreview" title="How it will look on the website, before you save">Preview</button>
     <button class="btn small primary" type="button" id="diffSave">Save these changes</button>
     <button class="btn small primary" type="button" id="diffSaveNext" hidden title="Saves, then opens the next mission in your list">Save and continue</button>
   </div>
@@ -2602,9 +2614,10 @@ addEventListener('message', e => {
   if (e.data.type === 'card-height' && $('#pvFrame')) $('#pvFrame').style.height = `${Math.min(1400, e.data.h + 6)}px`;
 });
 async function openPreview() {
-  const m = await previewData();
-  if (!m) return toast('Fix the YAML first, then preview.');
-  const place = m.place || {}, short = String(m.short || ''), over = short.length > D.schema.limits.short;
+  const raw = await previewData();
+  if (!raw) return toast('Fix the YAML first, then preview.');
+  const m = HL.on ? hlMarkMission(raw) : raw, short = String(raw.short || '');
+  const place = m.place || {}, over = short.length > D.schema.limits.short;
   const chips = [m.duration, m.effort, COST_WORDS[m.cost] || m.cost, m.setting !== 'either' ? m.setting : '',
     m.season && m.season !== 'any' ? [].concat(m.season).join(', ') : '', m.time_of_day && m.time_of_day !== 'any' ? m.time_of_day : '']
     .filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
@@ -2621,6 +2634,7 @@ async function openPreview() {
     if (!r.ok || typeof r.body.html !== 'string') return toast(r.body.error || 'Couldn\'t draw the page.');
     $('#pvBody').innerHTML = `${over ? `<p class="help pv-warn">The short line is ${short.length} characters; keep it to ${D.schema.limits.short}.</p>` : ''}
       <iframe id="pvPage" title="Mission page preview"></iframe>`;
+    $('#pvPage').onload = () => hlFrame($('#pvPage'));
     $('#pvPage').srcdoc = r.body.html;
     pvSize(pvSize.w || '');
   } else {
@@ -2631,7 +2645,7 @@ async function openPreview() {
         <span class="lbl">Mission</span><span class="num">${esc(m.number ?? '–')}</span></div>
       <div class="hv-body">
         <h4>${esc(m.name || 'Untitled')}</h4>
-        ${short ? `<p class="hv-short">${esc(short)}</p>` : ''}
+        ${short ? `<p class="hv-short">${esc(m.short)}</p>` : ''}
         ${m.description ? `<p class="hv-desc">${esc(String(m.description).replace(/\s+/g, ' ').trim())}</p>` : ''}
         <div class="hv-chips">${hiveChips(m)}</div>
         <p class="hv-src"><span>Mission <b>${esc(m.number ?? '?')} of ${packTotal(ed.pack, m)}</b> in <b>${esc(packName(ed.pack))}</b></span>
@@ -2639,10 +2653,12 @@ async function openPreview() {
       </div></div></div>
       ${over ? `<p class="help" style="margin:6px 0 0;color:var(--b)">The short line is ${short.length} characters; keep it to ${D.schema.limits.short}.</p>` : ''}
     </div>${about}`;
+    hlDom($('#pvBody'), document);
   }
   $('#pvDlg').showModal();
 }
 $('#edPreview').onclick = openPreview;
+$('#diffPreview').onclick = openPreview;   // from Check your changes: the preview opens on top, and Close comes back here
 $('#pvClose').onclick = () => $('#pvDlg').close();
 $('#pvDlg').addEventListener('click', e => { if (e.target === $('#pvDlg')) $('#pvDlg').close(); });   // a click outside it (the backdrop)
 function pvSize(w) {
@@ -2651,6 +2667,132 @@ function pvSize(w) {
   $('#pvSize').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === w)));
 }
 $('#pvSize').addEventListener('click', e => { const b = e.target.closest('button[data-w]'); if (b) pvSize(b.dataset.w); });
+
+// ---------- Highlight units ----------
+// One switch (remembered on this browser) marks measurements in the editor's boxes and in the preview: green for unit
+// tokens, amber for ones still written as plain text (the same ones the checker lists under Needs → Units).
+const HL = { on: (() => { try { return localStorage.getItem('mm.hlunits') === '1'; } catch (e) { return false; } })() };
+const HL_TOK = '', HL_LOOSE = '', HL_END = '', HL_ANY = /[-]/g;
+function unitSpans(text, loose = true) {      // [[start, end, 'tok' | 'loose']] in the text as typed
+  const U = (D.schema && D.schema.units) || {}, out = [];
+  if (!U.token || !text) return out;
+  const bare = text.replace(new RegExp(U.token, 'gi'), (w, ...rest) => { const at = rest[rest.length - 2]; out.push([at, at + w.length, 'tok']); return ' '.repeat(w.length); });
+  if (loose) for (const p of U.loose || []) {
+    const rx = new RegExp(p, 'gi'); let mt;
+    while ((mt = rx.exec(bare))) {
+      if (!mt[0]) { rx.lastIndex++; continue; }
+      const lead = mt[0].length - mt[0].trimStart().length, s = mt.index + lead, e = mt.index + mt[0].trimEnd().length;
+      if (!out.some(([a, b]) => s < b && e > a)) out.push([s, e, 'loose']);
+    }
+  }
+  return out.sort((x, y) => x[0] - y[0]);
+}
+const HL_FIELDS = ['name', 'short', 'description', 'about', 'caution', 'steps', 'kids', 'gear', 'check_ahead'];
+function hlMarkText(t, loose) {     // tokens → their US rendering between markers; plain measurements just marked
+  if (typeof t !== 'string') return t;
+  let out = '', at = 0;
+  for (const [s, e, k] of unitSpans(t, loose)) {
+    const seg = t.slice(s, e);
+    out += t.slice(at, s) + (k === 'tok' ? HL_TOK + renderUnits(seg) : HL_LOOSE + seg) + HL_END;
+    at = e;
+  }
+  return out + t.slice(at);
+}
+function hlMarkMission(m) {
+  const walk = (v, loose) => typeof v === 'string' ? hlMarkText(v, loose) : Array.isArray(v) ? v.map(x => walk(x, loose))
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, loose)])) : v;
+  const o = { ...m };
+  for (const k of HL_FIELDS) if (k in o) o[k] = walk(o[k], k !== 'name');   // names are proper nouns: tokens only
+  return o;
+}
+function hlDom(root, doc) {          // markers → <mark>; any marker in an attribute or a script is just dropped
+  const w = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (w.nextNode()) if (/[-]/.test(w.currentNode.data)) nodes.push(w.currentNode);
+  for (const n of nodes) {
+    const tag = n.parentNode && n.parentNode.nodeName;
+    if (['SCRIPT', 'STYLE', 'TITLE', 'TEXTAREA', 'OPTION'].includes(tag)) { n.data = n.data.replace(HL_ANY, ''); continue; }
+    const t = n.data, frag = doc.createDocumentFragment(), rx = /([])([^-]*)/g;
+    let at = 0, mt;
+    while ((mt = rx.exec(t))) {
+      frag.append(t.slice(at, mt.index).replace(HL_ANY, ''));
+      const mk = doc.createElement('mark');
+      mk.className = mt[1] === HL_TOK ? 'hl-tok' : 'hl-loose';
+      mk.title = mt[1] === HL_TOK ? 'A unit token' : 'Written as plain text: not a unit token yet';
+      mk.textContent = mt[2]; frag.append(mk); at = rx.lastIndex;
+    }
+    frag.append(t.slice(at).replace(HL_ANY, ''));
+    n.replaceWith(frag);
+  }
+  root.querySelectorAll('*').forEach(el => { for (const a of el.attributes) if (/[-]/.test(a.value)) a.value = a.value.replace(HL_ANY, ''); });
+  if (/[-]/.test(doc.title)) doc.title = doc.title.replace(HL_ANY, '');
+}
+function hlFrame(f) {                // the real page preview: the site's own code may still be drawing, so look again shortly
+  const go = () => {
+    const doc = f.contentDocument;
+    if (!doc || !doc.body) return;
+    if (!doc.getElementById('hl-style')) {
+      const st = doc.createElement('style'); st.id = 'hl-style';
+      st.textContent = 'mark.hl-tok,mark.hl-loose{color:inherit;border-radius:3px;padding:0}mark.hl-tok{background:#cfe5b4;box-shadow:0 0 0 2px #cfe5b4}mark.hl-loose{background:#f6d58f;box-shadow:0 0 0 2px #f6d58f}';
+      (doc.head || doc.body).append(st);
+    }
+    hlDom(doc.documentElement, doc);
+  };
+  go(); setTimeout(go, 300); setTimeout(go, 1200);
+}
+const hlMirrors = new Map();
+const HL_COPY = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'wordSpacing', 'lineHeight', 'textIndent', 'tabSize',
+  'textTransform', 'overflowWrap', 'wordBreak', 'paddingTop', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth',
+  'borderBottomWidth', 'borderLeftWidth', 'borderRadius', 'boxSizing', 'textAlign'];
+function hlField(el) {
+  let mi = hlMirrors.get(el);
+  const spans = HL.on && el.isConnected && el.offsetParent ? unitSpans(el.value, el.id !== 'fName') : [];
+  if (!spans.length) { if (mi) { mi.remove(); hlMirrors.delete(el); el.classList.remove('hl-on'); } return; }
+  if (!mi) {
+    const par = el.parentNode;
+    if (getComputedStyle(par).position === 'static') par.style.position = 'relative';
+    mi = document.createElement('div'); mi.className = 'hlmirror'; mi.setAttribute('aria-hidden', 'true');
+    mi.style.backgroundColor = getComputedStyle(el).backgroundColor;
+    el.before(mi); hlMirrors.set(el, mi); el.classList.add('hl-on');
+  }
+  const cs = getComputedStyle(el);
+  for (const k of HL_COPY) mi.style[k] = cs[k];
+  const bars = el.offsetWidth - el.clientWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);   // a scroll bar, if any
+  mi.style.paddingRight = `${parseFloat(cs.paddingRight) + Math.max(0, bars)}px`;
+  mi.style.whiteSpace = el.tagName === 'TEXTAREA' ? cs.whiteSpace : 'pre';
+  const r = el.getBoundingClientRect(), par = el.parentNode, pr = par.getBoundingClientRect();   // exact, not rounded like offsetTop
+  Object.assign(mi.style, { top: `${r.top - pr.top - par.clientTop + par.scrollTop}px`, left: `${r.left - pr.left - par.clientLeft + par.scrollLeft}px`,
+    width: `${r.width}px`, height: `${r.height}px` });
+  const v = el.value; let html = '', at = 0;
+  for (const [s, e, k] of spans) { html += esc(v.slice(at, s)) + `<mark class="hl-${k}">${esc(v.slice(s, e))}</mark>`; at = e; }
+  mi.innerHTML = html + esc(v.slice(at)) + (el.tagName === 'TEXTAREA' ? '\n ' : '');
+  if (el.tagName === 'INPUT') {      // an input sits its text in the middle of the box
+    const inner = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    mi.style.lineHeight = `${inner}px`;
+  }
+  mi.scrollTop = el.scrollTop; mi.scrollLeft = el.scrollLeft;
+}
+function hlRefresh() {
+  for (const el of [...hlMirrors.keys()]) if (!el.isConnected) { hlMirrors.get(el).remove(); hlMirrors.delete(el); }
+  $('#edForm').querySelectorAll('textarea, input[type=text], input:not([type])').forEach(hlField);
+  $('#edHl').setAttribute('aria-pressed', String(HL.on));
+}
+let hlQueued = false;
+function hlSoon() { if (hlQueued) return; hlQueued = true; requestAnimationFrame(() => { hlQueued = false; hlRefresh(); }); }
+$('#edHl').onclick = () => {
+  HL.on = !HL.on;
+  try { localStorage.setItem('mm.hlunits', HL.on ? '1' : '0'); } catch (e) { /* private mode */ }
+  hlRefresh();
+  if (HL.on && !hlMirrors.size) toast('No measurements in this mission yet.');
+};
+$('#edForm').addEventListener('input', e => { if (HL.on && e.target.matches('textarea, input')) requestAnimationFrame(() => hlField(e.target)); });
+$('#edForm').addEventListener('scroll', e => { const mi = hlMirrors.get(e.target); if (mi) { mi.scrollTop = e.target.scrollTop; mi.scrollLeft = e.target.scrollLeft; } }, true);
+addEventListener('resize', () => { if (HL.on) hlSoon(); });
+new MutationObserver(list => {       // the form redraws (another mission, a list row added, Form ↔ YAML): mark it again
+  if (!HL.on) return;
+  const ours = n => n.nodeType === 1 && n.classList.contains('hlmirror');
+  if (list.some(r => r.type === 'attributes' || [...r.addedNodes, ...r.removedNodes].some(n => !ours(n)))) hlSoon();
+}).observe($('#edForm'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] });
+$('#editor').addEventListener('toggle', () => { if ($('#editor').open) hlSoon(); });
 
 // ---------- show in folder ----------
 async function reveal(file, release = false) {

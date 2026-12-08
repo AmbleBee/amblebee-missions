@@ -12,8 +12,8 @@ TMP = tempfile.mkdtemp()
 atexit.register(shutil.rmtree, TMP, True)
 REPO = os.path.join(TMP, "repo")
 subprocess.run(["git", "clone", "-q", str(HERE.parent.parent), REPO], check=True)
-for f in ("__main__.py", "app.html"):          # the files as they are now, saved or not
-    shutil.copy(HERE / f, Path(REPO) / "tools" / "mission_management" / f)
+shutil.copytree(HERE.parent, Path(REPO) / "tools", dirs_exist_ok=True,    # the tools as they are now, committed or not
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 fails = []
 def check(name, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"  [{extra}]"))

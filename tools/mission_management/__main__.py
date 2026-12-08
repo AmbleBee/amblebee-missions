@@ -235,7 +235,8 @@ def dashboard_data():
             "units": {"token": lib.UNIT_TOKEN.pattern, "system": lib.UNIT_SYSTEM,
                       "spelling": lib._SPELLING, "units": {k: [v[1], v[2], v[3]] for k, v in lib.UNITS.items()},
                       "factor": [[a, b, f] for (a, b), f in lib._FACTOR.items()],
-                      "promote": {k: list(v) for k, v in lib.PROMOTE.items()}},
+                      "promote": {k: list(v) for k, v in lib.PROMOTE.items()},
+                 "loose": [rx.pattern for _kind, rx in lib.LOOSE_UNITS]},   # Highlight units marks these too
         },
     }
 

@@ -294,5 +294,25 @@ class UnitTokenTest(unittest.TestCase):
         self.assertTrue(any("outside a token" in p for p in lib.check_catalog(root)))
 
 
+
+    def test_highlight_finds_what_the_checker_finds(self):
+        """Mission Management's Highlight units runs the checker's own patterns in the browser: same matches."""
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node isn't installed")
+        texts = ["It stays around 42°F inside", "a 2.5-mile loop", "about 300 feet up", "a 35 sq ft room", "20 mph winds",
+                 "a 72 oz steak", "5 gallons", "3 kilometers", "{42 f} and 2.5 miles", "Highway 101 and 3 lakes"]
+        want = []
+        for t in texts:
+            bare = lib.UNIT_TOKEN.sub(lambda mt: " " * len(mt.group(0)), t)
+            want.append(sorted(mt.group(0).strip() for _k, rx in lib.LOOSE_UNITS for mt in rx.finditer(bare)))
+        script = ("const L = " + json.dumps([rx.pattern for _k, rx in lib.LOOSE_UNITS]) + ", T = " + json.dumps(texts) +
+                  ", tok = new RegExp(" + json.dumps(lib.UNIT_TOKEN.pattern) + ", 'gi');"
+                  "console.log(JSON.stringify(T.map(t => { const bare = t.replace(tok, w => ' '.repeat(w.length));"
+                  " return L.flatMap(p => [...bare.matchAll(new RegExp(p, 'gi'))].map(m => m[0].trim())).sort(); })));")
+        got = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(got, want)
+        self.assertIn(["42°F"], want)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
