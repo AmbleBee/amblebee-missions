@@ -45,3 +45,8 @@ check_ahead: [seasonal, conditions]
 themes: [boating, picnic, lakes-rivers, sunsets, wildlife]
 tags: [paddleboard rental, sup for beginners, lake picnic, calm water paddling, water, outdoors]
 credit: Angie C.
+skip_check:
+  - check: unit_words
+    match:
+      - one foot
+    reason: an action not distance

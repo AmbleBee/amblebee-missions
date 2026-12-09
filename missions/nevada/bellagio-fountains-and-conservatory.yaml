@@ -19,8 +19,8 @@ description: >
   with the fountains at full height behind you.
 about: >
   The fountains opened with the hotel in 1998, with more than 1,200 water
-  jets in an eight-acre lake. The biggest shoot water hundreds of feet into
-  the air. Shows run all afternoon and evening, more often after dark.
+  jets in {an 8 acre adj} lake. The biggest shoot water {460 ft} into the
+  air. Shows run all afternoon and evening, more often after dark.
 
   The conservatory is redone by a big team of gardeners for each season and
   holiday, so it's different every time you go. On your way through the
@@ -35,3 +35,9 @@ time_of_day: night
 travel: local
 themes: [views, gardens, romantic, shows]
 tags: [bellagio fountains, bellagio conservatory, free las vegas, chihuly glass ceiling, the strip, las vegas]
+skip_check:
+  - check: links
+    match:
+      - https://bellagio.mgmresorts.com/en.html
+    reason: "Checked by hand: it works"
+    until: 2027-06-09

@@ -17,14 +17,15 @@ description: >
   Chase the parachute after every flight and give each launch a name. The
   photo to get: the liftoff, in burst mode.
 about: >
-  Model rocketry took off in the late 1950s, when companies started selling
-  safe, pre-made engines, so kids didn't have to mix their own fuel. Small
-  rockets fly a few hundred feet, and bigger engines can send them much
-  higher, which is why they need bigger fields.
+  Model rocketry took off in the late 1950s, when commercially manufactured
+  engines made it possible to launch rockets without mixing homemade
+  propellants. Small model rockets typically reach altitudes of {100 ft} to
+  {500 ft}, while more powerful engines can send them considerably higher,
+  requiring larger launch and recovery areas.
 
   The National Association of Rocketry publishes a simple safety code worth
-  reading before your first launch, and many areas have rocket clubs that hold
-  launch days anyone can join.
+  reading before your first launch, and many areas have rocket clubs that
+  hold launch days anyone can join.
 for_kids:
   short: Blast off a rocket!
   steps:

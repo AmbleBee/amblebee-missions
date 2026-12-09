@@ -38,3 +38,8 @@ time_of_day: evening
 travel: local
 themes: [lakes-rivers, architecture, romantic, walks, views, quirky]
 tags: [bob kerrey pedestrian bridge, missouri river, state line, omaha riverfront, council bluffs, omaha]
+skip_check:
+  - check: unit_words
+    match:
+      - one foot
+    reason: Referencing a body part

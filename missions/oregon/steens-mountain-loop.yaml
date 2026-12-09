@@ -9,12 +9,12 @@ place:
   area: Frenchglen, Harney County
   coords: [42.82395, -118.91170]
   website: https://www.blm.gov/visit/steens-mountain-wilderness
-short: Drive Oregon's highest road over Steens Mountain and look a mile down onto the Alvord Desert.
+short: Drive Oregon's highest road over Steens Mountain and look {1 mi} down onto the Alvord Desert.
 description: >
   Drive the Steens Mountain Loop, a gravel road that climbs higher than any
   other road in Oregon, nearly to the top of Steens Mountain. Stop at the
   Kiger Gorge overlook to see a canyon carved by glaciers, then walk out to
-  the East Rim, where the mountain drops away about a { 1 mi adj} straight
+  the East Rim, where the mountain drops away about {a 1 mi adj} straight
   down to the Alvord Desert. On the way, everyone keeps a count of wild
   horses, pronghorn and bighorn sheep. The photo to get: you at the East Rim
   with the desert spread out far below.
@@ -25,7 +25,7 @@ about: >
   Alvord Desert. Ice Age glaciers carved the huge U-shaped gorges along the
   top, including Kiger Gorge, Little Blitzen and Big Indian.
 
-  The loop is a {52 mi adj} backcountry byway starting near Frenchglen, and
+  The loop is {a 52 mi adj} backcountry byway starting near Frenchglen, and
   the upper road only opens in summer and early fall, once the snow melts.
   Watch for Kiger mustangs, wild horses known for their Spanish-style
   markings. Fish Lake and Page Springs campgrounds make good stops or

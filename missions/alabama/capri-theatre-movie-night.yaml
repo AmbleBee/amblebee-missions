@@ -40,3 +40,8 @@ travel: local
 check_ahead: [hours, tickets]
 themes: [movies, history, romantic]
 tags: [capri theatre, historic movie theater, indie film, cloverdale, montgomery]
+skip_check:
+  - check: units
+    match:
+      - 35mm
+    reason: Film format, not a length
