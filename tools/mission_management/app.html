@@ -2807,7 +2807,12 @@ const HL_TOK = '', HL_LOOSE = '', HL_END = '', HL_ANY = /[-]/g;
 function unitSpans(text, loose = true) {      // [[start, end, 'tok' | 'loose']] in the text as typed
   const U = (D.schema && D.schema.units) || {}, out = [];
   if (!U.token || !text) return out;
-  const bare = text.replace(new RegExp(U.token, 'gi'), (w, ...rest) => { const at = rest[rest.length - 2]; out.push([at, at + w.length, 'tok']); return ' '.repeat(w.length); });
+  const bare = text.replace(new RegExp(U.token, 'gi'), (w, ...rest) => {
+    const at = rest[rest.length - 2], art = text.slice(0, at).match(/\b[Aa]n?\s+$/);
+    // "a {40 ft}": the article belongs inside ({a 40 ft adj}), so the checker notes it; amber, article and all
+    out.push(art ? [at - art[0].length, at + w.length, 'loose'] : [at, at + w.length, 'tok']);
+    return ' '.repeat(w.length);
+  });
   // numbers + units ignore capitals; measurements written in words ("three miles") must match case, like the checker
   if (loose) for (const [p, fl] of [...(U.loose || []).map(p => [p, 'gi']), ...(U.words || []).map(p => [p, 'g'])]) {
     const rx = new RegExp(p, fl); let mt;
