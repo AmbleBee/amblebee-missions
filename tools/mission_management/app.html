@@ -359,6 +359,17 @@ tr.click:focus-visible td { outline: 2px solid var(--sage); }
 /* the table scrolls with the page (one scroll bar, header stays on top); sideways only on a narrow screen */
 .scroll.pagescroll { max-height: none; overflow: visible; }
 @media (max-width: 900px) { .scroll.pagescroll { overflow-x: auto; } }
+/* the Missions table fits its box (2026-12-09): as the box gets narrower (a small window, or inside the intake), the
+   least-needed columns step aside instead of the table running past the edge. Sorting by them still works from wider. */
+.scroll.pagescroll { container-type: inline-size; }
+#mtable .chip.more { border-style: dashed; cursor: help; }
+#mtable td:nth-child(3) { min-width: 9em; }   /* the mission's name gets room before anything else */
+#mtable td.c-themes { min-width: 0; }
+#mtable td.c-themes .chip { max-width: 11em; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+@container (max-width: 1060px) { #mtable .c-mode, #mtable .c-setting { display: none; } }
+@container (max-width: 960px) { #mtable .c-added { display: none; } }
+@container (max-width: 860px) { #mtable .c-cost, #mtable .c-edited { display: none; } }
+@container (max-width: 700px) { #mtable .c-themes, #mtable .c-pack { display: none; } }
 .filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .filters select { max-width: 220px; }
 
@@ -1240,10 +1251,13 @@ function renderPack(ms) {
 }
 
 // ---------- mission table ----------
+// the third item is its class: c-… columns step aside on a narrow page (the CSS under "the Missions table fits its box")
 const COLS = [
-  ['number', '#', 'num'], ['name', 'Mission'], ['pack', 'Pack'], ['mode', 'Mode'], ['setting', 'Setting'], ['cost', 'Cost'],
-  ['themes', 'Themes'], ['draft', 'Status'], ['checked', 'Checked'], ['added', 'Added'], ['edited', 'Last edited'],
+  ['number', '#', 'num'], ['name', 'Mission'], ['pack', 'Pack', 'c-pack'], ['mode', 'Mode', 'c-mode'], ['setting', 'Setting', 'c-setting'],
+  ['cost', 'Cost', 'c-cost'], ['themes', 'Themes', 'c-themes'], ['draft', 'Status'], ['checked', 'Checked', 'num c-checked'],
+  ['added', 'Added', 'num c-added'], ['edited', 'Last edited', 'num c-edited'],
 ];
+const THEMES_SHOWN = 2;   // more than this in a row makes it tall; the rest show as "+3" (hover for all of them)
 // ---------- needs attention ----------
 function inPack(ms) { return state.pack === 'all' ? ms : ms.filter(m => m.pack === state.pack); }
 // The counts live in the Status and Needs drop-downs ("Broken link (4)"), so there's no row of chips taking up room.
@@ -1333,12 +1347,13 @@ function renderTable(ms) {
     <td class="pick"><input type="checkbox" data-pick="${m.pack}/${m.id}" ${sel.has(`${m.pack}/${m.id}`) ? 'checked' : ''} aria-label="Select ${esc(m.name)}"></td>
     <td class="num muted">${m.number ?? ''}</td>
     <td>${esc(m.name)}<div class="muted" style="font-size:12px">${esc(m.id)}</div></td>
-    <td>${esc(shortName(m.pack))}</td><td>${esc(m.mode)}</td><td>${esc(m.setting)}</td><td>${esc(m.cost)}</td>
-    <td>${m.themes.map(t => `<span class="chip">${esc(D.themes[t] || t)}</span>`).join('')}</td>
+    <td class="c-pack">${esc(shortName(m.pack))}</td><td class="c-mode">${esc(m.mode)}</td><td class="c-setting">${esc(m.setting)}</td><td class="c-cost">${esc(m.cost)}</td>
+    <td class="c-themes">${m.themes.slice(0, THEMES_SHOWN).map(t => `<span class="chip">${esc(D.themes[t] || t)}</span>`).join('')}${m.themes.length > THEMES_SHOWN
+      ? `<span class="chip more" title="${esc(m.themes.map(t => D.themes[t] || t).join(', '))}">+${m.themes.length - THEMES_SHOWN}</span>` : ''}</td>
     <td>${pubChip(m)}${m.suggestion ? `<span class="chip suggested" title="From suggestion #${esc(String(m.suggestion))} in AmbleBee Intake">Suggested</span>` : ''}${badges(m)}</td>
-    <td class="num ${m.checked ? '' : 'muted'}">${m.checked || '–'}</td>
-    <td class="num">${m.added || ''}</td>
-    <td class="num">${m.edited || ''}</td>
+    <td class="num c-checked ${m.checked ? '' : 'muted'}">${m.checked || '–'}</td>
+    <td class="num c-added">${m.added || ''}</td>
+    <td class="num c-edited">${m.edited || ''}</td>
   </tr>`).join('');
   const more = total > list.length ? `<tfoot><tr><td colspan="${COLS.length + 1}" style="border:0;padding-top:12px">Showing ${list.length} of ${total}.
     <button class="link" id="more">Show ${Math.min(PAGE, total - list.length)} more</button> · <button class="link" id="allrows">Show all</button></td></tr></tfoot>` : '';
