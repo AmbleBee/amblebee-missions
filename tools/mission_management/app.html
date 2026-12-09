@@ -1816,7 +1816,8 @@ function attnHtml() {
   const soft = row.issues.filter(i => !['fails-check', 'doubled', 'draft', 'twin'].includes(i));
   if (soft.length) out.push(`<div class="alert warn"><b>Needs attention:</b><ul>${soft.map(i => `<li><b>${esc(D.attention[i].label)}.</b> ${esc(D.attention[i].help)}`
     + (i === 'units' && row.unitNotes ? `<ul>${row.unitNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
-    + (i === 'metric-long' && row.metricNotes ? `<ul>${row.metricNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + `</li>`).join('')}</ul></div>`);
+    + (i === 'metric-long' && row.metricNotes ? `<ul>${row.metricNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
+    + (i === 'skip-ending' && row.skipNotes ? `<ul>${row.skipNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + `</li>`).join('')}</ul></div>`);
   return out.join('');
 }
 function setPublishBtn(isDraft) { $('#edPublish').hidden = !isDraft; }

@@ -318,8 +318,11 @@ ATTENTION = {        # code: (label shown on the dashboard, what it means)
     "link-moved": ("Link moved", "A link now sends people somewhere else; check it still points to the right page"),
     "twin": ("Possible duplicate", "Very close to, or named like, another mission; open it to compare, or mark them different on purpose"),
     "units": ("Units outside tokens", "A measurement isn't in a token yet: write {30 F}, {5 mi}, {3-5 mi}, "
-              "{10 mi adj} (a 10-mile hike), {35 sq ft}, {25 mph}, {8 oz} or {10 F diff}. Only a reminder until units are "
-              "switched on with themes"),
+              "{10 mi adj} (a 10-mile hike), {35 sq ft}, {12 sq mi}, {25 mph}, {8 oz} or {10 F diff}. Measurements in words "
+              "(\"three miles\", \"half a mile\", \"seventy degrees\") are listed too: give them digits in a token. Only a "
+              "reminder until units are switched on with themes; a spot the check gets wrong can be skipped with skip_check"),
+    "skip-ending": ("Skip ending", "A skip_check entry has ended or ends within 30 days: check that spot again, then "
+                    "update or delete the skip"),
     "metric-long": ("Long in metric", "Fits its limit in US units, but runs over when shown in metric. Nothing to do "
                     "for the US site; worth a trim before readers can pick metric"),
     "draft": ("Draft", "Waiting to be checked and published"),
@@ -409,7 +412,8 @@ def attention(rows, packs, settings):
             issues.append("no-released")
         if data.get("place") and not linkcheck.mission_links(data):
             issues.append("no-link")
-        found = {x["status"] for x in linkcheck.results_for(data, link_marks) if not x.get("manual")}
+        found = {x["status"] for x in linkcheck.results_for(data, link_marks)
+                 if not x.get("manual") and not lib.skipped(data, "links", x.get("url"))}
         if "broken" in found:
             issues.append("link-broken")
         if "moved" in found:
@@ -417,7 +421,7 @@ def attention(rows, packs, settings):
         if r["id"] in twins:
             issues.append("twin")
             r["twins"] = twins[r["id"]]
-        loose = lib.unit_issues(data) if isinstance(data, dict) else []
+        loose = (lib.unit_issues(data) + lib.unit_word_issues(data)) if isinstance(data, dict) else []
         if loose:
             issues.append("units")
             r["unitNotes"] = [f"{f}: {w}" for f, w in loose]
@@ -425,6 +429,10 @@ def attention(rows, packs, settings):
         if longm:
             issues.append("metric-long")
             r["metricNotes"] = [f"{f}: {w}" for f, w in longm]
+        ending = lib.skips_ending([data]) if isinstance(data, dict) else []
+        if ending:
+            issues.append("skip-ending")
+            r["skipNotes"] = [f"{c}: {'ended' if gone else 'ends'} {d.isoformat()}" for _, c, d, gone in ending]
         if data.get("draft"):
             issues.append("draft")
         r["issues"] = issues

@@ -18,7 +18,8 @@ from pathlib import Path
 
 import yaml
 
-CHECKER_VERSION = 4   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`
+CHECKER_VERSION = 5   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
+                      # 5: optional `skip_check`, square-mile tokens, written-out measurements noted
 
 # pack.yaml `places`: whether this pack's missions are about a real spot.
 #   required  every mission needs a place with coords (state packs: Near you and distances use them)
@@ -45,7 +46,7 @@ LIST_ALLOWED = {
     "season": {"spring", "summer", "fall", "winter"},
     "discounts": {"senior", "military", "first-responder", "healthcare", "educator", "student", "government", "local", "birthday"},
 }
-KNOWN = set(REQUIRED) | set(ALLOWED) | set(LIST_ALLOWED) | {"place", "for_kids", "steps", "routine", "tags", "gear", "credit", "suggestion",
+KNOWN = set(REQUIRED) | set(ALLOWED) | set(LIST_ALLOWED) | {"place", "for_kids", "steps", "routine", "tags", "gear", "credit", "suggestion", "skip_check",
                                                               "caution", "caution_until", "draft", "themes", "checked", "released", "about", "min_age"}
 GEAR = {
     # Water
@@ -115,7 +116,7 @@ PIN_NOTE = re.compile(r"#.*?\b(approx|verify|placeholder|confirm before)", re.I)
 
 # ---------- units ----------
 # Measurements in mission text go in tokens: {30 F}, {5 mi}, {200 ft}, {3 in}, {40 yd}, {2 acres}, {35 sq ft},
-# {25 mph}, {5 lb}, {8 oz}, {2 gal} (or their metric twins), a range like {3-5 mi}, {10 F diff} for a temperature change
+# {12 sq mi}, {25 mph}, {5 lb}, {8 oz}, {2 gal} (or their metric twins), a range like {3-5 mi}, {10 F diff} for a temperature change
 # ("{10 F diff} colder up top"), and adj before a noun ("a {10 mi adj} hike" → a 10-mile hike). Any capitals.
 # A token keeps the unit it was typed in and is shown in the reader's units: today every build shows US units
 # (UNIT_SYSTEM); the reader's own choice comes with the locale work (uk-version-PLAN.md). Until UNITS_REQUIRED is on,
@@ -141,6 +142,9 @@ UNITS = {
     "sqft": (("sq ft", "sqft", "ft2", "ft²", "sq feet", "square feet"), "sqft", "m2",
              ("square foot", "square feet", "square-foot")),
     "m2":   (("sq m", "sqm", "m2", "m²"), "sqft", "m2", "m²"),
+    "sqmi": (("sq mi", "sqmi", "mi2", "mi²", "sq miles", "square mile", "square miles"), "sqmi", "km2",
+             ("square mile", "square miles", "square-mile")),
+    "km2":  (("sq km", "sqkm", "km2", "km²"), "sqmi", "km2", "km²"),
     "mph":  (("mph",), "mph", "kmh", "mph"),
     "kmh":  (("km/h", "kmh", "kph"), "mph", "kmh", "km/h"),
     "lb":   (("lb", "lbs", "pound", "pounds"), "lb", "kg", ("pound", "pounds", "pound")),
@@ -153,7 +157,7 @@ UNITS = {
 _SPELLING = {sp: key for key, (sps, *_rest) in UNITS.items() for sp in sps}
 _FACTOR = {   # how many of the second unit make one of the first
     ("mi", "km"): 1.609344, ("ft", "m"): 0.3048, ("yd", "m"): 0.9144, ("in", "cm"): 2.54, ("in", "mm"): 25.4,
-    ("acre", "ha"): 0.40468564, ("sqft", "m2"): 0.09290304, ("mph", "kmh"): 1.609344, ("lb", "kg"): 0.45359237,
+    ("acre", "ha"): 0.40468564, ("sqft", "m2"): 0.09290304, ("sqmi", "km2"): 2.58998811, ("mph", "kmh"): 1.609344, ("lb", "kg"): 0.45359237,
     ("oz", "g"): 28.349523, ("gal", "l"): 3.7854118,
 }
 PROMOTE = {"g": ("kg", 1000), "cm": ("m", 100), "mm": ("cm", 10)}   # a converted value this big reads better in the next unit up
@@ -164,7 +168,8 @@ _NUM = r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?"
 _N = rf"(?<![\w{{.])(?:{_NUM})(?:\s*[-–]\s*(?:{_NUM}))?(?:\s*|-)"
 LOOSE_UNITS = [   # (what it is, pattern) for measurements written outside a token
     ("temperature", re.compile(rf"(?<![\w{{]){'(?:' + _NUM + ')'}\s*(?:°\s*[FC]\b|º\s*[FC]\b|degrees?(?:\s+(?:F|C|Fahrenheit|Celsius)\b)?)", re.I)),
-    ("area", re.compile(_N + r"(?:acres?\b|hectares?\b|square[\s-](?:feet|foot|met(?:er|re)s?)\b|sq\.?\s*(?:ft|feet|m)\b|ft²|ft2\b|m²|m2\b)", re.I)),
+    ("area", re.compile(_N + r"(?:acres?\b|hectares?\b|square[\s-](?:feet|foot|miles?|met(?:er|re)s?|kilomet(?:er|re)s?)\b|"
+                        r"sq\.?\s*(?:ft|feet|mi|miles|km|m)\b|ft²|ft2\b|mi²|mi2\b|km²|km2\b|m²|m2\b)", re.I)),
     ("distance", re.compile(_N + r"(?:miles?\b|mi\b|kilomet(?:er|re)s?\b|km\b|feet\b|foot\b|ft\b|met(?:er|re)s?\b|yards?\b|yds?\b|"
                             r"inch(?:es)?\b|centimet(?:er|re)s?\b|cm\b|millimet(?:er|re)s?\b|mm\b)", re.I)),
     ("speed", re.compile(_N + r"(?:mph\b|km/h\b|kph\b|miles per hour\b|kilomet(?:er|re)s per hour\b)", re.I)),
@@ -206,7 +211,7 @@ def _round(v, unit):
         return round(v, 1) if a < 10 else round(v) if a < 1000 else round(v / 10) * 10
     if unit == "g":
         return round(v)
-    return round(v, 1) if a < 10 else round(v)        # mi, km, in, cm, mm, acre, ha, lb, kg, oz, gal, l
+    return round(v, 1) if a < 10 else round(v)        # mi, km, in, cm, mm, acre, ha, sqmi, km2, lb, kg, oz, gal, l
 
 
 def _typed(t):
@@ -285,7 +290,8 @@ def _texts(m):
 
 def unit_issues(m):
     """[(field, what)] for one mission's raw text: units written outside a token, and braces that look like a token but
-    aren't one ("{30F}" is fine; "{30 degrees}" isn't). Read from the file as written, before tokens are rendered."""
+    aren't one ("{30F}" is fine; "{30 degrees}" isn't). Read from the file as written, before tokens are rendered.
+    Spots turned off with skip_check (check: units) are left out; a brace that isn't a valid token never is."""
     found = []
     for where, text in _texts(m):
         for b in _BRACE.findall(text):
@@ -294,8 +300,145 @@ def unit_issues(m):
         bare = UNIT_TOKEN.sub(" ", text)
         for kind, rx in LOOSE_UNITS:
             for mt in rx.finditer(bare):
-                found.append((where, f"{kind} \"{mt.group(0).strip()}\" outside a token"))
+                if not skipped(m, "units", mt.group(0).strip()):    # a bad brace above can't be skipped
+                    found.append((where, f"{kind} \"{mt.group(0).strip()}\" outside a token"))
     return found
+
+
+# ---------- measurements written out in words ----------
+# "three miles", "two and a half miles", "half a mile", "a mile", "a few feet", "seventy degrees", "in the low forties":
+# a number in words can't go in a token, so these are a note (never a failure, even once UNITS_REQUIRED is on).
+# Rewrite with digits in a token ("{3 mi}", "{0.5 mi}", "{70 F}"), or skip a spot with skip_check (check: unit_words).
+# Unit words must be lowercase, so place names like "Five Mile Road" or "Mile End" aren't flagged.
+_NUM_WORD = (r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
+             r"seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)")
+_WORD_NUMBER = (rf"(?i:(?:a\s+few|a\s+couple(?:\s+of)?|several|hundreds\s+of|thousands\s+of|dozens\s+of|"
+                rf"(?:an?\s+)?{_NUM_WORD}(?:[\s-]+(?:and[\s-]+)?(?:an?[\s-]+)?(?:{_NUM_WORD}|half|quarter))*))")
+_LEN_WORDS = r"(?:miles?|feet|foot|yards?|inch(?:es)?|kilomet(?:er|re)s?|met(?:er|re)s?)"
+_LEN_ONE = r"(?:mile|foot|yard|inch|kilomet(?:er|re)|met(?:er|re))"
+_AREA_WORDS = r"(?:acres?|hectares?|square[\s-](?:miles?|feet|foot|kilomet(?:er|re)s?|met(?:er|re)s?))"
+_DECADES = r"(?i:teens|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)"
+UNIT_WORDS = [   # (what it is, pattern)
+    ("area", re.compile(rf"\b{_WORD_NUMBER}[\s-]+{_AREA_WORDS}\b")),
+    ("distance", re.compile(
+        rf"\b(?i:an?)[\s-]+{_LEN_ONE}[\s-]+and[\s-]+(?i:an?)[\s-]+(?:half|quarter)\b"         # a mile and a half
+        rf"|\b(?i:half|quarter|three[\s-]quarters?)[\s-]+(?:of[\s-]+)?(?:an?[\s-]+)?{_LEN_ONE}s?\b"   # half a mile, quarter-mile
+        rf"|\b{_WORD_NUMBER}[\s-]+{_LEN_WORDS}\b(?![\s-]+(?:in[\s-]+front|per[\s-]+hour))"      # three miles, a few feet
+        rf"|\b(?i:an?)[\s-]+{_LEN_ONE}\b(?![\s-]+and[\s-]+an?[\s-]+(?:half|quarter))")),      # a mile, a foot of snow
+    ("speed", re.compile(rf"\b{_WORD_NUMBER}[\s-]+(?:mph|miles[\s-]+(?:per|an)[\s-]+hour|kilomet(?:er|re)s[\s-]+(?:per|an)[\s-]+hour)\b")),
+    ("temperature", re.compile(
+        rf"\b{_WORD_NUMBER}[\s-]+degrees?\b"                                                  # seventy degrees
+        rf"|\b(?i:in\s+the)\s+(?:(?i:low|mid|high|upper|lower)[\s-]+){_DECADES}\b"             # in the low forties
+        rf"|\b(?i:in\s+the)\s+(?:(?i:low|mid|high|upper|lower)[\s-]+)?(?<!\d)[1-9]0s\b"         # in the 40s, mid-60s
+        rf"|\b(?i:temperatures?|temps|highs?|lows?)\b[^.\n]{{0,20}}?\b(?i:in\s+the)\s+{_DECADES}\b")),   # highs in the seventies
+]
+
+
+def unit_word_issues(m):
+    """[(field, what)] for measurements written in words (see UNIT_WORDS), minus any skipped with skip_check."""
+    found = []
+    for where, text in _texts(m):
+        bare = UNIT_TOKEN.sub(" ", text)
+        for kind, rx in UNIT_WORDS:
+            for mt in rx.finditer(bare):
+                spot = " ".join(mt.group(0).split())
+                if not skipped(m, "unit_words", spot):
+                    found.append((where, f'{kind} "{spot}" written in words'))
+    return found
+
+
+# ---------- skip_check: switch a check off for one mission ----------
+# A mission can turn off a check that gets it wrong, with a reason, for just some spots (match) and until a date:
+#   skip_check:
+#     - check: units
+#       match: ["35mm", "70mm"]           # only these spots; leave match out to skip the whole check for this mission
+#       reason: Film formats, not lengths  # required
+#       until: 2027-06-01                  # optional: after this the check runs again ("skip expired")
+# Only the checks below can be skipped. Everything else (the file's fields, invalid tokens, security rules) always runs.
+SKIP_CODES = {
+    "units": "measurements outside a unit token (match: the flagged text, like \"35mm\")",
+    "unit_words": "measurements written in words (match: the flagged text, like \"half a mile\")",
+    "links": "a link that's broken, moved or can't be checked (match: the url)",
+    "short_length": "short over its character limit",
+    "description_length": "description over its character limit",
+    "about_length": "about over its character limit",
+    "caution_length": "caution over its character limit",
+    "couple_words": "date-only words (\"your partner\") on a mission anyone can do",
+    "needs_21": "mentions alcohol but has no min_age (like listing it in age-ok.yaml)",
+}
+SKIP_KEYS = {"check", "match", "reason", "until"}
+SKIP_SOON_DAYS = 30   # check_missions.py lists skips ending within this many days
+
+
+def _skip_list(m):
+    v = m.get("skip_check") if isinstance(m, dict) else None
+    return [s for s in v if isinstance(s, dict)] if isinstance(v, list) else []
+
+
+def _matches(s):
+    v = s.get("match")
+    if v in (None, "", []):
+        return []
+    return [str(x) for x in (v if isinstance(v, list) else [v])]
+
+
+def skipped(m, code, found=None, today=None):
+    """True when the mission's skip_check turns `code` off for this spot (`found`: the flagged text or url).
+    A skip with match only covers spots containing one of its matches (any capitals); an expired skip covers nothing."""
+    today = today or datetime.date.today()
+    for s in _skip_list(m):
+        if str(s.get("check") or "").strip() != code:
+            continue
+        until = caution_until_date(s.get("until")) if s.get("until") not in (None, "") else None
+        if until and until < today:
+            continue
+        wanted = _matches(s)
+        if not wanted:
+            return True
+        if found is not None and any(w.lower() in str(found).lower() for w in wanted):
+            return True
+    return False
+
+
+def skip_problems(m):
+    """Problems with how a mission's skip_check is written (these always block, like any other field mistake)."""
+    if "skip_check" not in m or m["skip_check"] in (None, []):
+        return []
+    v = m["skip_check"]
+    if not isinstance(v, list):
+        return ["skip_check should be a list, each entry starting with `- check:`"]
+    out = []
+    for i, s in enumerate(v, 1):
+        if not isinstance(s, dict):
+            out.append(f"skip_check entry {i} should have check, reason and (optionally) match and until")
+            continue
+        for k in sorted(set(map(str, s)) - SKIP_KEYS):
+            out.append(f"skip_check entry {i} has '{k}', which isn't a skip field (check, match, reason, until)")
+        code = str(s.get("check") or "").strip()
+        if not code:
+            out.append(f"skip_check entry {i} needs a check (one of: {', '.join(SKIP_CODES)})")
+        elif code not in SKIP_CODES:
+            out.append(f"skip_check entry {i}: '{code}' isn't a check that can be skipped (one of: {', '.join(SKIP_CODES)})")
+        if not (isinstance(s.get("reason"), str) and s["reason"].strip()):
+            out.append(f"skip_check entry {i} needs a reason (why this check is wrong here)")
+        m_ = s.get("match")
+        if m_ not in (None, "") and not (isinstance(m_, str) or (isinstance(m_, list) and m_ and all(isinstance(x, (str, int, float)) and str(x).strip() for x in m_))):
+            out.append(f"skip_check entry {i}: match should be a list of text, like match: [\"35mm\", \"70mm\"]")
+        if s.get("until") not in (None, "") and not caution_until_date(s["until"]):
+            out.append(f"skip_check entry {i}: until should be a date like 2027-06-01 (YYYY-MM-DD)")
+    return out
+
+
+def skips_ending(missions, today=None, within=SKIP_SOON_DAYS):
+    """[(mission, check, until, expired)] for skips that have ended or end within `within` days."""
+    today = today or datetime.date.today()
+    out = []
+    for m in missions:
+        for s in _skip_list(m):
+            until = caution_until_date(s.get("until")) if s.get("until") not in (None, "") else None
+            if until and until <= today + datetime.timedelta(days=within):
+                out.append((m, str(s.get("check") or ""), until, until < today))
+    return out
 
 
 def metric_long(m):
@@ -404,7 +547,7 @@ def needs_min_age(missions, root, ok=None):
     out = []
     for m in missions:
         age = m.get("min_age")
-        if m["id"] in ok or (isinstance(age, int) and not isinstance(age, bool) and age >= DRINKING_AGE):
+        if m["id"] in ok or (isinstance(age, int) and not isinstance(age, bool) and age >= DRINKING_AGE) or skipped(m, "needs_21"):
             continue
         words = drink_words(m)
         if words:
@@ -471,10 +614,10 @@ def load_catalog(root):
                 raise ValueError(f"{f}: not valid YAML ({e})") from e
             except ValueError as e:  # e.g. an impossible date like caution_until: 2026-13-40
                 raise ValueError(f"{f}: has a value that isn't valid ({e}); dates are YYYY-MM-DD") from e
-            raw_units, long_metric = unit_issues(m), metric_long(m)
+            raw_units, long_metric, words = unit_issues(m), metric_long(m), unit_word_issues(m)
             m = render_mission_units(m)     # every build shows plain units, and limits count those; the file keeps its tokens
             m = {**DEFAULTS, **m, "id": f.stem, "pack": folder.name, "file": str(f), "unit_issues": raw_units,
-                 "metric_long": long_metric}
+                 "metric_long": long_metric, "unit_words": words}
             m["full_id"] = f"{source}/{f.stem}"
             for key in ("caution_until", "checked", "released"):   # dates travel as plain "YYYY-MM-DD" text
                 d = caution_until_date(m.get(key))
@@ -580,8 +723,10 @@ def check_catalog(root):
             if key not in m:
                 problems.append(f"{where}: missing '{key}'")
         for key in m:
-            if key not in KNOWN | {"id", "pack", "file", "full_id", "unit_issues", "metric_long"}:
+            if key not in KNOWN | {"id", "pack", "file", "full_id", "unit_issues", "metric_long", "unit_words"}:
                 problems.append(f"{where}: unknown field '{key}' (typo?)")
+        for p in skip_problems(m):
+            problems.append(f"{where}: {p}")
         for key, allowed in ALLOWED.items():
             if key in m and m[key] not in allowed:
                 problems.append(f"{where}: {key} '{m[key]}' should be one of {sorted(allowed)}")
@@ -621,14 +766,14 @@ def check_catalog(root):
         if m.get("mode") != "date":
             text = " ".join([str(m.get(k) or "") for k in ("name", "short", "description")] + [str(x) for x in m.get("steps") or []])
             found = COUPLE_WORDS.search(" ".join(text.split()))
-            if found:
+            if found and not skipped(m, "couple_words", found.group(0)):
                 problems.append(f"{where}: says \"{found.group(0)}\", but friends, family or one person can go on this mission; "
                                 "try \"you\" or \"your group\" (or make the mode date)")
         # the Kids filter trusts "who", so nothing about drinks gets through it once a mission is live
         if "kids" in (m.get("who") or []) and "drinks" in (m.get("themes") or []) and not m.get("draft"):
             problems.append(f"{where}: who includes kids, but themes has drinks; "
                             "drop kids, or drop drinks if the drinks here are for everyone (like fresh cider)")
-        if len(str(m.get("short", ""))) > SHORT_MAX:
+        if len(str(m.get("short", ""))) > SHORT_MAX and not skipped(m, "short_length"):
             problems.append(f"{where}: short is {len(m['short'])} characters; keep it to {SHORT_MAX} for the camera screen")
         if "kids" in m.get("who", []):
             fk = m.get("for_kids")
@@ -702,21 +847,21 @@ def check_catalog(root):
         # description: the mission itself (what to do, the challenge, the photo), short enough for the Hive's card.
         # The background (history, numbers, tips) goes in about, which only the website shows.
         desc = m.get("description")
-        if isinstance(desc, str) and len(" ".join(desc.split())) > DESCRIPTION_MAX:
+        if isinstance(desc, str) and len(" ".join(desc.split())) > DESCRIPTION_MAX and not skipped(m, "description_length"):
             problems.append(f"{where}: description is {len(' '.join(desc.split()))} characters; keep it to {DESCRIPTION_MAX} "
                             f"(what to do and what to photograph). Move the background and facts into about")
         ab = m.get("about")
         if "about" in m and ab not in (None, ""):
             if not isinstance(ab, str) or not ab.strip():
                 problems.append(f"{where}: about should be text (write `about: >` with the paragraphs indented below it)")
-            elif len(" ".join(ab.split())) > ABOUT_MAX:
+            elif len(" ".join(ab.split())) > ABOUT_MAX and not skipped(m, "about_length"):
                 problems.append(f"{where}: about is {len(' '.join(ab.split()))} characters; keep it to {ABOUT_MAX}")
         # caution: one short warning shown in a yellow box on the website ticket (never on the camera)
         ca = m.get("caution")
         if "caution" in m and ca not in (None, ""):
             if not isinstance(ca, str) or not ca.strip():
                 problems.append(f"{where}: caution should be one sentence of text")
-            elif len(ca.strip()) > CAUTION_MAX:
+            elif len(ca.strip()) > CAUTION_MAX and not skipped(m, "caution_length"):
                 problems.append(f"{where}: caution is {len(ca.strip())} characters; keep it to {CAUTION_MAX} "
                                 f"(it sits in a small box on the ticket, about 3 lines on a phone)")
         if "caution_until" in m and m["caution_until"] not in (None, ""):

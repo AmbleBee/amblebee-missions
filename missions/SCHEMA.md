@@ -378,6 +378,7 @@ Effort should reflect what visitors reasonably need to complete the mission.
 | `tags` | Additional searchable keywords | Empty list |
 | `credit` | Optional contributor name | None |
 | `suggestion` | The AmbleBee Intake suggestion number a mission came from (added for you; never published) | None |
+| `skip_check` | Turns off a check that gets this mission wrong, with a reason (see [Skipping a Check](#skipping-a-check); never published) | None |
 
 ### Cost Categories
 
@@ -627,6 +628,7 @@ metric comes later, with the UK work.
 | `{3 in}` / `{30 cm}` / `{5 mm}` | 3 inches / 12 inches / 0.2 inches | 7.6 cm / 30 cm / 5 mm |
 | `{2 acres}` / `{2 ha}` | 2 acres / 4.9 acres | 0.8 hectares / 2 hectares |
 | `{35 sq ft}` / `{3 sq m}` | 35 square feet / 32 square feet | 3.3 m² / 3 m² |
+| `{12 sq mi}` / `{30 sq km}` | 12 square miles / 12 square miles | 31 km² / 30 km² |
 | `{25 mph}` / `{40 km/h}` | 25 mph | 40 km/h |
 | `{5 lb}` / `{2 kg}` | 5 pounds / 4.4 pounds | 2.3 kg / 2 kg |
 | `{8 oz}` / `{500 g}` | 8 ounces / 18 ounces | 227 g / 500 g |
@@ -634,10 +636,11 @@ metric comes later, with the UK work.
 | `a loop of {3-5 mi}` | a loop of 3–5 miles | a loop of 4.8–8 km |
 | `a {10 mi adj} hike` | a 10-mile hike | a 16 km hike |
 | `a {35 sq ft adj} room` | a 35-square-foot room | a 3.3 m² room |
+| `a {12 sq mi adj} park` | a 12-square-mile park | a 31 km² park |
 | `{10 F diff} colder up top` | 10°F colder up top | 6°C colder up top |
 
 - Units: `F`, `C`, `mi`, `km`, `ft`, `m`, `yd`, `in`, `cm`, `mm`, `acres` (or `acre`, `ac`), `ha`, `sq ft` (or
-  `ft2`, `ft²`), `sq m` (or `m2`, `m²`), `mph`, `km/h`, `lb`, `kg`, `oz`, `g`, `gal`, `L`. Capitals don't matter:
+  `ft2`, `ft²`), `sq m` (or `m2`, `m²`), `sq mi` (or `mi2`, `mi²`, `square miles`), `sq km` (or `km2`, `km²`), `mph`, `km/h`, `lb`, `kg`, `oz`, `g`, `gal`, `L`. Capitals don't matter:
   `{80 FT}` works.
 - A token keeps the number and unit you typed, so US readers see exactly what you wrote (`{0.25 mi}` → 0.25 miles).
   Converted values are rounded to friendly numbers, and very large ones move up a unit (`{72 oz}` → 2 kg, not 2,041 g).
@@ -652,6 +655,13 @@ metric comes later, with the UK work.
 - Durations and prices are never tokens: write "30 minutes" and "$5" as plain text.
 - Until `UNITS_REQUIRED` is switched on, a measurement written outside a token is only a reminder: the checker prints
   a note, and Mission Management lists it under **Needs → Units outside tokens**.
+- **Measurements written in words** ("three miles", "two and a half miles", "half a mile", "a mile", "a few feet",
+  "sixty-five mph", "seventy degrees", "highs in the seventies", "in the low forties") can't be converted, so the
+  checker notes them too. Give them digits in a token: "about `{3 mi}`", "`{0.5 mi}`", "nearly `{1 mi}`",
+  "`{70 F}`". This is always only a note, even once `UNITS_REQUIRED` is on. Unit words must be lowercase to be
+  noticed, so place names like "Five Mile Road" or "Mile End" are left alone.
+- If the checker flags something that isn't a measurement (a film format like 35mm, a name), skip that spot with
+  [`skip_check`](#skipping-a-check).
 
 ---
 
@@ -1230,11 +1240,57 @@ Validation includes:
 - Kids' version requirements.
 - Verification dates and draft status.
 - Internal mission references.
+- `skip_check` entries (known check codes, a reason, valid dates).
 - Other structural and consistency rules.
 
 The Mission Manager uses the same underlying validation rules when saving mission changes.
 
 Automated validation also runs through GitHub Actions.
+
+### Skipping a Check
+
+Sometimes a check gets a mission wrong: "35mm and 70mm film" isn't a distance, and some sites block link checkers.
+Instead of a separate list somewhere else, the mission says so itself, in `skip_check`:
+
+```yaml
+skip_check:
+  - check: units
+    match: ["16mm", "35mm", "70mm"]       # only these spots are skipped
+    reason: Film formats, not lengths
+  - check: links
+    match: ["https://example-theater.com"]
+    reason: Site blocks bots; checked by hand 2026-12-08
+    until: 2027-06-01                      # after this the check runs again
+  - check: description_length
+    reason: Long name, can't shorten
+```
+
+| Field | Description |
+|---|---|
+| `check` | Required. Which check to skip (codes below) |
+| `match` | Optional. Only spots containing one of these (any capitals) are skipped: the flagged text, or a url. Leave it out to skip the whole check for this mission. Prefer `match`, so new problems are still caught |
+| `reason` | Required. Why the check is wrong here. The repository is public, so keep it factual and about the place, never about people |
+| `until` | Optional. A date (`YYYY-MM-DD`). After it the skip stops working, the check runs again, and the checker says the skip has ended |
+
+Checks that can be skipped:
+
+| Code | What it skips |
+|---|---|
+| `units` | Measurements outside a unit token (`match`: the flagged text, like `35mm`). A brace that isn't a valid token is never skipped |
+| `unit_words` | Measurements written in words (`match`: the flagged text, like `half a mile`) |
+| `links` | A link that's broken, moved or can't be checked (`match`: the url) |
+| `short_length` | `short` over its character limit |
+| `description_length` | `description` over its character limit |
+| `about_length` | `about` over its character limit |
+| `caution_length` | `caution` over its character limit |
+| `couple_words` | Date-only words ("your partner") on a mission anyone can do |
+| `needs_21` | The reminder for alcohol missions without `min_age` (the same as listing the mission in `age-ok.yaml`) |
+
+Everything else always runs: required fields, accepted values, invalid tokens, coordinates, and anything to do with
+security. A misspelled code, a missing reason or a bad date is an error, so a skip can't quietly do nothing.
+
+`check_missions.py` notes how many missions skip a check and lists skips that have ended or end within 30 days;
+Mission Management lists them under **Needs → Skip ending**. `skip_check` is never published in `catalog.json`.
 
 ### Validation Is Not Fact-Checking
 

@@ -201,6 +201,9 @@ class UnitTokenTest(unittest.TestCase):
             "a {35 sq ft adj} room": ("a 35-square-foot room", "a 3.3 m² room"),
             "a {72 oz adj} steak": ("a 72-ounce steak", "a 2 kg steak"), "a {500 acre adj} park": ("a 500-acre park", "a 202-hectare park"), "{100 in}": ("100 inches", "2.5 m"),
             "{40 oz}": ("40 ounces", "1.1 kg"),
+            "{12 sq mi}": ("12 square miles", "31 km²"), "{1 sq mi}": ("1 square mile", "2.6 km²"),
+            "{30 km²}": ("12 square miles", "30 km²"), "{30 sq km}": ("12 square miles", "30 km²"),
+            "{3 mi²}": ("3 square miles", "7.8 km²"), "a {12 sq mi adj} park": ("a 12-square-mile park", "a 31 km² park"),
         }
         for token, (us, metric) in cases.items():
             self.assertEqual((lib.render_units(token), lib.render_units(token, "metric")), (us, metric), token)
@@ -249,7 +252,8 @@ class UnitTokenTest(unittest.TestCase):
                  "{35 sq ft}", "{3 m²}", "{55000 sq ft}", "a {35 sq ft adj} room", "{25 mph}", "{40 km/h}", "{5 lb}",
                  "{8 oz}", "{500 g}", "{2 gal}", "{4 L}", "{12.5 acres}", "{0.5 mi}", "{1 mi}", "no {token} here",
                  "a {72 oz adj} steak", "{100 in}", "{400000 gal}", "{2.5 F diff}", "{-40 F}", "{0.25 mi}", "{1005 sq ft}",
-                 "{12.50 acres}", "{1.0 mi}", "{0.75 mi}", "{2.35 km}"]
+                 "{12.50 acres}", "{1.0 mi}", "{0.75 mi}", "{2.35 km}", "{12 sq mi}", "{30 km²}", "a {12 sq mi adj} park",
+                 "{1 sq mi}", "{0.5 sq mi}"]
         script = (f"const D = {{schema: {{units: {json.dumps(schema)}}}}};\n{js}\n"
                   f"const T = {json.dumps(texts)};\nconsole.log(JSON.stringify(T.map(t => [renderUnits(t, 'us'), renderUnits(t, 'metric')])));")
         out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
@@ -313,6 +317,98 @@ class UnitTokenTest(unittest.TestCase):
         got = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(got, want)
         self.assertIn(["42°F"], want)
+
+class WordUnitsTest(unittest.TestCase):
+    """Measurements written in words ("three miles", "half a mile", "seventy degrees"): always just a note."""
+
+    def words(self, text):
+        return [w for _, w in lib.unit_word_issues({"about": text})]
+
+    def test_found(self):
+        for text, spot in [("Walk three miles in.", "three miles"), ("two and a half miles round trip", "two and a half miles"),
+                           ("about half a mile in", "half a mile"), ("a half-mile loop", "half-mile"),
+                           ("a quarter mile past the gate", "quarter mile"), ("a mile and a half later", "a mile and a half"),
+                           ("nearly a mile long", "a mile"), ("a few feet from the edge", "a few feet"),
+                           ("a couple of miles", "a couple of miles"), ("twenty-five feet tall", "twenty-five feet"),
+                           ("hundreds of feet below", "hundreds of feet"), ("two hundred acres", "two hundred acres"),
+                           ("three square miles", "three square miles"), ("sixty-five mph", "sixty-five mph"),
+                           ("Seventy degrees and sunny", "Seventy degrees"), ("highs in the seventies", "highs in the seventies"),
+                           ("in the low forties", "in the low forties"), ("in the mid-60s", "in the mid-60s")]:
+            found = self.words(text)
+            self.assertEqual(len(found), 1, (text, found))
+            self.assertIn(f'"{spot}"', found[0], text)
+
+    def test_not_found(self):
+        for text in ["Five Mile Road", "Mile End", "popular in the seventies", "in the 1980s", "go on foot",
+                     "at the foot of the hill", "miles of beach", "one foot in front of the other", "{3 mi} loop", "5 miles"]:
+            self.assertEqual(self.words(text), [], text)
+
+    def test_never_blocks_and_is_noted(self):
+        self.addCleanup(setattr, lib, "UNITS_REQUIRED", lib.UNITS_REQUIRED)
+        lib.UNITS_REQUIRED = True
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        root = tmp / "missions"
+        (root / "oregon").mkdir(parents=True)
+        shutil.copy(ROOT / "missions" / "catalog.yaml", root / "catalog.yaml")
+        shutil.copy(ROOT / "missions" / "oregon" / "pack.yaml", root / "oregon" / "pack.yaml")
+        text = MISSION.format(draft="checked: 2026-11-01\n", note="", extra="about: The loop is about three miles.\n")
+        (root / "oregon" / "test-falls.yaml").write_text(text, encoding="utf-8")
+        self.assertEqual(lib.check_catalog(root), [])
+        _, _, ms = lib.load_catalog(root)
+        self.assertEqual(ms[0]["unit_words"], [("about", 'distance "three miles" written in words')])
+
+
+class SkipCheckTest(unittest.TestCase):
+    """skip_check: a mission turns off a check that gets it wrong, with a reason, for some spots, until a date."""
+    setUp, problems, assertProblem = CheckerTest.setUp, CheckerTest.problems, CheckerTest.assertProblem
+
+    def test_match_skips_only_those_spots(self):
+        m = {"about": "Shows 35mm and 70mm film, 2 miles from town.",
+             "skip_check": [{"check": "units", "match": ["35mm", "70mm"], "reason": "Film formats, not lengths"}]}
+        self.assertEqual([w for _, w in lib.unit_issues(m)], ['distance "2 miles" outside a token'])
+
+    def test_no_match_skips_the_whole_check(self):
+        m = {"about": "Shows 35mm film, 2 miles from town.", "skip_check": [{"check": "units", "reason": "Old text, redoing later"}]}
+        self.assertEqual(lib.unit_issues(m), [])
+
+    def test_a_bad_brace_is_never_skipped(self):
+        m = {"short": "about {30 degrees} out", "skip_check": [{"check": "units", "reason": "x"}]}
+        self.assertEqual(len(lib.unit_issues(m)), 1)
+
+    def test_expired_skip_runs_the_check_again(self):
+        m = {"about": "2 miles", "skip_check": [{"check": "units", "reason": "x", "until": lib.datetime.date(2026, 1, 1)}]}
+        self.assertEqual(len(lib.unit_issues(m)), 1)
+        self.assertTrue(lib.skipped(m, "units", "2 miles", today=lib.datetime.date(2025, 12, 31)))
+        ending = lib.skips_ending([m], today=lib.datetime.date(2026, 1, 2))
+        self.assertEqual([(c, gone) for _, c, _, gone in ending], [("units", True)])
+
+    def test_word_units_skip(self):
+        m = {"about": "Turn at Half Mile Creek, then walk three miles.",
+             "skip_check": [{"check": "unit_words", "match": ["three miles"], "reason": "Quoting the sign"}]}
+        self.assertEqual(lib.unit_word_issues(m), [])
+
+    def test_length_skip(self):
+        long = "x" * (lib.DESCRIPTION_MAX + 20)
+        text = f"skip_check:\n  - check: description_length\n    reason: Long name, can't shorten\n"
+        probs = self.problems(extra=text)
+        self.assertEqual(probs, [])
+        (self.root / "oregon" / "test-falls.yaml").write_text(
+            (self.root / "oregon" / "test-falls.yaml").read_text().replace(
+                "description: >\n  Walk", f"description: >\n  {long} Walk"), encoding="utf-8")
+        self.assertEqual([p for p in lib.check_catalog(self.root) if "description is" in p], [])
+
+    def test_mistakes_in_skip_check_block(self):
+        probs = self.problems(extra="skip_check:\n  - check: unit\n    reson: typo\n    until: someday\n")
+        self.assertProblem(probs, "'unit' isn't a check that can be skipped")
+        self.assertProblem(probs, "'reson', which isn't a skip field")
+        self.assertProblem(probs, "needs a reason")
+        self.assertProblem(probs, "until should be a date")
+
+    def test_needs_21_skip(self):
+        m = {"id": "x", "short": "Tour the brewery.", "skip_check": [{"check": "needs_21", "reason": "Historic building tour"}]}
+        self.assertEqual(lib.needs_min_age([m], self.root, ok=set()), [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

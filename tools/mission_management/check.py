@@ -12,7 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from amble_checks import (AGE_OK_FILE, DRINKING_AGE, PIN_NOTES_BLOCK_LIVE, THEMES_REQUIRED, UNITS_REQUIRED, check_catalog,  # noqa: E402
-                          expired_cautions, load_catalog, needs_min_age, pin_notes)
+                          expired_cautions, load_catalog, needs_min_age, pin_notes, skips_ending)
 
 
 def find_missions():
@@ -63,8 +63,24 @@ if not UNITS_REQUIRED:
     if loose:
         spots = sum(len(m["unit_issues"]) for m in loose)
         print(f"\nNote: {len(loose)} mission(s) have {spots} measurement(s) outside a unit token. Write "
-              "{30 F}, {5 mi}, {3-5 mi}, {10 mi adj}, {35 sq ft} or {10 F diff}; Mission Management's Needs filter "
-              "lists them (Units outside tokens).")
+              "{30 F}, {5 mi}, {3-5 mi}, {10 mi adj}, {35 sq ft}, {12 sq mi} or {10 F diff}; Mission Management's Needs "
+              "filter lists them (Units outside tokens).")
+# measurements written in words ("three miles", "half a mile"); always just a note, even once UNITS_REQUIRED is on
+worded = [m for m in missions if m.get("unit_words")]
+if worded:
+    spots = sum(len(m["unit_words"]) for m in worded)
+    print(f"\nNote: {len(worded)} mission(s) have {spots} measurement(s) written in words (like \"three miles\" or "
+          "\"half a mile\"). Give them digits in a token ({3 mi}, {0.5 mi}, {70 F}), or skip a spot the check gets wrong "
+          "with skip_check (check: unit_words). Mission Management lists them under Units outside tokens.")
+# skip_check entries that have ended (the check runs again) or end soon
+ending = skips_ending(missions)
+skipping = sum(1 for m in missions if m.get("skip_check"))
+if skipping:
+    print(f"\nNote: {skipping} mission(s) skip a check with skip_check"
+          + (f"; {sum(1 for e in ending if not e[3])} end(s) within 30 days, {sum(1 for e in ending if e[3])} ended:" if ending else "."))
+    for m, code, until, gone in ending:
+        print(f"  - {Path(m['file']).relative_to(folder)}: {code} {'ended' if gone else 'ends'} {until.isoformat()}"
+              + (" (the check runs again; update or delete the skip)" if gone else ""))
 # fits in US units but runs over its limit in metric (only matters once readers can pick metric; never a failure)
 long_metric = [m for m in missions if m.get("metric_long")]
 if long_metric:
