@@ -1870,8 +1870,8 @@ function attnHtml() {
   const head = i => SKIPPABLE[i] && (i !== 'units' || row.unitNotes) && (!SKIPPABLE[i].startsWith('links') || row.linkNotes)
     ? `<button class="linkish" type="button" data-skip="${SKIPPABLE[i]}" title="Wrong for this mission? Click to skip this check here"><b>${esc(D.attention[i].label)}.</b></button>`
     : `<b>${esc(D.attention[i].label)}.</b>`;
-  if (soft.length) out.push(`<div class="alert warn"><b>Needs attention:</b>${soft.some(i => SKIPPABLE[i]) ? ' <span class="muted">(click an underlined one to skip it here)</span>' : ''}<ul>${soft.map(i => `<li>${head(i)} ${esc(D.attention[i].help)}`
-    + (i === 'units' && row.unitNotes ? `<ul>${row.unitNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
+  if (soft.length) out.push(`<div class="alert warn"><b>Needs attention</b>${soft.some(i => SKIPPABLE[i]) ? ' <span class="muted">· underlined = click to skip</span>' : ''}<ul>${soft.map(i => `<li>${head(i)} ${esc(D.attention[i].help)}`
+    + (i === 'units' && row.unitNotes ? `<ul>${row.unitNotes.map(n => `<li>${esc(shortNote(n))}</li>`).join('')}</ul>` : '')
     + (i === 'metric-long' && row.metricNotes ? `<ul>${row.metricNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
     + (i === 'skip-ending' && row.skipNotes ? `<ul>${row.skipNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + `</li>`).join('')}</ul></div>`);
   const skips = Array.isArray(ed.orig.skip_check) ? ed.orig.skip_check : [];
@@ -1881,6 +1881,8 @@ function attnHtml() {
      <button class="btn tiny" type="button" data-unskip="${i}">Remove</button></li>`).join('')}</ul></div>`);
   return out.join('');
 }
+// 'about: distance "2 miles" outside a token' → 'about: "2 miles"'; '… written in words' → '… (in words)'
+function shortNote(n) { return n.replace(/: \w+ ("[^"]*") outside a token$/, ': $1').replace(/: \w+ ("[^"]*") written in words$/, ': $1 (in words)'); }
 function setPublishBtn(isDraft) { $('#edPublish').hidden = !isDraft; }
 function setMode(mode) {
   ed.mode = mode;

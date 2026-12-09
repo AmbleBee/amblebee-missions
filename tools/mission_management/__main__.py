@@ -304,31 +304,25 @@ def read_mission(pack, mid):
 
 # ---------- needs attention ----------
 
-ATTENTION = {        # code: (label shown on the dashboard, what it means)
-    "fails-check": ("Fails a check", "Something tools/check_missions.py flags; open it to see what"),
-    "doubled": ("Field written twice", "YAML only keeps the last copy; delete the one you don't want"),
-    "approx-pin": ("Pin to verify", "A note in the file says the pin or address still needs checking"),
-    "no-address": ("Draft with no address", "Drafts only (trailheads and viewpoints don't need one, so live missions aren't flagged)"),
-    "no-pin": ("No pin yet", "Its pack needs a place for every mission, and this one has no coords"),
-    "caution-expired": ("Expired caution", "The caution_until date has passed; delete both caution lines"),
-    "needs-21": ("Alcohol, no 21+", "Mentions bars, breweries, wine or cocktails but isn't marked 21+. Tick 21+ if it's about "
-                 "drinking, or add it to missions/age-ok.yaml if it isn't (Global Guidelines rule 1.6)"),
-    "stale": ("Checked 6+ months ago", "Worth a fresh look: hours, prices and places change"),
-    "no-themes": ("No themes", "Won't show under any of the website's theme chips"),
-    "no-about": ("No 'About this place'", "Missions with a place only; the page is thinner without it"),
-    "no-released": ("No released date", "Live, but no `released` date yet; the bulk action can copy its checked date"),
-    "no-link": ("No link", "Has a place, but no website or extra link to it"),
-    "link-broken": ("Broken link", "A website or extra link didn't work the last time links were checked"),
-    "link-moved": ("Link moved", "A link now sends people somewhere else; check it still points to the right page"),
-    "twin": ("Possible duplicate", "Very close to, or named like, another mission; open it to compare, or mark them different on purpose"),
-    "units": ("Units outside tokens", "A measurement isn't in a token yet: write {30 F}, {5 mi}, {3-5 mi}, "
-              "{10 mi adj} (a 10-mile hike), {35 sq ft}, {12 sq mi}, {25 mph}, {8 oz} or {10 F diff}. Measurements in words "
-              "(\"three miles\", \"half a mile\", \"seventy degrees\") are listed too: give them digits in a token. Only a "
-              "reminder until units are switched on with themes; a spot the check gets wrong can be skipped with skip_check"),
-    "skip-ending": ("Skip ending", "A skip_check entry has ended or ends within 30 days: check that spot again, then "
-                    "update or delete the skip"),
-    "metric-long": ("Long in metric", "Fits its limit in US units, but runs over when shown in metric. Nothing to do "
-                    "for the US site; worth a trim before readers can pick metric"),
+ATTENTION = {        # code: (label shown on the dashboard, what it means: one short line)
+    "fails-check": ("Fails a check", "The site won't build until it's fixed"),
+    "doubled": ("Field written twice", "YAML keeps only the last copy; delete the other"),
+    "approx-pin": ("Pin to verify", "A note says the pin or address still needs checking"),
+    "no-address": ("Draft with no address", "Add one if the place has one"),
+    "no-pin": ("No pin yet", "Its pack needs coords for every mission"),
+    "caution-expired": ("Expired caution", "Delete both caution lines"),
+    "needs-21": ("Alcohol, no 21+", "Tick 21+ if it's about drinking"),
+    "stale": ("Checked 6+ months ago", "Hours, prices and places change"),
+    "no-themes": ("No themes", "Won't show under any theme chip"),
+    "no-about": ("No 'About this place'", "The page is thinner without it"),
+    "no-released": ("No released date", "The bulk action can copy its checked date"),
+    "no-link": ("No link", "No website or extra link"),
+    "link-broken": ("Broken link", "A link didn't work last time it was checked"),
+    "link-moved": ("Link moved", "Check it still points to the right page"),
+    "twin": ("Possible duplicate", "Very close to another mission"),
+    "units": ("Units outside tokens", "Put them in tokens: {5 mi}, {30 F}, {12 sq mi}"),
+    "metric-long": ("Long in metric", "Over its limit in metric; fine on the US site"),
+    "skip-ending": ("Skip ending", "Check that spot again, then update or remove the skip"),
     "draft": ("Draft", "Waiting to be checked and published"),
 }
 
