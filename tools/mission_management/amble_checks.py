@@ -18,8 +18,8 @@ from pathlib import Path
 
 import yaml
 
-CHECKER_VERSION = 5   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
-                      # 5: optional `skip_check`, square-mile tokens, written-out measurements noted
+CHECKER_VERSION = 6   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
+                      # 5: optional `skip_check`, square-mile tokens, written-out measurements noted; 6: skip codes for Needs reminders
 
 # pack.yaml `places`: whether this pack's missions are about a real spot.
 #   required  every mission needs a place with coords (state packs: Near you and distances use them)
@@ -310,27 +310,36 @@ def unit_issues(m):
 # a number in words can't go in a token, so these are a note (never a failure, even once UNITS_REQUIRED is on).
 # Rewrite with digits in a token ("{3 mi}", "{0.5 mi}", "{70 F}"), or skip a spot with skip_check (check: unit_words).
 # Unit words must be lowercase, so place names like "Five Mile Road" or "Mile End" aren't flagged.
-_NUM_WORD = (r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|"
-             r"seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)")
-_WORD_NUMBER = (rf"(?i:(?:a\s+few|a\s+couple(?:\s+of)?|several|hundreds\s+of|thousands\s+of|dozens\s+of|"
-                rf"(?:an?\s+)?{_NUM_WORD}(?:[\s-]+(?:and[\s-]+)?(?:an?[\s-]+)?(?:{_NUM_WORD}|half|quarter))*))")
+def _cap(*words):
+    """A word as written mid-sentence or at the start of one ("three" or "Three"), with no inline flags, so the very same
+    pattern also runs in the browser (Mission Management's Highlight units)."""
+    return "(?:" + "|".join(f"[{w[0].upper()}{w[0]}]{w[1:]}" for w in words) + ")"
+
+
+_NUM_WORD = _cap("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+                 "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty",
+                 "sixty", "seventy", "eighty", "ninety", "hundred", "thousand")
+_A = r"[Aa]n?"
+_WORD_NUMBER = (rf"(?:{_A}\s+few|{_A}\s+couple(?:\s+of)?|{_cap('several')}|{_cap('hundreds', 'thousands', 'dozens')}\s+of|"
+                rf"(?:{_A}\s+)?{_NUM_WORD}(?:[\s-]+(?:and[\s-]+)?(?:an?[\s-]+)?(?:{_NUM_WORD}|half|quarter))*)")
 _LEN_WORDS = r"(?:miles?|feet|foot|yards?|inch(?:es)?|kilomet(?:er|re)s?|met(?:er|re)s?)"
 _LEN_ONE = r"(?:mile|foot|yard|inch|kilomet(?:er|re)|met(?:er|re))"
 _AREA_WORDS = r"(?:acres?|hectares?|square[\s-](?:miles?|feet|foot|kilomet(?:er|re)s?|met(?:er|re)s?))"
-_DECADES = r"(?i:teens|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)"
-UNIT_WORDS = [   # (what it is, pattern)
+_DECADES = _cap("teens", "twenties", "thirties", "forties", "fifties", "sixties", "seventies", "eighties", "nineties")
+_QUAL = _cap("low", "mid", "high", "upper", "lower")
+UNIT_WORDS = [   # (what it is, pattern); case-sensitive on purpose: unit words must be lowercase
     ("area", re.compile(rf"\b{_WORD_NUMBER}[\s-]+{_AREA_WORDS}\b")),
     ("distance", re.compile(
-        rf"\b(?i:an?)[\s-]+{_LEN_ONE}[\s-]+and[\s-]+(?i:an?)[\s-]+(?:half|quarter)\b"         # a mile and a half
-        rf"|\b(?i:half|quarter|three[\s-]quarters?)[\s-]+(?:of[\s-]+)?(?:an?[\s-]+)?{_LEN_ONE}s?\b"   # half a mile, quarter-mile
-        rf"|\b{_WORD_NUMBER}[\s-]+{_LEN_WORDS}\b(?![\s-]+(?:in[\s-]+front|per[\s-]+hour))"      # three miles, a few feet
-        rf"|\b(?i:an?)[\s-]+{_LEN_ONE}\b(?![\s-]+and[\s-]+an?[\s-]+(?:half|quarter))")),      # a mile, a foot of snow
+        rf"\b{_A}[\s-]+{_LEN_ONE}[\s-]+and[\s-]+an?[\s-]+(?:half|quarter)\b"                       # a mile and a half
+        rf"|\b(?:{_cap('half', 'quarter')}|[Tt]hree[\s-]+quarters?)[\s-]+(?:of[\s-]+)?(?:an?[\s-]+)?{_LEN_ONE}s?\b"     # half a mile
+        rf"|\b{_WORD_NUMBER}[\s-]+{_LEN_WORDS}\b(?![\s-]+(?:in[\s-]+front|per[\s-]+hour|an[\s-]+hour))"   # three miles, a few feet
+        rf"|\b{_A}[\s-]+{_LEN_ONE}\b(?![\s-]+and[\s-]+an?[\s-]+(?:half|quarter))")),               # a mile, a foot of snow
     ("speed", re.compile(rf"\b{_WORD_NUMBER}[\s-]+(?:mph|miles[\s-]+(?:per|an)[\s-]+hour|kilomet(?:er|re)s[\s-]+(?:per|an)[\s-]+hour)\b")),
     ("temperature", re.compile(
-        rf"\b{_WORD_NUMBER}[\s-]+degrees?\b"                                                  # seventy degrees
-        rf"|\b(?i:in\s+the)\s+(?:(?i:low|mid|high|upper|lower)[\s-]+){_DECADES}\b"             # in the low forties
-        rf"|\b(?i:in\s+the)\s+(?:(?i:low|mid|high|upper|lower)[\s-]+)?(?<!\d)[1-9]0s\b"         # in the 40s, mid-60s
-        rf"|\b(?i:temperatures?|temps|highs?|lows?)\b[^.\n]{{0,20}}?\b(?i:in\s+the)\s+{_DECADES}\b")),   # highs in the seventies
+        rf"\b{_WORD_NUMBER}[\s-]+degrees?\b"                                                      # seventy degrees
+        rf"|\b[Ii]n\s+the\s+{_QUAL}[\s-]+{_DECADES}\b"                                               # in the low forties
+        rf"|\b[Ii]n\s+the\s+(?:{_QUAL}[\s-]+)?(?<!\d)[1-9]0s\b"                                    # in the 40s, mid-60s
+        rf"|\b{_cap('temperatures', 'temperature', 'temps', 'highs', 'high', 'lows', 'low')}\b[^.\n]{{0,20}}?\bin\s+the\s+{_DECADES}\b")),   # highs in the seventies
 ]
 
 
@@ -365,6 +374,14 @@ SKIP_CODES = {
     "caution_length": "caution over its character limit",
     "couple_words": "date-only words (\"your partner\") on a mission anyone can do",
     "needs_21": "mentions alcohol but has no min_age (like listing it in age-ok.yaml)",
+    # Mission Management's reminders (Needs): they never block, but a skip stops one nagging about a mission it's wrong for
+    "no_link": "No link: a place with no website or extra link (a beach, a viewpoint, a trailhead)",
+    "no_about": "No 'About this place'",
+    "no_released": "No released date",
+    "no_themes": "No themes",
+    "no_address": "Draft with no address (a trailhead or a viewpoint)",
+    "stale": "Checked 6+ months ago (something that doesn't change, like a monument)",
+    "metric_long": "Long in metric",
 }
 SKIP_KEYS = {"check", "match", "reason", "until"}
 SKIP_SOON_DAYS = 30   # check_missions.py lists skips ending within this many days
@@ -623,6 +640,9 @@ def load_catalog(root):
                 d = caution_until_date(m.get(key))
                 if d:
                     m[key] = d.isoformat()
+            if isinstance(m.get("skip_check"), list):             # and so do a skip's until dates
+                m["skip_check"] = [{**e, "until": caution_until_date(e["until"]).isoformat()}
+                                   if isinstance(e, dict) and caution_until_date(e.get("until")) else e for e in m["skip_check"]]
             missions.append(m)
     # drafts (draft: true) stay in the repo but are left out of the site, so they don't count
     for pid, p in packs.items():

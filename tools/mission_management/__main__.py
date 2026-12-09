@@ -139,6 +139,9 @@ def for_form(data):
     for k, v in data.items():
         if hasattr(v, "isoformat"):
             v = v.isoformat()[:10]
+        elif k == "skip_check" and isinstance(v, list):    # a skip's until date, as text like the other dates
+            v = [{**e, "until": e["until"].isoformat()[:10]} if isinstance(e, dict) and hasattr(e.get("until"), "isoformat") else e
+                 for e in v]
         elif k in FOLDED and isinstance(v, str):
             v = "\n\n".join(p.strip() for p in v.strip().split("\n"))
         out[k] = v
@@ -221,7 +224,7 @@ def dashboard_data():
         "source": {k: (lib.load_catalog(MISSIONS)[0] or {}).get(k) for k in ("name", "source_id", "author")},
         "attention": {k: {"label": v[0], "help": v[1]} for k, v in ATTENTION.items()},
         "themes": lib.THEMES, "themeGroups": THEME_GROUPS, "themesMax": lib.THEMES_MAX,
-        "drinkingAge": lib.DRINKING_AGE, "siteMinAge": lib.SITE_MIN_AGE,
+        "drinkingAge": lib.DRINKING_AGE, "siteMinAge": lib.SITE_MIN_AGE, "skipCodes": lib.SKIP_CODES,
         "minMissions": settings["min_missions"], "git": git_changes(), "publish": publish_states(),
         "schema": {
             "allowed": {k: sorted(v) for k, v in lib.ALLOWED.items()},
@@ -236,7 +239,8 @@ def dashboard_data():
                       "spelling": lib._SPELLING, "units": {k: [v[1], v[2], v[3]] for k, v in lib.UNITS.items()},
                       "factor": [[a, b, f] for (a, b), f in lib._FACTOR.items()],
                       "promote": {k: list(v) for k, v in lib.PROMOTE.items()},
-                 "loose": [rx.pattern for _kind, rx in lib.LOOSE_UNITS]},   # Highlight units marks these too
+                 "loose": [rx.pattern for _kind, rx in lib.LOOSE_UNITS],   # Highlight units marks these too
+                 "words": [rx.pattern for _kind, rx in lib.UNIT_WORDS]},   # ...and these (case matters: no i flag)
         },
     }
 
@@ -329,6 +333,11 @@ ATTENTION = {        # code: (label shown on the dashboard, what it means)
 }
 
 
+# Needs reminders a mission can skip (skip_check codes); the checker's own skips (units, links, 21+) are handled where found
+NEEDS_SKIP = {"no-link": "no_link", "no-about": "no_about", "no-released": "no_released", "no-themes": "no_themes",
+              "no-address": "no_address", "stale": "stale", "metric-long": "metric_long"}
+
+
 _checked = {"sig": None, "problems": []}
 
 
@@ -412,8 +421,11 @@ def attention(rows, packs, settings):
             issues.append("no-released")
         if data.get("place") and not linkcheck.mission_links(data):
             issues.append("no-link")
-        found = {x["status"] for x in linkcheck.results_for(data, link_marks)
-                 if not x.get("manual") and not lib.skipped(data, "links", x.get("url"))}
+        bad_links = [x for x in linkcheck.results_for(data, link_marks)
+                     if not x.get("manual") and not lib.skipped(data, "links", x.get("url")) and x["status"] in ("broken", "moved")]
+        found = {x["status"] for x in bad_links}
+        if bad_links:
+            r["linkNotes"] = [{"url": x.get("url"), "status": x["status"]} for x in bad_links]
         if "broken" in found:
             issues.append("link-broken")
         if "moved" in found:
@@ -435,6 +447,8 @@ def attention(rows, packs, settings):
             r["skipNotes"] = [f"{c}: {'ended' if gone else 'ends'} {d.isoformat()}" for _, c, d, gone in ending]
         if data.get("draft"):
             issues.append("draft")
+        # reminders a mission has skipped (its skip_check; the heading in the editor's Needs box is the Skip link)
+        issues = [i for i in issues if not (i in NEEDS_SKIP and lib.skipped(data, NEEDS_SKIP[i]))]
         r["issues"] = issues
         r["hasPin"] = bool((data.get("place") or {}).get("coords"))
         r["suggestion"] = data.get("suggestion")      # the AmbleBee Intake submission it came from, if any
@@ -471,6 +485,9 @@ def clean(data, old):
             v = [l for l in v if isinstance(l, dict) and (l.get("label") or l.get("url"))]
         if k == "gear" and isinstance(v, list):
             v = [g for g in v if isinstance(g, dict) and g.get("item")]
+        if k == "skip_check" and isinstance(v, list):   # until travels as "YYYY-MM-DD" text; the file keeps a plain date
+            v = [{**e, "until": lib.caution_until_date(e["until"]) or e["until"]} if isinstance(e, dict) and e.get("until") else e
+                 for e in v]
         if _empty(v):
             if k in old and _empty(old[k]):
                 out[k] = old[k]      # an empty line already in the file (like `credit:`) stays as it was

@@ -205,7 +205,7 @@ dialog.sheet.full { width: 100vw; box-shadow: none; }
 body.only > main { display: none; }
 body.only dialog.sheet { width: 100vw; box-shadow: none; }
 body.only dialog.sheet::backdrop { background: var(--oat); }
-body.only #edClose, body.only #edCancel, body.only #edFull, body.only #edReveal, body.only #editor [data-stepnav] { display: none; }
+body.only #edClose, body.only #edCancel, body.only #edFull, body.only #editor [data-stepnav] { display: none; }
 body.only.only-missing > main { display: block; }
 body.only.only-missing main > :not(#view) { display: none; }
 .sheet-head .headbtns { margin-left: auto; display: flex; gap: 2px; align-items: center; }
@@ -233,7 +233,10 @@ body.only.only-missing main > :not(#view) { display: none; }
 dialog.small { border: 0; border-radius: 20px; padding: 22px; width: min(460px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
 dialog.small::backdrop { background: rgba(40, 28, 20, .35); }
 .sheet-inner { display: flex; flex-direction: column; height: 100%; }
-.sheet-head { padding: 18px 22px 12px; border-bottom: 2px dashed var(--line-strong); display: flex; gap: 12px; align-items: start; }
+.sheet-head { padding: 18px 22px 12px; border-bottom: 2px dashed var(--line-strong); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: start; }
+/* ← 3 of 112 → on the left, Form | YAML pinned to the right, on one line under the title */
+.sheet-head .navrow { flex-basis: 100%; display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.sheet-head .navrow .modeswitch { margin: 0 0 0 auto; }
 .sheet-head h2 { font-size: 24px; }
 .sheet-head .path { font-size: 13px; color: var(--ink-3); font-family: ui-monospace, monospace; }
 .sheet-body { overflow-y: auto; padding: 4px 22px 30px; flex: 1; }
@@ -379,6 +382,20 @@ dialog.diff { width: min(820px, calc(100vw - 32px)); max-height: calc(100dvh - 4
 dialog.diff[open] { display: flex; }
 dialog.diff .dh { padding: 20px 22px 6px; }
 dialog.diff .db { overflow: auto; padding: 0 22px; flex: 1; }
+dialog.diff .why { padding: 12px 22px 0; border-top: 1px solid var(--line-strong); }
+dialog.diff .why label { display: block; margin-bottom: 6px; }
+.whypicks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.whypicks .btn.tiny { min-height: 28px; font-size: .8rem; }
+.skipdlg { width: min(560px, calc(100vw - 32px)); }
+.skipdlg .skiprow { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.skipdlg .skiprow input[type=checkbox] { width: 20px; height: 20px; min-height: 0; flex: none; accent-color: var(--fill); }
+.skipdlg .skiprow small { color: var(--ink-3); white-space: nowrap; }
+.skipdlg .untilopts { display: flex; flex-direction: column; gap: 6px; }
+.skipdlg .untilopts input[type=radio] { width: 18px; height: 18px; min-height: 0; }
+.skipdlg .untilopts input[type=date] { width: auto; min-height: 34px; padding: 4px 8px; }
+.skiplist li { margin: 3px 0; }
+.linkish { all: unset; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.linkish:hover { text-decoration-style: solid; } .linkish:focus-visible { outline: 2.5px solid var(--sage); outline-offset: 2px; border-radius: 4px; }
 dialog.diff .df { padding: 14px 22px 18px; display: flex; gap: 10px; justify-content: flex-end; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line-strong); }
 .difflines { margin-top: 12px; border-radius: 12px; overflow: auto; background: var(--linen); box-shadow: inset 0 0 0 1.5px var(--line-strong);
   font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: 8px 0; }
@@ -470,7 +487,7 @@ body:not(.booting) #boot { display: none; }
 .stepnav { display: inline-flex; align-items: center; gap: 6px; }
 .stepnav .btn { min-width: 44px; justify-content: center; font-size: 1.1rem; padding: 0 12px; }
 .stepnav .pos { font-size: 13px; color: var(--ink-3); min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
-.sheet-head .stepnav { margin-top: 8px; }
+.sheet-head .stepnav { margin-top: 0; }
 .sheet-foot .stepnav { margin-right: auto; }
 .chipbox.sugg input:not(:checked) + span { background: var(--a-tint); box-shadow: inset 0 0 0 2px var(--a); color: var(--ink); }
 .chipbox.sugg input:not(:checked) + span::after { content: "suggested"; margin-left: 6px; font-size: 11px; font-weight: 800; color: var(--a); }
@@ -649,18 +666,19 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
       <div>
         <h2 id="edTitle">Mission</h2>
         <div class="path" id="edPath"></div>
+      </div>
+      <div class="headbtns">
+        <button class="btn tiny hlbtn" type="button" id="edHl" aria-pressed="false" title="Mark every measurement in the form and the preview: green for unit tokens, amber for ones still written as plain text or in words">Highlight units</button>
+        <button class="x fs" type="button" id="edFull" aria-pressed="false" title="Full width" aria-label="Full width">⤢</button>
+        <button class="x" type="button" id="edClose" aria-label="Close">×</button>
+      </div>
+      <div class="navrow">
         <div class="stepnav" data-stepnav><button class="btn tiny" type="button" data-step="-1" title="Previous mission in the list" aria-label="Previous mission">←</button>
           <span class="pos" data-steppos></span><button class="btn tiny" type="button" data-step="1" title="Next mission in the list" aria-label="Next mission">→</button></div>
-        <button class="link" type="button" id="edReveal" style="font-size:13px" title="Open this file's folder in your file browser, to send or back it up">Show in folder</button>
         <div class="modeswitch"><div class="seg" role="radiogroup" aria-label="Edit with">
           <label><input type="radio" name="edMode" value="form" checked><span>Form</span></label>
           <label><input type="radio" name="edMode" value="yaml"><span>YAML</span></label>
         </div></div>
-      </div>
-      <div class="headbtns">
-        <button class="btn tiny hlbtn" type="button" id="edHl" aria-pressed="false" title="Mark every measurement in the form and the preview: green for unit tokens, amber for ones still written as plain text">Highlight units</button>
-        <button class="x fs" type="button" id="edFull" aria-pressed="false" title="Full width" aria-label="Full width">⤢</button>
-        <button class="x" type="button" id="edClose" aria-label="Close">×</button>
       </div>
     </div>
     <div class="sheet-body" id="edBody"></div>
@@ -729,11 +747,36 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
 <dialog class="small diff" id="diffDlg" aria-labelledby="diffTitle">
   <div class="dh"><h2 id="diffTitle">Check your changes</h2><p class="sub" id="diffSub"></p></div>
   <div class="db" id="diffBody"></div>
+  <div class="why" id="whyBox">
+    <label for="saveWhy"><b>Why this change?</b> <span class="help">Needed to save. Shown on Publish and in the commit.</span></label>
+    <div class="whypicks" id="whyPicks"></div>
+    <input type="text" id="saveWhy" maxlength="200" autocomplete="off" placeholder="Like: verified hours and converted units to tokens">
+  </div>
   <div class="df">
     <button class="btn small" type="button" id="diffBack">Keep editing</button>
     <button class="btn small" type="button" id="diffPreview" title="How it will look on the website, before you save">Preview</button>
     <button class="btn small primary" type="button" id="diffSave">Save these changes</button>
     <button class="btn small primary" type="button" id="diffSaveNext" hidden title="Saves, then opens the next mission in your list">Save and continue</button>
+  </div>
+</dialog>
+
+<dialog class="small skipdlg" id="skipDlg" aria-labelledby="skipTitle">
+  <h2 id="skipTitle">Skip this check here</h2>
+  <p class="sub" id="skipSub"></p>
+  <div id="skipSpots"></div>
+  <div class="alert warn" id="skipWarn" hidden></div>
+  <div class="f"><label for="skipWhy">Reason <span class="help">(needed; the missions repo is public, so keep it about the place)</span></label>
+    <div class="whypicks" id="skipPicks"></div>
+    <input type="text" id="skipWhy" maxlength="120" autocomplete="off" placeholder="Like: film formats, not lengths"></div>
+  <div class="f"><label>Check it again</label>
+    <div class="untilopts">
+      <label class="toggle"><input type="radio" name="skipUntil" value="none" checked> No end date</label>
+      <label class="toggle"><input type="radio" name="skipUntil" value="6m"> In 6 months</label>
+      <label class="toggle"><input type="radio" name="skipUntil" value="date"> On <input type="date" id="skipDate"></label>
+    </div></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+    <button class="btn small" type="button" id="skipCancel">Cancel</button>
+    <button class="btn small primary" type="button" id="skipGo">Skip</button>
   </div>
 </dialog>
 
@@ -1726,6 +1769,11 @@ function collect() {
   const items = name => [...document.querySelectorAll(`[data-item=${name}]`)].map(i => i.value.trim()).filter(Boolean);
   const out = { ...ed.orig };
   MANAGED.forEach(k => delete out[k]);
+  if ((ed.skipAdd || []).length || (ed.skipDrop || []).length) {   // a skip being added or removed (the Skip pop-up)
+    const kept = (Array.isArray(ed.orig.skip_check) ? ed.orig.skip_check : []).filter((_, i) => !(ed.skipDrop || []).includes(i));
+    const all = [...kept, ...(ed.skipAdd || [])];
+    if (all.length) out.skip_check = all; else delete out.skip_check;
+  }
   // ticked choices in the order the file already had them (new ones at the end), so an untouched list stays put
   const keepOrder = (k, picked) => {
     const before = Array.isArray(ed.orig[k]) ? ed.orig[k] : [];
@@ -1807,17 +1855,30 @@ function attnHtml() {
   if (!row || ed.isNew) return '';
   const out = [];
   if (row.problems) out.push(`<div class="alert bad"><b>This mission fails a check</b>, so the site won't build until it's fixed:
-    <ul>${row.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`);
+    <ul>${row.problems.map((p, i) => `<li>${problemSkip(p) ? `<button class="linkish" type="button" data-skip="${problemSkip(p)}" data-skipi="${i}"
+      title="Wrong for this mission? Click to skip this check here">${esc(p)}</button>` : esc(p)}</li>`).join('')}</ul></div>`);
   if (row.twins && row.twins.length) out.push(`<div class="alert warn"><b>Possible duplicate.</b> Compare, then keep both if they're different on purpose:
     <ul>${row.twins.map(t => { const o = D.missions.find(x => x.id === t.id) || { id: t.id, pack: '?', name: t.id };
       return `<li><b>${esc(o.name)}</b> <span class="muted">(${esc(shortName(o.pack))} · ${esc(t.why)})</span>
         <button class="btn tiny" type="button" data-edit="${esc(o.pack)}/${esc(o.id)}">Open it</button>
         <button class="btn tiny" type="button" data-sameok="${esc(row.id)}|${esc(o.id)}">Different on purpose</button></li>`; }).join('')}</ul></div>`);
   const soft = row.issues.filter(i => !['fails-check', 'doubled', 'draft', 'twin'].includes(i));
-  if (soft.length) out.push(`<div class="alert warn"><b>Needs attention:</b><ul>${soft.map(i => `<li><b>${esc(D.attention[i].label)}.</b> ${esc(D.attention[i].help)}`
+  // a warning the check can get wrong: its heading is a link that opens the Skip pop-up (no extra buttons everywhere)
+  const SKIPPABLE = { units: 'units', 'needs-21': 'needs_21', 'link-broken': 'links', 'link-moved': 'links', 'no-link': 'no_link',
+    'no-about': 'no_about', 'no-released': 'no_released', 'no-themes': 'no_themes', 'no-address': 'no_address', stale: 'stale',
+    'metric-long': 'metric_long' };
+  const head = i => SKIPPABLE[i] && (i !== 'units' || row.unitNotes) && (!SKIPPABLE[i].startsWith('links') || row.linkNotes)
+    ? `<button class="linkish" type="button" data-skip="${SKIPPABLE[i]}" title="Wrong for this mission? Click to skip this check here"><b>${esc(D.attention[i].label)}.</b></button>`
+    : `<b>${esc(D.attention[i].label)}.</b>`;
+  if (soft.length) out.push(`<div class="alert warn"><b>Needs attention:</b>${soft.some(i => SKIPPABLE[i]) ? ' <span class="muted">(click an underlined one to skip it here)</span>' : ''}<ul>${soft.map(i => `<li>${head(i)} ${esc(D.attention[i].help)}`
     + (i === 'units' && row.unitNotes ? `<ul>${row.unitNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
     + (i === 'metric-long' && row.metricNotes ? `<ul>${row.metricNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
     + (i === 'skip-ending' && row.skipNotes ? `<ul>${row.skipNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + `</li>`).join('')}</ul></div>`);
+  const skips = Array.isArray(ed.orig.skip_check) ? ed.orig.skip_check : [];
+  if (skips.length) out.push(`<div class="alert"><b>Checks skipped on this mission:</b><ul class="skiplist">${skips.map((k, i) =>
+    `<li><b>${esc(k.check)}</b>${(k.match || []).length ? `: ${esc([].concat(k.match).join(', '))}` : ' (the whole check)'}
+     <span class="muted">· ${esc(k.reason || 'no reason')} · ${k.until ? 'until ' + esc(String(k.until).slice(0, 10)) : 'no end date'}</span>
+     <button class="btn tiny" type="button" data-unskip="${i}">Remove</button></li>`).join('')}</ul></div>`);
   return out.join('');
 }
 function setPublishBtn(isDraft) { $('#edPublish').hidden = !isDraft; }
@@ -1855,7 +1916,8 @@ function gateEditor() {
 }
 async function openEditor(pack, id, keepMode = false) {
   const mode = keepMode ? ed.mode : 'form';
-  Object.assign(ed, { pack, id, isNew: false, dirty: false, dropComments: false, base: '', text: '', rmNotes: [], snapshot: null, since: '', sessionSnap: null });
+  Object.assign(ed, { pack, id, isNew: false, dirty: false, dropComments: false, base: '', text: '', rmNotes: [], snapshot: null, since: '', sessionSnap: null,
+                skipAdd: [], skipDrop: [], skipWhy: '' });
   $('#edDelete').hidden = false;
   $('#edTitle').textContent = 'Loading…'; $('#edPath').textContent = `missions/${pack}/${id}.yaml`;
   { const g = $('#edGate'); if (g) g.remove(); $('#editor').classList.remove('gated'); }
@@ -1962,11 +2024,13 @@ async function saveMission(e, why = '') {
   $('#diffSub').innerHTML = `${why ? esc(why) + ' ' : ''}<code>missions/${esc(ed.pack)}/${esc(ed.id)}.yaml</code>${ed.isNew ? ' (new file)' : ''}:
     green lines are added, red lines are removed. Nothing is written until you save.`;
   $('#diffBody').innerHTML = parts.join('') + diffHtml(b.diff);
-  const canSave = () => !b.problems.length && (!b.lost.length || !!($('#dropOk') || {}).checked);
+  const canSave = () => !b.problems.length && (!b.lost.length || !!($('#dropOk') || {}).checked) && !!$('#saveWhy').value.trim();
+  whyUi(ed.skipWhy || (ed.isNew ? 'New mission' : publishing ? 'Verified and took it out of draft' : lastWhy), canSave);
   // taking it out of draft only saves here: it goes on the site with the Publish step after this, so the button says Save
   pendingLive = publishing;
   $('#diffSave').disabled = !canSave();
   $('#diffSave').textContent = publishing ? 'Save' : ed.isNew ? 'Create mission' : 'Save these changes';
+  $('#diffSaveNext').textContent = 'Save and continue';
   // Save and continue: saves, then opens the next mission in the list (the → arrow's), when there is one
   const after = nextInList();
   $('#diffSaveNext').hidden = !after;
@@ -1974,40 +2038,79 @@ async function saveMission(e, why = '') {
   if (after) $('#diffSaveNext').title = `Saves, then opens ${after.name || after.id}`;
   const dk = $('#dropOk'); if (dk) dk.onchange = () => { $('#diffSave').disabled = $('#diffSaveNext').disabled = !canSave(); };
   $('#diffDlg').showModal();
-  (b.problems.length ? $('#diffBack') : $('#diffSave').disabled ? $('#dropOk') : $('#diffSave')).focus();
+  (b.problems.length ? $('#diffBack') : !$('#saveWhy').value.trim() ? $('#saveWhy') : $('#diffSave').disabled ? $('#dropOk') : $('#diffSave')).focus();
 }
 let pendingLive = false;   // this save takes the mission out of draft
+// ---------- why this change (the edit reason): needed for every save, shown on the intake's Publish page ----------
+let saving = false, lastWhy = '';   // lastWhy: this session's last reason, offered again (a batch of the same fix is one click)
+const WHY_PICKS = ['Verified details', 'Converted units to tokens', 'Fixed typo or wording', 'Updated hours or prices',
+  'Added themes or tags', 'Rewrote description or about', 'Added a caution', 'New mission'];
+function whyUi(prefill, canSave) {
+  $('#whyPicks').innerHTML = WHY_PICKS.map(w => `<button type="button" class="btn tiny" data-why="${esc(w)}">${esc(w)}</button>`).join('');
+  $('#saveWhy').value = prefill || '';
+  const sync = () => { $('#diffSave').disabled = $('#diffSaveNext').disabled = !canSave(); };
+  $('#saveWhy').oninput = sync;
+  $('#whyPicks').onclick = e => {
+    const w = e.target.closest('[data-why]'); if (!w) return;
+    const now = $('#saveWhy').value.trim(), add = w.dataset.why;
+    $('#saveWhy').value = !now ? add : now.toLowerCase().includes(add.toLowerCase()) ? now : `${now}; ${add.toLowerCase()}`;
+    sync(); $('#saveWhy').focus();
+  };
+  $('#saveWhy').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!$('#diffSave').disabled) confirmSave(false); } };
+}
+$('#diffDlg').addEventListener('cancel', e => { if (saving) e.preventDefault(); });      // Esc can't close it mid-save
+$('#diffDlg').addEventListener('close', () => {             // closed without saving: a pending skip doesn't linger
+  if (!saving) { ed.skipAdd = []; ed.skipDrop = []; ed.skipWhy = ''; }
+});
 function nextInList() {    // the mission after this one in the list the editor's arrows walk, or null
   if (ONLY || ed.isNew) return null;
   const i = stepIndex();
   return i < 0 ? null : stepList()[i + 1] || null;
 }
 async function confirmSave(andNext = false) {
-  if (!pending) return;
+  if (!pending || saving) return;
+  const reason = $('#saveWhy').value.trim();
+  if (!reason) { $('#saveWhy').focus(); return; }
   const published = pendingLive, after = andNext === true ? nextInList() : null;
-  $('#diffSave').disabled = $('#diffSaveNext').disabled = true;
-  const body = { ...pending, dropComments: !!($('#dropOk') || {}).checked };
-  const r = await api('api/mission', { method: 'POST', body: JSON.stringify(body) });
-  $('#diffSave').disabled = $('#diffSaveNext').disabled = false;
-  const b = r.body;
-  $('#diffDlg').close(); pending = null;
-  if (r.ok) {
-    ed.dirty = false; dropStash(ed.pack, ed.id);
-    if (b.unchanged) { setMsg('No changes to save.'); return; }
-    const was = ed.isNew, pack = ed.pack, id = ed.id;
-    ed.isNew = false;
-    toast(was ? 'Mission created' : published ? 'Saved, out of draft. Publish it to put it on the site' : 'Mission saved');
-    await loadData(); render();
-    if (after && $('#editor').open) { await openEditor(after.pack, after.id); stepUi(); return; }   // Save and continue
-    // refresh the editor with what's on disk now (and its new version), unless you've closed it or moved on
-    if (!$('#editor').open || ed.pack !== pack || ed.id !== id) return;
-    await openEditor(pack, id, true);
-    setMsg(`Saved to <code>${esc(b.path)}</code>. Commit when you’re ready.`, 'ok');
-    return;
-  }
-  setMsg(`<div class="alert bad" style="margin:0">${esc(b.error || 'Something went wrong; nothing was saved.')}
+  // the button says Saving… and the dialog stays up until the save is done and the mission (or the next one) is showing
+  const btn = andNext === true ? $('#diffSaveNext') : $('#diffSave'), label = btn.textContent;
+  saving = true; btn.textContent = 'Saving…';
+  ['#diffSave', '#diffSaveNext', '#diffBack', '#diffPreview', '#saveWhy'].forEach(q => { $(q).disabled = true; });
+  const finish = () => {
+    saving = false; btn.textContent = label;
+    ['#diffSave', '#diffSaveNext', '#diffBack', '#diffPreview', '#saveWhy'].forEach(q => { $(q).disabled = false; });
+    if ($('#diffDlg').open) $('#diffDlg').close();
+    pending = null;
+  };
+  try {
+    const body = { ...pending, dropComments: !!($('#dropOk') || {}).checked, reason };
+    const r = await api('api/mission', { method: 'POST', body: JSON.stringify(body) });
+    const b = r.body;
+    if (r.ok) {
+      if (!ed.skipWhy) lastWhy = reason;
+      ed.skipAdd = []; ed.skipDrop = []; ed.skipWhy = '';
+      ed.dirty = false; dropStash(ed.pack, ed.id);
+      if (b.unchanged) { finish(); setMsg('No changes to save.'); return; }
+      const was = ed.isNew, pack = ed.pack, id = ed.id;
+      ed.isNew = false;
+      await loadData(); render();
+      const done = was ? 'Mission created' : published ? 'Saved, out of draft. Publish it to put it on the site' : 'Mission saved';
+      if (after && $('#editor').open) { await openEditor(after.pack, after.id); stepUi(); finish(); toast(done); return; }   // Save and continue
+      // refresh the editor with what's on disk now (and its new version), unless you've closed it or moved on
+      if ($('#editor').open && ed.pack === pack && ed.id === id) {
+        await openEditor(pack, id, true);
+        setMsg(`Saved to <code>${esc(b.path)}</code>. It waits on Publish until you send it.`, 'ok');
+      }
+      finish(); toast(done);
+      return;
+    }
+    finish();
+    setMsg(`<div class="alert bad" style="margin:0">${esc(b.error || 'Something went wrong; nothing was saved.')}
     ${(b.problems || []).length ? `<ul>${b.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
     ${b.stale ? '<br><button type="button" class="btn tiny" id="reloadMission" style="margin-top:8px">Reopen the latest version</button>' : ''}</div>`);
+  } catch (err) {
+    finish(); setMsg(`<div class="alert bad" style="margin:0">Something went wrong while saving: ${esc(err.message || err)}. Reopen the mission to see what was saved.</div>`);
+  }
 }
 function closeEditor() {
   if (ONLY) return;                              // the editor is the whole page here: there's nothing behind it to go back to
@@ -2678,8 +2781,9 @@ function unitSpans(text, loose = true) {      // [[start, end, 'tok' | 'loose']]
   const U = (D.schema && D.schema.units) || {}, out = [];
   if (!U.token || !text) return out;
   const bare = text.replace(new RegExp(U.token, 'gi'), (w, ...rest) => { const at = rest[rest.length - 2]; out.push([at, at + w.length, 'tok']); return ' '.repeat(w.length); });
-  if (loose) for (const p of U.loose || []) {
-    const rx = new RegExp(p, 'gi'); let mt;
+  // numbers + units ignore capitals; measurements written in words ("three miles") must match case, like the checker
+  if (loose) for (const [p, fl] of [...(U.loose || []).map(p => [p, 'gi']), ...(U.words || []).map(p => [p, 'g'])]) {
+    const rx = new RegExp(p, fl); let mt;
     while ((mt = rx.exec(bare))) {
       if (!mt[0]) { rx.lastIndex++; continue; }
       const lead = mt[0].length - mt[0].trimStart().length, s = mt.index + lead, e = mt.index + mt[0].trimEnd().length;
@@ -2800,7 +2904,6 @@ async function reveal(file, release = false) {
   const r = await api('api/reveal', { method: 'POST', body: JSON.stringify({ file, release }) });
   toast(r.ok ? 'Opened in your file browser.' : `${r.body.error || 'Couldn\'t open it.'}${r.body.path ? ` It's at ${r.body.path}` : ''}`);
 }
-$('#edReveal').onclick = () => { if (ed.isNew) return toast('Save it first; then it has a file to show.'); reveal(`${ed.pack}/${ed.id}.yaml`); };
 
 // ---------- release a pack ----------
 let lastRelease = null;
@@ -2983,6 +3086,102 @@ document.addEventListener('click', async e => {
   toast('Marked different on purpose (saved in missions/same-spot-ok.yaml). Commit it with your missions.');
   b.closest('li').remove();
   if (await loadData()) render();
+});
+
+// ---------- Skip a check (skip_check in the file; SCHEMA.md → Skipping a Check) ----------
+// Skip… on a warning opens a pop-up: the flagged spots as ticked boxes (edit one to cover a longer phrase), a reason, and
+// when to check again. The skip then goes through the normal save, with the edit reason filled in.
+const SKIP_PICKS = ['Film format, not a length', 'Part of a name', 'Site blocks link checkers', 'No website for this place',
+  'Nothing more to say about it', "Doesn't change over time", 'Quoting a sign', 'Checked by hand', "Long name, can't shorten",
+  'Not about drinking'];
+const UNIT_ONLY = /^(?:mi|miles?|ft|feet|foot|km|m|mm|cm|in|inch(?:es)?|yards?|yds?|degrees?|°[FC]?|F|C|mph|acres?|sq ?\w*)$/i;
+function problemSkip(p) {     // which skip code a failing check's message belongs to, if it can be skipped
+  return /^short is \d+ characters/.test(p) ? 'short_length' : /^description is \d+ characters/.test(p) ? 'description_length'
+    : /^about is \d+ characters/.test(p) ? 'about_length' : /^caution is \d+ characters/.test(p) ? 'caution_length'
+    : /^says "/.test(p) ? 'couple_words' : '';
+}
+let skipCtx = null;
+function openSkip(code, problemIndex) {
+  if (ed.mode === 'yaml') return toast('Switch to the form to add a skip (or type it into the YAML yourself).');
+  const row = D.missions.find(m => m.pack === ed.pack && m.id === ed.id) || {};
+  let spots = [];
+  if (code === 'units') spots = (row.unitNotes || []).map(n => {
+    const mt = n.match(/^([^:]+): (\w+) "(.+)" (outside a token|written in words)$/);
+    return mt ? { check: mt[4] === 'written in words' ? 'unit_words' : 'units', text: mt[3], where: mt[1] } : null;
+  }).filter(Boolean);
+  else if (code === 'links') spots = (row.linkNotes || []).map(l => ({ check: 'links', text: l.url, where: l.status }));
+  else if (code === 'couple_words') {
+    const mt = ((row.problems || [])[problemIndex] || '').match(/^says "([^"]+)"/);
+    if (mt) spots = [{ check: 'couple_words', text: mt[1], where: 'wording' }];
+  }
+  skipCtx = { code, spots };
+  $('#skipSub').textContent = D.skipCodes && D.skipCodes[code] ? `Skipping: ${D.skipCodes[code]}.` : '';
+  $('#skipSpots').innerHTML = spots.length
+    ? `<p class="help" style="margin:0 0 4px">Tick the spots the check gets wrong. Each box is what gets skipped: make it longer to be more exact, never shorter.</p>`
+      + spots.map((sp, i) => `<label class="skiprow"><input type="checkbox" data-si="${i}" checked><input type="text" data-st="${i}" value="${esc(sp.text)}"><small>${esc(sp.where)}</small></label>`).join('')
+    : `<label class="toggle"><input type="checkbox" id="skipOk"> I understand: this check is wrong for this mission, so skip all of it here</label>`;
+  $('#skipPicks').innerHTML = SKIP_PICKS.map(w => `<button type="button" class="btn tiny" data-skipwhy="${esc(w)}">${esc(w)}</button>`).join('');
+  $('#skipWhy').value = ''; $('#skipDate').value = '';
+  document.querySelector('input[name=skipUntil][value=none]').checked = true;
+  skipSync();
+  $('#skipDlg').showModal();
+}
+function skipEntries() {      // [entries] or a string saying what's missing
+  const reason = $('#skipWhy').value.trim();
+  const mode = (document.querySelector('input[name=skipUntil]:checked') || {}).value;
+  let until = '';
+  if (mode === '6m') { const d = new Date(); d.setDate(d.getDate() + 182); until = d.toISOString().slice(0, 10); }
+  if (mode === 'date') { until = $('#skipDate').value; if (!until) return 'Pick the date to check it again.'; }
+  const base = c => ({ check: c, reason, ...(until ? { until } : {}) });
+  if (!skipCtx.spots.length) {
+    if (!($('#skipOk') || {}).checked) return 'Tick "I understand" to skip the whole check.';
+    return reason ? [base(skipCtx.code)] : 'Add a reason.';
+  }
+  const byCheck = {};
+  for (const sp of skipCtx.spots.map((sp, i) => ({ ...sp, i }))) {
+    if (!$(`[data-si="${sp.i}"]`).checked) continue;
+    const t = $(`[data-st="${sp.i}"]`).value.trim();
+    if (t.length < 3 || UNIT_ONLY.test(t)) return `"${t}" is too short: it would skip every spot like it. Keep the number with it (like 35mm).`;
+    (byCheck[sp.check] = byCheck[sp.check] || []).includes(t) || byCheck[sp.check].push(t);
+  }
+  if (!Object.keys(byCheck).length) return 'Tick at least one spot.';
+  if (!reason) return 'Add a reason.';
+  return Object.entries(byCheck).map(([c, m]) => ({ check: c, match: m, reason, ...(until ? { until } : {}) }));   // the order SCHEMA.md shows
+}
+function skipSync() {
+  const got = skipEntries();
+  const msg = typeof got === 'string' && !/^(Add a reason|Tick|Pick)/.test(got) ? got : '';
+  $('#skipWarn').hidden = !msg; $('#skipWarn').textContent = msg;
+  $('#skipGo').disabled = typeof got === 'string';
+}
+$('#skipDlg').addEventListener('input', skipSync);
+$('#skipDlg').addEventListener('change', skipSync);
+$('#skipPicks').addEventListener('click', e => {
+  const w = e.target.closest('[data-skipwhy]'); if (!w) return;
+  $('#skipWhy').value = w.dataset.skipwhy; skipSync();
+});
+$('#skipCancel').onclick = () => $('#skipDlg').close();
+$('#skipGo').onclick = () => {
+  const entries = skipEntries();
+  if (typeof entries === 'string') return skipSync();
+  $('#skipDlg').close();
+  ed.skipAdd = entries; ed.skipDrop = [];
+  const label = c => ((D.skipCodes || {})[c] || c).split(/[:(]/)[0].trim();   // "No link", not no_link
+  const what = entries.map(e => e.match ? `${e.check.replace('_', ' ')}: ${e.match.join(', ')}` : `"${label(e.check)}"`).join('; ');
+  ed.skipWhy = `Skipped ${what} (${entries[0].reason})`.slice(0, 200);
+  saveMission(null, 'Adding a skip.');
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-skip]');
+  if (b) return openSkip(b.dataset.skip, Number(b.dataset.skipi));
+  const u = e.target.closest('[data-unskip]');
+  if (!u) return;
+  if (ed.mode === 'yaml') return toast('Switch to the form to remove a skip (or delete it in the YAML yourself).');
+  const i = Number(u.dataset.unskip), k = (ed.orig.skip_check || [])[i];
+  if (!k) return;
+  ed.skipAdd = []; ed.skipDrop = [i];
+  ed.skipWhy = `Removed skip: ${k.check}${(k.match || []).length ? ': ' + [].concat(k.match).join(', ') : ''}`.slice(0, 200);
+  saveMission(null, 'Removing a skip.');
 });
 
 // ---------- link checker ----------

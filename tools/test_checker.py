@@ -318,6 +318,25 @@ class UnitTokenTest(unittest.TestCase):
         self.assertEqual(got, want)
         self.assertIn(["42°F"], want)
 
+    def test_highlight_finds_words_like_the_checker(self):
+        """Measurements written in words: the browser runs the same patterns, case-sensitive (no i flag), same matches."""
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node isn't installed")
+        texts = ["Walk three miles in.", "Half a mile on", "a mile and a half later", "Seventy degrees", "highs in the seventies",
+                 "in the mid-60s", "Five Mile Road", "sixty-five mph", "three-quarters of a mile", "{3 mi} and three miles"]
+        want = []
+        for t in texts:
+            bare = lib.UNIT_TOKEN.sub(lambda mt: " " * len(mt.group(0)), t)
+            want.append(sorted(mt.group(0) for _k, rx in lib.UNIT_WORDS for mt in rx.finditer(bare)))
+        script = ("const W = " + json.dumps([rx.pattern for _k, rx in lib.UNIT_WORDS]) + ", T = " + json.dumps(texts) +
+                  ", tok = new RegExp(" + json.dumps(lib.UNIT_TOKEN.pattern) + ", 'gi');"
+                  "console.log(JSON.stringify(T.map(t => { const bare = t.replace(tok, w => ' '.repeat(w.length));"
+                  " return W.flatMap(p => [...bare.matchAll(new RegExp(p, 'g'))].map(m => m[0])).sort(); })));")
+        got = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(got, want)
+        self.assertEqual(want[6], [])            # Five Mile Road
+
 class WordUnitsTest(unittest.TestCase):
     """Measurements written in words ("three miles", "half a mile", "seventy degrees"): always just a note."""
 

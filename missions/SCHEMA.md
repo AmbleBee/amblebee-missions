@@ -1285,12 +1285,15 @@ Checks that can be skipped:
 | `caution_length` | `caution` over its character limit |
 | `couple_words` | Date-only words ("your partner") on a mission anyone can do |
 | `needs_21` | The reminder for alcohol missions without `min_age` (the same as listing the mission in `age-ok.yaml`) |
+| `no_link`, `no_about`, `no_released`, `no_themes`, `no_address`, `stale`, `metric_long` | Mission Management's reminders under **Needs** (No link, No 'About this place', No released date, No themes, Draft with no address, Checked 6+ months ago, Long in metric). They never block anything; a skip just stops one nagging about a mission it's wrong for |
 
 Everything else always runs: required fields, accepted values, invalid tokens, coordinates, and anything to do with
 security. A misspelled code, a missing reason or a bad date is an error, so a skip can't quietly do nothing.
 
 `check_missions.py` notes how many missions skip a check and lists skips that have ended or end within 30 days;
-Mission Management lists them under **Needs → Skip ending**. `skip_check` is never published in `catalog.json`.
+Mission Management lists them under **Needs → Skip ending**. In Mission Management you don't have to type any of this:
+click an underlined warning at the top of a mission, tick what's wrong, pick a reason and a date, and it's saved with
+the mission (with its edit reason filled in). `skip_check` is never published in `catalog.json`.
 
 ### Validation Is Not Fact-Checking
 
