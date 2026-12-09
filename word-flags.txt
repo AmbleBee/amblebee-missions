@@ -1,0 +1,124 @@
+alaska/mendenhall-glacier-nugget-falls  about: distance "a mile" written in words
+alaska/mendenhall-glacier-nugget-falls  about: distance "two miles" written in words
+anywhere/model-rocket-launch  about: distance "hundred feet" written in words
+anywhere/paddle-and-picnic  about: distance "one foot" written in words
+arizona/tumamoc-hill-sunrise-walk  about: distance "a mile and a half" written in words
+arizona/watson-lake-granite-dells-paddle  about: distance "a few miles" written in words
+california/arcata-community-forest  about: distance "ten miles" written in words
+california/bumpass-hell-lassen  about: distance "three miles" written in words
+california/crystal-cave-sequoia  description: distance "half mile" written in words
+california/emerald-bay-tahoe  about: distance "a mile" written in words
+california/golden-gate-park-bison-tower  about: distance "two miles" written in words
+california/lady-bird-johnson-grove  about: distance "a mile and a half" written in words
+california/muir-woods-morning  description: distance "a few miles" written in words
+delaware/markell-trail-marsh-boardwalk  description: distance "half a mile" written in words
+delaware/rehoboth-boardwalk-night  about: distance "a mile" written in words
+florida/cedar-key  about: distance "thousand-mile" written in words
+florida/coral-castle  about: distance "five feet" written in words
+florida/coral-castle  about: distance "ten miles" written in words
+florida/corkscrew-swamp  about: distance "two and a quarter miles" written in words
+florida/epcot-world-showcase  about: distance "a mile and a quarter" written in words
+florida/fort-lauderdale-water-taxi  about: distance "a hundred miles" written in words
+florida/ichetucknee-tubing  about: distance "six miles" written in words
+florida/rocket-launch  about: distance "a mile" written in words
+florida/shark-valley-everglades  description: distance "a few feet" written in words
+florida/tampa-riverwalk  about: distance "two and a half miles" written in words
+georgia/cumberland-island-day-trip  description: distance "several miles" written in words
+idaho/coeur-d-alene-lake  about: distance "half a mile" written in words
+idaho/redfish-lake-boat-and-hike-back  about: distance "five miles" written in words
+idaho/route-of-the-hiawatha  about: distance "two miles" written in words
+idaho/shoshone-falls  description: distance "a mile" written in words
+idaho/silverwood  about: distance "three miles" written in words
+indiana/blue-river-paddle-and-marengo-cave  description: distance "seven miles" written in words
+indiana/indiana-dunes-sunset  about: distance "a mile and a half" written in words
+kansas/lee-richardson-zoo-walk  description: area "dozens of acres" written in words
+kentucky/eagle-falls-trail  about: distance "a mile and a half" written in words
+maine/jordan-pond-popovers  about: distance "three miles" written in words
+maine/old-speck-fire-tower  about: distance "seven and a half miles" written in words
+maryland/chimney-rock-and-catoctin-wine  about: distance "four miles" written in words
+massachusetts/crane-beach-dunes-loop  description: distance "a few miles" written in words
+michigan/bike-around-mackinac-island  about: distance "eight miles" written in words
+minnesota/st-croix-canoe-taylors-falls  description: distance "seven miles" written in words
+missouri/billiards-of-springfield  short: distance "nine-foot" written in words
+missouri/billiards-of-springfield  description: distance "nine-foot" written in words
+missouri/billiards-of-springfield  about: distance "Nine-foot" written in words
+missouri/breakout-kc-escape-room  about: distance "half a mile" written in words
+missouri/meramec-river-float  about: distance "a few miles" written in words
+missouri/rooftop-cinema-club-kc  description: distance "a yard" written in words
+missouri/taum-sauk-mina-sauk-falls  about: distance "three miles" written in words
+montana/danny-on-trail-whitefish  description: distance "four miles" written in words
+montana/danny-on-trail-whitefish  about: distance "four miles" written in words
+montana/missoula-m-trail  description: distance "three-quarters of a mile" written in words
+montana/missoula-m-trail  about: distance "three-quarters of a mile" written in words
+nebraska/bob-kerrey-pedestrian-bridge  short: distance "one foot" written in words
+nevada/bellagio-fountains-and-conservatory  about: area "an eight-acre" written in words
+nevada/bellagio-fountains-and-conservatory  about: distance "hundreds of feet" written in words
+new-mexico/carlsbad-caverns-big-room  about: distance "a mile and a quarter" written in words
+new-york/brooklyn-bridge-walk  about: distance "a mile" written in words
+new-york/elevated-acre  description: area "one-acre" written in words
+new-york/giant-mountain-ridge-trail  description: distance "a mile" written in words
+new-york/giant-mountain-ridge-trail  about: distance "three miles" written in words
+new-york/staten-island-ferry  about: distance "five miles" written in words
+north-carolina/craggy-pinnacle-sunset  about: distance "a mile" written in words
+ohio/hocking-hills-old-mans-cave  description: distance "a mile and a half" written in words
+ohio/kelleys-island-glacial-grooves  description: distance "a few miles" written in words
+ohio/kelleys-island-glacial-grooves  about: area "four square miles" written in words
+oregon/alvord-desert  about: distance "a mile" written in words
+oregon/bagby-hot-springs  about: distance "a mile-and-a-half" written in words
+oregon/blue-pool-hike  description: distance "two miles" written in words
+oregon/hood-river-pipeline-trail  about: distance "nine feet" written in words
+oregon/lava-river-cave  short: distance "a mile" written in words
+oregon/lava-river-cave  description: distance "a mile" written in words
+oregon/oaks-park  about: distance "three and a half miles" written in words
+oregon/oregon-coast-aquarium  about: distance "A few miles" written in words
+oregon/oregon-symphony-night  about: distance "five-foot" written in words
+oregon/oregon-trail-interpretive-center  about: distance "six miles" written in words
+oregon/oregon-trail-interpretive-center  about: distance "four miles" written in words
+oregon/oregon-zoo  about: distance "two miles" written in words
+oregon/painted-hills  about: distance "nine miles" written in words
+oregon/petersen-rock-garden  about: area "four acres" written in words
+oregon/petersen-rock-garden  about: distance "a seven-foot" written in words
+oregon/silver-falls-trail-of-ten-falls  description: distance "seven miles" written in words
+oregon/steens-mountain-loop  short: distance "a mile" written in words
+oregon/steens-mountain-loop  description: distance "a mile" written in words
+oregon/wallowa-lake-tramway  about: distance "two miles" written in words
+oregon/wallowa-lake-tramway  about: distance "five miles" written in words
+oregon/white-river-falls  about: distance "three miles" written in words
+oregon/witchs-castle  about: distance "a mile" written in words
+pennsylvania/fallingwater-house-tour  description: distance "quarter-mile" written in words
+south-carolina/yellow-branch-falls-hike  description: distance "three miles" written in words
+south-dakota/crow-peak-summit-spearfish  about: distance "a mile" written in words
+tennessee/raccoon-mountain-wild-cave-crawl  about: distance "five and a half miles" written in words
+texas/barton-springs-pool  description: area "a three-acre" written in words
+texas/cadillac-ranch  about: distance "two miles" written in words
+texas/enchanted-rock-sunrise  description: distance "a mile" written in words
+texas/lady-bird-lake-kayak  about: distance "ten miles" written in words
+texas/monahans-sandhills  about: distance "a few feet" written in words
+texas/palo-duro-canyon  description: distance "six miles" written in words
+texas/rockport-whooping-cranes  about: distance "five feet" written in words
+texas/rockport-whooping-cranes  about: distance "seven feet" written in words
+utah/delicate-arch-sunset  description: distance "three miles" written in words
+utah/kanarra-falls-slot-canyon  about: distance "a few miles" written in words
+washington/alki-beach  about: distance "two miles" written in words
+washington/ape-caves  about: distance "two miles" written in words
+washington/ape-caves  about: distance "three-quarters of a mile" written in words
+washington/ape-caves  about: distance "a mile and a half" written in words
+washington/ape-caves  about: distance "an eight-foot" written in words
+washington/artist-point-mount-baker  about: distance "a mile" written in words
+washington/cape-flattery  about: distance "three-quarters of a mile" written in words
+washington/conboy-lake-refuge  about: distance "a few miles" written in words
+washington/grand-coulee-laser-show  description: distance "a mile" written in words
+washington/grand-coulee-laser-show  about: distance "a mile" written in words
+washington/hurricane-ridge  description: distance "a mile" written in words
+washington/leavenworth-reindeer-farm  about: distance "a mile" written in words
+washington/maryhill-stonehenge  about: distance "A few miles" written in words
+washington/mount-st-helens  about: distance "six miles" written in words
+washington/ohme-gardens  about: area "nine acres" written in words
+washington/palouse-falls  about: distance "four miles" written in words
+washington/rainier-skyline-trail  description: distance "five and a half miles" written in words
+washington/sol-duc-hot-springs  description: distance "a mile" written in words
+washington/washington-park-arboretum  about: distance "two miles" written in words
+west-virginia/blackwater-falls-waterfall-hop  about: distance "an eight-mile" written in words
+west-virginia/blackwater-falls-waterfall-hop  about: distance "quarter mile" written in words
+west-virginia/long-point-new-river-gorge  about: distance "three miles" written in words
+wisconsin/devils-staircase-janesville  description: distance "three and a half miles" written in words

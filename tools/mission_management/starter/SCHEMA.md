@@ -640,6 +640,8 @@ metric comes later, with the UK work.
 | `{an 8 ft adj} ledge` | an 8-foot ledge | a 2.4 m ledge |
 | `{a 5 mi adj} trail` | a 5-mile trail | an 8 km trail |
 | `{10 F diff} colder up top` | 10°F colder up top | 6°C colder up top |
+| `{35 million gal}` a day | 35 million gallons a day | 132 million L a day |
+| `{a 35 million gal adj} spring` | a 35-million-gallon spring | a 132 million L spring |
 
 - Units: `F`, `C`, `mi`, `km`, `ft`, `m`, `yd`, `in`, `cm`, `mm`, `acres` (or `acre`, `ac`), `ha`, `sq ft` (or
   `ft2`, `ft²`), `sq m` (or `m2`, `m²`), `sq mi` (or `mi2`, `mi²`, `square miles`), `sq km` (or `km2`, `km²`), `mph`, `km/h`, `lb`, `kg`, `oz`, `g`, `gal`, `L`. Capitals don't matter:
@@ -647,6 +649,8 @@ metric comes later, with the UK work.
 - A token keeps the number and unit you typed, so US readers see exactly what you wrote (`{0.25 mi}` → 0.25 miles).
   Converted values are rounded to friendly numbers, and very large ones move up a unit (`{72 oz}` → 2 kg, not 2,041 g).
 - Use `adj` when the measurement describes a noun ("a 10-mile hike", "a 130-foot tower", "a 35-square-foot room").
+- For millions and billions, put the word in the token: `{35 million gal}`, `{1.2 billion gal}`. Type smaller
+  numbers in full: `{55000 sq ft}`, not `{55 thousand sq ft}`.
 - Use `diff` for a change in temperature ("{10 F diff} colder"). It converts without the 32° offset.
 - Tokens work in every text field: `short`, `description`, `about`, `caution`, steps and the kids' version. Mission
   names aren't checked (they're proper names, like "The 72-ounce Steak Challenge"), but tokens work there too.

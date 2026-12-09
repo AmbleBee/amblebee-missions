@@ -19,7 +19,7 @@ from pathlib import Path
 
 import yaml
 
-CHECKER_VERSION = 6   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
+CHECKER_VERSION = 7   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
                       # 5: optional `skip_check`, square-mile tokens, written-out measurements noted; 6: skip codes for Needs reminders
 
 # pack.yaml `places`: whether this pack's missions are about a real spot.
@@ -163,10 +163,12 @@ _FACTOR = {   # how many of the second unit make one of the first
 }
 PROMOTE = {"g": ("kg", 1000), "cm": ("m", 100), "mm": ("cm", 10)}   # a converted value this big reads better in the next unit up
 _UNIT_ALT = "|".join(sorted((re.escape(sp).replace(r"\ ", r"\s*") for sp in _SPELLING), key=len, reverse=True))
-UNIT_TOKEN = re.compile(r"\{\s*(?:an?\s+)?(-?\d+(?:\.\d+)?)(?:\s*[-–]\s*(-?\d+(?:\.\d+)?))?\s*(" + _UNIT_ALT + r")(?:\s+(diff|adj))?\s*\}", re.I)
+UNIT_TOKEN = re.compile(r"\{\s*(?:an?\s+)?(-?\d+(?:\.\d+)?)(?:\s*[-–]\s*(-?\d+(?:\.\d+)?))?(?:\s+(million|billion))?\s*(" + _UNIT_ALT
+                        + r")(?:\s+(diff|adj))?\s*\}", re.I)
+SCALE = {"million": 1e6, "billion": 1e9}   # {35 million gal}: 35 million gallons, 132 million L
 _BRACE = re.compile(r"\{[^{}\n]{1,40}\}")
 _NUM = r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?"
-_N = rf"(?<![\w{{.])(?:{_NUM})(?:\s*[-–]\s*(?:{_NUM}))?(?:\s*|-)"
+_N = rf"(?<![\w{{.])(?:{_NUM})(?:\s*[-–]\s*(?:{_NUM}))?(?:\s+(?:million|billion|thousand))?(?:\s*|-)"   # 35 million gallons
 LOOSE_UNITS = [   # (what it is, pattern) for measurements written outside a token
     ("temperature", re.compile(rf"(?<![\w{{]){'(?:' + _NUM + ')'}\s*(?:°\s*[FC]\b|º\s*[FC]\b|degrees?(?:\s+(?:F|C|Fahrenheit|Celsius)\b)?)", re.I)),
     ("area", re.compile(_N + r"(?:acres?\b|hectares?\b|square[\s-](?:feet|foot|miles?|met(?:er|re)s?|kilomet(?:er|re)s?)\b|"
@@ -237,20 +239,30 @@ def render_units(text, system=None):
     twin = 1 if (system or UNIT_SYSTEM) == "us" else 2
 
     def one(mt):
-        a, b, unit, flag = float(mt.group(1)), mt.group(2), _unit_key(mt.group(3)), (mt.group(4) or "").lower()
+        b, scale, unit, flag = mt.group(2), (mt.group(3) or "").lower(), _unit_key(mt.group(4)), (mt.group(5) or "").lower()
         to = UNITS[unit][twin]
         typed = [mt.group(1)] + ([b] if b else [])
-        raw = [_convert(float(x), unit, to, flag == "diff") for x in typed]
+        raw = [_convert(float(x) * SCALE.get(scale, 1), unit, to, flag == "diff") for x in typed]
         while to != unit and to in PROMOTE and max(abs(v) for v in raw) >= PROMOTE[to][1]:   # 2,041 g → 2 kg
             to, raw = PROMOTE[to][0], [v / PROMOTE[to][1] for v in raw]
-        vals = [_fmt(v, to, to != unit, t) for v, t in zip(raw, typed)]
-        num, words = "–".join(vals), UNITS[to][3]
+        shown = scale
+        if scale and to != unit:                         # converted: 132,489,413 L reads as 132 million L
+            big = max(abs(v) for v in raw)
+            shown = "billion" if big >= 1e9 else "million" if big >= 1e6 else ""
+            raw = [v / SCALE.get(shown, 1) for v in raw]
+        if scale and to == unit:
+            vals = [_typed(t) for t in typed]
+        elif shown:
+            vals = [_fmt(v, "mi", True) for v in raw]    # 132, 1.6: one decimal under 10, whole numbers above
+        else:
+            vals = [_fmt(v, to, to != unit, t) for v, t in zip(raw, typed)]
+        num, words = "–".join(vals) + (f" {shown}" if shown else ""), UNITS[to][3]
         if isinstance(words, str):                       # a symbol: 30°F, 8 km, 3.3 m², 40 km/h
             return f"{num}{words}" if words.startswith("°") else f"{num} {words}"
         one_, many, adj = words
         if flag == "adj":                                # "a {10 mi adj} hike": a 10-mile hike
-            return f"{num}-{adj}"
-        return f"{num} " + (one_ if len(vals) == 1 and vals[0] == "1" else many)
+            return f"{num.replace(' ', '-')}-{adj}"
+        return f"{num} " + (one_ if len(vals) == 1 and vals[0] == "1" and not shown else many)
 
     def with_article(mt):            # {an 8 ft adj}: the article travels in the token and fits the number shown
         out = one(mt)
@@ -347,9 +359,9 @@ def _cap(*words):
 
 _NUM_WORD = _cap("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
                  "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty",
-                 "sixty", "seventy", "eighty", "ninety", "hundred", "thousand")
+                 "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million", "billion")
 _A = r"[Aa]n?"
-_WORD_NUMBER = (rf"(?:{_A}\s+few|{_A}\s+couple(?:\s+of)?|{_cap('several')}|{_cap('hundreds', 'thousands', 'dozens')}\s+of|"
+_WORD_NUMBER = (rf"(?:{_A}\s+few|{_A}\s+couple(?:\s+of)?|{_cap('several')}|{_cap('hundreds', 'thousands', 'millions', 'billions', 'dozens')}\s+of|"
                 rf"(?:{_A}\s+)?{_NUM_WORD}(?:[\s-]+(?:and[\s-]+)?(?:an?[\s-]+)?(?:{_NUM_WORD}|half|quarter))*)")
 _LEN_WORDS = r"(?:miles?|feet|foot|yards?|inch(?:es)?|kilomet(?:er|re)s?|met(?:er|re)s?)"
 _LEN_ONE = r"(?:mile|foot|yard|inch|kilomet(?:er|re)|met(?:er|re))"
@@ -363,6 +375,7 @@ UNIT_WORDS = [   # (what it is, pattern); case-sensitive on purpose: unit words 
         rf"|\b(?:{_cap('half', 'quarter')}|[Tt]hree[\s-]+quarters?)[\s-]+(?:of[\s-]+)?(?:an?[\s-]+)?{_LEN_ONE}s?\b"     # half a mile
         rf"|\b{_WORD_NUMBER}[\s-]+{_LEN_WORDS}\b(?![\s-]+(?:in[\s-]+front|per[\s-]+hour|an[\s-]+hour))"   # three miles, a few feet
         rf"|\b{_A}[\s-]+{_LEN_ONE}\b(?![\s-]+and[\s-]+an?[\s-]+(?:half|quarter))")),               # a mile, a foot of snow
+    ("weight or volume", re.compile(rf"\b{_WORD_NUMBER}[\s-]+(?:gallons?|lit(?:er|re)s?|pounds?|ounces?)\b(?![\s-]+hats?\b)")),   # two million gallons
     ("speed", re.compile(rf"\b{_WORD_NUMBER}[\s-]+(?:mph|miles[\s-]+(?:per|an)[\s-]+hour|kilomet(?:er|re)s[\s-]+(?:per|an)[\s-]+hour)\b")),
     ("temperature", re.compile(
         rf"\b{_WORD_NUMBER}[\s-]+degrees?\b"                                                      # seventy degrees
@@ -380,6 +393,8 @@ def unit_word_issues(m):
         for kind, rx in UNIT_WORDS:
             for mt in rx.finditer(bare):
                 spot = " ".join(mt.group(0).split())
+                if re.search(r"\d[\s-]*$", bare[:mt.start()]):     # "35 million gallons": the digits note covers it
+                    continue
                 if not skipped(m, "unit_words", spot):
                     found.append((where, f'{kind} "{spot}" written in words'))
     return found

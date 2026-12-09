@@ -255,7 +255,9 @@ class UnitTokenTest(unittest.TestCase):
                  "a {72 oz adj} steak", "{100 in}", "{400000 gal}", "{2.5 F diff}", "{-40 F}", "{0.25 mi}", "{1005 sq ft}",
                  "{12.50 acres}", "{1.0 mi}", "{0.75 mi}", "{2.35 km}", "{12 sq mi}", "{30 km²}", "a {12 sq mi adj} park",
                  "{1 sq mi}", "{0.5 sq mi}", "Including {an 8 ft adj} ledge", "{An 8 ft adj} ledge", "{a 5 mi adj} trail",
-                 "{a 11 mi adj} loop", "{a 180 ft adj} drop", "{a 1100 ft adj} climb", "{a 18000 ft adj} peak", "{a 3-5 mi adj} walk"]
+                 "{a 11 mi adj} loop", "{a 180 ft adj} drop", "{a 1100 ft adj} climb", "{a 18000 ft adj} peak", "{a 3-5 mi adj} walk",
+                 "{35 million gal}", "{a 35 million gal adj} day", "{1.2 billion gal}", "{3-5 million gal}", "{8 million acres}",
+                 "{1 million gal}", "{1 million sq ft}", "{an 8 million gal adj} day", "{300 million gal}"]
         script = (f"const D = {{schema: {{units: {json.dumps(schema)}}}}};\n{js}\n"
                   f"const T = {json.dumps(texts)};\nconsole.log(JSON.stringify(T.map(t => [renderUnits(t, 'us'), renderUnits(t, 'metric')])));")
         out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
@@ -494,6 +496,24 @@ class ArticleTokenTest(unittest.TestCase):
         found = [w for _, w in lib.unit_issues({"about": "Past an {8 ft adj} ledge, then {an 8 ft adj} one, and A {5 mi adj} loop."})]
         self.assertEqual(found, ['article "an {8 ft adj}" outside a token', 'article "A {5 mi adj}" outside a token'])
 
+
+
+class ScaleTest(unittest.TestCase):
+    """{35 million gal}: big numbers keep their word, and "35 million gallons" in plain text is noted."""
+
+    def test_render(self):
+        self.assertEqual(lib.render_units("{35 million gal}", "us"), "35 million gallons")
+        self.assertEqual(lib.render_units("{35 million gal}", "metric"), "132 million L")
+        self.assertEqual(lib.render_units("{1 million gal}", "us"), "1 million gallons")
+        self.assertEqual(lib.render_units("{a 35 million gal adj} day", "us"), "a 35-million-gallon day")
+        self.assertEqual(lib.render_units("{1.2 billion gal}", "metric"), "4.5 billion L")
+        self.assertEqual(lib.render_units("{1 million sq ft}", "metric"), "92,900 m²")
+
+    def test_notes(self):
+        m = {"id": "x", "description": "Pouring some 35 million gallons a day, two million gallons more, in a ten-gallon hat."}
+        self.assertEqual(lib.unit_issues(m), [("description", 'volume "35 million gallons" outside a token')])
+        self.assertEqual(lib.unit_word_issues(m), [("description", 'weight or volume "two million gallons" written in words')])
+        self.assertEqual(lib.unit_issues({"id": "x", "description": "Pouring {35 million gal} a day."}), [])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
