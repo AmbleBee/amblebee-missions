@@ -163,7 +163,7 @@ _FACTOR = {   # how many of the second unit make one of the first
 }
 PROMOTE = {"g": ("kg", 1000), "cm": ("m", 100), "mm": ("cm", 10)}   # a converted value this big reads better in the next unit up
 _UNIT_ALT = "|".join(sorted((re.escape(sp).replace(r"\ ", r"\s*") for sp in _SPELLING), key=len, reverse=True))
-UNIT_TOKEN = re.compile(r"\{\s*(-?\d+(?:\.\d+)?)(?:\s*[-–]\s*(-?\d+(?:\.\d+)?))?\s*(" + _UNIT_ALT + r")(?:\s+(diff|adj))?\s*\}", re.I)
+UNIT_TOKEN = re.compile(r"\{\s*(?:an?\s+)?(-?\d+(?:\.\d+)?)(?:\s*[-–]\s*(-?\d+(?:\.\d+)?))?\s*(" + _UNIT_ALT + r")(?:\s+(diff|adj))?\s*\}", re.I)
 _BRACE = re.compile(r"\{[^{}\n]{1,40}\}")
 _NUM = r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?"
 _N = rf"(?<![\w{{.])(?:{_NUM})(?:\s*[-–]\s*(?:{_NUM}))?(?:\s*|-)"
@@ -251,7 +251,27 @@ def render_units(text, system=None):
         if flag == "adj":                                # "a {10 mi adj} hike": a 10-mile hike
             return f"{num}-{adj}"
         return f"{num} " + (one_ if len(vals) == 1 and vals[0] == "1" else many)
-    return UNIT_TOKEN.sub(one, text)
+
+    def with_article(mt):            # {an 8 ft adj}: the article travels in the token and fits the number shown
+        out = one(mt)
+        art = TOKEN_ARTICLE.match(mt.group(0))
+        return f"{article_for(out, art.group(1))} {out}" if art else out
+    return UNIT_TOKEN.sub(with_article, text)
+
+
+TOKEN_ARTICLE = re.compile(r"\{\s*(an?)\s", re.I)
+_SPOKEN_NUMBER = re.compile(r"-?[\d,]+(?:\.\d+)?")
+
+
+def article_for(shown, typed="a"):
+    """"a" or "an" for text that starts with a number as the site prints it, by how it's said: "an" when it's said
+    starting with eight, eleven or eighteen (8, 8.5, 80, 800, 8,000, 11, 18, 11,000), "a" otherwise (1, 100, 180,
+    1,100 said "one thousand one hundred", 2.4, a minus number). Keeps a capital if one was typed ({An 8 ft adj})."""
+    mt = _SPOKEN_NUMBER.match(shown)
+    first = mt.group(0).split(",")[0].split(".")[0] if mt else ""
+    an = bool(first) and not first.startswith("-") and (first in ("11", "18") or first.startswith("8"))
+    word = "an" if an else "a"
+    return word.capitalize() if typed[:1].isupper() else word
 
 
 def render_mission_units(m, system=None):
@@ -303,7 +323,15 @@ def unit_issues(m):
             for mt in rx.finditer(bare):
                 if not skipped(m, "units", mt.group(0).strip()):    # a bad brace above can't be skipped
                     found.append((where, f"{kind} \"{mt.group(0).strip()}\" outside a token"))
+        # "an {8 ft adj}": right in miles, wrong once it's "an 2.4-metre"; the article goes inside: {an 8 ft adj}
+        for mt in ARTICLE_BEFORE_TOKEN.finditer(text):
+            spot = " ".join(mt.group(0).split())
+            if not skipped(m, "units", spot):
+                found.append((where, f"article \"{spot}\" outside a token"))
     return found
+
+
+ARTICLE_BEFORE_TOKEN = re.compile(r"\b[Aa]n?\s+(?=\{)" + r"\{\s*-?\d[^{}\n]{0,40}\}")
 
 
 # ---------- measurements written out in words ----------

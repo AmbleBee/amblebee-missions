@@ -254,7 +254,8 @@ class UnitTokenTest(unittest.TestCase):
                  "{8 oz}", "{500 g}", "{2 gal}", "{4 L}", "{12.5 acres}", "{0.5 mi}", "{1 mi}", "no {token} here",
                  "a {72 oz adj} steak", "{100 in}", "{400000 gal}", "{2.5 F diff}", "{-40 F}", "{0.25 mi}", "{1005 sq ft}",
                  "{12.50 acres}", "{1.0 mi}", "{0.75 mi}", "{2.35 km}", "{12 sq mi}", "{30 km²}", "a {12 sq mi adj} park",
-                 "{1 sq mi}", "{0.5 sq mi}"]
+                 "{1 sq mi}", "{0.5 sq mi}", "Including {an 8 ft adj} ledge", "{An 8 ft adj} ledge", "{a 5 mi adj} trail",
+                 "{a 11 mi adj} loop", "{a 180 ft adj} drop", "{a 1100 ft adj} climb", "{a 18000 ft adj} peak", "{a 3-5 mi adj} walk"]
         script = (f"const D = {{schema: {{units: {json.dumps(schema)}}}}};\n{js}\n"
                   f"const T = {json.dumps(texts)};\nconsole.log(JSON.stringify(T.map(t => [renderUnits(t, 'us'), renderUnits(t, 'metric')])));")
         out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout
@@ -463,6 +464,35 @@ class CheckOneTest(unittest.TestCase):
         f.write_text(f.read_text().replace("name: aa-falls Falls", "name: Renamed"), encoding="utf-8")
         os.utime(f, ns=(f.stat().st_atime_ns, f.stat().st_mtime_ns + 5_000_000))
         self.assertIn("Renamed", [m["name"] for m in lib.load_catalog(self.root)[2]])
+
+
+
+class ArticleTokenTest(unittest.TestCase):
+    """{an 8 ft adj}: the article travels in the token and fits whatever number the reader sees."""
+
+    def test_rendered(self):
+        for text, us, metric in [
+                ("Including {an 8 ft adj} lava ledge.", "Including an 8-foot lava ledge.", "Including a 2.4 m lava ledge."),
+                ("{An 8 ft adj} ledge", "An 8-foot ledge", "A 2.4 m ledge"),
+                ("Follow {a 5 mi adj} trail.", "Follow a 5-mile trail.", "Follow an 8 km trail."),
+                ("{a 11 mi adj} loop", "an 11-mile loop", "an 18 km loop"),
+                ("{a 180 ft adj} drop", "a 180-foot drop", "a 55 m drop"),
+                ("{a 1100 ft adj} climb", "a 1,100-foot climb", "a 340 m climb"),
+                ("{a 18000 ft adj} peak", "an 18,000-foot peak", "a 5,490 m peak"),
+                ("{a -1 C} night", "a 30°F night", "a -1°C night")]:
+            self.assertEqual(lib.render_units(text, "us"), us)
+            self.assertEqual(lib.render_units(text, "metric"), metric)
+
+    def test_article_rule(self):
+        for shown, want in [("8", "an"), ("8.5", "an"), ("80", "an"), ("800", "an"), ("8,000", "an"), ("11", "an"),
+                            ("18", "an"), ("11,000", "an"), ("1", "a"), ("1.5", "a"), ("100", "a"), ("110", "a"),
+                            ("180", "a"), ("1,100", "a"), ("2.4", "a"), ("-8", "a")]:
+            self.assertEqual(lib.article_for(shown + " m"), want, shown)
+        self.assertEqual(lib.article_for("8 m", "A"), "An")
+
+    def test_an_article_outside_is_noted(self):
+        found = [w for _, w in lib.unit_issues({"about": "Past an {8 ft adj} ledge, then {an 8 ft adj} one, and A {5 mi adj} loop."})]
+        self.assertEqual(found, ['article "an {8 ft adj}" outside a token', 'article "A {5 mi adj}" outside a token'])
 
 
 if __name__ == "__main__":

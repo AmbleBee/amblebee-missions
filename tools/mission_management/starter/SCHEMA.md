@@ -637,6 +637,8 @@ metric comes later, with the UK work.
 | `a {10 mi adj} hike` | a 10-mile hike | a 16 km hike |
 | `a {35 sq ft adj} room` | a 35-square-foot room | a 3.3 m² room |
 | `a {12 sq mi adj} park` | a 12-square-mile park | a 31 km² park |
+| `{an 8 ft adj} ledge` | an 8-foot ledge | a 2.4 m ledge |
+| `{a 5 mi adj} trail` | a 5-mile trail | an 8 km trail |
 | `{10 F diff} colder up top` | 10°F colder up top | 6°C colder up top |
 
 - Units: `F`, `C`, `mi`, `km`, `ft`, `m`, `yd`, `in`, `cm`, `mm`, `acres` (or `acre`, `ac`), `ha`, `sq ft` (or
@@ -655,6 +657,11 @@ metric comes later, with the UK work.
 - Durations and prices are never tokens: write "30 minutes" and "$5" as plain text.
 - Until `UNITS_REQUIRED` is switched on, a measurement written outside a token is only a reminder: the checker prints
   a note, and Mission Management lists it under **Needs → Units outside tokens**.
+- **A or an before a measurement goes inside the token**: `{an 8 ft adj} ledge`, not `an {8 ft adj} ledge`. The
+  site then picks "a" or "an" for the number each reader sees ("an 8-foot ledge", "a 2.4 m ledge"), by how it's said:
+  "an" for numbers said starting with eight, eleven or eighteen (8, 80, 800, 8,000, 11, 18, 18,000), "a" for the rest
+  (1,100 is "one thousand one hundred"). Typing `a` or `an` in the token doesn't matter; a capital stays a capital
+  (`{An 8 ft adj}`). The checker notes an article left outside a token.
 - **Measurements written in words** ("three miles", "two and a half miles", "half a mile", "a mile", "a few feet",
   "sixty-five mph", "seventy degrees", "highs in the seventies", "in the low forties") can't be converted, so the
   checker notes them too. Give them digits in a token: "about `{3 mi}`", "`{0.5 mi}`", "nearly `{1 mi}`",

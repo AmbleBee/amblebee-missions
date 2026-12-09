@@ -1731,7 +1731,7 @@ function renderUnits(text, system) {
     return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   };
   const re = new RegExp(U.token, 'gi');
-  return text.replace(re, (whole, a, b, spelled, flag) => {
+  const one = (whole, a, b, spelled, flag) => {
     const key = U.spelling[spelled.trim().toLowerCase().replace(/\s+/g, ' ').replace('° ', '°')];
     if (!key) return whole;
     let to = U.units[key][twin];
@@ -1745,6 +1745,17 @@ function renderUnits(text, system) {
     if (typeof words === 'string') return words.startsWith('°') ? num + words : `${num} ${words}`;
     if (adj) return `${num}-${words[2]}`;
     return `${num} ${vals.length === 1 && vals[0] === '1' ? words[0] : words[1]}`;
+  };
+  // {an 8 ft adj}: "an 8-foot" / "a 2.4 m" (amble_checks.article_for): "an" when the number is said starting with
+  // eight, eleven or eighteen, as printed (1,100 is "one thousand…": a); a capital stays a capital
+  const articleFor = (shown, typed) => {
+    const mt = shown.match(/^-?[\d,]+(?:\.\d+)?/), first = mt ? mt[0].split(',')[0].split('.')[0] : '';
+    const word = first && !first.startsWith('-') && (first === '11' || first === '18' || first.startsWith('8')) ? 'an' : 'a';
+    return /^[A-Z]/.test(typed) ? word[0].toUpperCase() + word.slice(1) : word;
+  };
+  return text.replace(re, (whole, a, b, spelled, flag) => {
+    const out = one(whole, a, b, spelled, flag), art = whole.match(/^\{\s*(an?)\s/i);
+    return art && out !== whole ? `${articleFor(out, art[1])} ${out}` : out;
   });
 }
 // units:end

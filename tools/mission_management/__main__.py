@@ -349,7 +349,7 @@ ATTENTION = {        # code: (label shown on the dashboard, what it means: one s
     "link-broken": ("Broken link", "A link didn't work last time it was checked"),
     "link-moved": ("Link moved", "Check it still points to the right page"),
     "twin": ("Possible duplicate", "Very close to another mission"),
-    "units": ("Units outside tokens", "Put them in tokens: {5 mi}, {30 F}, {12 sq mi}"),
+    "units": ("Units outside tokens", "Put them in tokens: {5 mi}, {30 F}, {12 sq mi}; an article goes inside: {an 8 ft adj}"),
     "metric-long": ("Long in metric", "Over its limit in metric; fine on the US site"),
     "skip-ending": ("Skip ending", "Check that spot again, then update or remove the skip"),
     "draft": ("Draft", "Waiting to be checked and published"),
