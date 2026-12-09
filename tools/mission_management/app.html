@@ -2042,7 +2042,7 @@ async function saveMission(e, why = '') {
     green lines are added, red lines are removed. Nothing is written until you save.`;
   $('#diffBody').innerHTML = parts.join('') + diffHtml(b.diff);
   const canSave = () => !b.problems.length && (!b.lost.length || !!($('#dropOk') || {}).checked) && !!$('#saveWhy').value.trim();
-  whyUi(ed.skipWhy || (ed.isNew ? 'New mission' : publishing ? 'Verified and took it out of draft' : lastWhy), canSave);
+  whyUi(ed.skipWhy || (ed.isNew ? 'New mission' : ''), canSave);   // starts empty: each save gets its own reason
   // taking it out of draft only saves here: it goes on the site with the Publish step after this, so the button says Save
   pendingLive = publishing;
   $('#diffSave').disabled = !canSave();
@@ -2059,7 +2059,7 @@ async function saveMission(e, why = '') {
 }
 let pendingLive = false;   // this save takes the mission out of draft
 // ---------- why this change (the edit reason): needed for every save, shown on the intake's Publish page ----------
-let saving = false, lastWhy = '';   // lastWhy: this session's last reason, offered again (a batch of the same fix is one click)
+let saving = false;
 const WHY_PICKS = ['Verified details', 'Converted units to tokens', 'Fixed typo or wording', 'Updated hours or prices',
   'Added themes or tags', 'Rewrote description or about', 'Added a caution', 'New mission'];
 function whyUi(prefill, canSave) {
@@ -2104,7 +2104,6 @@ async function confirmSave(andNext = false) {
     const r = await api('api/mission', { method: 'POST', body: JSON.stringify(body) });
     const b = r.body;
     if (r.ok) {
-      if (!ed.skipWhy) lastWhy = reason;
       ed.skipAdd = []; ed.skipDrop = []; ed.skipWhy = '';
       ed.dirty = false; dropStash(ed.pack, ed.id);
       if (b.unchanged) { finish(); setMsg('No changes to save.'); return; }
@@ -3108,7 +3107,7 @@ document.addEventListener('click', async e => {
 // ---------- Skip a check (skip_check in the file; SCHEMA.md → Skipping a Check) ----------
 // Skip… on a warning opens a pop-up: the flagged spots as ticked boxes (edit one to cover a longer phrase), a reason, and
 // when to check again. The skip then goes through the normal save, with the edit reason filled in.
-const SKIP_PICKS = ['Film format, not a length', 'Part of a name', 'Site blocks link checkers', 'No website for this place',
+const SKIP_PICKS = ['Checked by hand: it works', 'Film format, not a length', 'Part of a name', 'Site blocks link checkers', 'No website for this place',
   'Nothing more to say about it', "Doesn't change over time", 'Quoting a sign', 'Checked by hand', "Long name, can't shorten",
   'Not about drinking'];
 const UNIT_ONLY = /^(?:mi|miles?|ft|feet|foot|km|m|mm|cm|in|inch(?:es)?|yards?|yds?|degrees?|°[FC]?|F|C|mph|acres?|sq ?\w*)$/i;
@@ -3118,11 +3117,12 @@ function problemSkip(p) {     // which skip code a failing check's message belon
     : /^says "/.test(p) ? 'couple_words' : '';
 }
 let skipCtx = null;
-function openSkip(code, problemIndex) {
+function openSkip(code, problemIndex, given = null, defaults = {}) {
   if (ed.mode === 'yaml') return toast('Switch to the form to add a skip (or type it into the YAML yourself).');
   const row = D.missions.find(m => m.pack === ed.pack && m.id === ed.id) || {};
   let spots = [];
-  if (code === 'units') spots = (row.unitNotes || []).map(n => {
+  if (given) spots = given;
+  else if (code === 'units') spots = (row.unitNotes || []).map(n => {
     const mt = n.match(/^([^:]+): (\w+) "(.+)" (outside a token|written in words)$/);
     return mt ? { check: mt[4] === 'written in words' ? 'unit_words' : 'units', text: mt[3], where: mt[1] } : null;
   }).filter(Boolean);
@@ -3138,8 +3138,8 @@ function openSkip(code, problemIndex) {
       + spots.map((sp, i) => `<label class="skiprow"><input type="checkbox" data-si="${i}" checked><input type="text" data-st="${i}" value="${esc(sp.text)}"><small>${esc(sp.where)}</small></label>`).join('')
     : `<label class="toggle"><input type="checkbox" id="skipOk"> I understand: this check is wrong for this mission, so skip all of it here</label>`;
   $('#skipPicks').innerHTML = SKIP_PICKS.map(w => `<button type="button" class="btn tiny" data-skipwhy="${esc(w)}">${esc(w)}</button>`).join('');
-  $('#skipWhy').value = ''; $('#skipDate').value = '';
-  document.querySelector('input[name=skipUntil][value=none]').checked = true;
+  $('#skipWhy').value = defaults.reason || ''; $('#skipDate').value = '';
+  document.querySelector(`input[name=skipUntil][value="${defaults.until || 'none'}"]`).checked = true;
   skipSync();
   $('#skipDlg').showModal();
 }
@@ -3216,7 +3216,19 @@ function showLink(input, res) {
   if (!res) { if (note) { note.textContent = ''; note.className = 'urlnote'; } return; }
   if (res === 'wait') { input.classList.add('link-wait'); if (note) { note.textContent = 'Checking…'; note.className = 'urlnote'; } return; }
   const nice = d => { const t = new Date(d + 'T12:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
-  if (res.manual) {                    // marked good by hand: purple, saying so (and what the checker found)
+  const skipAt = linkSkip(input.value.trim());
+  if (skipAt >= 0) {                   // marked good by hand: a links skip on this mission (skip_check), purple
+    const k = ed.orig.skip_check[skipAt];
+    input.classList.add('link-ok');
+    input.title = `Checked by hand: ${k.reason || ''}${k.until ? `; checked again after ${k.until}` : ''}`;
+    if (note) {
+      note.className = 'urlnote ok';
+      note.innerHTML = `✓ Checked by hand <span class="muted" style="font-weight:400">${/^checked by hand/i.test(k.reason || '') ? '' : '· ' + esc(k.reason || '')}${k.until ? ` · until ${esc(String(k.until).slice(0, 10))}` : ''}</span>
+        <button class="link" type="button" data-unskip="${skipAt}" style="font-size:12.5px;margin-left:6px">Unmark</button>`;
+    }
+    return;
+  }
+  if (res.manual) {                    // marked good in the old links-ok.yaml (before skips): still honoured until it runs out
     input.classList.add('link-ok');
     input.title = `Manually marked good ${res.manual}; after ${res.manual_until} it's checked like any other link again`;
     if (note) {
@@ -3258,6 +3270,13 @@ document.addEventListener('click', e => {
   const input = b.closest('[data-link]') ? b.closest('[data-link]').querySelector('[data-k=url]') : $('#pWebsite');
   if (input) checkOne(input);
 });
+// which links skip on this mission covers this url (-1 if none): "marked good by hand"
+function linkSkip(url) {
+  const skips = Array.isArray(ed.orig && ed.orig.skip_check) ? ed.orig.skip_check : [];
+  const today = new Date().toISOString().slice(0, 10);
+  return url ? skips.findIndex(k => k && k.check === 'links' && (!k.until || String(k.until).slice(0, 10) >= today)
+    && (!(k.match || []).length || [].concat(k.match).some(m => url.toLowerCase().includes(String(m).toLowerCase())))) : -1;
+}
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-linkmark]');
   if (!b) return;
@@ -3265,9 +3284,13 @@ document.addEventListener('click', async e => {
   const url = input && input.value.trim();
   if (!url) return;
   const good = b.dataset.linkmark === '1';
+  if (good) {   // Mark as good = a links skip on this mission, with a reason and a recheck date, saved like any edit
+    return openSkip('links', null, [{ check: 'links', text: url, where: 'checked by hand' }],
+                    { reason: 'Checked by hand: it works', until: '6m' });
+  }
   const r = await api('api/link/mark', { method: 'POST', body: JSON.stringify({ url, good }) });
   if (!r.ok) return toast(r.body.error || 'Couldn\'t save that.');
-  toast(good ? 'Marked good for 180 days (saved in missions/links-ok.yaml, which stays on this computer).' : 'Unmarked: the checker\'s result counts again.');
+  toast('Unmarked: the checker\'s result counts again.');   // (old links-ok.yaml marks; new ones are skips)
   checkOne(input);
   if (await loadData()) render();
 });
