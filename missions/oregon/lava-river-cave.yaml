@@ -10,10 +10,10 @@ place:
   address: Cottonwood Rd, Bend, OR 97707
   coords: [43.89541, -121.36961]
   website: https://www.fs.usda.gov/r06/deschutes/recreation/lava-river-cave-interpretive-site
-short: Walk a mile into a lava tube in the dark. Turn off your lights for ten seconds.
+short: Walk {1 mi} into a lava tube in the dark. Turn off your lights for ten seconds.
 description: >
   Reserve a timed entry, then bring warm layers and two good lights each and
-  walk into Oregon's longest lava tube, almost a mile underground at
+  walk into Oregon's longest lava tube, almost {1 mi } underground at
   Newberry National Volcanic Monument south of Bend. The floor is rocky and
   the air stays around {42 f}, even in August. Partway in, everyone switches
   their lights off at once and stands in total darkness for ten seconds. On

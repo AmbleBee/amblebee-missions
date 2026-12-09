@@ -6,18 +6,18 @@ mode: both
 who: [solo, friends, family, kids]
 place:
   name: Hurricane Ridge parking area, Olympic National Park
-  area: 17 miles south of Port Angeles
+  area: "{17 mi} south of Port Angeles"
   coords: [47.96958, -123.49791]
   website: https://www.nps.gov/olym/planyourvisit/visiting-hurricane-ridge.htm
 short: Hurricane Ridge in Olympic National Park. Meadow walks, snowy peaks, and deer or marmots.
 description: >
-  Drive the winding road up to Hurricane Ridge, a mile up in the Olympic
-  Mountains, and walk one of the short meadow trails for a wall of snowy peaks
-  on one side and the Strait of Juan de Fuca on the other. Keep an eye out for
-  deer and marmots. The day lodge burned in 2023, and today there are only
-  restroom trailers, with no food or drinking water, so bring water, snacks
-  and layers. The photo to get: you on a meadow trail with the snowy Olympics
-  behind you.
+  Drive the winding road up to Hurricane Ridge, {1 mi} up in the Olympic
+  Mountains, and walk one of the short meadow trails for a wall of snowy
+  peaks on one side and the Strait of Juan de Fuca on the other. Keep an eye
+  out for deer and marmots. The day lodge burned in 2023, and today there
+  are only restroom trailers, with no food or drinking water, so bring
+  water, snacks and layers. The photo to get: you on a meadow trail with the
+  snowy Olympics behind you.
 about: >
   Hurricane Ridge sits at about {5240 ft} and is named for its strong winds.
   The Olympics are home to plants and animals found nowhere else, like the

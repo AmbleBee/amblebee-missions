@@ -34,3 +34,10 @@ travel: local
 check_ahead: [tickets]
 themes: [history, movies, romantic, architecture]
 tags: [historic movie theater, 70mm film, hollywood district, b-movie bingo, kung fu theater, portland]
+skip_check:
+  - check: units
+    match:
+      - 16mm
+      - 35mm
+      - 70mm
+    reason: Film format, not a length
