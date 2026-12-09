@@ -71,6 +71,15 @@
   when: Planning since Nov 4, 2026
   summary: Special looks for the website around holidays and seasons, shown only for a short window each time. The rest of the year the site stays its plain self, and a switch in the footer turns the seasonal look off if you'd rather not see it.
  
+- title: Housecleaning
+  status: doing
+  tag: organization
+  summary: "Quietly going insane while:"
+  items:
+    - Finishing half finished, half forgotten items
+    - Organizing documentation
+    - Writing new documentation
+
 - title: Exact Map Pins for Every Place
   status: doing
   progress: live
