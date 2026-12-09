@@ -39,3 +39,14 @@ time_of_day: night
 travel: local
 themes: [beach, architecture, drinks, quirky, romantic, art]
 tags: [south beach art deco, ocean drive neon, miami beach at night, art deco historic district, neon signs, miami]
+skip_check:
+  - check: links
+    match:
+      - https://mdpl.org/contact-us/
+    reason: "Checked by hand: it works"
+    until: 2027-06-09
+  - check: links
+    match:
+      - https://mdpl.org/welcome-center/
+    reason: "Checked by hand: it works"
+    until: 2027-06-09

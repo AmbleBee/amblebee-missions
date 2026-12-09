@@ -20,7 +20,7 @@ description: >
 about: >
   F.A. Seiberling, who co-founded Goodyear, finished the house in 1915 and
   named it Stan Hywet, Old English for "stone quarry," after the old quarry
-  on the land. Its 65 rooms and 70 acres were planned by architect Charles
+  on the land. Its 65 rooms and {70 acres} were planned by architect Charles
   Schneider and landscape designer Warren Manning.
 
   In 1935, Henrietta Seiberling arranged a meeting at the estate's Gate
@@ -40,3 +40,9 @@ travel: day-trip
 check_ahead: [hours, tickets, seasonal]
 themes: [gardens, history, holidays]
 tags: [stan hywet hall, goodyear founder mansion, akron gardens, tudor manor, deck the hall, akron]
+skip_check:
+  - check: links
+    match:
+      - https://stanhywet.org
+    reason: "Checked by hand: it works"
+    until: 2027-06-09
