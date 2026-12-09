@@ -173,6 +173,27 @@ def git_changes():
     return {"files": files}
 
 
+_remote_live = {}    # (commit, path): GitHub's copy at that commit is live (not a draft)
+
+
+def _cat_files(sha, paths):
+    """The text of each path at commit `sha` (None where it doesn't exist), in one `git cat-file --batch` call."""
+    r = subprocess.run(["git", "-C", str(ROOT), "cat-file", "--batch"], input="".join(f"{sha}:{p}\n" for p in paths).encode(),
+                       capture_output=True, timeout=30)
+    data, at, out = r.stdout, 0, []
+    for _ in paths:
+        end = data.index(b"\n", at)
+        head = data[at:end].split()
+        at = end + 1
+        if len(head) == 3 and head[1] == b"blob":
+            size = int(head[2])
+            out.append(data[at:at + size].decode("utf-8", "replace"))
+            at += size + 1
+        else:                       # "<name> missing" (not on GitHub yet)
+            out.append(None)
+    return out
+
+
 def publish_states():
     """Missions whose file here differs from GitHub's copy: {"pack/id": "waiting" | "edits"}.
 
@@ -192,17 +213,24 @@ def publish_states():
         base = (git("merge-base", "HEAD", ref) or "").strip() or ref
         changed = set((git("diff", "--relative", "--name-only", base, "--", "missions/") or "").split())
         changed |= set((git("ls-files", "--others", "--exclude-standard", "--", "missions/") or "").split())
-        out = {}
+        out, todo = {}, []
         for rel in sorted(changed):
             m = re.fullmatch(r"missions/([a-z0-9][a-z0-9-]*)/([a-z0-9][a-z0-9-]*)\.yaml", rel)
-            if not m or m.group(2) == "pack" or not (ROOT / rel).exists():
-                continue
-            remote = git("show", f"{ref}:./{rel}")
-            try:
-                live = remote is not None and not (yaml.safe_load(remote) or {}).get("draft")
-            except yaml.YAMLError:
-                live = False
-            out[f"{m.group(1)}/{m.group(2)}"] = "edits" if live else "waiting"
+            if m and m.group(2) != "pack" and (ROOT / rel).exists():
+                todo.append((rel, f"{m.group(1)}/{m.group(2)}"))
+        # whether GitHub's copy is live: one git call for all of them (not one per file: with hundreds waiting, that
+        # alone took seconds on every list reload), and remembered per commit, since a commit's files never change
+        sha = (git("rev-parse", ref) or "").strip()
+        prefix = (git("rev-parse", "--show-prefix") or "").strip()
+        ask = [rel for rel, _ in todo if (sha, rel) not in _remote_live]
+        if ask and sha:
+            for rel, text in zip(ask, _cat_files(sha, [prefix + rel for rel in ask])):
+                try:
+                    _remote_live[(sha, rel)] = text is not None and not (yaml.safe_load(text) or {}).get("draft")
+                except yaml.YAMLError:
+                    _remote_live[(sha, rel)] = False
+        for rel, key in todo:
+            out[key] = "edits" if _remote_live.get((sha, rel)) else "waiting"
         return out
     except (OSError, subprocess.SubprocessError):
         return {}

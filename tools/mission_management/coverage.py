@@ -21,11 +21,18 @@ from pathlib import Path
 
 from amble_checks import load_catalog, places_rule
 
+_dates = {}   # (repo top, HEAD commit): the answer; dates only change with a new commit
+
+
 def git_dates(missions_dir):
-    """(repo_top, {path from repo top: (added, edited)}, note). Dates are YYYY-MM-DD."""
+    """(repo_top, {path from repo top: (added, edited)}, note). Dates are YYYY-MM-DD.
+    The whole history is read once per commit (it's the slow part of opening the list), then remembered."""
     try:
         top = subprocess.run(["git", "-C", str(missions_dir), "rev-parse", "--show-toplevel"],
                              capture_output=True, text=True, check=True).stdout.strip()
+        head = subprocess.run(["git", "-C", top, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        if head and (top, head, str(missions_dir)) in _dates:
+            return _dates[(top, head, str(missions_dir))]
         shallow = subprocess.run(["git", "-C", top, "rev-parse", "--is-shallow-repository"],
                                  capture_output=True, text=True).stdout.strip() == "true"
         log = subprocess.run(["git", "-C", top, "log", "--format=%x00%cs", "--name-only", "--no-renames",
@@ -42,6 +49,9 @@ def git_dates(missions_dir):
             dates[line] = (day, edited)    # the log runs newest first: first seen = edited, last seen = added
     note = ("Shallow clone: git only knows the latest commit, so dates are mostly the same. "
             "Run `git fetch --unshallow` for real dates.") if shallow else ""
+    if head:
+        _dates.clear()
+        _dates[(top, head, str(missions_dir))] = (Path(top), dates, note)
     return Path(top), dates, note
 
 
