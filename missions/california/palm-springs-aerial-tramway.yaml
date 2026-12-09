@@ -18,12 +18,12 @@ description: >
 about: >
   The tramway opened in 1963, and its cars, added in 2000, are the largest
   rotating tram cars in the world. They turn slowly as they climb, so
-  everyone gets the view. You start at about 2,600 feet and end at about
-  8,500.
+  everyone gets the view. You start at about {2600 feet} and end at about
+  {8500 ft}.
 
-  Up top it's often 30 to 40 degrees cooler than Palm Springs, and you're at
-  the edge of Mount San Jacinto State Park's wilderness, with miles of
-  trails. The tram closes for a few weeks each fall for maintenance.
+  Up top it's often {30-40 f} cooler than Palm Springs, and you're at the
+  edge of Mount San Jacinto State Park's wilderness, with miles of trails.
+  The tram closes for a few weeks each fall for maintenance.
 for_kids:
   short: Sky ride! Find each thing.
   steps:

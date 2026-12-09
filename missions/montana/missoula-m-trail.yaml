@@ -11,23 +11,23 @@ place:
   website: https://www.umt.edu/natural-areas/mtrail.php
 short: The M Trail in Missoula. Zigzag up to the giant hillside M and photograph the whole valley.
 description: >
-  Start at the east edge of the University of Montana campus and grind up the
-  steep zigzag of switchbacks on Mount Sentinel's grassy face to the big
-  concrete M everyone in town can see. It's only about three-quarters of a mile
-  and 13 switchbacks, but it climbs about 650 feet, so take breathers and
-  look back as the city opens up below. Sit on the M and get a photo of the whole valley, the river and the campus spread
-  out under your feet. If your legs still want more, the trail keeps going to
-  the summit, a much bigger climb. Bring water; the slope has no shade. Campus
-  lots near the trailhead may charge for parking, and dogs must be leashed.
+  Start at the east edge of the University of Montana campus and grind up
+  the steep zigzag of switchbacks on Mount Sentinel's grassy face to the big
+  concrete M everyone in town can see. It's only about {0.75 mi} and 13
+  switchbacks, but it climbs about {650 ft}, so take breathers and look back
+  as the city opens up below. Sit on the M and get a photo of the whole
+  valley, the river and the campus spread out under your feet. If your legs
+  still want more, the trail keeps going to the summit, a much bigger climb.
+  Bring water; the slope has no shade. Campus lots near the trailhead may
+  charge for parking, and dogs must be leashed.
 about: >
   University of Montana forestry students first built an M of whitewashed
   rocks on Mount Sentinel in the early 1900s, and the concrete M has been
   there for decades. It's lit up for special occasions like homecoming.
 
-  The climb is about three-quarters of a mile up 13 switchbacks, gaining
-  about 650 feet. If your legs want more, the trail keeps going to the
-  summit, a much bigger climb. Bring water; the slope has no shade. Dogs must
-  be leashed.
+  The climb is about {0.75 mi} up 13 switchbacks, gaining about {650 ft}. If
+  your legs want more, the trail keeps going to the summit, a much bigger
+  climb. Bring water; the slope has no shade. Dogs must be leashed.
 duration: short
 effort: moderate
 cost: free

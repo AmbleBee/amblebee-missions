@@ -5,7 +5,7 @@ name: Skyline Drive Sunset at The Point Overlook
 mode: date
 place:
   name: The Point Overlook
-  area: Skyline Drive mile 55.5, Shenandoah National Park
+  area: Skyline Drive {55.5 mi adj}, Shenandoah National Park
   coords: [38.46272, -78.46072]
   website: https://www.nps.gov/shen/planyourvisit/driving-skyline-drive.htm
 short: Skyline Drive in Shenandoah National Park. Watch the sunset from the ledge at The Point.
@@ -16,14 +16,14 @@ description: >
   minute it'll disappear. The photo to get: the two of you on the ledge with
   the valley glowing behind you. Watch for deer on the drive back.
 about: >
-  Skyline Drive runs 105 miles along the crest of the Blue Ridge Mountains,
+  Skyline Drive runs {105 mi} along the crest of the Blue Ridge Mountains,
   with about 75 overlooks. It was built in the 1930s, much of it by the
   Civilian Conservation Corps, and the stone walls along the overlooks are
   their work.
 
-  The speed limit is 35 mph, so give yourself time to reach The Point before
-  sunset; it's near mile 55.5. There's a park entrance fee, and fog or snow
-  can close parts of the road.
+  The speed limit is {35 mph}, so give yourself time to reach The Point
+  before sunset; it's near {55.5 mile adj}. There's a park entrance fee, and
+  fog or snow can close parts of the road.
 duration: half-day
 effort: easy
 cost: $

@@ -9,7 +9,7 @@ place:
   area: Sodhouse Lane, south of Burns
   address: 36391 Sodhouse Ln, Princeton, OR 97721
   coords: [43.26559, -118.84401]
-  website: https://www.fws.gov/refuge/malheur/visit-us
+  website: https://www.fws.gov/locations/malheur-national-wildlife-refuge
 short: Spot birds at Malheur Refuge. Each keep a count and see who finds more species.
 description: >
   Visit one of the great bird stops of the West, where marshes in the middle
@@ -22,7 +22,7 @@ description: >
   photo to get: the biggest flock you can fit in one frame.
 about: >
   President Theodore Roosevelt set the refuge aside in 1908 to protect birds
-  being hunted for hat feathers. It now covers more than 187,000 acres, and
+  being hunted for hat feathers. It now covers more than {187000 acres}, and
   more than 300 bird species have been seen here.
 
   Spring brings sandhill cranes, swans and snow geese by the thousands, with

@@ -22,7 +22,7 @@ description: >
 about: >
   The Washington Park Arboretum was founded in 1934 on land the city bought
   in 1900, with a park plan by the famous Olmsted Brothers landscape firm.
-  It covers about 230 acres along the shore of Union Bay and is run by the
+  It covers about {230 acres} along the shore of Union Bay and is run by the
   University of Washington Botanic Gardens and Seattle Parks and Recreation,
   with trees and shrubs from around the world.
 
@@ -31,9 +31,9 @@ about: >
   1934. The Arboretum Loop Trail circles the park in about two miles, and
   boardwalks lead out across the wetlands of Foster Island.
 
-  At the south end, the 3.5-acre Seattle Japanese Garden opened in 1960,
-  designed by Juki Iida. Spring and fall are the showiest seasons, but the
-  arboretum is free and open year-round.
+  At the south end, the {3.5 acre adj} Seattle Japanese Garden opened in
+  1960, designed by Juki Iida. Spring and fall are the showiest seasons, but
+  the arboretum is free and open year-round.
 for_kids:
   short: Tree hunt! Find each thing.
   steps:

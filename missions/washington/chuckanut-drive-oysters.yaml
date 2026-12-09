@@ -20,7 +20,7 @@ description: >
   photo to get: the two of you with your oysters and the sunset over the bay.
   Outside food and drinks aren't allowed, and parking is limited.
 about: >
-  Chuckanut Drive, State Route 11, runs about 21 miles between Burlington and
+  Chuckanut Drive, State Route 11, runs about {21 mi} between Burlington and
   Bellingham's Fairhaven district. Its cliffside section opened as a gravel
   road in 1916 and was paved in 1921, and it's now an official state scenic
   byway, often called one of the prettiest drives in Washington. Along the
@@ -33,7 +33,8 @@ about: >
   farm you can eat them right beside the beds they came from.
 
   Go on a clear evening for the sunset over the San Juan Islands, and leave
-  time to wander Fairhaven's old brick streets at the north end of the drive.
+  time to wander Fairhaven's old brick streets at the north end of the
+  drive.
 duration: short
 effort: easy
 cost: $$

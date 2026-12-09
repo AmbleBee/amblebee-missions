@@ -10,10 +10,10 @@ place:
   address: 541 E St Louis St, Springfield, MO 65806
   coords: [37.20938, -93.28685]
   website: https://www.billiardsofspringfield.com
-short: Billiards of Springfield. Shoot pool on nine-foot tables at a classic hall; loser buys burgers.
+short: Billiards of Springfield. Shoot pool on { 9 ft adj} tables at a classic hall; loser buys burgers.
 description: >
-  Grab a table at Springfield's classic pool hall, with sixteen full-size
-  nine-foot tables, and play a best-of-five. Loser buys the burgers, which
+  Grab a table at Springfield's classic pool hall, with sixteen full-size {9
+  ft adj} tables, and play a best-of-five. Loser buys the burgers, which
   locals swear are some of the best in town. If one of you is new to pool,
   the other has to teach a trick shot. Get a photo lining up the winning
   shot.
@@ -25,7 +25,7 @@ about: >
   The hotel is gone, but Birthplace Plaza and its steel "Ghost of the
   Colonial Hotel" sculpture mark the spot, an easy walk after your match.
 
-  Nine-foot tables are the size used in professional tournaments, bigger
+  {9 ft adj} tables are the size used in professional tournaments, bigger
   than most bar tables, so long shots are harder than you expect. Beginner
   tips: keep your bridge hand steady, look at the spot on the ball you want
   to hit, and follow through smoothly instead of jabbing. Ask a regular for

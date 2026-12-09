@@ -26,8 +26,8 @@ about: >
   trail is about three miles round trip and is snowed in much of the year,
   usually opening in mid-summer.
 
-  The park ranges from about 5,600 to 10,400 feet, so take it slow if you
-  feel the altitude. Cell service is limited, so download maps before you go.
+  The park ranges from about {5600-10400 ft}, so take it slow if you feel
+  the altitude.
 for_kids:
   short: Volcano hunt! Find each thing.
   steps:
@@ -44,5 +44,6 @@ season: [summer, fall]
 time_of_day: daytime
 travel: day-trip
 check_ahead: [seasonal, conditions]
+caution: Cell service is limited, so download maps before you go.
 themes: [hiking, rocks-fossils, parks]
 tags: [bumpass hell, lassen volcanic, mud pots, steam vents, boardwalk, lassen]

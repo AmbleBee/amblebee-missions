@@ -22,8 +22,8 @@ description: >
   by the entrance.
 about: >
   Woodland Park Zoo began in 1899 as a small menagerie on Guy Phinney's
-  estate, after his widow sold the land to the city. Today it covers 92
-  acres in north Seattle, with hundreds of species and more than a million
+  estate, after his widow sold the land to the city. Today it covers {92
+  acres} in north Seattle, with hundreds of species and more than a million
   visitors a year.
 
   In the 1970s the zoo helped invent "landscape immersion," building
@@ -34,9 +34,9 @@ about: >
   Malayan tigers and sloth bears, and the Living Northwest Trail with
   grizzlies.
 
-  The Woodland Park Rose Garden next door is free to walk, and in summer
-  the ZooTunes concert series has been bringing music to the zoo's lawn
-  since 1983.
+  The Woodland Park Rose Garden next door is free to walk, and in summer the
+  ZooTunes concert series has been bringing music to the zoo's lawn since
+  1983.
 for_kids:
   short: Zoo hunt! Find each animal.
   steps:

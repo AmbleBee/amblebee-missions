@@ -1,4 +1,4 @@
-checked: 2026-10-26   # live before the Oct 26 verification sweep; change if you know a better date
+checked: 2026-10-26
 released: 2026-10-26
 number: 1
 name: Sunrise Above the Clouds on Haleakalā
@@ -9,7 +9,7 @@ place:
   address: Haleakalā Hwy, Kula, HI 96790
   coords: [20.71480, -156.25020]
   website: https://www.nps.gov/hale/index.htm
-short: Haleakalā sunrise on Maui. Watch the sun come up over the clouds from 10,000 feet.
+short: Haleakalā sunrise on Maui. Watch the sun come up over the clouds from {10000 ft}.
 description: >
   Drive up the volcano in the dark and wait at the summit, wrapped in a
   shared blanket with something hot in a thermos. Watch the sky change color
@@ -21,7 +21,7 @@ about: >
   climbed up here and lassoed the sun to slow it down, so his mother would
   have longer days to dry her kapa cloth.
 
-  The summit is about 10,000 feet up, and it's often near freezing before
+  The summit is about {10000 ft} up, and it's often near freezing before
   dawn, even in summer, so dress in real winter layers. Watch for the rare
   silversword plant, which grows almost nowhere else on Earth. Sunrise needs
   a vehicle reservation booked ahead on Recreation.gov, on top of the park

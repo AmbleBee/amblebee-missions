@@ -19,13 +19,13 @@ description: >
   satellite. Bring towels and water.
 about: >
   Crane Hot Springs, called Crystal Crane Hot Springs until 2026, sits on
-  Highway 78 about 25 miles southeast of Burns. The spring comes out of the
-  ground at about 165 degrees and is cooled to around 100 for the soaking pond,
-  which is nearly 7 feet deep in the middle.
+  Highway 78 about {25 mi} southeast of Burns. The spring comes out of the
+  ground at about {165 f} and is cooled to around {100 f} for the soaking
+  pond, which is nearly {7 ft} deep in the middle.
 
-  Day passes are sold for the pond, private tubs rent by the hour, and there are
-  cabins, teepees and an RV park if you want to stay the night. Book ahead on
-  weekends.
+  Day passes are sold for the pond, private tubs rent by the hour, and there
+  are cabins, teepees and an RV park if you want to stay the night. Book
+  ahead on weekends.
 for_kids:
   short: Hot pond day! Find each thing.
   steps:
@@ -42,6 +42,6 @@ season: any
 time_of_day: evening
 travel: day-trip
 check_ahead: [hours, reservation]
-caution: "The pond is nearly 7 feet deep in places. Keep kids within reach."
+caution: The pond is nearly {7 ft} deep in places. Keep kids within reach.
 themes: [deserts, swimming, stars, relaxing]
 tags: [hot springs, crystal crane, burns oregon, soaking pond, high desert, eastern oregon]

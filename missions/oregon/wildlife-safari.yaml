@@ -18,9 +18,9 @@ description: >
   photo to get: an animal framed in your side mirror. Then walk the village
   to see the cheetahs up close.
 about: >
-  Wildlife Safari opened in 1972 and covers about 600 acres of rolling hills
-  in Southern Oregon. The drive-through loop takes about an hour and a half
-  at a slow crawl, and you can go around more than once.
+  Wildlife Safari opened in 1972 and covers about {600 acres} of rolling
+  hills in Southern Oregon. The drive-through loop takes about an hour and a
+  half at a slow crawl, and you can go around more than once.
 
   The park is best known for its cheetahs: its breeding program is one of
   the most successful in the country, with well over 200 cubs born here.
@@ -28,8 +28,8 @@ about: >
   animal exhibits.
 
   Windows stay up in the drive-through, so convertibles, soft-top vehicles,
-  motorcycles and pets can't go through. Check the website for vehicle
-  rules and options before you go.
+  motorcycles and pets can't go through. Check the website for vehicle rules
+  and options before you go.
 for_kids:
   short: Safari! Find each animal.
   steps:

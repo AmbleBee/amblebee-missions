@@ -7,10 +7,10 @@ who: [solo, friends, family]
 place:
   name: Crow Peak Trailhead
   area: Higgins Gulch, Spearfish
-  address: Higgins Gulch Rd (FSR 214), about 7 mi southwest of Spearfish, SD
+  address: Higgins Gulch Rd (FSR 214), about {7 mi} southwest of Spearfish, SD
   coords: [44.46703, -103.94785]
   website: https://www.fs.usda.gov/r02/blackhills/recreation/crow-peak-trailhead-trail-64
-short: Crow Peak near Spearfish. Climb 1,600 feet to the summit and earn a view into three states.
+short: Crow Peak near Spearfish. Climb {1600 ft} to the summit and earn a view into three states.
 description: >
   Drive out Higgins Gulch Road from Spearfish and climb Crow Peak, a steep
   Black Hills summit that locals use as their go-to leg-burner. The lower half
@@ -22,13 +22,13 @@ description: >
   there's one. Start early: summer afternoons bring sudden thunderstorms, and
   there's no water on the trail.
 about: >
-  Crow Peak rises to about 5,760 feet and dominates the western skyline of
+  Crow Peak rises to about {5760 ft} and dominates the western skyline of
   Spearfish. Its Lakota name, Paha Karitukateyapi, means "the hill where the
-  Crows were killed," from a battle the Lakota won against Crow warriors. On a
-  clear day the summit looks out to Wyoming's Bearlodge Mountains, the plains
-  of Montana, Terry Peak and Bear Butte.
+  Crows were killed," from a battle the Lakota won against Crow warriors. On
+  a clear day the summit looks out to Wyoming's Bearlodge Mountains, the
+  plains of Montana, Terry Peak and Bear Butte.
 
-  The trail is about 6.4 miles round trip with around 1,600 feet of climb, or
+  The trail is about {6.4 mi} round trip with around {1600 ft} of climb, or
   about a mile more with the Beaver Ridge spur. Spearfish Canyon is close by
   if you still want a drive, and the town of Spearfish has good spots to eat
   after.

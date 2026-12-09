@@ -12,22 +12,24 @@ place:
   links:
     - label: AllTrails
       url: https://www.alltrails.com/trail/us/oregon/tamolitch-blue-pool-via-mckenzie-river-trail
-short: Hike 4.2 miles round trip on the McKenzie River Trail to the impossibly blue Tamolitch Pool.
+short: Hike {4.2 mi} round trip on the McKenzie River Trail to the impossibly blue Tamolitch Pool.
 description: >
-  Follow the McKenzie River Trail about two miles through old lava flows and
-  mossy forest to the rim of Tamolitch Blue Pool. Before you look anything up,
-  each guess how deep the water is, since it looks shallow enough to wade. Then
-  find a spot on the rim, eat a snack, and take a photo straight down into the
-  blue. Look for the dry falls above the pool on your way back.
+  Follow the McKenzie River Trail about {2 mi} through old lava flows and
+  mossy forest to the rim of Tamolitch Blue Pool. Before you look anything
+  up, each guess how deep the water is, since it looks shallow enough to
+  wade. Then find a spot on the rim, eat a snack, and take a photo straight
+  down into the blue. Look for the dry falls above the pool on your way
+  back.
 about: >
-  About 1,600 years ago, lava from Belknap Crater filled this valley. Today the
-  McKenzie River runs underneath the lava and comes back up in Tamolitch Blue
-  Pool, which is why the water is so clear and so blue. It looks shallow, but
-  it's about 30 feet deep, and the falls above it only run in heavy snowmelt.
+  About 1,600 years ago, lava from Belknap Crater filled this valley. Today
+  the McKenzie River runs underneath the lava and comes back up in Tamolitch
+  Blue Pool, which is why the water is so clear and so blue. It looks
+  shallow, but it's about {30 ft} deep, and the falls above it only run in
+  heavy snowmelt.
 
-  The hike is 4.2 miles round trip with a little climbing. Parking is free but
-  fills up fast, so go early or late in the day, and never park along Highway
-  126.
+  The hike is {4.2 mi} round trip with a little climbing. Parking is free
+  but fills up fast, so go early or late in the day, and never park along
+  Highway 126.
 duration: half-day
 effort: moderate
 cost: free
@@ -36,6 +38,6 @@ season: [spring, summer, fall]
 time_of_day: daytime
 travel: day-trip
 check_ahead: [conditions]
-caution: "The water is 37–42°F and about 30 feet deep. Don't jump or swim: cold shock can be deadly."
+caution: "The water is {37–42 f} and about {30 ft} deep. Don't jump or swim: cold shock can be deadly."
 themes: [hiking, forests, lakes-rivers]
 tags: [tamolitch blue pool, blue pool oregon, mckenzie river trail, tamolitch falls, lava, willamette national forest]

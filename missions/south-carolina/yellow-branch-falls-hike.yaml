@@ -9,7 +9,7 @@ place:
   area: Sumter National Forest, near Walhalla
   coords: [34.80583, -83.12870]
   website: https://www.fs.usda.gov/r08/francismarionsumter/recreation/yellow-branch-falls
-short: Yellow Branch Falls near Walhalla, SC. Hike through the forest to a 50-foot falls over rock ledges.
+short: Yellow Branch Falls near Walhalla. Hike through the forest to a {50 ft adj} falls over rock ledges.
 description: >
   Start at the Yellow Branch Picnic Area west of Walhalla and follow the
   nature trail to the falls trail, an out-and-back of about three miles
@@ -19,10 +19,10 @@ description: >
   sliding down stacked rock ledges. Get a photo from the base of the falls. Go
   after a good rain; in a dry spell it can shrink to a trickle.
 about: >
-  Yellow Branch Falls drops about 50 feet over a stack of thin rock ledges,
+  Yellow Branch Falls drops about {50 ft} over a stack of thin rock ledges,
   which spreads the water into a wide, lacy curtain. The picnic area at the
-  trailhead has tables and a big shelter with a stone fireplace, a nice
-  spot to rest after the hike.
+  trailhead has tables and a big shelter with a stone fireplace, a nice spot
+  to rest after the hike.
 
   If you still have energy, Stumphouse Tunnel Park is almost across the
   highway, with a short walk to Issaqueena Falls. There's no cell service at

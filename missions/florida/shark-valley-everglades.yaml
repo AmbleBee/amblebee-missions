@@ -7,23 +7,23 @@ place:
   name: Shark Valley Visitor Center
   area: Everglades National Park, Tamiami Trail
   coords: [25.75700, -80.76600]  # APPROX: set at the visitor center before publishing
-  website: https://www.nps.gov/ever
+  website: https://www.nps.gov/ever/index.htm
 short: Shark Valley in the Everglades. Bike or tram the loop and count the alligators you pass.
 description: >
-  Ride the 15-mile loop road through the "river of grass" at Shark Valley,
-  on a narrated tram or on rented bikes. Pass alligators sunning a few feet
-  from the path, plus turtles, wading birds and maybe an otter. Climb the
-  tall observation tower at the halfway point for a view over the endless
-  sawgrass. Each keep a gator count, and get a photo of you on the
+  Ride the {15 mi adj} loop road through the "river of grass" at Shark
+  Valley, on a narrated tram or on rented bikes. Pass alligators sunning a
+  few feet from the path, plus turtles, wading birds and maybe an otter.
+  Climb the tall observation tower at the halfway point for a view over the
+  endless sawgrass. Each keep a gator count, and get a photo of you on the
   tower. Go in the dry season (winter and spring) for the most wildlife and
-  fewer bugs. Keep at least 15 feet from the gators.
+  fewer bugs. Keep at least {15 ft} from the gators.
 about: >
   Shark Valley is named for the Shark River Slough, the wide, slow-moving
   water that feeds the river, not for sharks. The observation tower at the
   halfway point lets you see across miles of sawgrass.
 
   Go in the dry season, in winter and spring, when wildlife gathers near the
-  remaining water and there are fewer bugs. Keep at least 15 feet from the
+  remaining water and there are fewer bugs. Keep at least{ 15 ft} from the
   gators. Trams often sell out, so book ahead.
 for_kids:
   short: Gator hunt! Find each thing.
