@@ -208,20 +208,21 @@ def publish_states():
         return {}
 
 
-def dashboard_data():
+def dashboard_data(full=False):
+    """Everything the page shows. full: check every mission (the page opening); otherwise only what changed since."""
     if not ready():
         return {"setup": setup_repo.status(ROOT)}
     settings, scoring_note = scoring.load()
     info, rows, note = coverage.load(MISSIONS)
     packs = {pid: p["name"] for pid, p in info.items()}
     return {
-        "repo": str(ROOT), "packs": packs, "packInfo": info, "missions": attention(rows, info, settings), "note": note,
+        "repo": str(ROOT), "packs": packs, "packInfo": info, "missions": attention(rows, info, settings, full), "note": note,
         "repair": setup_repo.status(ROOT), "icons": setup_repo.icons(ROOT), "places": list(lib.PLACES),
         "settings": settings, "scoringNote": scoring_note, "dims": scoring.DIMS,
         "rules": {pid: scoring.for_pack(settings, pid) for pid in packs},
         "themeHints": theme_hints.hints(), "bulkActions": extras.ACTIONS,
         "card": card_ready(), "packIcons": pack_icons() if card_ready() else {},
-        "source": {k: (lib.load_catalog(MISSIONS)[0] or {}).get(k) for k in ("name", "source_id", "author")},
+        "source": {k: (lib.load_catalog(MISSIONS, fresh=False)[0] or {}).get(k) for k in ("name", "source_id", "author")},
         "attention": {k: {"label": v[0], "help": v[1]} for k, v in ATTENTION.items()},
         "themes": lib.THEMES, "themeGroups": THEME_GROUPS, "themesMax": lib.THEMES_MAX,
         "drinkingAge": lib.DRINKING_AGE, "siteMinAge": lib.SITE_MIN_AGE, "skipCodes": lib.SKIP_CODES,
@@ -332,26 +333,50 @@ NEEDS_SKIP = {"no-link": "no_link", "no-about": "no_about", "no-released": "no_r
               "no-address": "no_address", "stale": "stale", "metric-long": "metric_long"}
 
 
-_checked = {"sig": None, "problems": []}
+_checked = {"sig": None, "files": {}, "general": []}   # sig None = run the full check next time
 
 
-def catalog_problems():
-    """check_catalog() for the whole catalog, rerun only when a mission file changed (it takes a couple of seconds)."""
-    sig = tuple((str(f), f.stat().st_mtime_ns, f.stat().st_size) for f in sorted(MISSIONS.rglob("*.yaml")))
-    if sig != _checked["sig"]:
-        _checked.update(sig=sig, problems=lib.check_catalog(MISSIONS))
-    return _checked["problems"]
+def _mission_files():
+    return {f"{f.parent.name}/{f.name}": f for f in sorted(MISSIONS.glob("*/*.yaml"))
+            if f.name != "pack.yaml" and not f.name.startswith(("_", ".")) and not f.parent.name.startswith(("_", "."))}
+
+
+def catalog_problems(full=False):
+    """check_catalog()'s problems. The full check (every mission) runs when the Missions page opens, on Scan, or after a
+    change to a pack or the catalog; in between, only mission files that changed since (a save, or an edit made outside)
+    are checked again, each one against all the others, so a save doesn't wait for hundreds of missions to be checked."""
+    files = _mission_files()
+    stamp = {rel: (f.stat().st_mtime_ns, f.stat().st_size) for rel, f in files.items()}
+    changed = [rel for rel in files if rel not in _checked["files"] or _checked["files"][rel][0] != stamp[rel]]
+    if full or _checked["sig"] is None or len(changed) > 25:    # lots changed at once (Get latest): one full run is quicker
+        found = lib.check_catalog(MISSIONS)
+        by_file = {rel: [] for rel in files}
+        general = []
+        for p in found:
+            where, _msg = _split(p)
+            (by_file[where].append(p) if where in by_file else general.append(p))
+        _checked.update(sig=True, general=general, files={rel: (stamp[rel], by_file[rel]) for rel in files})
+    else:
+        for rel in set(_checked["files"]) - set(files):          # gone
+            del _checked["files"][rel]
+        for rel, f in files.items():
+            if rel not in _checked["files"] or _checked["files"][rel][0] != stamp[rel]:
+                try:
+                    probs = [f"{rel}: {p}" for p in lib.check_one(MISSIONS, f.parent.name, f.stem, f.read_text(encoding="utf-8"))]
+                except (OSError, ValueError) as e:
+                    probs = [f"{rel}: {e}"]
+                _checked["files"][rel] = (stamp[rel], probs)
+    return _checked["general"] + [p for rel in sorted(_checked["files"]) for p in _checked["files"][rel][1]]
 
 
 _dups = {"sig": None, "pairs": []}
 
 
-def duplicate_pairs():
-    """extras.duplicates(), rerun only when a mission file (or the different-on-purpose list) changed."""
-    files = sorted(MISSIONS.rglob("*.yaml"))
-    sig = tuple((str(f), f.stat().st_mtime_ns, f.stat().st_size) for f in files)
-    if sig != _dups["sig"]:
-        _dups.update(sig=sig, pairs=extras.duplicates(MISSIONS))
+def duplicate_pairs(full=False):
+    """extras.duplicates(): compares every mission with every other, so it runs with the full check (the Missions page
+    opening, Scan) and the first time, not after every save."""
+    if full or _dups["sig"] is None:
+        _dups.update(sig=True, pairs=extras.duplicates(MISSIONS))
     return _dups["pairs"]
 
 
@@ -366,21 +391,30 @@ def file_facts(path):
         text = path.read_text(encoding="utf-8")
         # the same "check the pin" notes the checker blocks on a live mission (the draft line's own note is the Draft badge)
         approx = any(not line.startswith("draft:") for _, line in lib.pin_notes(text))
-        _files[path] = (key, (yaml.load(text, Loader=lib._Loader) or {}, bool(lib.duplicate_fields(text)), approx))
+        data = yaml.load(text, Loader=lib._Loader) or {}
+        ok = isinstance(data, dict)
+        notes = ((lib.unit_issues(data) + lib.unit_word_issues(data)) if ok else [], lib.metric_long(data) if ok else [])
+        _files[path] = (key, (data, bool(lib.duplicate_fields(text)), approx), notes)
     return _files[path][1]
 
 
-def attention(rows, packs, settings):
+def unit_notes(path):
+    """(units outside tokens + in words, long in metric) for a mission file, worked out once per change (file_facts)."""
+    file_facts(path)
+    return _files[path][2]
+
+
+def attention(rows, packs, settings, full=False):
     """Adds `issues` (codes from ATTENTION) and, when it fails a check, `problems` to each mission row."""
     by_file = {}
-    for p in catalog_problems():
+    for p in catalog_problems(full):
         where, _, msg = p.partition(": ")
         by_file.setdefault(where, []).append(msg or p)
     today = datetime.date.today()
     link_marks = linkcheck.marks()
     age_ok = lib.age_ok(MISSIONS)
     twins = {}
-    for d in duplicate_pairs():
+    for d in duplicate_pairs(full):
         twins.setdefault(d["a"], []).append({"id": d["b"], "why": d["why"]})
         twins.setdefault(d["b"], []).append({"id": d["a"], "why": d["why"]})
     for r in rows:
@@ -427,11 +461,10 @@ def attention(rows, packs, settings):
         if r["id"] in twins:
             issues.append("twin")
             r["twins"] = twins[r["id"]]
-        loose = (lib.unit_issues(data) + lib.unit_word_issues(data)) if isinstance(data, dict) else []
+        loose, longm = unit_notes(MISSIONS / rel)
         if loose:
             issues.append("units")
             r["unitNotes"] = [f"{f}: {w}" for f, w in loose]
-        longm = lib.metric_long(data) if isinstance(data, dict) else []
         if longm:
             issues.append("metric-long")
             r["metricNotes"] = [f"{f}: {w}" for f, w in longm]
@@ -491,16 +524,10 @@ def clean(data, old):
 
 
 def validate(pack, mid, text):
-    """Problems check_missions.py would report for this mission, checked against a copy of the catalog."""
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
-        shutil.copytree(MISSIONS, tmp / "missions", ignore=shutil.ignore_patterns(".*"))
-        if (ROOT / "icons").exists():
-            (tmp / "icons").symlink_to(ROOT / "icons")
-        (tmp / "missions" / pack / f"{mid}.yaml").write_text(text, encoding="utf-8")
-        problems = lib.check_catalog(tmp / "missions")
-    mine = f"{pack}/{mid}.yaml"
-    return [p.replace(f"{mine}: ", "", 1) for p in problems if mine in p]
+    """Problems check_missions.py would report for this mission: its own rules, and the rules between missions (ids,
+    numbers, [[links]]) against every other mission as it is now. Only this one is checked, so saving stays quick however
+    many missions there are; the full check runs when the Missions page opens, on Scan, on Publish and on GitHub."""
+    return lib.check_one(MISSIONS, pack, mid, text)
 
 
 def yaml_error(e):
@@ -531,7 +558,7 @@ def prepare(body):
     """(status, result, path, text). result has the diff, any problems, and comments a form save would drop.
     text is what a save would write (None when there's nothing to write)."""
     pack, mid, is_new = body.get("pack"), body.get("id"), bool(body.get("isNew"))
-    _, packs, _ = lib.load_catalog(MISSIONS)
+    _, packs, _ = lib.load_catalog(MISSIONS, fresh=False)
     if pack not in packs or pack == "general":
         return 400, {"error": f"No pack folder named '{pack}'."}, None, None
     if not isinstance(mid, str) or not lib.ID_RE.match(mid):
@@ -621,7 +648,7 @@ def delete_mission(body):
     confirm box. Nothing else is touched: on a live mission the site's page for it stops existing once this
     is committed and pushed."""
     pack, mid = body.get("pack"), body.get("id")
-    _, packs, _ = lib.load_catalog(MISSIONS)
+    _, packs, _ = lib.load_catalog(MISSIONS, fresh=False)
     if pack not in packs or pack == "general":
         return 400, {"error": f"No pack folder named '{pack}'."}
     if not isinstance(mid, str) or not lib.ID_RE.match(mid):
@@ -711,7 +738,7 @@ def scan():
         if gaps:
             errors.append({"file": f"{pid}/pack.yaml", "msg": f"missing {', '.join(gaps)}"})
     ids = {m["id"]: m for m in missions}
-    for d in duplicate_pairs():
+    for d in duplicate_pairs(full=True):
         a, b = ids.get(d["a"]), ids.get(d["b"])
         if a and b:
             notes.append({"file": f"{a['pack']}/{a['id']}.yaml", "twin": f"{b['pack']}/{b['id']}",
@@ -904,8 +931,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not self._authed(q if path == "/api/release-file" else None):    # a download link carries the key itself
             return self._locked_out()
         try:
-            if path == "/api/data":
-                return self._send(200, dashboard_data())
+            if path == "/api/data":            # ?full=1 when the page opens: check every mission; after a save, only what changed
+                return self._send(200, dashboard_data(full=q.get("full") == ["1"]))
             if path == "/api/scoring":
                 settings, note = scoring.load()
                 return self._send(200, {"settings": settings, "defaults": scoring.defaults(), "note": note,

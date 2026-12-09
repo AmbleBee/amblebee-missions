@@ -11,6 +11,7 @@ Catalog layout (see missions/SCHEMA.md):
     missions/<pack>/<id>.yaml       one mission per file; file name = id, folder = pack
 Files starting with "_" (like _template.yaml) are ignored.
 """
+import copy
 import datetime
 import random
 import re
@@ -402,8 +403,11 @@ def _matches(s):
 def skipped(m, code, found=None, today=None):
     """True when the mission's skip_check turns `code` off for this spot (`found`: the flagged text or url).
     A skip with match only covers spots containing one of its matches (any capitals); an expired skip covers nothing."""
+    skips = _skip_list(m)
+    if not skips:                       # most missions skip nothing: no need to look up today's date 60,000 times
+        return False
     today = today or datetime.date.today()
-    for s in _skip_list(m):
+    for s in skips:
         if str(s.get("check") or "").strip() != code:
             continue
         until = caution_until_date(s.get("until")) if s.get("until") not in (None, "") else None
@@ -612,8 +616,49 @@ def _read(path):
         return yaml.load(f, Loader=_Loader) or {}
 
 
-def load_catalog(root):
-    """Returns (catalog_info, packs, missions). Raises ValueError on files that can't be read."""
+def _mission(data, f, folder, source):
+    """One mission as load_catalog() gives it, from the file's data: tokens written out, defaults filled in, notes attached."""
+    m = data
+    raw_units, long_metric, words = unit_issues(m), metric_long(m), unit_word_issues(m)
+    m = render_mission_units(m)     # every build shows plain units, and limits count those; the file keeps its tokens
+    m = {**DEFAULTS, **m, "id": f.stem, "pack": folder, "file": str(f), "unit_issues": raw_units,
+         "metric_long": long_metric, "unit_words": words}
+    m["full_id"] = f"{source}/{f.stem}"
+    for key in ("caution_until", "checked", "released"):   # dates travel as plain "YYYY-MM-DD" text
+        d = caution_until_date(m.get(key))
+        if d:
+            m[key] = d.isoformat()
+    if isinstance(m.get("skip_check"), list):             # and so do a skip's until dates
+        m["skip_check"] = [{**e, "until": caution_until_date(e["until"]).isoformat()}
+                           if isinstance(e, dict) and caution_until_date(e.get("until")) else e for e in m["skip_check"]]
+    return m
+
+
+# Each mission file is read (and its units checked) only when it changes on disk: with hundreds or thousands of missions,
+# reading them all again after every save is what made saving slow. Keyed by the file's size and change time.
+_CACHE = {}
+
+
+def _load_mission(f, folder, source, fresh=True):
+    st = f.stat()
+    key = (st.st_mtime_ns, st.st_size, folder, source)
+    hit = _CACHE.get(str(f))
+    if hit and hit[0] == key:
+        return copy.deepcopy(hit[1]) if fresh else hit[1]   # a copy: whoever asked can change theirs safely
+    try:
+        data = _read(f)
+    except yaml.YAMLError as e:
+        raise ValueError(f"{f}: not valid YAML ({e})") from e
+    except ValueError as e:  # e.g. an impossible date like caution_until: 2026-13-40
+        raise ValueError(f"{f}: has a value that isn't valid ({e}); dates are YYYY-MM-DD") from e
+    m = _mission(data, f, folder, source)
+    _CACHE[str(f)] = (key, m)
+    return copy.deepcopy(m) if fresh else m
+
+
+def load_catalog(root, fresh=True):
+    """Returns (catalog_info, packs, missions). Raises ValueError on files that can't be read.
+    fresh=False hands back the cached missions themselves (quicker), for callers that only read them."""
     root = Path(root)
     info = _read(root / "catalog.yaml")
     source = info.get("source_id", "local")
@@ -625,25 +670,7 @@ def load_catalog(root):
         for f in sorted(folder.glob("*.yaml")):
             if f.name == "pack.yaml" or f.name.startswith("_"):
                 continue
-            try:
-                m = _read(f)
-            except yaml.YAMLError as e:
-                raise ValueError(f"{f}: not valid YAML ({e})") from e
-            except ValueError as e:  # e.g. an impossible date like caution_until: 2026-13-40
-                raise ValueError(f"{f}: has a value that isn't valid ({e}); dates are YYYY-MM-DD") from e
-            raw_units, long_metric, words = unit_issues(m), metric_long(m), unit_word_issues(m)
-            m = render_mission_units(m)     # every build shows plain units, and limits count those; the file keeps its tokens
-            m = {**DEFAULTS, **m, "id": f.stem, "pack": folder.name, "file": str(f), "unit_issues": raw_units,
-                 "metric_long": long_metric, "unit_words": words}
-            m["full_id"] = f"{source}/{f.stem}"
-            for key in ("caution_until", "checked", "released"):   # dates travel as plain "YYYY-MM-DD" text
-                d = caution_until_date(m.get(key))
-                if d:
-                    m[key] = d.isoformat()
-            if isinstance(m.get("skip_check"), list):             # and so do a skip's until dates
-                m["skip_check"] = [{**e, "until": caution_until_date(e["until"]).isoformat()}
-                                   if isinstance(e, dict) and caution_until_date(e.get("until")) else e for e in m["skip_check"]]
-            missions.append(m)
+            missions.append(_load_mission(f, folder.name, source, fresh))
     # drafts (draft: true) stay in the repo but are left out of the site, so they don't count
     for pid, p in packs.items():
         p["count"] = sum(1 for m in missions if m["pack"] == pid and not m.get("draft"))
@@ -675,16 +702,25 @@ def live_stats(packs, missions):
             "states_total": len(states)}
 
 
-def check_catalog(root):
-    """Returns a list of problems (empty = all good)."""
+def check_catalog(root, only=None, loaded=None, texts=None):
+    """Returns a list of problems (empty = all good).
+
+    only: a set of mission files (paths) to check, as when saving one mission, against everything else as loaded: its own
+    rules, and the rules between missions (ids, numbers, [[links]]). The catalog's and packs' own rules are left for the
+    full check. loaded: (info, packs, missions) already read; texts: {file: text} for a mission not written to disk yet."""
     problems = []
     root = Path(root)
     if not (root / "catalog.yaml").exists():
         return [f"{root}/catalog.yaml is missing"]
     try:
-        info, packs, missions = load_catalog(root)
+        info, packs, missions = loaded or load_catalog(root)
     except ValueError as e:
         return [str(e)]
+    texts = texts or {}
+    only = {str(x) for x in only} if only else None
+    mine = (lambda m: m["file"] in only) if only else (lambda m: True)
+    if only:
+        return _check_missions(root, packs, missions, mine, texts, problems, True)
     for key in ("name", "source_id", "schema_version"):
         if key not in info:
             problems.append(f"catalog.yaml: missing '{key}'")
@@ -714,10 +750,17 @@ def check_catalog(root):
                             f"with no description. Add one with the mission manager's New pack button, or copy pack.yaml "
                             f"from another pack folder and edit it.")
 
+    return _check_missions(root, packs, missions, mine, texts, problems, False)
+
+
+def _check_missions(root, packs, missions, mine, texts, problems, partial):
+    """check_catalog()'s rules for missions: every mission, or (partial) only those `mine` picks, against all the others."""
     # a field written twice: YAML silently keeps only the last copy, so the first one is easy to miss
     for m in missions:
+        if not mine(m):
+            continue
         where = Path(m["file"]).relative_to(root)
-        text = Path(m["file"]).read_text(encoding="utf-8")
+        text = texts[m["file"]] if m["file"] in texts else Path(m["file"]).read_text(encoding="utf-8")
         for field, first, again in duplicate_fields(text):
             problems.append(f"{where}: '{field}' is written twice (lines {first} and {again}); YAML only keeps the "
                             "last one, so delete the copy you don't want")
@@ -727,12 +770,18 @@ def check_catalog(root):
                                 "delete the note, or make the mission a draft again")
 
     if UNITS_REQUIRED:
-        for m in missions:
+        for m in filter(mine, missions):
             for field, what in m.get("unit_issues") or []:
                 problems.append(f"{Path(m['file']).relative_to(root)}: {field}: {what}")
 
     seen_ids, seen_numbers = {}, {}
+    if partial:     # checking one mission: compare it with every other one, whichever comes first in the folder order
+        others = [x for x in missions if not mine(x)]
+        seen_ids = {x["id"]: Path(x["file"]).relative_to(root) for x in others}
+        seen_numbers = {(x["pack"], x["number"]): Path(x["file"]).relative_to(root) for x in others if isinstance(x.get("number"), int)}
     for m in missions:
+        if not mine(m):
+            continue
         where = Path(m["file"]).relative_to(root)
         if not ID_RE.match(m["id"]):
             problems.append(f"{where}: file name should be lowercase letters, numbers and dashes")
@@ -927,7 +976,7 @@ def check_catalog(root):
                 problems.append(f"{where}: gear rent '{g['rent']}' should be one of {sorted(RENT)}")
     # [[mission-id]] in about links to another mission's page; it must name a real mission, and links only work in about
     all_ids = {m["id"] for m in missions}
-    for m in missions:
+    for m in filter(mine, missions):
         where = Path(m["file"]).relative_to(root)
         for key in ("short", "description", "name"):
             if MISSION_LINK.search(str(m.get(key) or "")):
@@ -937,6 +986,30 @@ def check_catalog(root):
                 problems.append(f"{where}: about links to [[{target}]], but there's no mission with that file name (typo?)")
             elif target == m["id"]:
                 problems.append(f"{where}: about links to itself with [[{target}]]")
-    for gone in sorted(age_ok(root) - all_ids):
-        problems.append(f"{AGE_OK_FILE}: lists {gone}, but there's no mission with that file name (typo, or was it removed?)")
+    if not partial:
+        for gone in sorted(age_ok(root) - all_ids):
+            problems.append(f"{AGE_OK_FILE}: lists {gone}, but there's no mission with that file name (typo, or was it removed?)")
     return problems
+
+
+def check_one(root, pack, mid, text):
+    """Problems for one mission (its file text, saved or not) checked against every other mission as they are now, without
+    re-checking the rest: what Mission Management runs on every save. Messages are without the "pack/id.yaml: " in front.
+    The full check (check_catalog) still runs on the Missions page, on Scan, on Publish and on GitHub."""
+    root = Path(root)
+    info, packs, missions = load_catalog(root, fresh=False)   # only read here: no copies of every mission
+    try:
+        data = yaml.load(text, Loader=_Loader) or {}
+    except yaml.YAMLError as e:
+        return [f"not valid YAML ({e})"]
+    except ValueError as e:
+        return [f"has a value that isn't valid ({e}); dates are YYYY-MM-DD"]
+    if not isinstance(data, dict):
+        return ["should be a list of fields (name: ..., short: ...), not a single value"]
+    f = root / pack / f"{mid}.yaml"
+    m = _mission(data, f, pack, info.get("source_id", "local"))
+    missions = [x for x in missions if x["file"] != str(f)] + [m]
+    packs.setdefault(pack, {"id": pack, "name": pack.title()})
+    found = check_catalog(root, only={str(f)}, loaded=(info, packs, missions), texts={str(f): text})
+    prefix = f"{pack}/{mid}.yaml: "
+    return [p[len(prefix):] if p.startswith(prefix) else p for p in found]

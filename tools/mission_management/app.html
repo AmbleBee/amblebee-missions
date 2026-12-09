@@ -1357,8 +1357,8 @@ function render() {
 }
 function setPack(p) { state.pack = p; state.shown = PAGE; $('#pack').value = p; render(); keepState(); scrollTo({ top: 0, behavior: 'smooth' }); }
 
-async function loadData() {
-  const r = await api('api/data');
+async function loadData(full = false) {     // full: check every mission (the page opening); otherwise only what changed
+  const r = await api(full ? 'api/data?full=1' : 'api/data');
   if (!r.ok) { $('#view').innerHTML = `<div class="card"><h2>Couldn't load missions</h2><p>${esc(r.body.error || "The manager isn't answering. Is it still running?")}</p></div>`; return false; }
   D = r.body;
   if (D.setup) { renderSetup(D.setup); return false; }
@@ -3298,7 +3298,7 @@ function openOnly() {
 }
 
 const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 2500))]);
-loadData().then(ok => { if (ok) { render(); pollLinks(); openOnly(); } })
+loadData(true).then(ok => { if (ok) { render(); pollLinks(); openOnly(); } })
   .catch(err => { $('#view').innerHTML = `<div class="card"><h2>Couldn't load missions</h2><p>${esc(err && err.message || err)}</p></div>`; })
   .then(() => fontsReady)
   .then(() => requestAnimationFrame(() => document.body.classList.remove('booting')));

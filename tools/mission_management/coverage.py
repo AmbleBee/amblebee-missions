@@ -57,7 +57,7 @@ def uncommitted(top):
 
 def load(missions_dir):
     """(pack_names, rows, note): one row per mission with what the dashboard and list need."""
-    _, packs, missions = load_catalog(missions_dir)
+    _, packs, missions = load_catalog(missions_dir, fresh=False)   # only read here
     top, dates, note = git_dates(missions_dir)
     dirty = uncommitted(top) if top else set()
     today = datetime.date.today().isoformat()

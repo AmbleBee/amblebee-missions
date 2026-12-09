@@ -3,6 +3,7 @@
     python tools/test_checker.py
 """
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -427,6 +428,41 @@ class SkipCheckTest(unittest.TestCase):
     def test_needs_21_skip(self):
         m = {"id": "x", "short": "Tour the brewery.", "skip_check": [{"check": "needs_21", "reason": "Historic building tour"}]}
         self.assertEqual(lib.needs_min_age([m], self.root, ok=set()), [])
+
+
+
+class CheckOneTest(unittest.TestCase):
+    """check_one(): saving checks only that mission (against the others), and finds what the full check finds for it."""
+
+    def setUp(self):
+        CheckerTest.setUp(self)
+        for n, mid in enumerate(["aa-falls", "bb-falls", "cc-falls"], 1):
+            text = MISSION.format(draft="checked: 2026-11-01\n", note="", extra="").replace("number: 1", f"number: {n}")
+            (self.root / "oregon" / f"{mid}.yaml").write_text(text.replace("Test Falls", f"{mid} Falls"), encoding="utf-8")
+
+    def full_for(self, rel):
+        return sorted(p.split(": ", 1)[1] for p in lib.check_catalog(self.root) if p.startswith(rel + ": "))
+
+    def test_same_as_the_full_check(self):
+        bb = self.root / "oregon" / "bb-falls.yaml"
+        bb.write_text(bb.read_text().replace("short: Walk", "short: " + "x" * 120 + " Walk")
+                      + "about: See [[no-such-mission]].\nskip_check:\n  - check: unit\n    reason: x\n", encoding="utf-8")
+        got = sorted(lib.check_one(self.root, "oregon", "bb-falls", bb.read_text()))
+        self.assertEqual(got, self.full_for("oregon/bb-falls.yaml"))
+        self.assertEqual(len(got), 3, got)          # too long, a link to nothing, a misspelled skip code
+
+    def test_unsaved_text_is_checked_against_the_others(self):
+        text = (self.root / "oregon" / "cc-falls.yaml").read_text().replace("number: 3", "number: 1")
+        self.assertEqual(lib.check_one(self.root, "oregon", "cc-falls", text),
+                         ["number 1 already used in pack 'oregon' by oregon/aa-falls.yaml"])
+        self.assertEqual(lib.check_one(self.root, "oregon", "new-one", text.replace("number: 1", "number: 9")), [])
+
+    def test_a_file_is_read_again_when_it_changes(self):
+        lib.load_catalog(self.root)
+        f = self.root / "oregon" / "aa-falls.yaml"
+        f.write_text(f.read_text().replace("name: aa-falls Falls", "name: Renamed"), encoding="utf-8")
+        os.utime(f, ns=(f.stat().st_atime_ns, f.stat().st_mtime_ns + 5_000_000))
+        self.assertIn("Renamed", [m["name"] for m in lib.load_catalog(self.root)[2]])
 
 
 if __name__ == "__main__":
