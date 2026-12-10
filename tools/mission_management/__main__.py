@@ -267,7 +267,7 @@ def dashboard_data(full=False):
         "source": {k: (lib.load_catalog(MISSIONS, fresh=False)[0] or {}).get(k) for k in ("name", "source_id", "author")},
         "attention": {k: {"label": v[0], "help": v[1]} for k, v in ATTENTION.items()},
         "themes": lib.THEMES, "themeGroups": THEME_GROUPS, "themesMax": lib.THEMES_MAX,
-        "drinkingAge": lib.DRINKING_AGE, "siteMinAge": lib.SITE_MIN_AGE, "skipCodes": lib.SKIP_CODES, "needWhy": NEED_WHY, "regions": regions_info(),
+        "drinkingAge": lib.DRINKING_AGE, "siteMinAge": lib.SITE_MIN_AGE, "skipCodes": lib.SKIP_CODES, "needWhy": NEED_WHY, "regions": regions_info(), "managed": bool(FIXED_KEY),
         "minMissions": settings["min_missions"], "git": git_changes(), "publish": publish_states(),
         "schema": {
             "allowed": {k: sorted(v) for k, v in lib.ALLOWED.items()},

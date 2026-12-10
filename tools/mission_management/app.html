@@ -1430,6 +1430,7 @@ async function loadData(full = false) {     // full: check every mission (the pa
     (D.scoringNote ? `<div class="note">Settings: ${esc(D.scoringNote)}</div>` : '') + repairHtml(D.repair);
   countryUi();
   fillPacks();
+  if (D.managed) { $('#newPackBtn').textContent = 'Packs'; $('#newPackBtn').title = 'Countries and packs, Live or Hidden (the intake\'s Packs page)'; }
   $('#drafts').checked = state.drafts;
   $('#fIssue').innerHTML = `<option value="">Anything or nothing</option><option value="*">Any attention</option>` +
     Object.entries(D.attention).map(([k, a]) => `<option value="${k}">${esc(a.label)}</option>`).join('');
@@ -2542,7 +2543,11 @@ function openPackDlg(adopt = null) {
   } else $('#pkIconWrap').hidden = true;      // no icon set in this repo, so none needed
   $('#packDlg').showModal(); $('#pkName').focus();
 }
-$('#newPackBtn').onclick = () => openPackDlg();
+// inside AmbleBee Intake, packs (and their countries, Live or Hidden) are made on its Packs page (INT-28): the button goes there
+$('#newPackBtn').onclick = () => {
+  if (D && D.managed) { try { window.top.location.assign('/packs'); } catch (e) { location.assign('/packs'); } return; }
+  openPackDlg();
+};
 $('#pkName').oninput = () => { if (!packIdTouched) $('#pkId').value = slug($('#pkName').value).slice(0, 40); };
 $('#pkId').oninput = () => { packIdTouched = true; };
 $('#packForm').addEventListener('submit', async e => {
