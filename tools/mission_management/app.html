@@ -808,6 +808,7 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
   <form method="dialog" id="newForm">
     <h2 id="newTitle">New mission</h2>
     <p class="sub">It starts as a draft, so nothing goes live until you check it and publish.</p>
+    <div class="f" id="nCountryWrap" hidden><label for="nCountry">Country</label><select id="nCountry"></select></div>
     <div class="f"><label for="nPack">Pack</label><select id="nPack"></select></div>
     <div class="f"><label for="nName">Mission name</label><input type="text" id="nName" required placeholder="Sunset at Cape Kiwanda"></div>
     <div class="f"><label for="nId">File name (the permanent id) <span class="help">lowercase-with-dashes</span></label><input type="text" id="nId" required pattern="[a-z0-9][a-z0-9\-]*"></div>
@@ -2445,8 +2446,27 @@ $('#newBtn').onclick = () => {
   if (!D) return;
   const packs = Object.keys(D.packs).filter(p => p !== 'general').sort((a, b) => shortName(a).localeCompare(shortName(b)));
   if (!packs.length) { toast('Make a pack first: + New pack.'); return openPackDlg(); }
-  $('#nPack').innerHTML = packs.map(p => `<option value="${p}">${esc(packName(p))}</option>`).join('');
-  $('#nPack').value = state.pack !== 'all' && packs.includes(state.pack) ? state.pack : packs[0];
+  // inside the intake: Country first (United States, Canada…, Anywhere), then that country's packs (INT-28)
+  const R = D.regions;
+  $('#nCountryWrap').hidden = !R;
+  const fillN = () => {
+    const c = $('#nCountry').value, list = R ? packs.filter(p => (packCountry(p) || '') === c) : packs;
+    $('#nPack').innerHTML = list.map(p => `<option value="${p}">${esc(packName(p))}${R && packHidden(p) ? ' · Hidden' : ''}</option>`).join('')
+      || '<option value="" disabled selected>No packs here yet: add one on Packs</option>';
+    if (list.includes(state.pack)) $('#nPack').value = state.pack;
+  };
+  if (R) {
+    const codes = (R.countries || []).map(c => [c.code, c.name]);
+    if (packs.some(p => packCountry(p) === '*')) codes.push(['*', 'Anywhere']);
+    if (packs.some(p => !packCountry(p))) codes.push(['', 'No country yet']);
+    $('#nCountry').innerHTML = codes.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
+    const want = state.pack !== 'all' && packs.includes(state.pack) ? (packCountry(state.pack) || '')
+      : state.country !== 'all' ? state.country : 'us';
+    $('#nCountry').value = codes.some(([v]) => v === want) ? want : codes[0][0];
+    $('#nCountry').onchange = fillN;
+  }
+  fillN();
+  if (!R) $('#nPack').value = state.pack !== 'all' && packs.includes(state.pack) ? state.pack : packs[0];
   $('#nName').value = ''; $('#nId').value = ''; $('#nErr').hidden = true; idTouched = false;
   $('#newDlg').showModal(); $('#nName').focus();
 };
@@ -2455,7 +2475,7 @@ $('#nId').oninput = () => { idTouched = true; };
 $('#newForm').addEventListener('submit', e => {
   if (e.submitter && e.submitter.value === 'cancel') return;
   const id = $('#nId').value.trim(), name = $('#nName').value.trim(), pack = $('#nPack').value;
-  const err = !name ? 'Give the mission a name.' : !/^[a-z0-9][a-z0-9-]*$/.test(id) ? 'The file name can only use lowercase letters, numbers and dashes.'
+  const err = !pack ? 'Pick a pack. There are none in that country yet: add one on Packs.' : !name ? 'Give the mission a name.' : !/^[a-z0-9][a-z0-9-]*$/.test(id) ? 'The file name can only use lowercase letters, numbers and dashes.'
     : D.missions.some(m => m.id === id) ? `There's already a mission called ${id}. Ids are unique across all packs.` : '';
   if (err) { e.preventDefault(); $('#nErr').textContent = err; $('#nErr').hidden = false; return; }
   startNew(pack, id, name);
