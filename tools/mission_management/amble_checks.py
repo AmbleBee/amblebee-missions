@@ -13,6 +13,7 @@ Files starting with "_" (like _template.yaml) are ignored.
 """
 import copy
 import datetime
+import json
 import random
 import re
 from pathlib import Path
@@ -537,7 +538,8 @@ CAUTION_MAX = 200  # the yellow box on the website ticket; about 3 lines on a ph
 # min_age: everyone has to be at least this old, because the place or the activity needs it (today: alcohol). The
 # website shows it as a "21+" badge. Global Guidelines rule 1.6: alcohol missions show the local legal drinking age.
 SITE_MIN_AGE = 18      # AmbleBee is for adults, so a min_age only matters above this
-DRINKING_AGE = 21      # the US legal drinking age. A site where it's 18 (the UK) sets this to 18 and nothing is flagged
+DRINKING_AGE = 21      # the default (the US legal drinking age). Inside AmbleBee Intake each country (and pack) can set
+                       # its own on the country's settings page; drinking_ages() reads them. 18 or less: nothing flagged
 MIN_AGE_MAX = 25       # anything higher is a typo
 AGE_OK_FILE = "age-ok.yaml"   # in missions/: missions that use a drink word without being about drinking
 # words that suggest a mission is built around alcohol. Only the mission itself is searched (name, short,
@@ -601,17 +603,34 @@ def age_ok(root):
     return {str(x).strip() for x in data if str(x).strip()} if isinstance(data, list) else set()
 
 
-def needs_min_age(missions, root, ok=None):
+def drinking_ages(root):
+    """{pack: drinking age} from the country settings AmbleBee Intake writes into its copy of the repo
+    (.mission-edits/regions.json, next to missions/). No file (GitHub, your own computer): {}, so DRINKING_AGE everywhere."""
+    try:
+        got = json.loads((Path(root).parent / ".mission-edits" / "regions.json").read_text(encoding="utf-8"))
+        return {p: int(v["drinking_age"]) for p, v in (got.get("packs") or {}).items()
+                if isinstance(v, dict) and isinstance(v.get("drinking_age"), int) and not isinstance(v.get("drinking_age"), bool)}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {}
+
+
+def drinking_age(m, ages=None):
+    """The drinking age for this mission's pack (DRINKING_AGE unless its country or pack says otherwise)."""
+    return (ages or {}).get(m.get("pack"), DRINKING_AGE)
+
+
+def needs_min_age(missions, root, ok=None, ages=None):
     """[(mission, words)] for missions that mention bars, breweries, wineries, cocktails... but have no
     min_age of at least DRINKING_AGE. A reminder, never an error: words can't tell a brewery tour from a
     farmers market in an old brewery. Fix it with `min_age: 21`, or list the mission in age-ok.yaml."""
-    if DRINKING_AGE <= SITE_MIN_AGE:
-        return []
     ok = age_ok(root) if ok is None else ok
+    ages = drinking_ages(root) if ages is None else ages
     out = []
     for m in missions:
-        age = m.get("min_age")
-        if m["id"] in ok or (isinstance(age, int) and not isinstance(age, bool) and age >= DRINKING_AGE) or skipped(m, "needs_21"):
+        age, need = m.get("min_age"), drinking_age(m, ages)
+        if need <= SITE_MIN_AGE:
+            continue
+        if m["id"] in ok or (isinstance(age, int) and not isinstance(age, bool) and age >= need) or skipped(m, "needs_21"):
             continue
         words = drink_words(m)
         if words:

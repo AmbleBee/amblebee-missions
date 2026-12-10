@@ -1535,6 +1535,8 @@ const ORDERS = {   // the order options show in (the schema lists are sorted alp
 const ed = { pack: null, id: null, isNew: false, version: null, orig: {}, m: {}, dirty: false, dropComments: false };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const opt = (key, v) => (LABELS[key] && LABELS[key][v]) || v;
+// the drinking age for a pack: its country's (or its own) from the intake's country settings, else the default
+const ageFor = pack => { const a = (((D.regions || {}).packs || {})[pack] || {}).drinking_age; return Number.isInteger(a) ? a : D.drinkingAge; };
 const isAnywhere = () => ((D.packInfo || {})[ed.pack] || {}).places === 'none';   // packs whose missions have no place
 
 function toast(text) {
@@ -1667,8 +1669,8 @@ function renderForm(info = {}) {
     <div class="f"><span class="lbl">Check ahead</span>${chips('fCheck', D.schema.lists.check_ahead, m.check_ahead || [])}</div>
     <div class="f"><span class="lbl">Discounts the place offers</span>${chips('fDisc', D.schema.lists.discounts, m.discounts || [])}</div>
     <label class="toggle" style="margin-top:12px"><input type="checkbox" id="fRoutine" ${m.routine ? 'checked' : ''}> Repeatable routine</label>
-    ${D.drinkingAge > D.siteMinAge ? `<label class="toggle" style="margin-top:12px"><input type="checkbox" id="fAge" ${Number(m.min_age) >= D.drinkingAge ? 'checked' : ''}> ${D.drinkingAge}+ (built around alcohol: a bar, brewery, winery, distillery or cocktails)</label>
-    <p class="help" style="margin:4px 0 0">Shows a ${D.drinkingAge}+ badge on the website. Keep the wording safe: no drinking and driving, nothing built around getting drunk.</p>` : ''}
+    ${ageFor(ed.pack) > D.siteMinAge ? `<label class="toggle" style="margin-top:12px"><input type="checkbox" id="fAge" ${Number(m.min_age) >= ageFor(ed.pack) ? 'checked' : ''}> ${ageFor(ed.pack)}+ (built around alcohol: a bar, brewery, winery, distillery or cocktails)</label>
+    <p class="help" style="margin:4px 0 0">Shows a ${ageFor(ed.pack)}+ badge on the website${ageFor(ed.pack) !== D.drinkingAge ? ' (this pack\'s drinking age, from its country settings)' : ''}. Keep the wording safe: no drinking and driving, nothing built around getting drunk.</p>` : ''}
   </fieldset>
 
   <fieldset><legend>Gear</legend>
@@ -1914,7 +1916,7 @@ function collect() {
   set('time_of_day', v('fTime')); set('travel', v('fTravel'));
   set('check_ahead', keepOrder('check_ahead', checked('fCheck'))); set('discounts', keepOrder('discounts', checked('fDisc')));
   set('routine', $('#fRoutine').checked);
-  if ($('#fAge')) set('min_age', $('#fAge').checked ? (Number(ed.orig.min_age) >= D.drinkingAge ? ed.orig.min_age : D.drinkingAge) : '');
+  if ($('#fAge')) set('min_age', $('#fAge').checked ? (Number(ed.orig.min_age) >= ageFor(ed.pack) ? ed.orig.min_age : ageFor(ed.pack)) : '');
   set('caution', v('fCaution').trim()); set('caution_until', v('fCautionUntil'));
   set('themes', keepOrder('themes', THEME_KEYS.filter(t => checked('fTheme').includes(t))));
   set('tags', v('fTags').split(',').map(t => t.trim()).filter(Boolean));

@@ -354,7 +354,7 @@ ATTENTION = {        # code: (label shown on the dashboard, what it means: one s
     "no-address": ("Draft with no address", "Add one if the place has one"),
     "no-pin": ("No pin yet", "Its pack needs coords for every mission"),
     "caution-expired": ("Expired caution", "Delete both caution lines"),
-    "needs-21": ("Alcohol, no 21+", "Tick 21+ if it's about drinking"),
+    "needs-21": ("Alcohol, no age", "Tick the drinking-age box if it's about drinking"),
     "stale": ("Checked 6+ months ago", "Hours, prices and places change"),
     "no-themes": ("No themes", "Won't show under any theme chip"),
     "no-about": ("No 'About this place'", "The page is thinner without it"),
@@ -454,7 +454,7 @@ def attention(rows, packs, settings, full=False):
         by_file.setdefault(where, []).append(msg or p)
     today = datetime.date.today()
     link_marks = linkcheck.marks()
-    age_ok = lib.age_ok(MISSIONS)
+    age_ok, ages = lib.age_ok(MISSIONS), lib.drinking_ages(MISSIONS)
     twins = {}
     for d in duplicate_pairs(full):
         twins.setdefault(d["a"], []).append({"id": d["b"], "why": d["why"]})
@@ -478,7 +478,7 @@ def attention(rows, packs, settings, full=False):
         until = lib.caution_until_date(data.get("caution_until"))
         if data.get("caution") and until and until < today:
             issues.append("caution-expired")
-        if lib.needs_min_age([{**data, "id": r["id"]}], MISSIONS, ok=age_ok):
+        if lib.needs_min_age([{**data, "id": r["id"], "pack": r["pack"]}], MISSIONS, ok=age_ok, ages=ages):
             issues.append("needs-21")
         checked = lib.caution_until_date(data.get("checked"))
         if not data.get("draft") and checked and (today - checked).days > settings["stale_days"]:
@@ -772,9 +772,10 @@ def scan():
         return {"errors": errors or [{"file": "", "msg": str(e)}], "notes": [], "extra": [], "ok": False}
     for m, d in lib.expired_cautions(missions):
         notes.append({"file": f"{m['pack']}/{m['id']}.yaml", "msg": f"caution ended {d.isoformat()}; delete the caution lines"})
-    for m, words in lib.needs_min_age(missions, MISSIONS):
+    ages = lib.drinking_ages(MISSIONS)
+    for m, words in lib.needs_min_age(missions, MISSIONS, ages=ages):
         notes.append({"file": f"{m['pack']}/{m['id']}.yaml",
-                      "msg": f"mentions {', '.join(words)} but has no min_age: {lib.DRINKING_AGE}; add it, or list it in {lib.AGE_OK_FILE}"})
+                      "msg": f"mentions {', '.join(words)} but has no min_age: {lib.drinking_age(m, ages)}; add it, or list it in {lib.AGE_OK_FILE}"})
     notes += [{"file": "", "msg": n} for n in number_gaps(missions)]
     for pid, pk in packs.items():
         if pid == "general":
