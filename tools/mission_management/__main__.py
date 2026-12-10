@@ -69,6 +69,7 @@ import yaml  # noqa: E402
 import amble_checks as lib  # noqa: E402
 import coverage  # noqa: E402
 import extras  # noqa: E402
+import history  # noqa: E402
 import linkcheck  # noqa: E402
 import scoring  # noqa: E402
 import theme_hints  # noqa: E402
@@ -106,6 +107,9 @@ PORTS = range(int(os.environ["AMBLE_PORT"]), int(os.environ["AMBLE_PORT"]) + 1) 
 BIND_SET = "AMBLE_BIND" in os.environ        # chosen on purpose (a server, or AMBLE_BIND=0.0.0.0 for other devices)
 BIND = os.environ.get("AMBLE_BIND", "127.0.0.1")
 FIXED_KEY = os.environ.get("AMBLE_LOCK", "")   # set by the server it runs on (see Safety above); the page can't change it
+# Behind a server (AmbleBee Intake), every save needs a reason: it's shown on Publish and goes in the commit. Run on
+# your own computer, the reason is optional: it's kept in the mission's History either way.
+NEED_WHY = bool(FIXED_KEY)
 START_KEY = FIXED_KEY or secrets.token_urlsafe(16)   # never empty: every request needs a key
 LOCK = {"key": START_KEY}  # Lock can swap in an easier key for other devices; it goes back to START_KEY, never to none
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
@@ -253,7 +257,7 @@ def dashboard_data(full=False):
         "source": {k: (lib.load_catalog(MISSIONS, fresh=False)[0] or {}).get(k) for k in ("name", "source_id", "author")},
         "attention": {k: {"label": v[0], "help": v[1]} for k, v in ATTENTION.items()},
         "themes": lib.THEMES, "themeGroups": THEME_GROUPS, "themesMax": lib.THEMES_MAX,
-        "drinkingAge": lib.DRINKING_AGE, "siteMinAge": lib.SITE_MIN_AGE, "skipCodes": lib.SKIP_CODES,
+        "drinkingAge": lib.DRINKING_AGE, "siteMinAge": lib.SITE_MIN_AGE, "skipCodes": lib.SKIP_CODES, "needWhy": NEED_WHY,
         "minMissions": settings["min_missions"], "git": git_changes(), "publish": publish_states(),
         "schema": {
             "allowed": {k: sorted(v) for k, v in lib.ALLOWED.items()},
@@ -668,6 +672,8 @@ def save(body):
         keep_baseline(body.get("pack"), body.get("id"), before, text)
     except OSError:
         pass     # only the green marks depend on it
+    history.record(ROOT, str(path.relative_to(ROOT)), "edited" if before else "created", body.get("reason"),
+                   body.get("_who"), before, text)
     return 200, {"ok": True, "version": version_of(text), "path": str(path.relative_to(ROOT))}
 
 
@@ -712,6 +718,7 @@ def delete_mission(body):
         return 409, {"error": f"Not deleted: {len(linked)} other mission{'s' if len(linked) != 1 else ''} link to it "
                               f"({', '.join(x['id'] for x in linked[:5])}). Take [[{mid}]] out of those first.", **facts}
     path.unlink()
+    history.record(ROOT, rel, "deleted", body.get("reason") or "Deleted the mission", body.get("_who"), text, "")
     try:
         b = baseline_path(pack, mid)
         if b.exists():
@@ -959,6 +966,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not self._authed(q if path == "/api/release-file" else None):    # a download link carries the key itself
             return self._locked_out()
         try:
+            if path == "/api/history":         # one mission's saves and commits, newest first
+                pack, mid = (q.get("pack") or [""])[0], (q.get("id") or [""])[0]
+                if not ready() or not lib.ID_RE.match(pack) or not lib.ID_RE.match(mid):
+                    return self._send(404, {"error": "No such mission."})
+                return self._send(200, history.for_mission(ROOT, pack, mid))
+            if path == "/api/history/diff":    # what one commit changed in one mission
+                got = history.commit_diff(ROOT, (q.get("sha") or [""])[0], (q.get("file") or [""])[0])
+                return self._send(200, got) if got is not None else self._send(404, {"error": "Not found in git."})
             if path == "/api/data":            # ?full=1 when the page opens: check every mission; after a save, only what changed
                 return self._send(200, dashboard_data(full=q.get("full") == ["1"]))
             if path == "/api/scoring":
@@ -997,6 +1012,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._send(500, {"error": str(e)})
         self._send(404, {"error": "Not found"})
 
+    def _who(self):
+        """The intake passes who's signed in; run on your own, it's git's user.name."""
+        if FIXED_KEY:
+            return urllib.parse.unquote(self.headers.get("X-Amble-User", ""))[:80]
+        return history.who_here(ROOT)
+
     def do_POST(self):
         if not self._host_ok():
             return self._wrong_host()
@@ -1022,6 +1043,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._send(404, {"error": "Not found"})
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            if isinstance(body, dict) and path in ("/api/mission", "/api/delete", "/api/bulk"):   # who, for History
+                body["_who"] = self._who()
             if path == "/api/lock":             # set (or change) the temporary key
                 key = str(body.get("key") or "").strip()
                 if len(key) < 4:
@@ -1062,9 +1085,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     _checked["sig"] = None
                 return self._send(code, out)
             if path == "/api/bulk":
+                before = {}
+                for ref in body.get("missions") or [] if not body.get("dry", True) else []:
+                    f = MISSIONS / f"{ref}.yaml" if re.fullmatch(r"[a-z0-9-]+/[a-z0-9-]+", str(ref)) else None
+                    if f and f.is_file():
+                        before[f"{ref}.yaml"] = f.read_text(encoding="utf-8")
                 code, out = extras.bulk(ROOT, MISSIONS, body)
                 if out.get("ok"):
                     _checked["sig"] = None
+                if code == 200 and before:
+                    why = body.get("reason") or f"Bulk change: {str(body.get('action') or 'missions').replace('-', ' ')}"
+                    for item in out.get("items") or []:
+                        rel = str(item.get("file") or "")
+                        f = MISSIONS / rel
+                        if rel in before and not item.get("unchanged") and f.is_file():
+                            after = f.read_text(encoding="utf-8")
+                            if after != before[rel]:
+                                history.record(ROOT, f"missions/{rel}", "edited", why, body.get("_who"), before[rel], after)
                 return self._send(code, out)
             if path == "/api/ideas":
                 try:

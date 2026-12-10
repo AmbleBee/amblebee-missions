@@ -100,6 +100,10 @@ th.sortable:hover { color: var(--ink); }
 th .arrow { color: var(--sage); }
 
 .fix { display: inline-block; background: var(--honey-tint); color: var(--ink); border-radius: 999px; padding: 1px 9px; margin: 2px 4px 2px 0; font-size: 13px; white-space: nowrap; }
+.histrow { border-top: 1px solid var(--line); padding: 10px 0; display: grid; gap: 3px; }
+.histrow:first-child { border-top: 0; padding-top: 0; }
+.histrow > .btn { justify-self: start; margin-top: 4px; }
+.histdiff { margin-top: 6px; }
 .chip { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 12px; border: 1px solid var(--line-strong); color: var(--ink-2); margin: 1px 3px 1px 0; white-space: nowrap; }
 .chip.draft { background: var(--honey-tint); border-color: transparent; color: var(--ink); }
 .chip.live { background: var(--sage-tint); border-color: transparent; color: var(--ink); }
@@ -679,6 +683,7 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
         <div class="path" id="edPath"></div>
       </div>
       <div class="headbtns">
+        <button class="btn tiny" type="button" id="edHist" title="Every save and commit for this mission: when, who, why and what changed">History</button>
         <button class="btn tiny hlbtn" type="button" id="edHl" aria-pressed="false" title="Mark every measurement in the form and the preview: green for unit tokens, amber for ones still written as plain text or in words">Highlight units</button>
         <button class="x fs" type="button" id="edFull" aria-pressed="false" title="Full width" aria-label="Full width">⤢</button>
         <button class="x" type="button" id="edClose" aria-label="Close">×</button>
@@ -720,6 +725,13 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
   <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn small" type="button" id="gitClose">Close</button></div>
 </dialog>
 
+<dialog class="small wide" id="histDlg" aria-labelledby="histTitle">
+  <h2 id="histTitle">History</h2>
+  <p class="sub" id="histSub"></p>
+  <div id="histBody" style="max-height:60vh;overflow:auto;margin-top:10px"></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn small" type="button" id="histClose">Close</button></div>
+</dialog>
+
 <dialog class="small" id="lockDlg" aria-labelledby="lockTitle">
   <form method="dialog" id="lockForm">
     <h2 id="lockTitle">Lock</h2>
@@ -759,7 +771,7 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
   <div class="dh"><h2 id="diffTitle">Check your changes</h2><p class="sub" id="diffSub"></p></div>
   <div class="db" id="diffBody"></div>
   <div class="why" id="whyBox">
-    <label for="saveWhy"><b>Why this change?</b> <span class="help">Needed to save. Shown on Publish and in the commit.</span></label>
+    <label for="saveWhy"><b>Why this change?</b> <span class="help" id="whyHelp">Needed to save. Shown on Publish and in the commit.</span></label>
     <div class="whypicks" id="whyPicks"></div>
     <input type="text" id="saveWhy" maxlength="200" autocomplete="off" placeholder="Like: verified hours and converted units to tokens">
   </div>
@@ -2061,7 +2073,7 @@ async function saveMission(e, why = '') {
   $('#diffSub').innerHTML = `${why ? esc(why) + ' ' : ''}<code>missions/${esc(ed.pack)}/${esc(ed.id)}.yaml</code>${ed.isNew ? ' (new file)' : ''}:
     green lines are added, red lines are removed. Nothing is written until you save.`;
   $('#diffBody').innerHTML = parts.join('') + diffHtml(b.diff);
-  const canSave = () => !b.problems.length && (!b.lost.length || !!($('#dropOk') || {}).checked) && !!$('#saveWhy').value.trim();
+  const canSave = () => !b.problems.length && (!b.lost.length || !!($('#dropOk') || {}).checked) && (!D.needWhy || !!$('#saveWhy').value.trim());
   whyUi(ed.skipWhy || (ed.isNew ? 'New mission' : ''), canSave);   // starts empty: each save gets its own reason
   // taking it out of draft only saves here: it goes on the site with the Publish step after this, so the button says Save
   pendingLive = publishing;
@@ -2075,14 +2087,16 @@ async function saveMission(e, why = '') {
   if (after) $('#diffSaveNext').title = `Saves, then opens ${after.name || after.id}`;
   const dk = $('#dropOk'); if (dk) dk.onchange = () => { $('#diffSave').disabled = $('#diffSaveNext').disabled = !canSave(); };
   $('#diffDlg').showModal();
-  (b.problems.length ? $('#diffBack') : !$('#saveWhy').value.trim() ? $('#saveWhy') : $('#diffSave').disabled ? $('#dropOk') : $('#diffSave')).focus();
+  (b.problems.length ? $('#diffBack') : D.needWhy && !$('#saveWhy').value.trim() ? $('#saveWhy') : $('#diffSave').disabled ? $('#dropOk') : $('#diffSave')).focus();
 }
 let pendingLive = false;   // this save takes the mission out of draft
-// ---------- why this change (the edit reason): needed for every save, shown on the intake's Publish page ----------
+// ---------- why this change (the edit reason): needed for every save behind the intake (shown on its Publish page and
+// in the commit); optional when Mission Management runs on its own. Either way it's kept in the mission's History. ----------
 let saving = false;
 const WHY_PICKS = ['Verified details', 'Converted units to tokens', 'Fixed typo or wording', 'Updated hours or prices',
   'Added themes or tags', 'Rewrote description or about', 'Added a caution', 'New mission'];
 function whyUi(prefill, canSave) {
+  $('#whyHelp').textContent = D.needWhy ? 'Needed to save. Shown on Publish and in the commit.' : "Optional. Kept in this mission's History.";
   $('#whyPicks').innerHTML = WHY_PICKS.map(w => `<button type="button" class="btn tiny" data-why="${esc(w)}">${esc(w)}</button>`).join('');
   $('#saveWhy').value = prefill || '';
   const sync = () => { $('#diffSave').disabled = $('#diffSaveNext').disabled = !canSave(); };
@@ -2107,7 +2121,7 @@ function nextInList() {    // the mission after this one in the list the editor'
 async function confirmSave(andNext = false) {
   if (!pending || saving) return;
   const reason = $('#saveWhy').value.trim();
-  if (!reason) { $('#saveWhy').focus(); return; }
+  if (!reason && D.needWhy) { $('#saveWhy').focus(); return; }
   const published = pendingLive, after = andNext === true ? nextInList() : null;
   // the button says Saving… and the dialog stays up until the save is done and the mission (or the next one) is showing
   const btn = andNext === true ? $('#diffSaveNext') : $('#diffSave'), label = btn.textContent;
@@ -2924,6 +2938,60 @@ function hlRefresh() {
 }
 let hlQueued = false;
 function hlSoon() { if (hlQueued) return; hlQueued = true; requestAnimationFrame(() => { hlQueued = false; hlRefresh(); }); }
+// ---------- History: every save made here (with its reason and what changed) and every commit, newest first ----------
+const FIELD_NAME = { short: 'short', description: 'description', about: 'about', caution: 'caution', steps: 'steps',
+  skip_check: 'skipped checks', draft: 'draft', released: 'released', checked: 'checked' };
+function histWhen(t) {
+  const d = new Date(t);
+  return isNaN(d) ? esc(t || '') : esc(d.toLocaleString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: 'numeric', minute: '2-digit' }));
+}
+function histRow(e, i) {
+  const who = e.who ? ` · ${esc(e.who)}` : '';
+  if (e.kind === 'save') {
+    const what = { created: 'Created', deleted: 'Deleted', edited: 'Saved' }[e.action] || 'Saved';
+    const state = e.committed ? '' : ` <span class="chip draft">${D.needWhy ? 'Waiting on Publish' : 'Not committed yet'}</span>`;
+    const fields = (e.fields || []).length ? `<div class="muted">Changed: ${e.fields.map(f => esc(FIELD_NAME[f] || f.replace(/_/g, ' '))).join(', ')}</div>` : '';
+    return `<div class="histrow"><div><b>${what}</b> <span class="muted">${histWhen(e.at)}${who}</span>${state}</div>
+      <div>${e.reason ? esc(e.reason) : '<span class="muted">No reason given</span>'}</div>${fields}
+      ${(e.diff || []).length ? `<button class="btn tiny" type="button" data-hist="${i}">Show changes</button><div class="histdiff" hidden></div>` : ''}</div>`;
+  }
+  return `<div class="histrow"><div><b>Committed</b> <span class="muted">${histWhen(e.at)}${who} · <code>${esc(e.sha.slice(0, 7))}</code></span></div>
+    <div>${esc(e.subject)}</div>${e.reasons ? `<div class="muted">Why: ${esc(e.reasons)}</div>` : ''}
+    <button class="btn tiny" type="button" data-hist="${i}">Show changes</button><div class="histdiff" hidden></div></div>`;
+}
+async function openHistory() {
+  if (!ed || ed.isNew) { toast('Save the mission first: a new mission has no history yet.'); return; }
+  $('#histTitle').textContent = `History: ${(ed.orig && ed.orig.name) || ed.id}`;
+  $('#histSub').innerHTML = `<code>missions/${esc(ed.pack)}/${esc(ed.id)}.yaml</code>`;
+  $('#histBody').innerHTML = '<p class="muted">Loading…</p>';
+  $('#histDlg').showModal();
+  const r = await api(`api/history?pack=${encodeURIComponent(ed.pack)}&id=${encodeURIComponent(ed.id)}`);
+  if (!r.ok) { $('#histBody').innerHTML = `<p class="alert warn">${esc(r.body.error || "Couldn't load the history.")}</p>`; return; }
+  const H = r.body, list = H.entries || [];
+  const notes = [];
+  if (H.shallow) notes.push('This copy of the repo only has recent commits, so older history may be missing.');
+  if (H.more) notes.push('Showing the most recent commits only.');
+  $('#histBody').innerHTML = (list.length ? list.map(histRow).join('') : '<p class="muted">Nothing yet: no saves noted here and no commits.</p>')
+    + (notes.length ? `<p class="help">${notes.map(esc).join(' ')}</p>` : '')
+    + '<p class="help">Saves are noted on this computer from now on; commits come from git.</p>';
+  $('#histBody').onclick = async ev => {
+    const b = ev.target.closest('[data-hist]'); if (!b) return;
+    const box = b.nextElementSibling, e = list[+b.dataset.hist];
+    if (!box.hidden) { box.hidden = true; b.textContent = 'Show changes'; return; }
+    if (!box.innerHTML) {
+      if (e.kind === 'save') box.innerHTML = diffHtml(e.diff) + (e.cut ? '<p class="help">Only the first part of a long change is kept.</p>' : '');
+      else {
+        box.innerHTML = '<p class="muted">Loading…</p>';
+        const d = await api(`api/history/diff?sha=${encodeURIComponent(e.sha)}&file=${encodeURIComponent(e.file)}`);
+        box.innerHTML = d.ok ? diffHtml(d.body.diff || []) : `<p class="alert warn">${esc(d.body.error || "Couldn't load it.")}</p>`;
+      }
+    }
+    box.hidden = false; b.textContent = 'Hide changes';
+  };
+}
+$('#edHist').onclick = openHistory;
+$('#histClose').onclick = () => $('#histDlg').close();
+
 $('#edHl').onclick = () => {
   HL.on = !HL.on;
   try { localStorage.setItem('mm.hlunits', HL.on ? '1' : '0'); } catch (e) { /* private mode */ }
