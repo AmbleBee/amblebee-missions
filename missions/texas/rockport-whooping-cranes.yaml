@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-10
+released: 2026-12-10
 number: 54
 name: Whooping Crane Boat Tour
 mode: both
@@ -6,25 +7,26 @@ who: [solo, friends, family, kids]
 place:
   name: Fulton Harbor (crane tour boats)
   area: Rockport-Fulton
-  coords: [28.06100, -97.03600]  # APPROX: set at the tour dock before publishing
-short: Take a winter boat tour from Rockport to see endangered whooping cranes in the marsh.
+  address: 214 Fulton Beach Rd, Fulton, TX 78358
+  coords: [28.06382, -97.03422]
+  website: https://www.rockportadventures.com/
+short: Rockport-Fulton's winter boat tour out to see endangered whooping cranes in the marsh.
 description: >
-  In winter, the last natural flock of endangered whooping cranes, the tallest
-  bird in North America, spends the season in the marshes of the Aransas
-  National Wildlife Refuge. Take a morning boat tour from Rockport-Fulton out
-  into the bay to see the white cranes up close, along with roseate spoonbills,
-  pelicans, herons and dolphins. Keep a list of every bird you spot together.
-  Get a photo of you on the boat with the marsh behind you. Tours
-  run roughly November through March; book ahead and bring binoculars.
+  Take a morning boat tour from Rockport-Fulton out into the bay to see
+  endangered whooping cranes up close in the marshes, along with roseate
+  spoonbills, pelicans, herons and dolphins. Keep a list of every bird you
+  spot. Get a photo of you on the boat with the marsh behind you. Tours run
+  roughly November through March; book ahead and bring binoculars.
 about: >
-  Whooping cranes nearly vanished: by 1941 only about 15 were left in the
-  wild flock. Protection has brought that flock back to more than 500 birds,
-  though they're still endangered.
+  Whooping cranes are the tallest birds in North America, standing about
+  {5 ft} with wings more than {7 ft} across. Every winter the world's only
+  natural migratory flock flies some {2500 mi} from Wood Buffalo National
+  Park in Canada to the marshes around Aransas National Wildlife Refuge.
 
-  They stand about five feet tall, with wings over seven feet across, and
-  fly some {2500 mi} each way between Canada and the Texas coast. Aransas
-  National Wildlife Refuge also has an observation tower and trails if you
-  want to look from land.
+  The flock nearly vanished: by the early 1940s fewer than two dozen were
+  left. Protection has brought it back to more than 500 birds, though
+  they're still endangered. The refuge also has an observation tower and
+  trails if you want to look from land.
 for_kids:
   short: Crane hunt! Find each thing.
   steps:
@@ -44,6 +46,5 @@ season: [winter]
 time_of_day: morning
 travel: day-trip
 check_ahead: [reservation, seasonal]
-themes: [beach, boating, wildlife]
-tags: [birds, wildlife, boat, winter, gulf-coast]
-credit:
+themes: [wildlife, boating, lakes-rivers, beach, relaxing]
+tags: [whooping cranes, birding tour, aransas national wildlife refuge, roseate spoonbills, rockport, gulf coast]

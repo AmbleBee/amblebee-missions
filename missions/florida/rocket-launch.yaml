@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-10
+released: 2026-12-10
 number: 27
 name: Watch a Rocket Launch
 mode: both
@@ -6,25 +7,27 @@ who: [solo, friends, family, kids]
 place:
   name: Space View Park
   area: Titusville, across the Indian River from the launch pads
-  coords: [28.61400, -80.80700]  # APPROX: set at the park before publishing
+  address: 10 Broad St, Titusville, FL 32796
+  coords: [28.61445, -80.80661]
+  website: https://www.titusville.com/646/Space-View-Park
 short: Watch a rocket launch from Titusville. See the flame climb, then feel the rumble a moment later.
 description: >
   Pick a launch from the Space Coast schedule and claim a spot along the
-  Indian River in Titusville, across the water from the pads. Bring chairs,
-  snacks and a livestream to hear the countdown, and count down out loud with
-  everyone. When it lifts off, count the seconds between seeing the flame and
-  feeling the rumble. The photo to get: you with the rocket trail in the
-  sky.
+  Indian River in Titusville, across the water from the pads. Bring chairs
+  and snacks, listen for the countdown on the park's speakers (or a stream
+  on your phone), and count down out loud with everyone. At liftoff, count
+  the seconds until the rumble reaches you. Launches slip often, so have a
+  backup day. The photo to get: you with the rocket trail in the sky.
 about: >
-  The Space Coast is now the busiest launch site in the world, with launches
-  from Cape Canaveral and Kennedy Space Center sometimes several times a
-  week. During the Apollo era, huge crowds lined these same riverbanks to
-  watch the moon rockets go.
+  Florida's Space Coast is the busiest spaceport in the world, with a record
+  109 launches from Cape Canaveral and Kennedy Space Center in 2025. Space
+  View Park sits about {15 mi} across the water from the pads, so the sound
+  of a launch takes more than a minute to arrive after you see the flame.
 
-  The rumble arrives late because sound travels much slower than light,
-  about a mile every five seconds, so you see the launch well before you hear
-  it. Night launches are the most dramatic. Launches slip often, so have a
-  backup plan.
+  The park is home to the U.S. Space Walk of Fame, with monuments to the
+  Mercury, Gemini, Apollo and shuttle programs and the people who built
+  them. The Apollo monument broke ground exactly 30 years to the second
+  after Apollo 11 lifted off. Night launches light up the whole river.
 for_kids:
   short: Rocket launch! Find each thing.
   steps:
@@ -38,8 +41,8 @@ effort: easy
 cost: free
 setting: outdoor
 season: any
-time_of_day: night
+time_of_day: any
 travel: day-trip
 check_ahead: [conditions]
-themes: [stars, science, vehicles, picnic]
-tags: [watch a rocket launch, space view park, titusville, spacex launch viewing, cape canaveral, space-coast]
+themes: [science, vehicles, stars, history, views, picnic]
+tags: [watch a rocket launch, space view park, titusville, spacex launch viewing, space walk of fame, kennedy space center, space coast]

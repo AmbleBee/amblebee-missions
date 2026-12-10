@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-10
+released: 2026-12-10
 number: 47
 name: Kayak the Rainbow River
 mode: both
@@ -6,23 +7,27 @@ who: [solo, friends, family, kids]
 place:
   name: Rainbow Springs State Park
   area: Dunnellon
-  coords: [29.10200, -82.43700]  # APPROX: set at the kayak rental before publishing
+  address: 19158 SW 81st Pl Rd, Dunnellon, FL 34432
+  coords: [29.10324, -82.43733]
   website: https://www.floridastateparks.org/parks-and-trails/rainbow-springs-state-park
 short: Rainbow River in Dunnellon. Kayak a spring river so clear your boat seems to float on air.
 description: >
   Paddle the Rainbow River, so clear it looks like your kayak is floating on
-  air. Look down at the eelgrass, turtles, schools of fish and bubbling
-  springs on the bottom, and keep a turtle count; whoever spots the most
-  picks lunch. Paddle up to the headspring. The photo to get: you in the boat
-  over the clear water.
+  air. Start at the headspring, then head downriver and back, looking down at
+  eelgrass, schools of fish and springs bubbling up from the sand. Keep a
+  turtle count as you go. The photo to get: you in the boat over the clear
+  water. Food and drinks must be in reusable containers on the river.
 about: >
-  Rainbow Springs is one of Florida's biggest springs, pouring out hundreds
-  of millions of gallons of water a day at about {72 f}. In the 1930s it was
-  a roadside attraction, with glass-bottom boats and man-made waterfalls
-  that you can still visit in the park today.
+  Rainbow Springs is a first-magnitude spring with the fourth-highest flow
+  in Florida, pouring more than {400 million gal} of water a day into the
+  Rainbow River at about {72 F}. The river is a protected aquatic preserve.
 
-  Go early on weekends, since it gets busy. No disposable food or drink
-  containers are allowed on the river.
+  In the 1930s the springs became a roadside attraction, with "sub-boats"
+  that let riders sit below the waterline and see the fish at eye level. The
+  man-made waterfalls from that era still run in the park's gardens. The
+  attraction closed in 1974 and reopened as a state park in the 1990s.
+caution: Parking lot renovation through early February 2027, so parking is limited.
+caution_until: 2027-02-04
 for_kids:
   short: Clear river! Find each thing.
   steps:
@@ -43,6 +48,6 @@ setting: outdoor
 season: any
 time_of_day: morning
 travel: day-trip
-check_ahead: [conditions]
-themes: [lakes-rivers, swimming, boating, wildlife]
-tags: [rainbow river kayaking, rainbow springs state park, clear spring river, dunnellon, turtles, north-florida]
+check_ahead: [reservation, conditions]
+themes: [lakes-rivers, boating, swimming, wildlife, parks, relaxing]
+tags: [rainbow river kayaking, rainbow springs state park, clear spring river, dunnellon, turtles, first magnitude spring]

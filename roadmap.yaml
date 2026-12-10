@@ -71,14 +71,16 @@
   when: Planning since Nov 4, 2026
   summary: Special looks for the website around holidays and seasons, shown only for a short window each time. The rest of the year the site stays its plain self, and a switch in the footer turns the seasonal look off if you'd rather not see it.
  
-- title: Housecleaning
+- title: Happy Holidays from AmbleBee
   status: doing
   tag: organization
-  summary: "Quietly going insane while:"
+  summary: "We're easing into the holidays and getting AmbleBee ready for a strong start to 2027. Still working, just quieter: updates may come further apart, and brand-new features wait until the new year."
   items:
-    - Finishing half finished, half forgotten items
-    - Organizing documentation
-    - Writing new documentation
+    - "Polishing the features you already use"
+    - "Adding missions where a state is thin, so every state has a good mix"
+    - "Finishing half-done work and tying up loose ends"
+    - "Organizing and writing documentation, so nothing lives only in one person's head"
+  when: Until Jan 1, 2027
 
 - title: Exact Map Pins for Every Place
   status: doing
@@ -98,6 +100,60 @@
     For a more detailed account, read [Unplanned Planning](https://amblebee.com/fieldnotes/unplanned-planning/).
 
 # ---------- Done ----------
+- title: Housecleaning, Part 3
+  status: done
+  date: 2026-12-09
+  tag: missions
+  summary: Groundwork inside the missions themselves, so they stay accurate and can someday show distances and temperatures in your own units.
+  items:
+    - Every distance, height and temperature in a mission is now marked as a measurement, like `{5 mi}` or `{30 F}`. For now everything still shows in miles, feet and °F
+    - Measurements written out in words, like "thirty miles", get flagged so they can be converted too
+    - Two missions whose map pins had wandered into the wrong state are back where they belong, and a new check stops that from happening again
+    - The mission checks got smarter about the times they're wrong, like a film format that looks like a length, and each exception comes with a reason and a date to look at it again
+    - Links that work but can't be checked automatically get a fresh look every six months
+    - Every change to a mission is now kept with the reason it was made, so we can always see what changed and why
+
+- title: "Housecleaning, Part 4: Behind the Scenes"
+  status: done
+  date: 2026-12-10
+  tag: organization
+  summary: Most of December's work happened where you'll never see it. Here's the short version of what changed behind the scenes, and why it was worth pausing new features for.
+  items:
+    - "**One door to the site.** Missions, Field notes and this roadmap now go out through a single Publish step, with a note saying why. Nothing reaches amblebee.com by accident"
+    - "**Room for help.** Anyone who helps with AmbleBee someday gets their own sign-in and only sees what they need. Every change is reviewed and logged, so your information stays in as few hands as possible"
+    - "**Locked down.** Tighter security on our code and our back office, an old plan cleared out of the public code, and an alert if anything goes down"
+    - "**A paper trail.** Every mission edit carries its reason, from the first save all the way to the site, so a fix never gets lost or quietly undone"
+    - "**Room to grow.** New missions can be built and checked quietly, and stay off the site until they're ready"
+    - "**Honest numbers.** We now track where our time goes, project planning included, so a yearly report can say truthfully how much work AmbleBee takes"
+    - "**Why it was worth it:** every one of these was a loose end that would have gotten harder to fix with every new feature. Doing them now means 2027's new features land on solid ground"
+
+- title: Housecleaning, Part 2
+  status: done
+  date: 2026-12-07
+  tag: website
+  summary: Smaller fixes around the site, and a makeover for every email we send.
+  items:
+    - Every email from us now has the AmbleBee logo and one tidy layout, and looks right in dark mode
+    - If an email from us doesn't go out, we now find out right away instead of you wondering where it went
+    - Polls on the Contribute page are now compact rows, easier to scan
+    - The date box on a vote shows the day of the week next to the date
+    - Pack and state pages were sent to search engines so they're easier to find
+    - The not-found page no longer points search engines at itself
+
+- title: Housecleaning, Part 1
+  status: done
+  date: 2026-12-06
+  tag: website
+  summary: "We went looking for every way the site could trip you up, from a slow connection to our server taking a nap, and smoothed out what we found."
+  items:
+    - "If your profile can't sync, it now says **Not synced yet** instead of Saved, keeps trying on its own, and has a **Try now** button on your profile"
+    - "If sending a form fails, you get a plain explanation, and everything you typed is still there"
+    - "Tapping Send twice, or retrying on a slow connection, never sends the same thing twice"
+    - "Screen readers now hear errors that pop up after the page has loaded"
+    - "Field notes headers no longer make the page jump while they load"
+    - "The ZIP box says it's for the US, and searching a city outside the US, like London, explains we're US-only for now"
+    - "Your status page now shows each step your suggestion or message has been through"
+
 - title: 21+ Badges for Drinking Missions
   status: done
   date: 2026-12-07

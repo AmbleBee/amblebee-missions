@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-10
+released: 2026-12-10
 number: 8
 name: Hocking Hills and Old Man's Cave
 mode: both
@@ -6,26 +7,29 @@ who: [solo, friends, family, kids]
 place:
   name: Hocking Hills State Park, Old Man's Cave
   area: Logan
-  address: 19852 OH-664, Logan, OH 43138
-  coords: [39.43520, -82.54010]  # APPROX: set at the Old Man's Cave visitor center lot before publishing
+  address: 19988 OH-664 Scenic, Logan, OH 43138
+  coords: [39.43534, -82.54132]
   website: https://ohiodnr.gov/go-and-do/plan-a-visit/find-a-property/hocking-hills-state-park
 short: Hike the gorge at Old Man's Cave, past two waterfalls and the Devil's Bathtub.
 description: >
   Follow the one-way loop down into a mossy sandstone gorge: Upper Falls, a
   stone tunnel, the Sphinx Head rock, the swirling pool called the Devil's
   Bathtub, Lower Falls, and the huge recess cave a hermit once lived in. It's
-  about a mile and a half with lots of stairs. Wear shoes with grip; the rock
-  is slick when wet, and there's no swimming. Fall color here is beautiful.
-  The photo to get: you in the giant recess cave, tiny against the rock.
+  about {1 mi} with lots of stairs, so wear shoes with grip. Weekday mornings
+  are quietest, and fall color here is beautiful. The photo to get: you in
+  the giant recess cave, tiny against the rock.
 about: >
   Old Man's Cave is named for Richard Rowe, a hermit who lived in the big
-  recess cave in the late 1700s and is said to be buried nearby. The gorge
-  is carved from Blackhand sandstone, soft enough for water to wear into
-  bowls, tunnels and overhangs.
+  recess cave around 1800 and is said to be buried beneath its ledge. The
+  gorge is carved from Black Hand Sandstone, laid down more than 350 million
+  years ago and soft enough for water to wear into bowls, tunnels and
+  overhangs. The cave was part of Ohio's first land purchase for the park,
+  in 1924.
 
-  Hocking Hills is one of Ohio's busiest parks, so weekday mornings are
-  quietest. Cedar Falls and Ash Cave are short drives away if you want to
-  see more of the park.
+  Old Man's Cave is the most popular area of Hocking Hills State Park. The
+  Grandma Gatewood Trail links it to Cedar Falls and Ash Cave if you want a
+  longer hike, or you can drive between them.
+caution: Stay on the marked trails. Cliff edges and wet sandstone are slick, and falls happen here.
 for_kids:
   short: Gorge hunt! Find each thing.
   steps:
@@ -42,5 +46,5 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [conditions]
-themes: [hiking, waterfalls, caves, forests]
-tags: [hiking, waterfalls, caves, fall-color, free]
+themes: [hiking, waterfalls, caves, forests, parks, rocks-fossils]
+tags: [old man's cave trail, devil's bathtub, upper falls, lower falls, grandma gatewood trail, black hand sandstone, southeast ohio]

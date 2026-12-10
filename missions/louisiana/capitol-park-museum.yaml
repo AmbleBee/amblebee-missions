@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-10
+released: 2026-12-10
 number: 5
 name: Capitol Park Museum and the State Capitol
 mode: both
@@ -6,42 +7,50 @@ who: [solo, friends, family, kids]
 place:
   name: Capitol Park Museum
   area: Downtown Baton Rouge
-  address: 660 N 4th St, Baton Rouge, LA 70802  # verify against louisianastatemuseum.org
-  coords: [30.45500, -91.18700]  # APPROX: set at the museum entrance before publishing
-  website: https://louisianastatemuseum.org/capitol-park-museum
-short: Capitol Park Museum in Baton Rouge, then ride up the tallest state capitol in the country.
+  address: 660 N 4th St, Baton Rouge, LA 70802
+  coords: [30.45392, -91.18685]
+  website: https://louisianastatemuseum.org/museum/capitol-park-museum
+short: Capitol Park Museum in Baton Rouge, then walk the halls of the tallest state capitol in the country.
 description: >
   Spend a couple of hours with Louisiana's whole story in one building:
   Mardi Gras, music legends, sugar cane, river life and the state's colorful
-  politics. Each pick the exhibit you'd tell a friend about. Then walk across
-  to the art deco State Capitol and ride up to the observation deck. The
-  photo to get: you with the Mississippi River far below.
+  politics. Pick the exhibit you'd tell a friend about. Then walk over to the
+  art deco State Capitol, step inside its grand halls, and find Huey Long's
+  grave out front. The photo to get: you on the Capitol grounds with the
+  tower rising above you.
 about: >
   Capitol Park Museum is a branch of the Louisiana State Museum, just down
-  the street from the State Capitol. Its two big permanent exhibits cover
-  the state's history and culture, with odd treasures like a Civil War-era
-  submarine pulled from Bayou St. John and Louis Armstrong's childhood
-  bugle.
+  the street from the State Capitol. Its two permanent exhibits, Grounds for
+  Greatness and The Louisiana Experience, hold odd treasures like a rare
+  Civil War submarine, {a 48 ft adj} wooden shrimp trawler, Pete Fountain's
+  clarinet and Louis Armstrong's boyhood bugle.
 
   Governor Huey Long had the State Capitol built in about 14 months in the
-  early 1930s, and at about {450 ft} it's still the tallest state capitol in
-  the country. Long was shot inside it in 1935 and is buried out front,
-  facing his building. The observation deck has been free to visit.
+  early 1930s, and at {450 ft} it's still the tallest state capitol in the
+  country. Long was shot inside it in 1935 and is buried out front, his
+  statue facing the building.
+caution: The Capitol's observation deck is closed for a renovation expected to last several years. The rest of the building is open.
 for_kids:
   short: Louisiana hunt! Find each thing.
   steps:
     - A Mardi Gras costume
-    - A boat
+    - A big shrimp boat
     - A musician
-    - The river from up high
-    - A selfie at the top!
+    - The tall Capitol tower
+    - A selfie by the Capitol!
 duration: half-day
 effort: easy
-cost: $
+cost: $$
 setting: indoor
 season: any
 time_of_day: daytime
 travel: local
 check_ahead: [hours]
-themes: [views, history, museums]
-tags: [capitol park museum, louisiana state capitol, huey long, observation deck, louisiana history, baton-rouge]
+themes: [history, museums, architecture, art, gardens]
+tags: [capitol park museum, louisiana state capitol, huey long, louisiana history, civil war submarine, louis armstrong bugle, art deco, baton rouge]
+skip_check:
+  - check: links
+    match:
+      - https://louisianastatemuseum.org/museum/capitol-park-museum
+    reason: "Checked by hand: it works"
+    until: 2027-06-10

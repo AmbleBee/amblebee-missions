@@ -1,43 +1,39 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-10
+released: 2026-12-10
 number: 13
 name: Classic's Yard Game Night
 mode: both
-who: [friends, family, kids]
+who: [friends, family]
 place:
   name: Classic's Yard (behind Classic Rock Coffee)
   area: West Sunset, Springfield
-  address: 1900 W Sunset St, Springfield, MO 65807  # verify ZIP
-  coords: [37.16260, -93.32010]  # APPROX: set at the entrance before publishing
+  address: 1900 W Sunset St, Springfield, MO 65807
+  coords: [37.16602, -93.31779]
   website: https://www.classicsyard.com
 short: Classic's Yard in Springfield, MO. Run a game tournament with fowling, pickleball and cornhole.
 description: >
-  Head to the indoor game hall behind Classic Rock Coffee and run your own
-  tournament: pickleball, fowling (bowling pins and a football), giant Connect
-  4 basketball, cornhole, ping-pong, darts and more. Play best of three in three
-  different games, keep score, and the overall winner picks dessert. Get a
-  photo of the champion.
+  Head to this warehouse-sized game hall and run your own tournament:
+  pickleball, fowling (bowling pins and a football), Connect 4 Basketball,
+  cornhole, shuffleboard, ping-pong, darts, pool and a golf simulator. Play
+  best of three in three different games, keep score, and the overall winner
+  picks the snacks from the bar. Get a photo of the champion.
 about: >
-  Fowling was dreamed up by a group of Detroit-area friends tailgating at the
-  Indianapolis 500: you throw a football at a rack of bowling pins at the
-  other end of a lane. It caught on, and fowling halls have since opened
-  around the country. It's easy to learn and loud to play.
+  Fowling was invented by Chris Hutt and his friends while tailgating at the
+  Indianapolis 500, when a dropped football knocked over a set of bowling
+  pins. You throw a football at a rack of pins at the other end of a lane,
+  and it grew from a campground game into fowling halls around the country.
+  It's easy to learn and loud to play.
 
-  Some games book up on weekend nights, so reserve ahead. Classic Rock Coffee
-  out front is handy for drinks between rounds.
-for_kids:
-  short: Game day! Find each thing.
-  steps:
-    - A game with a ball
-    - The giant Connect 4
-    - Your best throw
-    - A selfie with the winner!
+  Pickleball courts can be booked ahead on busy nights. The Yard Bar serves
+  food and drinks between rounds.
+caution: Ages 13 and up only, with an adult. After 7pm it's 18+, so families with teens should go early.
 duration: short
 effort: easy
 cost: $$
 setting: indoor
 season: any
-time_of_day: any
+time_of_day: evening
 travel: local
 check_ahead: [hours, reservation]
-themes: [games, playful]
-tags: [classics yard, fowling, pickleball, cornhole tournament, indoor games, springfield]
+themes: [games, playful, food, drinks]
+tags: [classics yard, fowling, pickleball, cornhole tournament, golf simulator, shuffleboard, springfield missouri]

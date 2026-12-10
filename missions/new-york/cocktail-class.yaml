@@ -1,30 +1,32 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-10
+released: 2026-12-10
 number: 9
 name: Cocktail Making Class
 mode: both
 who: [friends]
 place:
-  name: Liquid Lab NYC
-  area: Manhattan (classes meet at partner venues)
-  coords: [40.74480, -73.98570]  # APPROX: 79 Madison Ave is a mailing address; set at the class venue before publishing
-  website: https://liquidlabnyc.com  # verify
-short: Cocktail making class in NYC. Learn to shake classics, then make each other a signature drink.
+  name: Liquid Lab NYC at LeGrande Lounge
+  area: Midtown West, Manhattan (class venue can change)
+  address: 224 W 49th St, 2nd Floor, New York, NY 10019
+  coords: [40.76098, -73.98550]
+  website: https://liquidlabclasses.com
+short: Cocktail making class in NYC. Learn to shake classics, then compete for the best original recipe.
 description: >
   Take a hands-on mixology class where a bartender teaches you to shake, stir
-  and balance classic cocktails, then lets you loose to invent your own. Make a
-  signature drink for each other and name it after an inside joke. Get a photo toasting with your creations. It's 21 and up, and
-  classes book up, so reserve ahead and plan a ride home.
+  and balance four specialty cocktails, then lets you loose in a competition
+  for the best original recipe. Name your creation after an inside joke. Get
+  a photo toasting with your drinks. It's 21 and up, and classes book up, so
+  reserve ahead and plan a ride home.
 about: >
-  The first known definition of a cocktail was printed in 1806 in a newspaper
-  in Hudson, New York: "a stimulating liquor, composed of spirits of any kind,
-  sugar, water, and bitters." That's still the basic recipe for an Old
-  Fashioned.
+  The first known definition of a cocktail was printed in 1806 in The
+  Balance and Columbian Repository, a newspaper in Hudson, New York: "a
+  stimulating liquor, composed of spirits of any kind, sugar, water, and
+  bitters." That's still the basic recipe for an Old Fashioned.
 
   A bartender's rule of thumb: shake drinks with citrus or juice, and stir
   drinks made only of spirits. Many classic sours follow the same simple
   balance of two parts spirit, one part sour and one part sweet, so once you
-  learn it you can invent your own. Classes are 21 and up and book up, so
-  reserve ahead and plan a ride home.
+  learn it you can invent your own.
 duration: short
 effort: easy
 cost: $$$
@@ -34,5 +36,5 @@ time_of_day: evening
 travel: local
 check_ahead: [reservation]
 min_age: 21
-themes: [drinks, make-something, playful]
-tags: [cocktail making class, mixology class nyc, learn bartending, signature drink, cocktails, nyc]
+themes: [drinks, make-something, playful, romantic]
+tags: [liquid lab nyc, mixology class nyc, cocktail making class, learn bartending, cocktail competition, midtown west]

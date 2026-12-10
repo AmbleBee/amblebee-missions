@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-10
+released: 2026-12-10
 number: 12
 name: Coeur d'Alene Lake
 mode: both
@@ -6,22 +7,27 @@ who: [solo, friends, family, kids]
 place:
   name: Coeur d'Alene City Park and Independence Point
   area: Downtown Coeur d'Alene
-  coords: [47.67400, -116.78600]  # APPROX: set at Independence Point before publishing
+  address: 105 Northwest Blvd, Coeur d'Alene, ID 83814
+  coords: [47.67344, -116.78678]
+  website: https://www.cdaid.org/government/departments/parks-and-recreation/park-facility-list/independence-point/
 short: Coeur d'Alene Lake. Walk the floating boardwalk, then take a lake cruise at sunset.
 description: >
   Walk the long floating boardwalk around the resort marina, then stroll the
   beach and park downtown. For the best view, take a lake cruise out onto the
-  water in the warmer months, and each keep watch for ospreys and eagles; first
-  to spot a nest wins. The photo to get: you with the lake behind you at
-  sunset.
+  water and keep watch for ospreys in summer or bald eagles in winter, and
+  count every nest you spot. The photo to get: you with the lake behind you
+  at sunset.
 about: >
-  The floating boardwalk is more than {0.5 mi} long and is often called the
-  longest in the world. The lake stretches about {25 mi}, and north Idaho
-  has one of the biggest osprey populations in the West.
+  The floating boardwalk runs {3300 ft} from Independence Point around the
+  Coeur d'Alene Resort marina and is often called the longest in the world.
+  The lake stretches about {25 mi}, and every December and January hundreds
+  of bald eagles gather at Wolf Lodge Bay to feed on spawning salmon. Winter
+  eagle-watching cruises head out to see them, and the Journey to the North
+  Pole holiday cruises sail past more than a million Christmas lights.
 
   The name came from French fur traders, who called the local people "Coeur
   d'Alêne," roughly "heart of an awl," said to describe them as sharp
-  traders. Lake cruises run in the warmer months.
+  traders.
 for_kids:
   short: Lake day! Find each thing.
   steps:
@@ -31,11 +37,11 @@ for_kids:
     - A selfie by the lake!
 duration: short
 effort: easy
-cost: free
+cost: $$
 setting: outdoor
 season: any
 time_of_day: evening
 travel: day-trip
-check_ahead: [seasonal]
-themes: [walks, lakes-rivers, boating, sunsets]
-tags: [coeur d alene lake, floating boardwalk, lake cruise, ospreys, sunset, north-idaho]
+check_ahead: [reservation]
+themes: [walks, lakes-rivers, boating, sunsets, wildlife, beach]
+tags: [coeur d alene lake, floating boardwalk, lake cruise, bald eagles, wolf lodge bay, journey to the north pole, north idaho]
