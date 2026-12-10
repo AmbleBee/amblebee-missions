@@ -544,9 +544,12 @@
       var w = P.where ? P.where() : "profile";
       if (w === "device" && st.syncing) w = "saving";            // a retry or Try now on its way: say so, not the old error
       bar.className = "profile-bar " + (w === "device" ? "is-local" : "is-saved");
+      // under maintenance (a site notice): Try now stays greyed out until the notice is gone, then the sync goes by itself
+      var maint = U.notice && U.notice.blocking();
       bar.replaceChildren(el("p", {},
-        w === "device" ? [el("b", { text: "Not synced yet" }), " · " + st.error + " ",
-                          el("button", { type: "button", class: "linkish try-now", text: "Try now", onclick: function () { tryNow(this); } })]
+        w === "device" ? [el("b", { text: "Not synced yet" }), " · " + (maint ? "We're down for maintenance. Your missions are safe on this device, and they'll sync on their own once we're back." : st.error) + " ",
+                          el("button", { type: "button", class: "linkish try-now", text: "Try now", disabled: maint,
+                                         title: maint ? "Not until the maintenance notice is gone" : null, onclick: function () { tryNow(this); } })]
           : w === "saving" ? el("b", { text: "Saving to your profile…" })
           : [el("b", { text: "✓ Saved to your profile" }), st.last ? " · synced " + ago(st.last) : ""]),
         el("a", { href: "/me/settings/#profile", text: "Profile link and recovery" }),
@@ -581,6 +584,7 @@
   draw();
   profileBar();
   window.addEventListener("amble:done", draw);
+  window.addEventListener("amble:notice", function () { profileBar(); });   // Try now greys out, or comes back
   window.addEventListener("amble:profile", function () {
     profileBar();
     // the Settings view redraws to show the new state, unless someone is typing there

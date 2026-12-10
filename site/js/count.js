@@ -37,6 +37,8 @@
       window.__nightmare || window.domAutomation || window.domAutomationController) return;
 
   function send(data) {
+    var N = window.AmbleUtil && window.AmbleUtil.notice;
+    if (N && N.blocking()) return;   // under maintenance (a site notice): nothing is counted, nothing is sent
     var body = JSON.stringify(data);
     try {
       if (navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], { type: "text/plain" }))) return;

@@ -2263,3 +2263,10 @@ h1[tabindex="-1"]:focus { outline: none; }
   .poll-row { flex-direction: column; align-items: stretch; }
   .poll-row .btn { justify-content: center; }
 }
+
+/* ---------- site notice: planned maintenance (INT-29), drawn by js/util.js from /notice.json on every page ---------- */
+.site-notice { background: var(--honey-tint); color: var(--ink); border-bottom: 2px solid var(--honey); font-size: .95rem; line-height: 1.45; }
+.site-notice.is-active, .site-notice.is-overdue { background: var(--sand); border-bottom-color: var(--honey-deep); }
+.site-notice-in { max-width: 1100px; margin: 0 auto; padding: 10px 18px; }
+.site-notice b { font-weight: 800; color: var(--walnut); }
+.profile-bar .try-now[disabled] { opacity: .5; cursor: not-allowed; text-decoration: none; }

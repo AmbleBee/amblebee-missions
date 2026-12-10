@@ -605,6 +605,11 @@
   window.addEventListener("storage", function (e) { if (e.key === STORE) emit(); });
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") sync(!!live.error); });   // after a failure, really try
   window.addEventListener("online", function () { sync(true); });
+  // a maintenance notice just ended (the page was open through it): send what waited, without waiting for the next retry
+  window.addEventListener("amble:notice", function (e) {
+    var d = e.detail || {};
+    if ((d.was === "active" || d.was === "overdue") && d.phase !== "active" && d.phase !== "overdue") sync(true);
+  });
   // start once every script on the page has run (the stamp book's included, so the first sync carries its stamp names):
   // deferred scripts run while the page is still "interactive", before DOMContentLoaded
   if (document.readyState !== "complete") document.addEventListener("DOMContentLoaded", function () { fromAddress(); sync(); });

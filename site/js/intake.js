@@ -76,13 +76,24 @@
       (email ? " Your status link is in the email we sent." : "") });
   }
 
-  // "up", "paused" (the server answered but isn't taking submissions) or "down" (no answer)
+  // "up", "paused" (the server answered but isn't taking submissions), "down" (no answer) or "maintenance" (a site
+  // notice is on: we switched it off on purpose, so no backup form, and the notice says when we're back)
   function health() {
-    return request("/health", {}, 3500).then(function (r) {
-      if (r.status === 200 && r.body.ok) return r.body.accepting ? "up" : "paused";
-      return "down";
-    }, function () { return "down"; });
+    return U.notice.ready().then(function () {
+      if (U.notice.blocking()) return "maintenance";
+      return request("/health", {}, 3500).then(function (r) {
+        if (r.status === 200 && r.body.ok) return r.body.accepting ? "up" : "paused";
+        return "down";
+      }, function () { return "down"; });
+    });
   }
+  // the form's "down" box, saying it's planned maintenance and when we're back (keeps the box's own text otherwise)
+  function maintenanceBox(down) {
+    if (!down.dataset.usual) down.dataset.usual = down.innerHTML;
+    down.replaceChildren(el("p", { class: "hand", text: "We're down for maintenance" }), el("p", { text: U.notice.message() }),
+      el("p", { class: "hint", text: "Nothing you type here can be sent until then. Please come back once the notice at the top is gone." }));
+  }
+  function usualBox(down) { if (down.dataset.usual) { down.innerHTML = down.dataset.usual; delete down.dataset.usual; } }
 
   function backupUrl(kind, form) {
     if (!BACKUP[kind]) return null;
@@ -299,6 +310,8 @@
       wait.hidden = false; down.hidden = true; if (backup) backup.hidden = true;
       health().then(function (state) {
         wait.hidden = true;
+        if (state === "maintenance") { maintenanceBox(down); down.hidden = false; return; }
+        usualBox(down);
         if (state === "up") { form.hidden = false; return; }
         var url = state === "down" && backup ? backupUrl(kind, form) : null;
         if (url) {
@@ -309,6 +322,7 @@
     }
     if (backup) $(".backup-retry", backup).addEventListener("click", function () { form.hidden = true; check(); });
     check();
+    window.addEventListener("amble:notice", function () { form.hidden = true; check(); });   // it started, or we're back
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -582,7 +596,7 @@
   }
 
   // shared with site/js/builder.js (the full mission builder)
-  window.AmbleIntake = { API: API, BACKUP: BACKUP, request: request, requestId: requestId, sent: sent, repeatNote: repeatNote, health: health, el: el, $: $, $$: $$, load: load, signin: signin,
+  window.AmbleIntake = { API: API, BACKUP: BACKUP, request: request, requestId: requestId, sent: sent, repeatNote: repeatNote, health: health, maintenanceBox: maintenanceBox, usualBox: usualBox, el: el, $: $, $$: $$, load: load, signin: signin,
     save: save, track: track, linkPanel: linkPanel, renderMine: renderMine, spamNote: spamNote, started: started, shortName: shortName, tidyName: tidyName };
 
   $$(".intake[data-intake]").forEach(setup);

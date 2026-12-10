@@ -130,9 +130,102 @@
     for (var i = 0; i < all.length; i++) all[i].textContent = savedText(all[i].dataset.saved, all[i].dataset.local);
   });
 
+  var API = "https://amblebee-intake.tail58116.ts.net";   // AmbleBee Intake; also in connect-src (CSP in tools/build_pages.py)
+
+  // ---------- site notice: planned maintenance (INT-29) ----------
+  // Before the intake goes offline on purpose (an update, a restart), it posts /notice.json straight to GitHub and waits
+  // until it's live here. Every page reads it: a heads-up banner before the start, then a maintenance banner, and while
+  // it's on every call to the intake stops right here (nothing is sent; what you do is kept on this device as usual and
+  // goes out once we're back). After the "until" time it stays up and says it's taking longer, until it's cleared.
+  //   {"id": "...", "notice": {"start": ISO, "until": ISO or null, "note": "plain text"}}   or   {"id": "...", "notice": null}
+  var NOTICE_KEY = "amble.notice", notice = load(NOTICE_KEY, null), noticePhase = "none", noticeBar = null;
+  function phaseOf(n, now) {
+    if (!n || !n.start) return "none";
+    var s = Date.parse(n.start), u = n.until ? Date.parse(n.until) : NaN;
+    if (isNaN(s)) return "none";
+    if (now < s) return "upcoming";
+    return !isNaN(u) && now >= u ? "overdue" : "active";
+  }
+  function blocking() { return noticePhase === "active" || noticePhase === "overdue"; }
+  function when(iso) {
+    var t = new Date(iso);
+    try {
+      return t.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+    } catch (e) { return t.toString(); }
+  }
+  function timeOnly(iso) {
+    try { return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZoneName: "short" }); } catch (e) { return when(iso); }
+  }
+  function sameDay(a, b) { return new Date(a).toDateString() === new Date(b).toDateString(); }
+  function noticeText(n, phase) {
+    var note = n.note ? " " + n.note : "";
+    if (phase === "upcoming") return { lead: "Heads-up: planned maintenance", text: when(n.start) +
+      (n.until ? " until " + (sameDay(n.start, n.until) ? timeOnly(n.until) : when(n.until)) : ", until further notice") +
+      ". Suggestions, messages, votes and profile syncing will pause while we work." + note };
+    var back = phase === "overdue" ? "It's taking a little longer than planned. We'll be back soon."
+      : n.until ? "We expect to be back " + when(n.until) + "." : "We'll be back as soon as we can.";
+    return { lead: phase === "overdue" ? "Still under maintenance" : "AmbleBee is under maintenance",
+             text: back + note + " Missions still work. Anything you mark or plan is kept on this device and sent once we're back." };
+  }
+  function noticeMessage() {     // for forms and the profile bar: what to say instead of "can't reach the server"
+    if (!blocking()) return "";
+    var t = noticeText(notice, noticePhase);
+    return t.lead + ". " + t.text;
+  }
+  function drawNotice() {
+    if (!document.body) return;
+    if (noticePhase === "none") { if (noticeBar) { noticeBar.remove(); noticeBar = null; } return; }
+    var t = noticeText(notice, noticePhase);
+    if (!noticeBar) {
+      noticeBar = el("div", { class: "site-notice", role: "status" });
+      document.body.insertBefore(noticeBar, document.body.firstChild);
+    }
+    noticeBar.className = "site-notice is-" + noticePhase;
+    noticeBar.replaceChildren(el("div", { class: "site-notice-in" }, el("b", { text: t.lead + ". " }), t.text));
+  }
+  function setNotice(n) {
+    var was = noticePhase;
+    notice = n && n.start ? n : null;
+    save(NOTICE_KEY, notice);
+    noticePhase = phaseOf(notice, Date.now());
+    drawNotice();
+    if (was !== noticePhase) {
+      try { window.dispatchEvent(new CustomEvent("amble:notice", { detail: { phase: noticePhase, was: was } })); } catch (e) { /* old browser */ }
+    }
+  }
+  noticePhase = phaseOf(notice, Date.now());     // what this browser last saw, until the fresh copy arrives
+  var rawFetch = window.fetch ? window.fetch.bind(window) : null;
+  function readNotice() {
+    if (!rawFetch) return Promise.resolve();
+    return rawFetch("/notice.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { notice: null }; })
+      .then(function (j) { setNotice(j && j.notice); }, function () { drawNotice(); /* offline: keep what we had */ });
+  }
+  var noticeReady = readNotice();
+  // a page left open: the phase moves on with the clock, and while there's a notice we look for a newer one now and then
+  var lastRead = Date.now();
+  setInterval(function () {
+    if (notice && Date.now() - lastRead > 120000) { lastRead = Date.now(); noticeReady = readNotice(); return; }
+    var p = phaseOf(notice, Date.now());
+    if (p !== noticePhase) setNotice(notice);
+  }, 15000);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", drawNotice); else drawNotice();
+  // while it's on, calls to the intake stop here: they fail like a dropped connection (every caller already copes with
+  // that), without waiting on a server that's switched off
+  function toIntake(u) { var s = typeof u === "string" ? u : u && u.url; return typeof s === "string" && s.indexOf(API) === 0; }
+  function down() { return Promise.reject(new TypeError("AmbleBee is under maintenance")); }
+  if (rawFetch) {
+    window.fetch = function (u) {
+      if (!toIntake(u)) return rawFetch.apply(window, arguments);
+      var args = arguments;
+      if (blocking()) return down();
+      return noticeReady.then(function () { return blocking() ? down() : rawFetch.apply(window, args); });
+    };
+  }
+
   window.AmbleUtil = {
-    API: "https://amblebee-intake.tail58116.ts.net",   // AmbleBee Intake; also in connect-src (CSP in tools/build_pages.py)
+    API: API,
     add: add, el: el, pad: pad, ymd: ymd, today: today, load: load, save: save,
-    placeState: placeState, foreignCity: foreignCity, US_ONLY: US_ONLY, trouble: trouble, savedLine: savedLine, noteHidden: noteHidden, hideNote: hideNote, noteTapped: noteTapped, noteFollowed: noteFollowed
+    placeState: placeState, foreignCity: foreignCity, US_ONLY: US_ONLY, trouble: trouble, savedLine: savedLine, noteHidden: noteHidden, hideNote: hideNote, noteTapped: noteTapped, noteFollowed: noteFollowed,
+    notice: { ready: function () { return noticeReady; }, phase: function () { return noticePhase; }, blocking: blocking, message: noticeMessage, current: function () { return notice; } }
   };
 })();

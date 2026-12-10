@@ -397,6 +397,8 @@
     var wait = $(".intake-wait", box), down = $(".intake-down", box), backup = $(".intake-backup", box);
     wait.hidden = false; down.hidden = true; backup.hidden = true;
     X.health().then(function (state) {
+      if (state === "maintenance") { wait.hidden = true; X.maintenanceBox(down); down.hidden = false; return; }
+      X.usualBox(down);
       if (state === "down") { wait.hidden = true; $("a.backup-link", backup).href = X.BACKUP.idea; backup.hidden = false; return; }
       if (state === "paused") { wait.hidden = true; down.hidden = false; return; }
       return X.request("/schema", {}, 8000).then(function (r) {
@@ -412,4 +414,5 @@
   }
   $(".backup-retry", box).addEventListener("click", start);
   start();
+  window.addEventListener("amble:notice", function () { form.hidden = true; start(); });
 })();
