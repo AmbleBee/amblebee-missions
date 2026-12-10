@@ -100,6 +100,19 @@
     For a more detailed account, read [Unplanned Planning](https://amblebee.com/fieldnotes/unplanned-planning/).
 
 # ---------- Done ----------
+- title: Housecleaning, Part 5
+  status: done
+  date: 2026-12-10
+  tag: website
+  summary: A state with only a few missions could look forgotten, when really we're still out finding and checking places there. Now every state says how far along its missions are, in plain words, and the site can warn you before we take things down for maintenance.
+  items:
+    - The [mission map](/map/) colors each state by how far along its pack is, from **On the Horizon** to **A World to Explore**, with a key to match
+    - Open a state, a pack's page, or pick one pack on All missions, and a short card says where that pack stands and how many missions it has
+    - Smaller packs invite you to send us your favorite spot, or to try a mission you can do anywhere
+    - "No pack is ever hidden for being small: we publish missions as soon as they're checked"
+    - Planned maintenance now shows a heads-up banner on every page beforehand, then a notice while we're working, with when we expect to be back
+    - While we're down for maintenance, anything you mark done or plan stays on your device and sends once we're back. The site stops trying to reach us until then
+
 - title: Housecleaning, Part 3
   status: done
   date: 2026-12-09
