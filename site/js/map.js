@@ -95,6 +95,9 @@
     var box = $("map-tier"), card = code && TIERS ? AmbleUtil.tierCard(packOf(code), TIERS) : null;
     box.hidden = !card;
     box.replaceChildren.apply(box, card ? [card] : []);
+    // in its row above the map straight away, so the map's size (size()) is worked out with the card already there,
+    // the same whether the state was opened from the US map or by coming back from a close-up
+    if (card) $("map-main").classList.add("two");
   }
   function crumbs(parts) {   // [[text, href]], the last one plain
     $("map-crumbs").replaceChildren.apply($("map-crumbs"), parts.map(function (p, i) {
