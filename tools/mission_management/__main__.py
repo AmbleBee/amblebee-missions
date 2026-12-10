@@ -240,6 +240,16 @@ def publish_states():
         return {}
 
 
+def regions_info():
+    """Countries and which pack is in which (INT-28), from .mission-edits/regions.json, which AmbleBee Intake writes into
+    its copy of the repo. Run on your own computer there's no such file: no Country select, and nothing else changes."""
+    try:
+        got = json.loads((ROOT / ".mission-edits" / "regions.json").read_text(encoding="utf-8"))
+        return got if isinstance(got, dict) and isinstance(got.get("packs"), dict) else None
+    except (OSError, ValueError):
+        return None
+
+
 def dashboard_data(full=False):
     """Everything the page shows. full: check every mission (the page opening); otherwise only what changed since."""
     if not ready():
@@ -257,7 +267,7 @@ def dashboard_data(full=False):
         "source": {k: (lib.load_catalog(MISSIONS, fresh=False)[0] or {}).get(k) for k in ("name", "source_id", "author")},
         "attention": {k: {"label": v[0], "help": v[1]} for k, v in ATTENTION.items()},
         "themes": lib.THEMES, "themeGroups": THEME_GROUPS, "themesMax": lib.THEMES_MAX,
-        "drinkingAge": lib.DRINKING_AGE, "siteMinAge": lib.SITE_MIN_AGE, "skipCodes": lib.SKIP_CODES, "needWhy": NEED_WHY,
+        "drinkingAge": lib.DRINKING_AGE, "siteMinAge": lib.SITE_MIN_AGE, "skipCodes": lib.SKIP_CODES, "needWhy": NEED_WHY, "regions": regions_info(),
         "minMissions": settings["min_missions"], "git": git_changes(), "publish": publish_states(),
         "schema": {
             "allowed": {k: sorted(v) for k, v in lib.ALLOWED.items()},

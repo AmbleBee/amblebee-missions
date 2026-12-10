@@ -598,6 +598,7 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
     </nav>
   </header>
   <div class="controls" id="mainControls">
+    <label id="countryWrap" hidden>Country <select id="country"></select></label>
     <label>Pack <select id="pack"></select></label>
     <label><input type="checkbox" id="drafts"> Include drafts</label>
     <label id="orderWrap">Order packs by
@@ -955,9 +956,9 @@ const packName = id => D.packs[id] || id;
 const shortName = id => packName(id).replace(/^Amble /, '');
 
 const PAGE = 100;
-const state = { shown: PAGE, pack: 'all', drafts: true, tab: 'missions',
+const state = { shown: PAGE, pack: 'all', country: 'all', drafts: true, tab: 'missions',
   order: 'score', msort: 'edited:desc', q: '', status: '', issue: '', theme: '' };
-const KEEP = ['pack', 'drafts', 'tab', 'order', 'msort', 'q', 'status', 'issue', 'theme'];   // remembered between visits
+const KEEP = ['pack', 'country', 'drafts', 'tab', 'order', 'msort', 'q', 'status', 'issue', 'theme'];   // remembered between visits
 try { Object.assign(state, Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('amble-mm-state') || '{}')).filter(([k]) => KEEP.includes(k)))); } catch (e) {}
 function keepState() { try { localStorage.setItem('amble-mm-state', JSON.stringify(Object.fromEntries(KEEP.map(k => [k, state[k]])))); } catch (e) {} }
 function applyTab() {
@@ -1025,9 +1026,33 @@ function themeCounts(ms) {
 const count = (ms, key, val) => ms.filter(m => m[key] === val).length;
 
 // ---------- data slices ----------
-function missionsNow() { return D.missions.filter(m => state.drafts || !m.draft || state.status === 'suggested'); }   // suggestions start as drafts
+function missionsNow() { return D.missions.filter(m => (state.drafts || !m.draft || state.status === 'suggested') && inCountry(m.pack)); }   // suggestions start as drafts
+// ---------- Country (INT-28): run inside AmbleBee Intake, packs sit in countries; Amble Anywhere shows under every one ----------
+function packCountry(p) { const R = D.regions; return R && R.packs[p] ? R.packs[p].country : null; }
+function inCountry(p) {
+  if (!D.regions || state.country === 'all') return true;
+  const c = packCountry(p);
+  return c === state.country || c === '*' || (state.country === '' && !c);
+}
+function packHidden(p) { const R = D.regions; return !!(R && R.packs[p] && (!R.packs[p].live || !R.packs[p].country)); }
+function countryUi() {
+  const R = D.regions, wrap = $('#countryWrap');
+  if (!R || !(R.countries || []).length) { wrap.hidden = true; state.country = 'all'; return; }
+  const count = c => D.missions.filter(m => { const pc = packCountry(m.pack); return pc === c; }).length;
+  const none = Object.keys(D.packs).filter(p => !packCountry(p)).length;
+  $('#country').innerHTML = `<option value="all">All countries</option>` + R.countries.map(c =>
+    `<option value="${esc(c.code)}">${esc(c.name)} (${count(c.code)})</option>`).join('') + (none ? `<option value="">No country yet</option>` : '');
+  if (state.country !== 'all' && ![...$('#country').options].some(o => o.value === state.country)) state.country = 'all';
+  $('#country').value = state.country;
+  wrap.hidden = false;
+}
+function setCountry(c) {
+  state.country = c; state.shown = PAGE;
+  if (state.pack !== 'all' && !inCountry(state.pack)) state.pack = 'all';
+  fillPacks(); render(); keepState();
+}
 function byPack(ms) {
-  const g = {}; Object.keys(D.packs).forEach(p => g[p] = []);
+  const g = {}; Object.keys(D.packs).filter(inCountry).forEach(p => g[p] = []);
   for (const m of ms) (g[m.pack] ||= []).push(m);
   return g;
 }
@@ -1382,6 +1407,13 @@ function render() {
   renderTable(ms);
   applyTab();
 }
+function fillPacks() {
+  const opts = Object.keys(D.packs).filter(inCountry).sort((a, b) => shortName(a).localeCompare(shortName(b)));
+  $('#pack').innerHTML = `<option value="all">All packs</option>` + opts.map(p =>
+  `<option value="${p}">${esc(shortName(p))} (${D.missions.filter(m => m.pack === p).length})${packHidden(p) ? ' · Hidden' : ''}</option>`).join('');
+  if ((!(state.pack in D.packs) || !inCountry(state.pack)) && state.pack !== 'all') state.pack = 'all';
+  $('#pack').value = state.pack;
+}
 function setPack(p) { state.pack = p; state.shown = PAGE; $('#pack').value = p; render(); keepState(); scrollTo({ top: 0, behavior: 'smooth' }); }
 
 async function loadData(full = false) {     // full: check every mission (the page opening); otherwise only what changed
@@ -1396,11 +1428,8 @@ async function loadData(full = false) {     // full: check every mission (the pa
   $('#generated').textContent += ` Repo: ${D.repo}`;
   $('#note').innerHTML = (D.note ? `<div class="note">${esc(D.note)}</div>` : '') +
     (D.scoringNote ? `<div class="note">Settings: ${esc(D.scoringNote)}</div>` : '') + repairHtml(D.repair);
-  const opts = Object.keys(D.packs).sort((a, b) => shortName(a).localeCompare(shortName(b)));
-  $('#pack').innerHTML = `<option value="all">All packs</option>` + opts.map(p =>
-  `<option value="${p}">${esc(shortName(p))} (${D.missions.filter(m => m.pack === p).length})</option>`).join('');
-  if (!(state.pack in D.packs) && state.pack !== 'all') state.pack = 'all';
-  $('#pack').value = state.pack;
+  countryUi();
+  fillPacks();
   $('#drafts').checked = state.drafts;
   $('#fIssue').innerHTML = `<option value="">Anything or nothing</option><option value="*">Any attention</option>` +
     Object.entries(D.attention).map(([k, a]) => `<option value="${k}">${esc(a.label)}</option>`).join('');
@@ -1414,6 +1443,7 @@ async function loadData(full = false) {     // full: check every mission (the pa
   return true;
 }
 $('#pack').onchange = e => setPack(e.target.value);
+$('#country').onchange = e => setCountry(e.target.value);
 $('#drafts').onchange = e => { state.drafts = e.target.checked; render(); };
 $('#order').onchange = e => { state.order = e.target.value; render(); };
 // a sort picked by clicking a column header that isn't in the list shows as "Column: Mission, A to Z" instead of a blank box
