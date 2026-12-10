@@ -515,5 +515,32 @@ class ScaleTest(unittest.TestCase):
         self.assertEqual(lib.unit_word_issues(m), [("description", 'weight or volume "two million gallons" written in words')])
         self.assertEqual(lib.unit_issues({"id": "x", "description": "Pouring {35 million gal} a day."}), [])
 
+class PackTierTest(unittest.TestCase):
+    """Pack maturity (pack-maturity-PLAN.md): the right tier at every boundary, and no guess without a proper count."""
+
+    def test_boundaries(self):
+        want = {0: "planned", 1: "initial", 10: "initial", 11: "emerging", 25: "emerging", 26: "developing", 50: "developing",
+                51: "established", 99: "established", 100: "extensive", 150: "extensive"}
+        for n, tier in want.items():
+            self.assertEqual(lib.pack_tier(n), tier, n)
+
+    def test_no_count_no_tier(self):
+        for n in (None, -1, 2.5, "3", True):
+            self.assertIsNone(lib.pack_tier(n), n)
+
+    def test_table(self):
+        t = lib.tier_table()
+        self.assertEqual([x["name"] for x in t], ["On the Horizon", "First Footsteps", "Finding Our Way", "Taking Shape",
+                                                  "Well Explored", "A World to Explore"])
+        self.assertEqual([x["invite"] for x in t], [True, True, True, False, False, False])
+        self.assertTrue(all("{location}" in x["about"] for x in t))
+        self.assertEqual([(x["min"], x["max"]) for x in t], [(0, 0), (1, 10), (11, 25), (26, 50), (51, 99), (100, None)])
+
+    def test_place(self):
+        self.assertEqual(lib.tier_place({"id": "nebraska", "region": "Nebraska"}), "Nebraska")
+        self.assertEqual(lib.tier_place({"id": "uk", "region": "United Kingdom", "place": "the United Kingdom"}), "the United Kingdom")
+        self.assertIsNone(lib.tier_place({"id": "anywhere", "region": "Anywhere"}))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

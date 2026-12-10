@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from missions_lib import THEMES, check_catalog, live_stats, load_catalog  # noqa: E402
+from missions_lib import THEMES, check_catalog, live_stats, load_catalog, pack_tier, tier_place, tier_table  # noqa: E402
 
 PRIVATE_KEYS = {"file", "about", "suggestion", "unit_issues", "metric_long", "unit_words", "skip_check"}  # local paths never go into the published file; a mission's about is for its
 # web page only; suggestion just links a mission back to AmbleBee Intake; skip_check is for the checker
@@ -43,6 +43,10 @@ def build(folder):
                     if not m.get("draft")]
     # "about" (a pack page's long description) is for the website only, so the Hive never downloads it
     packs = {pid: {k: v for k, v in p.items() if k not in ("drafts", "about")} for pid, p in packs.items() if p["count"]}
+    # each place's pack gets its tier and the place it's about (pack-maturity-PLAN.md); Amble Anywhere gets none
+    for p in packs.values():
+        if tier_place(p):
+            p["tier"], p["location"] = pack_tier(p["count"]), tier_place(p)
     body = {
         "schema_version": info["schema_version"],
         "source": {**{k: info.get(k) for k in ("name", "source_id", "author")}, "updated": last_changed(folder)},
@@ -50,6 +54,8 @@ def build(folder):
         "packs": list(packs.values()),
         # the theme list (filter chips): id + label, in display order; missions list theirs under "themes"
         "themes": [{"id": t, "label": label} for t, label in THEMES.items()],
+        # pack maturity tiers, lowest first: the website's pack pages, All Missions and map all read this one table
+        "tiers": tier_table(),
         "missions": out_missions,
     }
     # content hash: lets the Hive's "Check for updates" tell instantly whether anything changed. It leaves out

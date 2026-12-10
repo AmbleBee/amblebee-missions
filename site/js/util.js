@@ -200,11 +200,14 @@
     return rawFetch("/notice.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { notice: null }; })
       .then(function (j) { setNotice(j && j.notice); }, function () { drawNotice(); /* offline: keep what we had */ });
   }
-  var noticeReady = readNotice();
+  // the intake waits for this before its first call on a page, but never long: a slow notice.json (GitHub Pages having
+  // a moment) goes by what this browser saw last, and the fresh copy still lands when it comes
+  function soon(p) { return Promise.race([p, new Promise(function (ok) { setTimeout(ok, 1500); })]); }
+  var noticeReady = soon(readNotice());
   // a page left open: the phase moves on with the clock, and while there's a notice we look for a newer one now and then
   var lastRead = Date.now();
   setInterval(function () {
-    if (notice && Date.now() - lastRead > 120000) { lastRead = Date.now(); noticeReady = readNotice(); return; }
+    if (notice && Date.now() - lastRead > 120000) { lastRead = Date.now(); noticeReady = soon(readNotice()); return; }
     var p = phaseOf(notice, Date.now());
     if (p !== noticePhase) setNotice(notice);
   }, 15000);
@@ -222,8 +225,33 @@
     };
   }
 
+  // ---------- pack maturity (pack-maturity-PLAN.md) ----------
+  // The card that says how far along a place's pack is: its tier, the whole pack's live missions, a few kind words, and
+  // for the smaller tiers a way to help. Same markup as tier_card() in tools/build_pages.py (the pack pages). pack and
+  // tiers come from catalog.json; null for Amble Anywhere, or when there's no proper count (never a guessed "On the Horizon").
+  function tierOf(pack, tiers) {
+    if (!pack || !pack.tier || !pack.location || !Array.isArray(tiers) || typeof pack.count !== "number") return null;
+    for (var i = 0; i < tiers.length; i++) if (tiers[i].id === pack.tier) return tiers[i];
+    return null;
+  }
+  function tierCard(pack, tiers, extra) {
+    var t = tierOf(pack, tiers);
+    if (!t) return null;
+    var n = pack.count;
+    return el("section", { class: "tier-card tier-" + t.id + (extra ? " " + extra : ""), "aria-label": "How far along " + (pack.name || pack.location) + " is" },
+      el("p", { class: "tier-line" },
+        el("span", { class: "tier-dot", style: "background:" + t.fill + ";border-color:" + t.edge, "aria-hidden": "true" }),
+        el("b", { class: "tier-name", text: t.name }), " ",
+        el("span", { class: "tier-n", text: n + (n === 1 ? " mission" : " missions") + " in this pack" })),
+      el("p", { class: "tier-about", text: t.about.replace("{location}", pack.location) }),
+      t.invite ? el("p", { class: "tier-links" },
+        el("a", { href: "/contribute/?pack=" + encodeURIComponent(pack.id) + "#suggest", text: "Know somewhere worth exploring? Send us your spot." }),
+        " ", el("span", { "aria-hidden": "true", text: "·" }), " ",
+        el("a", { href: "/packs/anywhere/", text: "Explore Amble Anywhere" })) : null);
+  }
+
   window.AmbleUtil = {
-    API: API,
+    API: API, tierOf: tierOf, tierCard: tierCard,
     add: add, el: el, pad: pad, ymd: ymd, today: today, load: load, save: save,
     placeState: placeState, foreignCity: foreignCity, US_ONLY: US_ONLY, trouble: trouble, savedLine: savedLine, noteHidden: noteHidden, hideNote: hideNote, noteTapped: noteTapped, noteFollowed: noteFollowed,
     notice: { ready: function () { return noticeReady; }, phase: function () { return noticePhase; }, blocking: blocking, message: noticeMessage, current: function () { return notice; } }

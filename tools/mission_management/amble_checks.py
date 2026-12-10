@@ -755,6 +755,56 @@ def places_rule(pack_id, pack):
     return "optional"
 
 
+# ---------- pack maturity (pack-maturity-PLAN.md): how far along a place's pack is, said kindly ----------
+# Publish as we verify, market as we mature. A tier is worked out from the pack's live missions every build (drafts and
+# Hidden packs never count), so it moves on its own when the count crosses a line, either way. Amble Anywhere has none.
+# The website reads this table from catalog.json ("tiers"): pack pages, All Missions and the mission map all use it.
+# (low, high or None, id, public name, fill, edge, text: the map's own greens; text is for words drawn on the fill)
+PACK_TIERS = [
+    (0, 0, "planned", "On the Horizon", "#F8E9C8", "#D8A65A", "#5A3E2B",
+     "{location} is on our list of places to explore. We haven't published any missions here just yet, but every "
+     "adventure has to start somewhere."),
+    (1, 10, "initial", "First Footsteps", "#E3EAD6", "#A9BE8F", "#3F5235",
+     "We're just getting our feet on the ground in {location}. Our collection is small for now, but these are the first "
+     "of many places we hope to share with you."),
+    (11, 25, "emerging", "Finding Our Way", "#B9CBA2", "#8FA678", "#2F3D29",
+     "We're finding more reasons to explore {location}. Our collection is growing, with new places to discover, things to "
+     "try, and memories waiting to be made. There's still plenty of ground left to cover."),
+    (26, 50, "developing", "Taking Shape", "#7A9363", "#62794F", "#FFFDF8",
+     "Our collection for {location} is beginning to take shape. Whether you're looking for somewhere new to spend an "
+     "afternoon or a reason to get out of town, there's a growing collection of experiences waiting for you."),
+    (51, 99, "established", "Well Explored", "#566B48", "#455A39", "#FFFDF8",
+     "We've found quite a few reasons to love {location}. From little everyday escapes to adventures worth making a trip "
+     "for, this collection offers plenty of opportunities to discover something new. And we're not done exploring."),
+    (100, None, "extensive", "A World to Explore", "#3B4D31", "#2C3A24", "#FFFDF8",
+     "There's a whole lot of {location} waiting to be discovered. With an extensive collection of dates, adventures, and "
+     "experiences, there's another reason to head out the door. No matter how much we've explored, there's always more to find."),
+]
+TIER_INVITE = ("planned", "initial", "emerging")   # these add "Send us your spot" and "Explore Amble Anywhere"
+
+
+def pack_tier(count):
+    """The tier id for a number of live missions, or None when there's no proper count (never guess "planned")."""
+    if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+        return None
+    return next(t[2] for t in PACK_TIERS if count >= t[0] and (t[1] is None or count <= t[1]))
+
+
+def tier_table():
+    """The tiers for catalog.json: [{id, name, min, max, fill, edge, text, about, invite}], lowest first."""
+    return [{"id": t[2], "name": t[3], "min": t[0], "max": t[1], "fill": t[4], "edge": t[5], "text": t[6], "about": t[7],
+             "invite": t[2] in TIER_INVITE} for t in PACK_TIERS]
+
+
+def tier_place(pack):
+    """The place a pack's tier talks about ("Nebraska", "British Columbia"): its place (an optional pack.yaml field, for
+    names that read better with "the") or its region. None for Amble Anywhere and other packs that aren't one place."""
+    if pack.get("id") in ("anywhere", "general"):
+        return None
+    name = str(pack.get("place") or pack.get("region") or "").strip()
+    return None if not name or name.lower() == "anywhere" else name
+
+
 def live_stats(packs, missions):
     """Published vs draft counts for the website. "live" never includes drafts; Amble Anywhere isn't a state."""
     states = [p for pid, p in packs.items() if pid not in ("anywhere", "general")]

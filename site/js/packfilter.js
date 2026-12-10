@@ -193,6 +193,7 @@
       apply();
     }
     const dist = (m) => { const d = S.here ? distM(m) : null; return d == null ? null : d; };
+    let tierBox = null;
     function apply() {
       const f = read(), n = activeFilters(f);
       doneField.hidden = !f.doneIds.size && !f.hideDone;
@@ -212,7 +213,16 @@
           || (preview && !narrowing && r.c.hasAttribute("data-extra"));
         if (!r.c.hidden) shown++;
       });
-      sections.forEach((sec) => { sec.hidden = !sec.querySelector(".pack-cards a.card:not([hidden])"); });
+      // one place's pack picked: its maturity card leads that pack's list (pack-maturity-PLAN.md). The whole pack's tier,
+      // whatever the other filters leave; it isn't a result, so it never counts as one
+      if (tierBox) tierBox.remove();
+      tierBox = null;
+      if (packSel && pack !== "all") {
+        const home = rows.find((r) => r.m.pack === pack);
+        tierBox = window.AmbleUtil && AmbleUtil.tierCard(S.packById[pack], cat.tiers, "tier-in-grid");
+        if (tierBox && home) home.c.parentElement.prepend(tierBox);
+      }
+      sections.forEach((sec) => { sec.hidden = !sec.querySelector(".pack-cards a.card:not([hidden]), .pack-cards .tier-card"); });
       document.querySelectorAll(".page .pack-more").forEach((a) => { a.hidden = preview && narrowing; });
       document.querySelectorAll(".page details.more-packs").forEach((d) => {
         if (narrowing) d.open = true;
@@ -238,6 +248,7 @@
       else if (words.length) order.sort((a, b) => score.get(b) - score.get(a) || a.i - b.i);   // best matches first
       else order.sort((a, b) => a.i - b.i);
       order.forEach((r) => r.c.parentElement.append(r.c));   // each card stays in its own pack's list
+      if (tierBox) tierBox.parentElement.prepend(tierBox);   // the maturity card stays first
       more.replaceChildren("Filters", n ? h("span", { class: "pf-n" }, String(n)) : "");
       const all = preview ? rows.filter((r) => !r.c.hasAttribute("data-extra")).length : rows.length;
       count.textContent = !narrowing && shown === all ? "" : words.length ? `${shown} ${shown === 1 ? "mission matches" : "missions match"} "${search.value.trim()}"`

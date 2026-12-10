@@ -2270,3 +2270,17 @@ h1[tabindex="-1"]:focus { outline: none; }
 .site-notice-in { max-width: 1100px; margin: 0 auto; padding: 10px 18px; }
 .site-notice b { font-weight: 800; color: var(--walnut); }
 .profile-bar .try-now[disabled] { opacity: .5; cursor: not-allowed; text-decoration: none; }
+
+/* ---------- pack maturity card (pack-maturity-PLAN.md): pack pages, All Missions with one pack picked, the map ---------- */
+.tier-card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; margin: 0 0 18px;
+  box-shadow: var(--shadow); color: var(--ink); min-width: 0; }
+.tier-card p { margin: 0; line-height: 1.5; }
+.tier-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .95rem; }
+.tier-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid; flex: 0 0 auto; }
+.tier-name { font-weight: 800; color: var(--walnut); text-transform: uppercase; letter-spacing: .04em; font-size: .85rem; }
+.tier-n { color: var(--walnut-soft); font-weight: 700; font-size: .85rem; }
+.tier-n::before { content: "· "; }
+.tier-about { margin-top: 6px !important; color: var(--ink); }
+.tier-links { margin-top: 8px !important; font-weight: 700; font-size: .92rem; }
+.tier-links a { color: var(--sage-deep); }
+.pack-cards > .tier-in-grid { grid-column: 1 / -1; margin: 0; }

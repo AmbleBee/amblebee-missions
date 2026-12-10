@@ -74,7 +74,28 @@
     $("map-side").style.maxHeight = Math.max(280, Math.min(area ? 720 : 640, room + 40)) + "px";
   }
   window.addEventListener("resize", size);
-  function side(kids) { var s = $("map-side"); $("map-main").classList.remove("area"); s.hidden = !kids; $("map-main").classList.toggle("two", !!kids); if (kids) s.replaceChildren.apply(s, kids); }
+  function side(kids) { var s = $("map-side"); $("map-main").classList.remove("area"); s.hidden = !kids; $("map-main").classList.toggle("two", !!kids || !$("map-tier").hidden); if (kids) s.replaceChildren.apply(s, kids); }
+  // ---------- pack maturity (pack-maturity-PLAN.md): each state is colored by its pack's tier, from catalog.json ----------
+  var TIERS = null, PACKS = {};
+  function range(t) { return t.max === null ? t.min + "+" : t.min === t.max ? String(t.min) : t.min + "–" + t.max; }
+  function tierSteps() { return TIERS.map(function (t) { return [t.min, t.fill, t.edge, t.text, t.name + " (" + range(t) + ")"]; }); }
+  // a state's pack as the catalog has it; a state with no live missions isn't in the catalog, so it's 0 (On the Horizon)
+  function packOf(code) {
+    var p = PACKS[slug(code)];
+    if (p) return p;
+    var t0 = TIERS && TIERS.filter(function (t) { return t.min === 0; })[0];
+    return { id: slug(code), name: "Amble " + NAMES[code], count: 0, location: NAMES[code], tier: t0 ? t0.id : null };
+  }
+  function tierName(code) { var p = packOf(code), t = AmbleUtil.tierOf(p, TIERS); return t ? t.name : ""; }
+  function stateWords(code) {   // "Nebraska · First Footsteps · 3 missions"
+    var n = TIERS ? packOf(code).count : counts[code] || 0, t = TIERS ? tierName(code) : "";
+    return NAMES[code] + (t ? " · " + t : "") + " · " + plural(n, "mission");
+  }
+  function tierBox(code) {   // the state's card, one wide row above both the map and its list; none elsewhere
+    var box = $("map-tier"), card = code && TIERS ? AmbleUtil.tierCard(packOf(code), TIERS) : null;
+    box.hidden = !card;
+    box.replaceChildren.apply(box, card ? [card] : []);
+  }
   function crumbs(parts) {   // [[text, href]], the last one plain
     $("map-crumbs").replaceChildren.apply($("map-crumbs"), parts.map(function (p, i) {
       return i < parts.length - 1 ? [h("a", { href: p[1], text: (i === 0 ? "← " : "") + p[0] }), h("span", { text: "›", "aria-hidden": "true" })] : [h("b", { text: p[0] })];
@@ -233,15 +254,15 @@
     var small = [];
     Object.keys(by).forEach(function (code) {
       if (!NAMES[code]) return;
-      var n = counts[code] || 0, s = step(US_STEPS, n), cells = by[code];
+      var n = TIERS ? packOf(code).count : counts[code] || 0, s = step(TIERS ? tierSteps() : US_STEPS, n), cells = by[code];
       var sh = shape(cells, at, R, function (q, r) { return own[q + "," + r] === code; });
       cells.forEach(function (c) { boxes.push(at(c[0], c[1])); });
       var lab = usmap.labels[code], lxy = at(lab[0], lab[1]), tiny = cells.length < SMALL;
       var body = el("path", { d: sh.fill, fill: s[1], stroke: s[1], "stroke-width": 0.6, class: "st" });
-      var a = el("a", { href: "#" + slug(code), "aria-label": NAMES[code] + ": " + plural(n, "mission"), class: "us-st" }, [body]);
+      var a = el("a", { href: "#" + slug(code), "aria-label": stateWords(code), class: "us-st" }, [body]);
       fills.append(a); border(sh.edge, borders); mark(a, sh.edge);
       if (!tiny) labels.append(placeLabel(code, cells, n && !narrow ? n : 0, big, s[3], at, R, own));
-      hoverList(a, NAMES[code] + ": " + plural(n, "mission"), missions.filter(function (m) { return m.st === code; }).slice(0, 60), "Click to see where they are.", body);
+      hoverList(a, stateWords(code), missions.filter(function (m) { return m.st === code; }).slice(0, 60), "Click to see where they are.", body);
       if (tiny) small.push({ code: code, n: n, s: s, xy: lxy, edge: sh.edge });
     });
     // the little ones: a tag out in the Atlantic, in the same order as up the coast, with a line to the state
@@ -287,17 +308,17 @@
       var y = t.y;
       var w = (t.n && !narrow ? 44 : 30) * big, txt = t.code.toUpperCase() + (t.n && !narrow ? " " + t.n : "");
       var pill;
-      var a = el("a", { href: "#" + slug(t.code), "aria-label": NAMES[t.code] + ": " + plural(t.n, "mission"), class: "us-st tag" }, [
+      var a = el("a", { href: "#" + slug(t.code), "aria-label": stateWords(t.code), class: "us-st tag" }, [
         el("path", { d: "M" + f(t.xy[0]) + "," + f(t.xy[1]) + "L" + f(right) + "," + f(y), stroke: "var(--walnut-soft)", "stroke-width": 1, "vector-effect": "non-scaling-stroke", fill: "none" }),
         el("circle", { cx: f(t.xy[0]), cy: f(t.xy[1]), r: 2, fill: "var(--walnut-soft)" }),
         pill = el("rect", { x: f(right), y: f(y - 8.5 * big), width: f(w), height: f(17 * big), rx: f(8.5 * big), fill: t.s[1], stroke: "#3E2A1B", "stroke-opacity": 0.55, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke", class: "edge" }),
         label(right + w / 2, y + 3.8 * big, txt, 10.5 * big, t.s[3])]);
       g.append(a); boxes.push([right + w, y]); mark(a, t.edge);
-      hoverList(a, NAMES[t.code] + ": " + plural(t.n, "mission"), missions.filter(function (m) { return m.st === t.code; }).slice(0, 60), "Click to see where they are.", pill);
+      hoverList(a, stateWords(t.code), missions.filter(function (m) { return m.st === t.code; }).slice(0, 60), "Click to see where they are.", pill);
     });
-    stage(svgFor(fit(boxes, R + 4), "Mission count by state", g));
-    crumbs([]); side(null); key(US_STEPS); ask(""); jump(true); size();
-    $("map-hand").textContent = "Every state, by how many missions it has";
+    stage(svgFor(fit(boxes, R + 4), TIERS ? "Every state by how far along its pack is" : "Mission count by state", g));
+    crumbs([]); tierBox(null); side(null); key(TIERS ? tierSteps() : US_STEPS); ask(""); jump(true); size();
+    $("map-hand").textContent = TIERS ? "Every state, by how far along its pack is" : "Every state, by how many missions it has";
     var total = Object.keys(counts).reduce(function (t, c) { return t + counts[c]; }, 0);
     $("map-foot").textContent = plural(total, "mission") + " with a place, in " + Object.keys(counts).length + " states" +
       (anywhere.length ? ", and " + anywhere.length + " you can do anywhere" : "") + ". Tap a state to see where they are.";
@@ -309,7 +330,7 @@
     if (!show) { box.replaceChildren(); return; }
     var sel = h("select", { id: "map-jump-sel", "aria-label": "Jump to a state" }, [h("option", { value: "", text: "Jump to a state…" })].concat(
       Object.keys(NAMES).sort(function (a, b) { return NAMES[a].localeCompare(NAMES[b]); }).map(function (c) {
-        return h("option", { value: slug(c), text: NAMES[c] + " (" + (counts[c] || 0) + ")" });
+        return h("option", { value: slug(c), text: NAMES[c] + " (" + (TIERS ? packOf(c).count : counts[c] || 0) + ")" });
       })).concat(anywhere.length ? [h("option", { value: "anywhere", text: "Amble Anywhere (" + anywhere.length + ")" })] : []));
     sel.addEventListener("change", function () { if (sel.value) location.hash = sel.value; });
     box.replaceChildren(sel);
@@ -432,6 +453,7 @@
     var G = grid(code), name = NAMES[code];
     crumbs([["All states", "#"], [name]]);
     $("map-hand").textContent = plural(G.mine.length, "mission") + " in " + name;
+    tierBox(code);
     if (G.empty) { stage(h("p", { class: "map-note", text: "No missions here yet." })); side(null); key([]); ask(name); return; }
     // the state in its real shape, like the US map: cells edge to edge, faint lines between them, the state's outline,
     // and the counts on top where nothing can cover them
@@ -479,6 +501,7 @@
   function drawArea(code, kk) {
     var G = grid(code), name = NAMES[code];
     if (G.empty) return drawState(code);
+    tierBox(null);   // up close it's about one area: the pack's card stays on the state's own view
     var R = G.R, here = G.hits[kk] || [], g = el("g"), centers = [];
     var cells = [kk].concat(G.nb(kk));
     cells.forEach(function (c2, i) {
@@ -537,7 +560,7 @@
     g.append(el("g", {}, [hex(0, 0, R * 0.94, s[1], "#3E2A1B", 4), label(0, R * 0.12, String(n), R * 0.62, s[3]),
       label(0, R * 0.45, "Anywhere", R * 0.15, s[3], 800)]));
     stage(svgFor(fit([[0, 0]], R * 1.05), "Amble Anywhere: " + plural(n, "mission"), g));
-    crumbs([["All states", "#"], ["Amble Anywhere"]]);
+    crumbs([["All states", "#"], ["Amble Anywhere"]]); tierBox(null);
     $("map-hand").textContent = "Missions you can do anywhere";
     key([]); ask("");
     $("map-foot").textContent = "These work wherever you are, so they don't have a spot on the map.";
@@ -567,6 +590,10 @@
   var gotMap = fetch("/usmap.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { usmap = j; }).catch(function () { /* the note says so */ });
   fetch("/catalog.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (cat) {
     (cat.themes || []).forEach(function (t) { themeNames[t.id] = t.label; });
+    if (Array.isArray(cat.tiers) && cat.tiers.length && window.AmbleUtil && AmbleUtil.tierOf) {   // an older catalog: the old shading
+      TIERS = cat.tiers;
+      (cat.packs || []).forEach(function (p) { PACKS[p.id] = p; });
+    }
     (cat.missions || []).forEach(function (m) {
       if (m.pack === "anywhere") {
         anywhere.push({ id: m.id, name: m.name, short: m.short || "", themes: m.themes || [], mode: m.mode || "", cost: m.cost || "", setting: m.setting || "" });

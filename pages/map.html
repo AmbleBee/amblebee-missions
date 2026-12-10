@@ -2,7 +2,7 @@
 <section class="pg-hero map-hero">
   <p class="eyebrow">Where the missions are</p>
   <h1>Mission map</h1>
-  <p class="hand" id="map-hand">Every state, by how many missions it has</p>
+  <p class="hand" id="map-hand">Every state, by how far along its pack is</p>
 </section>
 <style>
 .map-hero{padding-bottom:10px!important} .map-hero h1{font-size:clamp(2.2rem,5vw,3.2rem)!important}
@@ -12,7 +12,9 @@
 #map-page .map-crumbs a:hover{box-shadow:inset 0 0 0 2px #A9BE8F}
 #map-page .map-crumbs span{color:var(--walnut-soft)} #map-page .map-crumbs b{font:600 1.35rem Fraunces,Georgia,serif;color:var(--ink);margin-left:4px}
 #map-page .map-main{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
-#map-page .map-main.two{grid-template-columns:minmax(0,1fr) minmax(280px,340px)}
+#map-page .map-main.two{grid-template-columns:minmax(0,1fr) minmax(280px,340px);grid-template-rows:auto 1fr;grid-template-areas:"tier tier" "map side";row-gap:0}
+#map-page .map-main>div:first-child{grid-area:map;min-width:0} #map-page .map-tier{grid-area:tier} #map-page .map-side{grid-area:side}
+#map-page .map-tier .tier-card{margin:0 0 18px;box-shadow:0 1px 2px rgba(58,39,22,.08)}
 #map-page .map-stage{height:min(60vh,600px);min-height:280px}
 #map-page .map-main.two.area{grid-template-columns:minmax(260px,.75fr) minmax(0,1.25fr)}
 #map-page .map-main.area .map-stage{max-height:400px}
@@ -50,7 +52,7 @@ box-shadow:0 12px 36px -10px rgba(40,25,10,.45),0 0 0 1px var(--line-strong);fon
 #map-page .map-side::-webkit-scrollbar-track{background:transparent;margin:16px 0}
 .map-pop ul::-webkit-scrollbar{width:8px} .map-pop ul::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px} .map-pop ul::-webkit-scrollbar-track{background:transparent} .map-pop li{margin:3px 0}
 .map-pop li a{color:var(--ink);font-weight:700} .map-pop .hint{margin:8px 0 0;color:var(--walnut-soft);font-size:.8rem}
-@media (max-width:860px){#map-page .map-main.two,#map-page .map-main.two.area{grid-template-columns:minmax(0,1fr)} #map-page .map-main.area .map-stage{max-height:340px} #map-page .map-side{max-height:none!important}}
+@media (max-width:860px){#map-page .map-main.two,#map-page .map-main.two.area{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"tier" "map" "side"} #map-page .map-main.two .map-side{margin-top:22px} #map-page .map-main.area .map-stage{max-height:340px} #map-page .map-side{max-height:none!important}}
 </style>
 <div class="map-crumbs" id="map-crumbs"></div>
 <div class="map-main" id="map-main">
@@ -58,6 +60,7 @@ box-shadow:0 12px 36px -10px rgba(40,25,10,.45),0 0 0 1px var(--line-strong);fon
     <div class="map-jump" id="map-jump"></div>
     <div class="map-key" id="map-key"></div><p class="map-note" id="map-foot"></p>
     <p class="map-ask" id="map-ask"></p></div>
+  <div class="map-tier" id="map-tier" hidden></div>
   <aside class="map-side" id="map-side" hidden></aside>
 </div>
 </div>

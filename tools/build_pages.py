@@ -38,7 +38,7 @@ from build_cards import look_version  # noqa: E402
 from build_catalog import build  # noqa: E402
 from build_icons import load as load_icons  # noqa: E402
 import build_fieldnotes as fieldnotes  # noqa: E402
-from missions_lib import MISSION_LINK, load_catalog  # noqa: E402
+from missions_lib import MISSION_LINK, PACK_TIERS, TIER_INVITE, load_catalog, pack_tier, tier_place  # noqa: E402
 
 BASE = "https://amblebee.com"
 SITE_NAME = "AmbleBee"
@@ -532,6 +532,24 @@ def suggest_nudge(pack_id, state, count):
             f'<a class="btn primary small" href="/contribute/?pack={esc(pack_id)}#suggest">Add it as a mission →</a></aside>')
 
 
+def tier_card(pack, count):
+    """How far along a place's pack is (pack-maturity-PLAN.md): its tier, how many missions the whole pack has, a few
+    kind words, and for the smaller tiers a way to help. site/js/util.js draws the same card (AmbleUtil.tierCard) for the
+    map and All Missions, from catalog.json's "tiers". "" for Amble Anywhere or without a proper count."""
+    place, tid = tier_place(pack), pack_tier(count)
+    if not place or not tid:
+        return ""
+    t = next(x for x in PACK_TIERS if x[2] == tid)
+    links = ""
+    if tid in TIER_INVITE:
+        links = (f'<p class="tier-links"><a href="/contribute/?pack={esc(pack["id"])}#suggest">Know somewhere worth exploring? '
+                 'Send us your spot.</a> <span aria-hidden="true">·</span> <a href="/packs/anywhere/">Explore Amble Anywhere</a></p>')
+    return (f'<section class="tier-card tier-{tid}" aria-label="How far along {esc(pack.get("name") or place)} is">'
+            f'<p class="tier-line"><span class="tier-dot" style="background:{t[4]};border-color:{t[5]}" aria-hidden="true"></span>'
+            f'<b class="tier-name">{esc(t[3])}</b> <span class="tier-n">{count} mission{"" if count == 1 else "s"} in this pack</span></p>'
+            f'<p class="tier-about">{esc(t[7].replace("{location}", place))}</p>{links}</section>')
+
+
 def pack_heading(pack):
     """What people actually search for, used as the pack page's title."""
     state = state_of(pack)
@@ -785,7 +803,7 @@ def build_pages(out):
 <div class="pack-head"><span class="badge badge-lg">{icon(icons["packs"].get(p.get("icon"), ""), 34)}</span>
 <div><h1>{esc(p.get("name"))}</h1><p>{esc(desc)}</p></div></div>
 {f'<div class="pack-about">{long_html}</div>' if long_html else ""}
-<p class="hand">{esc(count_line)}</p>
+{tier_card(p, len(rows)) or f'<p class="hand">{esc(count_line)}</p>'}
 <div class="pack-filters" data-pack="{esc(p["id"])}"></div>
 <div class="cards pack-cards">{cards}</div>
 {suggest_nudge(p["id"], state, len(rows))}
