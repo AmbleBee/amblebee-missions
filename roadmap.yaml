@@ -88,16 +88,6 @@
   tag: missions
   summary: Replace the approximate coordinates with real entrance, trailhead and parking pins.
 
-- title: Unplanned Planning
-  status: doing
-  progress:
-  tag: Organization
-  summary: >-
-    A break from new features to get organized. Turning loose ideas into issues so nothing
-    gets forgotten, mapping out dependencies and blockers, tidying up and verifying the
-    documentation, and doing backend work where it's needed. Also planning the critical
-    updates coming next. Front-end development picks back up on January 1, 2027.
-    For a more detailed account, read [Unplanned Planning](https://amblebee.com/fieldnotes/unplanned-planning/).
 
 # ---------- Done ----------
 - title: Housecleaning, Part 5
