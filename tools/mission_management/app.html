@@ -1201,8 +1201,10 @@ function renderTiles(ms) {
   const gaps = ranked.filter(r => r.rep.score > 0).length;
   const scope = state.pack === 'all' ? ms : ms.filter(m => m.pack === state.pack);
   const live = scope.filter(m => !m.draft).length;
+  const ideasOpen = ideas ? ideas.filter(x => !x.done && ideaInScope(x)).length : null;   // open ideas in this pack or country
   const tiles = [
-    ['Missions', scope.length, state.drafts ? `${live} live` : 'live only'],
+    ['Missions', scope.length, (state.drafts ? `${live} live, ${scope.length - live} draft${scope.length - live === 1 ? '' : 's'}` : 'live only')
+      + (ideasOpen === null ? '' : `, ${ideasOpen} idea${ideasOpen === 1 ? '' : 's'}`)],
     ['Drafts', scope.filter(m => m.draft).length, state.drafts ? 'counted' : 'hidden'],
   ];
   if (state.pack === 'all') {
@@ -3269,7 +3271,7 @@ async function loadIdeas() {
   ideasAsked = true;
   const r = await api('api/ideas');
   if (!r.ok) { $('#ideaList').innerHTML = `<p class="muted">${esc(r.body.error || "Couldn't load the ideas.")}</p>`; return; }
-  ideas = r.body.ideas; renderIdeas(); searchIdeasLine(); if (state.ideasIn) renderTable(missionsNow());
+  ideas = r.body.ideas; renderIdeas(); searchIdeasLine(); { const ms = missionsNow(); renderTiles(ms); if (state.ideasIn) renderTable(ms); }
 }
 const ideaPacks = () => Object.keys(D.packs).filter(inCountry).sort((a, b) => shortName(a).localeCompare(shortName(b)));
 const ideaPackOpts = chosen => `<option value="">No pack yet</option>` + ideaPacks().map(p =>
@@ -3330,7 +3332,7 @@ async function saveIdeas() {
   const r = await api('api/ideas', { method: 'POST', body: JSON.stringify({ ideas }) });
   if (!r.ok) { toast(r.body.error || 'Couldn\'t save the ideas.'); return false; }
   ideas = r.body.ideas;
-  if (state.ideasIn) renderTable(missionsNow());
+  { const ms = missionsNow(); renderTiles(ms); if (state.ideasIn) renderTable(ms); }
   if (r.body.gitignoreAdded) toast('Added mission-ideas.yaml to .gitignore, so ideas stay on this computer.');
   renderIdeas();
   if ($('#ideaQ').value.trim()) ideaSearch();
