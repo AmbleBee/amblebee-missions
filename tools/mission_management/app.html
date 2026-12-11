@@ -81,10 +81,12 @@ button.theme-btn { font: inherit; font-size: 13px; background: var(--paper); col
 .tile { background: var(--paper); border-radius: 16px; padding: 12px 16px; box-shadow: 0 2px 0 var(--line); }
 .tile .k { color: var(--ink-2); font-size: 13px; }
 .tile .v { font-family: var(--display); font-size: 28px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.tile-missions .kk { font-family: var(--body); font-size: 15px; font-weight: 500; color: var(--ink-2); }
-.tile-missions .split { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; padding-top: 6px;
+.tile-split.go { cursor: pointer; } .tile-split.go:hover, .tile-split.go:focus-visible { box-shadow: 0 2px 0 var(--honey, #D8A65A); outline: none; }
+.tile-split .kk, .tile-missions .kk { font-family: var(--body); font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.tile-split .split { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; padding-top: 6px;
   border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
-.tile-missions .split b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tile-split .split { flex-wrap: wrap; row-gap: 2px; } .tile-split .split span { white-space: nowrap; }
+.tile-split .split b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .tile .v small { font-family: var(--body); font-size: 13px; color: var(--ink-3); font-weight: 400; }
 
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -1202,29 +1204,47 @@ function fixChips(rep) {
 function renderTiles(ms) {
   const rows = packRows(ms);
   const ranked = rows.filter(r => !r.small && r.rep.rule.gap_finder);
-  const gaps = ranked.filter(r => r.rep.score > 0).length;
+  const gapRows = ranked.filter(r => r.rep.score > 0).sort((a, b) => b.rep.score - a.rep.score);
   const scope = state.pack === 'all' ? ms : ms.filter(m => m.pack === state.pack);
-  // The Missions tile counts everything in this pack or country, whatever "Include drafts" and "Include ideas" say.
+  // Missions and Ready count everything in this pack or country, whatever "Include drafts" and "Include ideas" say.
   const every = D.missions.filter(m => inCountry(m.pack) && (state.pack === 'all' || m.pack === state.pack));
-  const liveN = every.filter(m => !m.draft).length, draftN = every.length - liveN;
+  const liveN = every.filter(m => !m.draft).length, drafts = every.filter(m => m.draft), draftN = drafts.length;
+  const readyN = drafts.filter(isReady).length;
   const ideasOpen = ideas ? ideas.filter(x => !x.done && ideaInScope(x)).length : null;   // open ideas in this pack or country
+  const n = v => `<b>${v}</b>`, s = (v, one, many) => v === 1 ? one : many;
+  // a title with its number, and a row of what it's made of across the card
+  const big = (title, v, parts, go, tip) => `<div class="tile tile-split${go ? ' go' : ''}"${go ? ` data-go="${go}" tabindex="0" role="button"` : ''}${tip ? ` title="${esc(tip)}"` : ''}>
+    <div class="v"><span class="kk">${title}:</span> ${v}</div><div class="split">${parts.map(x => `<span>${x}</span>`).join('')}</div></div>`;
   const tiles = [
-    ['Drafts', scope.filter(m => m.draft).length, state.drafts ? 'counted' : 'hidden'],
+    big('Missions', every.length, [`${n(liveN)} live`, `${n(draftN)} ${s(draftN, 'draft', 'drafts')}`,
+      `${n(ideasOpen === null ? '…' : ideasOpen)} ${s(ideasOpen, 'idea', 'ideas')}`]),
+    big('Ready to go live', readyN, [`${n(readyN)} ready`, `${n(draftN - readyN)} ${s(draftN - readyN, 'needs', 'need')} work`],
+      'ready', 'Drafts with nothing to look at: every check passes. Click to list them.'),
   ];
   if (state.pack === 'all') {
-    tiles.push([`Packs with ${D.minMissions}+`, ranked.length, `of ${rows.length}`]);
-    tiles.push(['Packs with a gap', gaps, 'outside a band']);
+    const small = rows.filter(r => r.small).length, unranked = rows.length - ranked.length - small;
+    tiles.push(big(`Packs with ${D.minMissions}+`, ranked.length, [`of ${n(rows.length)} packs`, `${n(small)} under ${D.minMissions}`]
+      .concat(unranked ? [`${n(unranked)} not scored`] : [])));
+    tiles.push(big('Packs with a gap', gapRows.length, [`${n(ranked.length - gapRows.length)} balanced`,
+      gapRows.length ? `most: ${n(esc(shortName(gapRows[0].id)))}` : 'all inside the bands']));
   } else {
     const r = report(scope, state.pack);
-    tiles.push(['Themes used', r.themes.used, `of ${THEME_KEYS.length}`]);
-    tiles.push(['Gap score', r.score, scope.length < D.minMissions ? 'too few to judge' : 'pts outside bands']);
+    tiles.push(`<div class="tile"><div class="k">Themes used</div><div class="v">${r.themes.used} <small>of ${THEME_KEYS.length}</small></div></div>`);
+    tiles.push(`<div class="tile"><div class="k">Gap score</div><div class="v">${r.score} <small>${scope.length < D.minMissions ? 'too few to judge' : 'pts outside bands'}</small></div></div>`);
   }
-  const first = `<div class="tile tile-missions"><div class="v"><span class="kk">Missions:</span> ${every.length}</div>
-    <div class="split"><span><b>${liveN}</b> live</span><span><b>${draftN}</b> ${draftN === 1 ? 'draft' : 'drafts'}</span>
-    <span><b>${ideasOpen === null ? '…' : ideasOpen}</b> ${ideasOpen === 1 ? 'idea' : 'ideas'}</span></div></div>`;
-  $('#tiles').innerHTML = first + tiles.map(([k, v, s]) =>
-    `<div class="tile"><div class="k">${k}</div><div class="v">${v} <small>${s}</small></div></div>`).join('');
+  $('#tiles').innerHTML = tiles.join('');
 }
+// a draft that could go live today: nothing at all to look at (warnings count, not just failed checks)
+const isReady = m => m.draft && !m.issues.some(i => i !== 'draft');
+function showReady() {
+  Object.assign(state, { tab: 'missions', drafts: true, status: 'draft', issue: '-', theme: '', q: '', shown: PAGE });
+  $('#drafts').checked = true; $('#fStatus').value = 'draft'; $('#q').value = '';
+  if ($('#fThemeSel')) $('#fThemeSel').value = '';
+  applyTab(); keepState(); render();
+  $('#missionsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('#tiles').addEventListener('click', e => { if (e.target.closest('[data-go="ready"]')) showReady(); });
+$('#tiles').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-go="ready"]')) { e.preventDefault(); showReady(); } });
 
 function renderAll(ms) {
   const rows = packRows(ms);
@@ -1385,6 +1405,7 @@ function renderAttention(ms) {
   const some = codes.filter(([, c]) => c), none = codes.filter(([, c]) => !c);
   const sel = $('#fIssue');
   sel.innerHTML = `<option value="">Anything or nothing</option><option value="*">Any attention (${any})</option>` +
+    `<option value="-">Nothing to look at (${list.length - any})</option>` +
     some.map(([k, c]) => opt(k, c)).join('') +
     (none.length ? `<optgroup label="Nothing right now">${none.map(([k, c]) => opt(k, c)).join('')}</optgroup>` : '');
   sel.value = state.issue;
@@ -1422,7 +1443,8 @@ function renderTable(ms) {
   if (q) ms = D.missions.filter(m => inCountry(m.pack));      // a search looks through drafts too: "do we have this already?"
   let list = inPack(ms);
   if (state.status) list = list.filter(m => statusMatch(m, state.status));
-  if (state.issue) list = list.filter(m => state.issue === '*' ? m.issues.some(i => i !== 'draft') : m.issues.includes(state.issue));
+  if (state.issue) list = list.filter(m => state.issue === '*' ? m.issues.some(i => i !== 'draft')
+    : state.issue === '-' ? !m.issues.some(i => i !== 'draft') : m.issues.includes(state.issue));
   if (state.theme) list = list.filter(m => m.themes.includes(state.theme));
   $('#clearFilters').hidden = !filtersActive();
   // the name, id, pack and themes straight away; every other field (steps, about…) once the search answers (runSearch)
