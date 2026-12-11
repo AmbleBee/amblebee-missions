@@ -74,7 +74,7 @@
     $("map-side").style.maxHeight = Math.max(280, Math.min(area ? 720 : 640, room + 40)) + "px";
   }
   window.addEventListener("resize", size);
-  function side(kids) { var s = $("map-side"); $("map-main").classList.remove("area"); s.hidden = !kids; $("map-main").classList.toggle("two", !!kids || !$("map-tier").hidden); if (kids) s.replaceChildren.apply(s, kids); }
+  function side(kids) { var s = $("map-side"); $("map-main").classList.remove("area"); s.hidden = !kids; $("map-main").classList.toggle("two", !!kids); if (kids) s.replaceChildren.apply(s, kids); }
   // ---------- pack maturity (pack-maturity-PLAN.md): each state is colored by its pack's tier, from catalog.json ----------
   var TIERS = null, PACKS = {};
   function range(t) { return t.max === null ? t.min + "+" : t.min === t.max ? String(t.min) : t.min + "–" + t.max; }
@@ -91,13 +91,11 @@
     var n = TIERS ? packOf(code).count : counts[code] || 0, t = TIERS ? tierName(code) : "";
     return NAMES[code] + (t ? " · " + t : "") + " · " + plural(n, "mission");
   }
-  function tierBox(code) {   // the state's card, one wide row above both the map and its list; none elsewhere
+  function tierBox(code) {   // the state's card, in the header to the right of the title (under it on a phone); none elsewhere
     var box = $("map-tier"), card = code && TIERS ? AmbleUtil.tierCard(packOf(code), TIERS) : null;
     box.hidden = !card;
     box.replaceChildren.apply(box, card ? [card] : []);
-    // in its row above the map straight away, so the map's size (size()) is worked out with the card already there,
-    // the same whether the state was opened from the US map or by coming back from a close-up
-    if (card) $("map-main").classList.add("two");
+    $("map-top").classList.toggle("with-tier", !!card);   // set before the map sizes itself, however the state was opened
   }
   function crumbs(parts) {   // [[text, href]], the last one plain
     $("map-crumbs").replaceChildren.apply($("map-crumbs"), parts.map(function (p, i) {

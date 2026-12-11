@@ -3834,9 +3834,9 @@ def t_all_missions_picks_a_pack_and_shows_its_tier_first(site, catalog):
     assert page.locator(".tier-card").count() == 0
 
 
-def t_map_colors_states_by_tier_and_the_state_card_sits_above_it(site, catalog):
+def t_map_colors_states_by_tier_and_the_state_card_sits_in_the_header(site, catalog):
     """The US map's key is the six tiers with their ranges, and each state says its tier and count without color; a
-    state's own view has the card in one wide row above both the map and the list; Amble Anywhere has none."""
+    state's own view has the card in the header, right of the title (under it on a phone); Amble Anywhere has none."""
     pack = a_place_pack(catalog)
     p, t = tier_for(catalog, pack["id"])
     page = site.open("/map/")
@@ -3848,9 +3848,9 @@ def t_map_colors_states_by_tier_and_the_state_card_sits_above_it(site, catalog):
     assert label == f"{p['location']} · {t['name']} · {p['count']} mission{'' if p['count'] == 1 else 's'}", label
     page.goto(site.base + f"/map/#{p['id']}")
     page.wait_for_selector("#map-tier .tier-card")
-    tier, svg, side_ = (page.locator(x).bounding_box() for x in ("#map-tier", "#map-svg", "#map-side"))
-    assert tier["y"] + tier["height"] <= min(svg["y"], side_["y"]) + 1, "one row above both the map and the list"
-    assert tier["x"] <= svg["x"] + 1 and tier["x"] + tier["width"] >= side_["x"] + side_["width"] - 1, "as wide as both"
+    tier, svg, side_, h1 = (page.locator(x).bounding_box() for x in ("#map-tier", "#map-svg", "#map-side", "#map-page h1"))
+    assert tier["x"] >= h1["x"] + h1["width"] - 1 and tier["y"] < h1["y"] + h1["height"], "in the header, right of the title"
+    assert tier["y"] + tier["height"] <= min(svg["y"], side_["y"]) + 1, "above the map and the list, not pushing the list down"
     if any(x["id"] == "anywhere" for x in catalog["packs"]):
         page.goto(site.base + "/map/#anywhere")
         page.wait_for_selector("#map-side li.mi")
