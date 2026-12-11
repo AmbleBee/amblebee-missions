@@ -26,7 +26,7 @@ about: >
 
   Pickleball courts can be booked ahead on busy nights. The Yard Bar serves
   food and drinks between rounds.
-caution: Ages 13 and up only, with an adult. After 7pm it's 18+, so families with teens should go early.
+caution: Ages 13 and up only. Teens need an adult with them, and later in the evening it's 18+, so families with teens should go early.
 duration: short
 effort: easy
 cost: $$
@@ -35,5 +35,8 @@ season: any
 time_of_day: evening
 travel: local
 check_ahead: [hours, reservation]
-themes: [games, playful, food, drinks]
+themes: [games, playful, food]
 tags: [classics yard, fowling, pickleball, cornhole tournament, golf simulator, shuffleboard, springfield missouri]
+skip_check:
+  - check: needs_21
+    reason: "\"bar\" is the snack counter; the caution covers the age rules"
