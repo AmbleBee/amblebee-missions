@@ -1,1 +1,9 @@
-{"id": "none", "notice": null}
+{
+  "id": "6137c5a5388c",
+  "posted": "2026-12-11T02:41:17+00:00",
+  "notice": {
+    "start": "2026-12-11T02:41Z",
+    "until": "2026-12-11T05:00Z",
+    "note": "Updating the server, testing startup performance, and regular maintenance."
+  }
+}
