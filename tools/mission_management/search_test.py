@@ -29,5 +29,28 @@ check("*", "anything", None)
 loose = search.match(search.parse("granville island market"), [("Name", "name", "Granville Island", "granville island")], need=2)
 fails += not loose
 print("PASS" if loose else "FAIL", "loose: two of three words are enough")
+
+# "Is this already a mission?" (the Ideas page): ranked by rare words, so a common word alone never counts
+def prep(name, short=""):
+    return [(lb, top, t, search.fold(t)) for lb, top, t in [("Name", "name", name), ("Short", "short", short)] if t]
+
+
+corpus = {f"m{i}": prep(f"Walk {['Mill', 'Bear', 'Fox', 'Elk'][i % 4]} Creek {i}") for i in range(20)}
+corpus.update({f"r{i}": prep(f"Float the {['Green', 'Blue', 'Red'][i % 3]} River {i}") for i in range(20)})
+corpus.update({f"x{i}": prep(f"Mission {i}", "somewhere nice") for i in range(260)})
+corpus["pike"] = prep("Pike Creek Falls Picnic", "A shady picnic below the falls")
+corpus["gas"] = prep("Gas Works Park", "Kites over the city")
+def like(q):
+    return [k for k, sc, _ in search.dupe_rank(search.dupe_words(q), corpus, list(corpus))]
+for q, want, why in (
+        ("Elk Creek swim", [], "a common word alone (Creek) is never enough"),
+        ("River tubing", [], "nor River"),
+        ("Pike Creek waterfall", ["pike"], "a rare word shared (Pike) is"),
+        ("Gas Works kite flying", ["gas"], "and the place's own name"),
+        ("Gas Works", ["gas"], "a short idea too")):
+    got = like(q)
+    ok = got[:len(want)] == want and (want or not got)
+    fails += not ok
+    print(("PASS" if ok else "FAIL"), "like:", repr(q), got[:3], "-", why)
 print("\nAll checks passed" if not fails else f"\n{fails} failed")
 raise SystemExit(1 if fails else 0)

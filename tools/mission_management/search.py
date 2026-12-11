@@ -137,3 +137,73 @@ def match(pats, prep, need=None):
     if n < (len(pats) if need is None else need):
         return None
     return {**first, "found": n}
+
+
+# ---------- "Is this already a mission?" (the Ideas page, while typing a new idea) ----------
+# Ranked, not every-word: each word counts by how rare it is across all missions, so "Creek", "River" or "Falls" (in
+# dozens of names) count for little and "Multnomah" counts for a lot. Only the name, the place and the short line are
+# compared, the parts that say what and where a mission is, not the About text, where any word turns up.
+DUPE_STOP = {"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with", "from", "near", "our", "your"}
+DUPE_FIELDS = {"name": 1.0, "place": 1.0, "short": 0.6, "text": 1.0, "notes": 0.6}
+DUPE_MIN = 0.4          # the share of the idea's weight a mission must match to be shown
+DUPE_SHOWN = 5
+
+
+def dupe_words(q):
+    """The idea's words worth comparing, each with a pattern that also takes a plural (creek, creeks)."""
+    out, seen = [], set()
+    for w in re.findall(r"\w+", fold(q)):
+        if len(w) < 3 or w in DUPE_STOP or w.isdigit() or w in seen:
+            continue
+        seen.add(w)
+        stem = w[:-1] if w.endswith("s") and len(w) > 3 else w
+        out.append((w, re.compile(r"(?<!\w)" + re.escape(stem) + r"(?:s|es)?(?!\w)")))
+    return out
+
+
+def dupe_where(words, prep):
+    """{word: (weight of the best field it's in, (label, text, match))} for the words found in the fields that count."""
+    found = {}
+    for lb, top, t, f in prep:
+        wt = DUPE_FIELDS.get(top)
+        if not wt:
+            continue
+        for w, p in words:
+            m = p.search(f)
+            if m and (w not in found or wt > found[w][0]):
+                found[w] = (wt, (lb, t, m))
+    return found
+
+
+def dupe_rank(words, preps, keep):
+    """Rank `keep` (keys of preps) by how much of the idea they share, each word weighted by its rarity over all of
+    `preps`: [(key, score 0..1, where)] best first. A mission is shown only when it shares at least one RARE word (in
+    no more than 2 missions, or 1% of them) and DUPE_MIN of the weight: "Creek" or "Beach" alone never does. Words
+    no mission uses count against a match at half weight."""
+    import math
+    n = len(preps)
+    df = {w: 0 for w, _ in words}
+    found_in = {}
+    for key, prep in preps.items():
+        got = dupe_where(words, prep)
+        found_in[key] = got
+        for w in got:
+            df[w] += 1
+    rare = max(2, math.ceil(n * 0.01))
+    idf = {w: math.log((n + 1) / (df[w] + 1)) + 0.1 for w in df if df[w]}
+    # a word no mission uses is either what the idea adds (picnic, sunset) or a sign it's somewhere new (Rainier):
+    # it counts against a match at half the weight of the rarest word shared
+    absent = sum(1 for w in df if not df[w]) * 0.5 * max(idf.values(), default=math.log(n + 1))
+    total = (sum(idf.values()) + absent) or 1
+    out = []
+    for key in keep:
+        got = found_in.get(key) or {}
+        if not any(df[w] <= rare for w in got):
+            continue
+        score = sum(idf[w] * wt for w, (wt, _) in got.items()) / total
+        if score >= DUPE_MIN:
+            best = max(got, key=lambda w: idf[w])            # show the rarest word it shares
+            lb, t, m = got[best][1]
+            out.append((key, round(min(score, 1), 2), {"field": lb, "snip": snippet(t, m.start(), m.end())}))
+    out.sort(key=lambda x: -x[1])
+    return out[:DUPE_SHOWN]

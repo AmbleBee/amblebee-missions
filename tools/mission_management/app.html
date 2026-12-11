@@ -536,6 +536,8 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
 .dupes b { display: block; margin-bottom: 4px; }
 .dupes ul { margin: 0; padding-left: 18px; } .dupes li { margin: 2px 0; }
 .dupes .where { color: var(--ink-3); font-size: 12.5px; }
+.dupes .likely, .dupes .maybe { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; margin-right: 2px; }
+.dupes .likely { background: #c0574f; color: #fff; } .dupes .maybe { background: var(--oat); color: var(--ink-2); }
 .itools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 4px; font-size: 14px; color: var(--ink-2); }
 .itools input[type=search] { flex: 0 1 340px; }
 .itools label { display: inline-flex; align-items: center; gap: 6px; }
@@ -3322,20 +3324,24 @@ const ideaSearch = debounce(async () => {
 $('#ideaQ').addEventListener('input', ideaSearch);
 $('#ideaSort').onchange = renderIdeas;
 $('#ideaShowDone').onchange = renderIdeas;
-// "is this already a mission?" while typing a new idea: loose, so "Granville Island BC" finds "Granville Island Market"
+// "is this already a mission?" while typing a new idea: ranked (search.py dupe_rank) and only in the pack picked, so a
+// common word like Creek or River alone doesn't count; rare words like a place's own name do
+const likeLabel = sc => sc >= 0.8 ? '<span class="likely">Very likely</span>' : '<span class="maybe">Maybe</span>';
 const ideaDupes = debounce(async () => {
-  const q = $('#ideaText').value.trim(), box = $('#ideaDupes');
+  const q = $('#ideaText').value.trim(), pack = $('#ideaPack').value, box = $('#ideaDupes');
   if (q.length < 3) { box.hidden = true; return; }
-  const r = await api('api/search?loose=1&q=' + encodeURIComponent(q));
-  if (!r.ok || $('#ideaText').value.trim() !== q) return;
-  const ms = r.body.missions.map(h => [h, D.missions.find(m => `${m.pack}/${m.id}` === h.key)]).filter(([, m]) => m).slice(0, 5);
+  const r = await api('api/search?like=1&q=' + encodeURIComponent(q) + '&pack=' + encodeURIComponent(pack));
+  if (!r.ok || $('#ideaText').value.trim() !== q || $('#ideaPack').value !== pack) return;
+  const ms = r.body.missions.map(h => [h, D.missions.find(m => `${m.pack}/${m.id}` === h.key)]).filter(([, m]) => m);
   const is = r.body.ideas.filter(h => ideas && ideas[h.i]).slice(0, 3);
   box.hidden = !ms.length && !is.length;
-  box.innerHTML = (ms.length ? `<b>Already a mission?</b><ul>${ms.map(([h, m]) => `<li><button class="link" type="button" data-edit="${esc(h.key)}">${esc(m.name)}</button>
-      <span class="where">${esc(shortName(m.pack))}${m.draft ? ' · draft' : ''}${h.field === 'Name' ? '' : ` · ${esc(h.field)}: ${markSnip(h.snip)}`}</span></li>`).join('')}</ul>` : '')
-    + (is.length ? `<b style="margin-top:${ms.length ? 8 : 0}px">Already an idea?</b><ul>${is.map(h => `<li>${esc(ideas[h.i].text)}
+  const where = pack ? ` in ${esc(shortName(pack))}` : '';
+  box.innerHTML = (ms.length ? `<b>Already a mission${where}?</b><ul>${ms.map(([h, m]) => `<li>${likeLabel(h.score)} <button class="link" type="button" data-edit="${esc(h.key)}">${esc(m.name)}</button>
+      <span class="where">${pack ? '' : esc(shortName(m.pack)) + ' · '}${m.draft ? 'draft' : ''}${h.field === 'Name' ? '' : `${m.draft ? ' · ' : ''}${esc(h.field)}: ${markSnip(h.snip)}`}</span></li>`).join('')}</ul>` : '')
+    + (is.length ? `<b style="margin-top:${ms.length ? 8 : 0}px">Already an idea${where}?</b><ul>${is.map(h => `<li>${likeLabel(h.score)} ${esc(ideas[h.i].text)}
       <span class="where">${ideas[h.i].pack ? esc(shortName(ideas[h.i].pack)) : 'No pack'}${ideas[h.i].done ? ' · done' : ''}</span></li>`).join('')}</ul>` : '');
 }, 300);
+$('#ideaPack').addEventListener('change', ideaDupes);
 $('#ideaText').addEventListener('input', ideaDupes);
 $('#ideaNotes').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#ideaForm').requestSubmit(); } });
 $('#ideaForm').addEventListener('submit', async e => {

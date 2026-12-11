@@ -254,6 +254,39 @@ def regions_info():
 STOP = {"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"}
 
 
+def similar(q, pack=""):
+    """"Is this already a mission?" for the Ideas page: missions (drafts too) and ideas in `pack` (every pack when it's
+    blank) ranked by how much of the idea they share, rare words counting most (search.dupe_rank)."""
+    words = search.dupe_words(q)
+    if not words:
+        return {"missions": [], "ideas": []}
+    preps, info = {}, {}
+    for rel, f in _mission_files().items():
+        try:
+            data = file_facts(f)[0]
+            st = f.stat()
+        except (OSError, yaml.YAMLError):
+            continue
+        if isinstance(data, dict):
+            key = f"{f.parent.name}/{f.stem}"
+            preps[key] = search.prepared(key, (st.st_mtime_ns, st.st_size), data)
+            info[key] = (str(data.get("name") or f.stem), bool(data.get("draft")))
+    keep = [k for k in preps if not pack or k.split("/")[0] == pack]
+    missions = [{"key": k, "name": info[k][0], "draft": info[k][1], "score": sc, "found": 1, "rank": 0, **where}
+                for k, sc, where in search.dupe_rank(words, preps, keep)]
+    try:
+        its = extras.load_ideas(ROOT)
+    except ValueError:
+        its = []
+    ideas = []
+    iprep = {("idea", i): [(lb, top, t, search.fold(t)) for lb, top, t in search.fields({"text": x.get("text"), "notes": x.get("notes")})]
+             for i, x in enumerate(its) if not pack or (x.get("pack") or "") in (pack, "")}
+    for (_, i), sc, where in search.dupe_rank(words, {**preps, **iprep}, list(iprep)):
+        x = its[i]
+        ideas.append({"i": i, "name": x.get("text"), "pack": x.get("pack") or "", "done": bool(x.get("done")), "score": sc, **where})
+    return {"missions": missions, "ideas": ideas}
+
+
 def search_all(q, loose=False):
     """Every mission (drafts and Hidden packs too) and idea that matches `q`, with where it matched (search.py).
     loose: "is this already a mission?" while typing an idea: small words are dropped and two of the rest are enough."""
@@ -1046,7 +1079,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if path == "/api/search":          # ?q=: every text field of every mission, and the ideas (search.py)
                 if not ready():
                     return self._send(409, {"error": "Set up the repo first."})
-                return self._send(200, search_all((q.get("q") or [""])[0][:200], loose=q.get("loose") == ["1"]))
+                text = (q.get("q") or [""])[0][:200]
+                if q.get("like") == ["1"]:          # the Ideas page: "Is this already a mission?", ranked
+                    pack = (q.get("pack") or [""])[0]
+                    return self._send(200, similar(text, pack if lib.ID_RE.match(pack or "") else ""))
+                return self._send(200, search_all(text, loose=q.get("loose") == ["1"]))
             if path == "/api/release-file":
                 name = Path((q.get("name") or [""])[0]).name
                 f = ROOT / extras.RELEASES / name
