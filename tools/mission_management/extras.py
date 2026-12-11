@@ -11,6 +11,7 @@ import difflib
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -214,6 +215,8 @@ def ensure_ignored(root, name):
 
 
 def load_ideas(root):
+    """The ideas: [{"text": the place, "notes", "pack", "added", "done"}]. Older ones were one line, "Name: what to do";
+    those come back split at the first colon into the name and notes (and are saved that way next time)."""
     f = Path(root) / IDEAS_FILE
     if not f.exists():
         return []
@@ -221,16 +224,34 @@ def load_ideas(root):
         data = yaml.safe_load(f.read_text(encoding="utf-8")) or []
     except yaml.YAMLError:
         raise ValueError(f"{IDEAS_FILE} isn't valid YAML any more; fix it in an editor (nothing was changed).")
-    return [i for i in data if isinstance(i, dict) and str(i.get("text") or "").strip()] if isinstance(data, list) else []
+    out = []
+    for i in data if isinstance(data, list) else []:
+        if not isinstance(i, dict) or not str(i.get("text") or "").strip():
+            continue
+        i = dict(i)
+        text = str(i["text"]).strip()
+        if not str(i.get("notes") or "").strip() and ": " in text and len(text.split(": ", 1)[0]) <= 80:
+            i["text"], i["notes"] = (part.strip() for part in text.split(": ", 1))
+        out.append(i)
+    return out
+
+
+IDEA_NAME_MAX, IDEA_NOTES_MAX = 200, 2000
 
 
 def save_ideas(root, ideas):
     clean = []
     for i in ideas if isinstance(ideas, list) else []:
-        text = " ".join(str((i or {}).get("text") or "").split())[:300]
+        i = i if isinstance(i, dict) else {}
+        text = " ".join(str(i.get("text") or "").split())[:IDEA_NAME_MAX]
         if not text:
             continue
-        item = {"text": text, "added": str(i.get("added") or datetime.date.today().isoformat())[:10]}
+        item = {"text": text}
+        notes = "\n".join(" ".join(l.split()) for l in str(i.get("notes") or "").strip().splitlines())
+        notes = re.sub(r"\n{3,}", "\n\n", notes)[:IDEA_NOTES_MAX].strip()
+        if notes:
+            item["notes"] = notes
+        item["added"] = str(i.get("added") or datetime.date.today().isoformat())[:10]
         pack = str(i.get("pack") or "")
         if lib.ID_RE.match(pack):
             item["pack"] = pack
@@ -238,7 +259,7 @@ def save_ideas(root, ideas):
             item["done"] = True
         clean.append(item)
     added = ensure_ignored(root, IDEAS_FILE)
-    head = ("# Mission ideas: a scratch list from the mission manager's Ideas box.\n"
+    head = ("# Mission ideas: a scratch list from the mission manager's Ideas page.\n"
             "# Kept on this computer only (it's in .gitignore), so jot anything.\n")
     body = yaml.safe_dump(clean, sort_keys=False, allow_unicode=True, width=1000) if clean else "[]\n"
     (Path(root) / IDEAS_FILE).write_text(head + body, encoding="utf-8")

@@ -72,6 +72,7 @@ import extras  # noqa: E402
 import history  # noqa: E402
 import linkcheck  # noqa: E402
 import scoring  # noqa: E402
+import search  # noqa: E402
 import theme_hints  # noqa: E402
 import setup_repo  # noqa: E402
 from writer import chunks, comments_in, dump_mission, same_data  # noqa: E402
@@ -248,6 +249,53 @@ def regions_info():
         return got if isinstance(got, dict) and isinstance(got.get("packs"), dict) else None
     except (OSError, ValueError):
         return None
+
+
+STOP = {"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with"}
+
+
+def search_all(q, loose=False):
+    """Every mission (drafts and Hidden packs too) and idea that matches `q`, with where it matched (search.py).
+    loose: "is this already a mission?" while typing an idea: small words are dropped and two of the rest are enough."""
+    if loose:
+        q = " ".join(w for w in q.split() if len(w) > 2 and w.lower() not in STOP)
+    pats = search.parse(q)
+    need = min(len(pats), 2) if loose else None
+    if not pats:
+        return {"missions": [], "ideas": []}
+    found = []
+    for rel, f in _mission_files().items():
+        try:
+            data = file_facts(f)[0]
+            st = f.stat()
+        except (OSError, yaml.YAMLError):
+            continue
+        if isinstance(data, dict):
+            key = f"{f.parent.name}/{f.stem}"
+            hit = search.match(pats, search.prepared(key, (st.st_mtime_ns, st.st_size), data), need)
+            if hit:
+                found.append({"key": key, "name": str(data.get("name") or f.stem), "draft": bool(data.get("draft")), **hit})
+    found.sort(key=lambda h: (-h["found"], h["rank"]))
+    names = {}
+    for h in found:                       # the pack's name, for AmbleBee Intake's Search page
+        pack = h["key"].split("/")[0]
+        if pack not in names:
+            try:
+                names[pack] = str((yaml.safe_load((MISSIONS / pack / "pack.yaml").read_text(encoding="utf-8")) or {}).get("name") or pack)
+            except (OSError, yaml.YAMLError, AttributeError):
+                names[pack] = pack
+        h["packName"] = names[pack]
+    ideas = []
+    try:
+        its = extras.load_ideas(ROOT)
+    except ValueError:
+        its = []
+    for i, x in enumerate(its):
+        prep = [(lb, top, t, search.fold(t)) for lb, top, t in search.fields({"text": x.get("text"), "notes": x.get("notes")})]
+        hit = search.match(pats, prep, need)
+        if hit:
+            ideas.append({"i": i, "name": x.get("text"), "pack": x.get("pack") or "", "done": bool(x.get("done")), **hit})
+    return {"missions": found, "ideas": ideas}
 
 
 def dashboard_data(full=False):
@@ -995,6 +1043,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not ready():
                     return self._send(409, {"error": "Set up the repo first."})
                 return self._send(200, {"ideas": extras.load_ideas(ROOT), "file": extras.IDEAS_FILE})
+            if path == "/api/search":          # ?q=: every text field of every mission, and the ideas (search.py)
+                if not ready():
+                    return self._send(409, {"error": "Set up the repo first."})
+                return self._send(200, search_all((q.get("q") or [""])[0][:200], loose=q.get("loose") == ["1"]))
             if path == "/api/release-file":
                 name = Path((q.get("name") or [""])[0]).name
                 f = ROOT / extras.RELEASES / name

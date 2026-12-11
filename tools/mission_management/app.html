@@ -520,10 +520,44 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
 .difffile { margin-top: 10px; }
 .difffile h4 { margin: 0 0 4px; font-size: 13px; font-family: ui-monospace, monospace; }
 .difffile pre { margin: 0; font-size: 12px; background: var(--linen); border-radius: 8px; padding: 6px 8px; white-space: pre-wrap; }
-.idea { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
-.idea.done .t { text-decoration: line-through; color: var(--ink-3); }
-.idea .meta { font-size: 12px; color: var(--ink-3); }
-.ideaadd { display: grid; grid-template-columns: 1fr 160px auto; gap: 8px; margin-top: 10px; align-items: center; }
+.ihead { display: flex; align-items: baseline; gap: 10px; } .ihead h2 { margin: 0; }
+.ideaform { display: grid; gap: 10px; margin: 14px 0 6px; padding: 14px; background: var(--linen); border-radius: 14px; }
+.ideaform label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ink-2); min-width: 0; }
+.ideaform label small { font-weight: 400; color: var(--ink-3); }
+.ideaform .ifrow { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 10px; }
+.ideaform input[type=text], .ideaform textarea, .idea .edit input, .idea .edit textarea, .idea .edit select {
+  font: inherit; font-size: 15px; color: var(--ink); background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; padding: 8px 11px; width: 100%; box-sizing: border-box; }
+.ideaform textarea, .idea .edit textarea { resize: vertical; min-height: 56px; line-height: 1.45; }
+.ideaform select { width: 100%; padding: 8px 9px; border-radius: 10px; font-size: 15px; }
+.ideaform .ifoot .btn { white-space: nowrap; }
+.ideaform .ifoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+@media (max-width: 640px) { .ideaform .ifrow { grid-template-columns: 1fr; } }
+.dupes { font-size: 13.5px; background: var(--honey-tint, #fbf0d6); border-radius: 10px; padding: 9px 12px; }
+.dupes b { display: block; margin-bottom: 4px; }
+.dupes ul { margin: 0; padding-left: 18px; } .dupes li { margin: 2px 0; }
+.dupes .where { color: var(--ink-3); font-size: 12.5px; }
+.itools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 4px; font-size: 14px; color: var(--ink-2); }
+.itools input[type=search] { flex: 0 1 340px; }
+.itools label { display: inline-flex; align-items: center; gap: 6px; }
+.igroup { margin-top: 18px; }
+.igroup > h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font-size: 15px; }
+.igroup > h3 .n { font-size: 12px; font-weight: 700; color: var(--ink-3); background: var(--oat); border-radius: 999px; padding: 1px 8px; }
+.idea { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 11px 4px; border-top: 1px solid var(--line); }
+.idea > input[type=checkbox] { width: 18px; height: 18px; margin: 3px 0 0; cursor: pointer; }
+.idea .t { font-weight: 800; font-size: 15.5px; overflow-wrap: anywhere; }
+.idea .notes { margin-top: 3px; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.idea .meta { margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+.idea .found { margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
+.idea.done .t, .idea.done .notes { text-decoration: line-through; color: var(--ink-3); }
+.idea .iacts { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.idea .iacts .rm.armed { background: var(--rose, #c0574f); color: #fff; font-size: 13px; }
+.idea .edit { display: grid; gap: 8px; }
+.idea .edit .ifrow { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 8px; }
+@media (max-width: 640px) { .idea { grid-template-columns: 22px minmax(0, 1fr); } .idea .iacts { grid-column: 2; justify-content: flex-start; } .idea .edit .ifrow { grid-template-columns: 1fr; } }
+mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 0 0 2px #f6d58f; }
+.qfound { font-size: 12px; color: var(--ink-2); margin-top: 2px; max-width: 52ch; overflow-wrap: anywhere; }
+.qfound .where { font-weight: 700; color: var(--ink-3); }
+.qideas { margin: 0 0 8px; padding: 0 14px; font-size: 13.5px; }
 .pv { display: grid; gap: 18px; margin-top: 12px; }
 .pv h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
 .pv-ticket { background: #fffaf0; color: #3b2a1e; border-radius: 16px; padding: 16px 18px; box-shadow: inset 0 0 0 1.5px #e3d3b8; }
@@ -587,7 +621,6 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
     <nav>
       <span class="navbtns">
         <button class="btn small" id="scanBtn" type="button" title="Run every check the build runs, over the whole repo">Scan for problems</button>
-        <button class="btn small" id="ideasBtn" type="button" title="A scratch list of mission ideas, kept on this computer only">Ideas</button>
         <button class="btn small" id="settingsBtn" type="button" title="What counts as balanced (your own scoring.yaml)">Settings</button>
         <button class="btn small" id="newPackBtn" type="button">+ New pack</button>
         <button class="btn small primary" id="newBtn" type="button">+ New mission</button>
@@ -614,6 +647,7 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
     <button type="button" role="tab" data-tabbtn="missions" aria-selected="true">Missions <span class="n" id="tabN"></span></button>
     <button type="button" role="tab" data-tabbtn="balance" aria-selected="false">Balance</button>
     <button type="button" role="tab" data-tabbtn="themes" aria-selected="false">Themes</button>
+    <button type="button" role="tab" data-tabbtn="ideas" aria-selected="false">Ideas <span class="n" id="ideasN"></span></button>
   </div>
   </div>
   <p class="hand tagline">Behind the hive: keep every pack well-rounded.</p>
@@ -651,7 +685,8 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
         </select></label>
     </div>
     <div class="mtools">
-      <input type="search" id="q" placeholder="Search name, theme, id…" aria-label="Search missions">
+      <input type="search" id="q" placeholder="Search everything: names, steps, about… (* for words you forget)" aria-label="Search missions"
+      title="Searches every word of every mission, drafts too.&#10;lighthouse dusk: both words, anywhere&#10;&quot;covered bridge&quot;: those words together&#10;light*: lighthouse, lights…&#10;about * long: about a mile long, about two blocks long…">
       <span class="muted" id="linkRun"></span>
       <span class="right">
         <span class="muted" id="mcount"></span>
@@ -660,6 +695,7 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
         <button class="btn tiny" type="button" id="linkAll" title="Check every mission's website and extra links in the background">Check all links</button>
       </span>
     </div>
+    <p class="qideas" id="qIdeas" hidden></p>
     <div class="scroll pagescroll"><table id="mtable"></table></div>
     <div id="bulkBar" hidden>
       <b id="bulkCount"></b>
@@ -671,6 +707,28 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
       <button class="link" type="button" id="bulkClear">Clear selection</button>
       <div class="bulkthemes" id="bulkThemes" hidden style="flex-basis:100%"></div>
     </div>
+  </section>
+  <section class="card" id="ideasCard" data-tab="ideas">
+    <div class="ihead"><h2>Ideas</h2><span class="muted" id="ideasCount"></span></div>
+    <p class="sub">A scratch list for "maybe a mission someday": the place, a line or two, and which pack. Kept on this computer only
+      (<code>mission-ideas.yaml</code>, which git ignores) and saved as you go. The Country and Pack menus above filter it.</p>
+    <form class="ideaform" id="ideaForm" autocomplete="off">
+      <div class="ifrow">
+        <label class="grow"><span>Place</span><input type="text" id="ideaText" maxlength="200" placeholder="Newport lighthouse at dusk"></label>
+        <label><span>Pack</span><select id="ideaPack"></select></label>
+      </div>
+      <label><span>Notes <small>(optional)</small></span><textarea id="ideaNotes" rows="2" maxlength="2000"
+        placeholder="What makes it a mission, when to go, anything to check first"></textarea></label>
+      <div class="dupes" id="ideaDupes" hidden></div>
+      <div class="ifoot"><span class="muted">Enter in Place adds it; Ctrl+Enter from the notes.</span>
+        <button class="btn small primary" type="submit">Add idea</button></div>
+    </form>
+    <div class="itools">
+      <input type="search" id="ideaQ" placeholder="Search ideas (same as the Missions search)" aria-label="Search ideas">
+      <label>Sort <select id="ideaSort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name</option></select></label>
+      <label><input type="checkbox" id="ideaShowDone"> Show done</label>
+    </div>
+    <div id="ideaList"><p class="muted">Loading ideas…</p></div>
   </section>
 </main>
 <div id="tip" role="tooltip"></div>
@@ -884,16 +942,6 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
   </div>
 </dialog>
 
-<dialog class="small wide" id="ideasDlg" aria-labelledby="ideasTitle">
-  <h2 id="ideasTitle">Ideas</h2>
-  <p class="sub">A scratch list for "maybe a mission someday." It lives in <code>mission-ideas.yaml</code> in the repo, which git ignores,
-    so nothing here gets pushed. Saved as you go.</p>
-  <div class="ideaadd setup"><input type="text" id="ideaText" maxlength="300" placeholder="Newport lighthouse at dusk?">
-    <select id="ideaPack" aria-label="Pack"></select><button class="btn small primary" type="button" id="ideaAdd">Add</button></div>
-  <label style="display:block;margin-top:10px;font-size:14px"><input type="checkbox" id="ideaShowDone"> Show done ones</label>
-  <div id="ideaList"></div>
-  <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn small primary" type="button" id="ideasClose">Close</button></div>
-</dialog>
 
 <dialog class="small" id="relDlg" aria-labelledby="relTitle">
   <h2 id="relTitle">Release a pack</h2>
@@ -966,6 +1014,7 @@ function applyTab() {
   document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('tab-off', el.dataset.tab !== 'all' && el.dataset.tab !== state.tab));
   document.querySelectorAll('[data-tabbtn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tabbtn === state.tab)));
   $('#orderWrap').style.display = state.pack === 'all' && state.tab === 'balance' ? '' : 'none';
+  ['#tiles', '#overview'].forEach(id => $(id).classList.toggle('tab-off', state.tab === 'ideas'));   // the pack summary isn't about ideas
 }
 function setTab(t) { state.tab = t; applyTab(); keepState(); scrollTo({ top: 0 }); }
 const HOT = ['fails-check', 'doubled', 'caution-expired', 'link-broken'];   // these block or mislead; the rest are reminders
@@ -1355,14 +1404,18 @@ const pubChip = m => {
 function filtersActive() { return !!(state.status || state.issue || state.theme || state.q); }
 
 function renderTable(ms) {
+  const q = state.q.trim(), found = q && qHits.q === q ? qHits.missions : null;
+  if (q) ms = D.missions.filter(m => inCountry(m.pack));      // a search looks through drafts too: "do we have this already?"
   let list = inPack(ms);
   if (state.status) list = list.filter(m => statusMatch(m, state.status));
   if (state.issue) list = list.filter(m => state.issue === '*' ? m.issues.some(i => i !== 'draft') : m.issues.includes(state.issue));
   if (state.theme) list = list.filter(m => m.themes.includes(state.theme));
   $('#clearFilters').hidden = !filtersActive();
-  const q = state.q.trim().toLowerCase();
-  if (q) list = list.filter(m => [m.name, m.id, m.pack, packName(m.pack), ...m.themes, ...m.themes.map(t => D.themes[t])]
-    .some(s => String(s || '').toLowerCase().includes(q)));
+  // the name, id, pack and themes straight away; every other field (steps, about…) once the search answers (runSearch)
+  const ql = q.toLowerCase();
+  if (q) list = list.filter(m => (found && found.has(`${m.pack}/${m.id}`)) || [m.name, m.id, m.pack, packName(m.pack), ...m.themes, ...m.themes.map(t => D.themes[t])]
+    .some(s => String(s || '').toLowerCase().includes(ql)));
+  searchIdeasLine();
   const [key, dir] = state.msort.split(':');
   const val = m => key === 'pack' ? shortName(m.pack) + ' ' + String(m.number).padStart(4, '0') : key === 'themes' ? m.themes.join(',') : m[key];
   list = [...list].sort((a, b) => {
@@ -1384,7 +1437,8 @@ function renderTable(ms) {
   const body = list.map(m => `<tr class="click" tabindex="0" data-edit="${m.pack}/${m.id}" title="Edit ${esc(m.name)}">
     <td class="pick"><input type="checkbox" data-pick="${m.pack}/${m.id}" ${sel.has(`${m.pack}/${m.id}`) ? 'checked' : ''} aria-label="Select ${esc(m.name)}"></td>
     <td class="num muted">${m.number ?? ''}</td>
-    <td>${esc(m.name)}<div class="muted" style="font-size:12px">${esc(m.id)}</div></td>
+    <td>${esc(m.name)}<div class="muted" style="font-size:12px">${esc(m.id)}</div>${(h => h && h.field !== 'Name'
+      ? `<div class="qfound"><span class="where">${esc(h.field)}:</span> ${markSnip(h.snip)}</div>` : '')(found && found.get(`${m.pack}/${m.id}`))}</td>
     <td class="c-pack">${esc(shortName(m.pack))}</td><td class="c-mode">${esc(m.mode)}</td><td class="c-setting">${esc(m.setting)}</td><td class="c-cost">${esc(m.cost)}</td>
     <td class="c-themes">${m.themes.slice(0, THEMES_SHOWN).map(t => `<span class="chip">${esc(D.themes[t] || t)}</span>`).join('')}${m.themes.length > THEMES_SHOWN
       ? `<span class="chip more" title="${esc(m.themes.map(t => D.themes[t] || t).join(', '))}">+${m.themes.length - THEMES_SHOWN}</span>` : ''}</td>
@@ -1406,6 +1460,8 @@ function render() {
   state.pack === 'all' ? renderAll(ms) : renderPack(ms);
   renderAttention(ms);
   renderTable(ms);
+  if (state.q.trim()) runSearch();                 // a save may have changed what matches
+  if (ideas) renderIdeas(); else if (!ideasAsked) loadIdeas();
   applyTab();
 }
 function fillPacks() {
@@ -1462,7 +1518,7 @@ function showSort() {
   sel.value = state.msort || sel.options[0].value;
 }
 $('#msort').onchange = e => { state.msort = e.target.value; showSort(); render(); };
-$('#q').oninput = e => { state.q = e.target.value; state.shown = PAGE; renderTable(missionsNow()); };
+$('#q').oninput = e => { state.q = e.target.value; state.shown = PAGE; renderTable(missionsNow()); runSearch(); };
 function setFilter(k, v) { state[k] = v; state.shown = PAGE; renderAttention(missionsNow()); renderTable(missionsNow()); }
 function showDraftsFor(v) { if (v === 'draft' && !state.drafts) { state.drafts = true; $('#drafts').checked = true; } }
 $('#fStatus').onchange = e => { showDraftsFor(e.target.value); setFilter('status', e.target.value); };
@@ -3160,58 +3216,174 @@ $('#bulkSave').onclick = async () => {
   if (await loadData()) render();
 };
 
-// ---------- ideas (mission-ideas.yaml, ignored by git) ----------
-let ideas = [];
+// ---------- search: every text field of every mission, and the ideas (server side, search.py) ----------
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const markSnip = s => `${esc(s[0])}<mark class="q">${esc(s[1])}</mark>${esc(s[2])}`;
+let qHits = { q: '', missions: new Map(), ideas: [] };
+const runSearch = debounce(async () => {
+  const q = state.q.trim();
+  if (!q) { qHits = { q: '', missions: new Map(), ideas: [] }; return renderTable(missionsNow()); }
+  const r = await api('api/search?q=' + encodeURIComponent(q));
+  if (!r.ok || state.q.trim() !== q) return;        // a newer search is on its way
+  qHits = { q, missions: new Map(r.body.missions.map(h => [h.key, h])), ideas: r.body.ideas };
+  renderTable(missionsNow());
+}, 220);
+function searchIdeasLine() {
+  const box = $('#qIdeas'), hs = state.q.trim() && qHits.q === state.q.trim() && ideas ? qHits.ideas.filter(h => ideas[h.i]) : [];
+  box.hidden = !hs.length;
+  if (hs.length) box.innerHTML = `💡 Also in your ideas: ${hs.slice(0, 4).map(h => `<b>${esc(ideas[h.i].text)}</b>`).join(', ')}${hs.length > 4 ? ` and ${hs.length - 4} more` : ''}
+    · <button class="link" type="button" id="qToIdeas">See ${hs.length === 1 ? 'it' : 'them'}</button>`;
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#qToIdeas')) return;
+  $('#ideaQ').value = state.q; setTab('ideas'); ideaSearch();
+});
+
+// ---------- ideas page (mission-ideas.yaml, ignored by git) ----------
+let ideas = null, ideaHits = null, ideaEditing = -1, ideasAsked = false;
+async function loadIdeas() {
+  ideasAsked = true;
+  const r = await api('api/ideas');
+  if (!r.ok) { $('#ideaList').innerHTML = `<p class="muted">${esc(r.body.error || "Couldn't load the ideas.")}</p>`; return; }
+  ideas = r.body.ideas; renderIdeas(); searchIdeasLine();
+}
+const ideaPacks = () => Object.keys(D.packs).filter(inCountry).sort((a, b) => shortName(a).localeCompare(shortName(b)));
+const ideaPackOpts = chosen => `<option value="">No pack yet</option>` + ideaPacks().map(p =>
+  `<option value="${esc(p)}"${p === chosen ? ' selected' : ''}>${esc(shortName(p))}${packHidden(p) ? ' · Hidden' : ''}</option>`).join('');
+function ideaInScope(x) {
+  if (state.pack !== 'all') return x.pack === state.pack;
+  if (!x.pack || !(x.pack in D.packs)) return !D.regions || state.country === 'all';
+  return inCountry(x.pack);
+}
+function ideaRow(x) {
+  if (x.i === ideaEditing) return `<article class="idea editing" data-i="${x.i}"><span></span>
+    <div class="edit"><div class="ifrow"><input type="text" data-e="text" maxlength="200" value="${esc(x.text)}" aria-label="Place">
+      <select data-e="pack" aria-label="Pack">${ideaPackOpts(x.pack || '')}</select></div>
+      <textarea data-e="notes" rows="3" maxlength="2000" aria-label="Notes" placeholder="Notes">${esc(x.notes || '')}</textarea></div>
+    <div class="iacts"><button class="btn tiny primary" type="button" data-isave>Save</button><button class="btn tiny" type="button" data-icancel>Cancel</button></div></article>`;
+  const hit = ideaHits && ideaHits.get(x.i);
+  return `<article class="idea${x.done ? ' done' : ''}" data-i="${x.i}">
+    <input type="checkbox" data-idone ${x.done ? 'checked' : ''} aria-label="Done" title="Done (it's a mission now, or not worth it)">
+    <div><div class="t">${hit && hit.field === 'Idea' ? markSnip(hit.snip) : esc(x.text)}</div>
+      ${x.notes ? `<div class="notes">${hit && hit.field === 'Notes' && !hit.snip[0].startsWith('…') && !hit.snip[2].endsWith('…') ? markSnip(hit.snip) : esc(x.notes)}</div>` : ''}
+      ${hit && hit.field === 'Notes' && (hit.snip[0].startsWith('…') || hit.snip[2].endsWith('…')) ? `<div class="found">${markSnip(hit.snip)}</div>` : ''}
+      <div class="meta">${state.pack === 'all' || !x.pack ? '' : esc(shortName(x.pack)) + ' · '}added ${esc(x.added || '')}</div></div>
+    <div class="iacts"><button class="btn tiny" type="button" data-iwrite title="Start a new mission from this idea">Write it</button>
+      <button class="btn tiny" type="button" data-iedit>Edit</button>
+      <button class="rm" type="button" data-idel aria-label="Delete idea" title="Delete">×</button></div></article>`;
+}
 function renderIdeas() {
-  const showDone = $('#ideaShowDone').checked;
-  const list = ideas.map((x, i) => ({ ...x, i })).filter(x => showDone || !x.done);
-  $('#ideaList').innerHTML = list.length ? list.map(x => `<div class="idea ${x.done ? 'done' : ''}">
-      <input type="checkbox" data-idone="${x.i}" ${x.done ? 'checked' : ''} aria-label="Done" title="Done">
-      <div><div class="t">${esc(x.text)}</div><div class="meta">${x.pack ? esc(packName(x.pack)) + ' · ' : ''}added ${esc(x.added || '')}</div></div>
-      <button class="btn tiny" type="button" data-iwrite="${x.i}" title="Start a mission from this idea">Write it</button>
-      <button class="rm" type="button" data-idel="${x.i}" aria-label="Delete idea">×</button></div>`).join('')
-    : `<p class="muted" style="margin-top:12px">${ideas.length ? 'Everything here is done. Tick "Show done ones" to see them.' : 'No ideas yet. Jot one above.'}</p>`;
+  if (!ideas || !D || D.setup) return;
+  const scope = `${state.country}|${state.pack}|${Object.keys(D.packs).length}`, sel = $('#ideaPack');
+  if (sel.dataset.scope !== scope) {           // the add form's pack follows the Pack menu
+    sel.innerHTML = ideaPackOpts(state.pack !== 'all' ? state.pack : '');
+    sel.dataset.scope = scope;
+  }
+  let list = ideas.map((x, i) => ({ ...x, i })).filter(ideaInScope);
+  const open = list.filter(x => !x.done).length, doneN = list.length - open;
+  $('#ideasN').textContent = open || '';
+  $('#ideasCount').textContent = list.length ? `${open} to do${doneN ? ` · ${doneN} done` : ''}${state.pack !== 'all' ? ` in ${shortName(state.pack)}` : ''}` : '';
+  const searching = $('#ideaQ').value.trim() && ideaHits;
+  if (!$('#ideaShowDone').checked && !searching) list = list.filter(x => !x.done);
+  if (searching) list = list.filter(x => ideaHits.has(x.i));
+  const order = $('#ideaSort').value;
+  list.sort((a, b) => order === 'name' ? a.text.localeCompare(b.text)
+    : (order === 'old' ? 1 : -1) * String(a.added || '').localeCompare(String(b.added || '')) || (order === 'old' ? b.i - a.i : a.i - b.i));
+  if (!list.length) {
+    $('#ideaList').innerHTML = `<p class="muted" style="margin-top:14px">${searching ? 'No ideas match that search.'
+      : ideas.length && doneN ? 'Everything here is done. Tick "Show done" to see them.'
+      : state.pack !== 'all' ? `No ideas for ${esc(shortName(state.pack))} yet. Jot one above.` : 'No ideas yet. Jot one above.'}</p>`;
+    return;
+  }
+  if (state.pack !== 'all') { $('#ideaList').innerHTML = list.map(ideaRow).join(''); return; }
+  const groups = new Map();
+  for (const x of list) { const k = x.pack && x.pack in D.packs ? x.pack : ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+  const keys = [...groups.keys()].sort((a, b) => !a ? 1 : !b ? -1 : shortName(a).localeCompare(shortName(b)));
+  $('#ideaList').innerHTML = keys.map(k => `<section class="igroup"><h3>${k ? `<button class="link" type="button" data-ipack="${esc(k)}" title="Show only this pack">${esc(packName(k))}</button>` : 'No pack yet'}
+    <span class="n">${groups.get(k).length}</span></h3>${groups.get(k).map(ideaRow).join('')}</section>`).join('');
 }
 async function saveIdeas() {
   const r = await api('api/ideas', { method: 'POST', body: JSON.stringify({ ideas }) });
-  if (!r.ok) return toast(r.body.error || 'Couldn\'t save the ideas.');
+  if (!r.ok) { toast(r.body.error || 'Couldn\'t save the ideas.'); return false; }
   ideas = r.body.ideas;
   if (r.body.gitignoreAdded) toast('Added mission-ideas.yaml to .gitignore, so ideas stay on this computer.');
   renderIdeas();
+  if ($('#ideaQ').value.trim()) ideaSearch();
+  return true;
 }
-$('#ideasBtn').onclick = async () => {
-  if (!D || D.setup) return toast('Set up the repo first.');
-  const r = await api('api/ideas');
-  if (!r.ok) return toast(r.body.error || 'Couldn\'t load the ideas.');
-  ideas = r.body.ideas;
-  $('#ideaPack').innerHTML = `<option value="">Any pack</option>` + Object.keys(D.packs).sort((a, b) => shortName(a).localeCompare(shortName(b)))
-    .map(p => `<option value="${esc(p)}">${esc(shortName(p))}</option>`).join('');
-  if (state.pack !== 'all') $('#ideaPack').value = state.pack;
-  renderIdeas(); $('#ideasDlg').showModal(); $('#ideaText').focus();
-};
-$('#ideaAdd').onclick = () => {
-  const text = $('#ideaText').value.trim();
-  if (!text) return;
-  ideas.unshift({ text, pack: $('#ideaPack').value, added: today() });
-  $('#ideaText').value = ''; saveIdeas();
-};
-$('#ideaText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#ideaAdd').click(); } });
+const ideaSearch = debounce(async () => {
+  const q = $('#ideaQ').value.trim();
+  if (!q) { ideaHits = null; return renderIdeas(); }
+  const r = await api('api/search?q=' + encodeURIComponent(q));
+  if (!r.ok || $('#ideaQ').value.trim() !== q) return;
+  ideaHits = new Map(r.body.ideas.map(h => [h.i, h]));
+  renderIdeas();
+}, 220);
+$('#ideaQ').addEventListener('input', ideaSearch);
+$('#ideaSort').onchange = renderIdeas;
 $('#ideaShowDone').onchange = renderIdeas;
-$('#ideasClose').onclick = () => $('#ideasDlg').close();
-$('#ideaList').addEventListener('click', e => {
+// "is this already a mission?" while typing a new idea: loose, so "Granville Island BC" finds "Granville Island Market"
+const ideaDupes = debounce(async () => {
+  const q = $('#ideaText').value.trim(), box = $('#ideaDupes');
+  if (q.length < 3) { box.hidden = true; return; }
+  const r = await api('api/search?loose=1&q=' + encodeURIComponent(q));
+  if (!r.ok || $('#ideaText').value.trim() !== q) return;
+  const ms = r.body.missions.map(h => [h, D.missions.find(m => `${m.pack}/${m.id}` === h.key)]).filter(([, m]) => m).slice(0, 5);
+  const is = r.body.ideas.filter(h => ideas && ideas[h.i]).slice(0, 3);
+  box.hidden = !ms.length && !is.length;
+  box.innerHTML = (ms.length ? `<b>Already a mission?</b><ul>${ms.map(([h, m]) => `<li><button class="link" type="button" data-edit="${esc(h.key)}">${esc(m.name)}</button>
+      <span class="where">${esc(shortName(m.pack))}${m.draft ? ' · draft' : ''}${h.field === 'Name' ? '' : ` · ${esc(h.field)}: ${markSnip(h.snip)}`}</span></li>`).join('')}</ul>` : '')
+    + (is.length ? `<b style="margin-top:${ms.length ? 8 : 0}px">Already an idea?</b><ul>${is.map(h => `<li>${esc(ideas[h.i].text)}
+      <span class="where">${ideas[h.i].pack ? esc(shortName(ideas[h.i].pack)) : 'No pack'}${ideas[h.i].done ? ' · done' : ''}</span></li>`).join('')}</ul>` : '');
+}, 300);
+$('#ideaText').addEventListener('input', ideaDupes);
+$('#ideaNotes').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#ideaForm').requestSubmit(); } });
+$('#ideaForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = $('#ideaText').value.trim();
+  if (!text) { $('#ideaText').focus(); return; }
+  if (!ideas) return toast('The ideas are still loading.');
+  ideas.unshift({ text, notes: $('#ideaNotes').value.trim(), pack: $('#ideaPack').value, added: today() });
+  if (await saveIdeas()) {
+    $('#ideaText').value = ''; $('#ideaNotes').value = ''; $('#ideaDupes').hidden = true; $('#ideaText').focus();
+  } else ideas.shift();
+});
+$('#ideaList').addEventListener('click', async e => {
+  const pk = e.target.closest('[data-ipack]');
+  if (pk) return setPack(pk.dataset.ipack);
+  const row = e.target.closest('[data-i]'); if (!row) return;
+  const i = +row.dataset.i, x = ideas[i];
+  if (e.target.closest('[data-iedit]')) { ideaEditing = i; renderIdeas(); const t = $('#ideaList [data-e="text"]'); t.focus(); t.select(); return; }
+  if (e.target.closest('[data-icancel]')) { ideaEditing = -1; return renderIdeas(); }
+  if (e.target.closest('[data-isave]')) {
+    const v = k => row.querySelector(`[data-e="${k}"]`).value.trim();
+    if (!v('text')) return toast('An idea needs a place.');
+    Object.assign(x, { text: v('text'), pack: v('pack'), notes: v('notes') });
+    ideaEditing = -1; return saveIdeas();
+  }
   const del = e.target.closest('[data-idel]');
-  if (del) { ideas.splice(+del.dataset.idel, 1); return saveIdeas(); }
-  const w = e.target.closest('[data-iwrite]');
-  if (w) {
-    const x = ideas[+w.dataset.iwrite];
-    $('#ideasDlg').close(); $('#newBtn').click();
+  if (del) {
+    if (!del.classList.contains('armed')) {            // two clicks: there's no undo
+      del.classList.add('armed'); del.textContent = 'Delete?';
+      return setTimeout(() => { del.classList.remove('armed'); del.textContent = '×'; }, 3000);
+    }
+    ideas.splice(i, 1); return saveIdeas();
+  }
+  if (e.target.closest('[data-iwrite]')) {
+    $('#newBtn').click();
     if (x.pack && D.packs[x.pack]) $('#nPack').value = x.pack;
     $('#nName').value = x.text.replace(/\?$/, '').slice(0, 80); $('#nName').dispatchEvent(new Event('input'));
+    if (x.notes && navigator.clipboard) navigator.clipboard.writeText(x.notes).then(() => toast('The idea\'s notes are copied: paste them where they fit.'), () => {});
   }
+});
+$('#ideaList').addEventListener('keydown', e => {
+  if (!e.target.closest('.editing')) return;
+  if (e.key === 'Escape') { ideaEditing = -1; renderIdeas(); }
+  if (e.key === 'Enter' && (e.target.matches('input') || e.ctrlKey || e.metaKey)) { e.preventDefault(); e.target.closest('.editing').querySelector('[data-isave]').click(); }
 });
 $('#ideaList').addEventListener('change', e => {
   const d = e.target.closest('[data-idone]');
-  if (d) { ideas[+d.dataset.idone].done = d.checked; saveIdeas(); }
+  if (d) { ideas[+d.closest('[data-i]').dataset.i].done = d.checked; saveIdeas(); }
 });
 
 // ---------- tabs ----------
@@ -3486,6 +3658,11 @@ function openOnly() {
 }
 
 const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 2500))]);
+// ?tab=ideas&iq=…: a link from AmbleBee Intake's Search straight to the matching ideas
+(() => { const u = new URLSearchParams(location.search);
+  if (u.get('tab') && ['missions', 'balance', 'themes', 'ideas'].includes(u.get('tab'))) state.tab = u.get('tab');
+  if (u.get('iq')) { $('#ideaQ').value = u.get('iq'); ideaSearch(); }
+  if (u.get('q')) { state.q = u.get('q'); $('#q').value = state.q; } })();
 loadData(true).then(ok => { if (ok) { render(); pollLinks(); openOnly(); } })
   .catch(err => { $('#view').innerHTML = `<div class="card"><h2>Couldn't load missions</h2><p>${esc(err && err.message || err)}</p></div>`; })
   .then(() => fontsReady)
