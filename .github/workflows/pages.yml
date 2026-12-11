@@ -169,6 +169,8 @@ jobs:
 
   deploy:
     needs: publish
+    # A skipped browsers job (content-only push) would otherwise skip this too.
+    if: always() && needs.publish.result == 'success'
     runs-on: ubuntu-latest
     concurrency:
       group: pages-deploy
