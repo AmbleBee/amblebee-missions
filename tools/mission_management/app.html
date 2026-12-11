@@ -536,6 +536,8 @@ td.pick input, th.pick input { width: 17px; height: 17px; cursor: pointer; }
 .dupes b { display: block; margin-bottom: 4px; }
 .dupes ul { margin: 0; padding-left: 18px; } .dupes li { margin: 2px 0; }
 .dupes .where { color: var(--ink-3); font-size: 12.5px; }
+#mtable .idearow td { background: #fbf6ea; } #mtable .idearows tr:last-child td { border-bottom: 2px solid var(--line-strong); }
+.chip.ideachip { background: #f6e6c6; color: #7a5a1e; border-color: #e0c48a; margin-right: 6px; }
 .dupes .likely, .dupes .maybe { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; margin-right: 2px; }
 .dupes .likely { background: #c0574f; color: #fff; } .dupes .maybe { background: var(--oat); color: var(--ink-2); }
 .itools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 4px; font-size: 14px; color: var(--ink-2); }
@@ -636,6 +638,7 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
     <label id="countryWrap" hidden>Country <select id="country"></select></label>
     <label>Pack <select id="pack"></select></label>
     <label><input type="checkbox" id="drafts"> Include drafts</label>
+    <label title="Your ideas for this pack, at the top of the Missions list"><input type="checkbox" id="ideasIn"> Include ideas</label>
     <label id="orderWrap">Order packs by
       <select id="order">
         <option value="score">Biggest gap first</option>
@@ -1007,9 +1010,9 @@ const packName = id => D.packs[id] || id;
 const shortName = id => packName(id).replace(/^Amble /, '');
 
 const PAGE = 100;
-const state = { shown: PAGE, pack: 'all', country: 'all', drafts: true, tab: 'missions',
+const state = { shown: PAGE, pack: 'all', country: 'all', drafts: true, ideasIn: false, tab: 'missions',
   order: 'score', msort: 'edited:desc', q: '', status: '', issue: '', theme: '' };
-const KEEP = ['pack', 'country', 'drafts', 'tab', 'order', 'msort', 'q', 'status', 'issue', 'theme'];   // remembered between visits
+const KEEP = ['pack', 'country', 'drafts', 'ideasIn', 'tab', 'order', 'msort', 'q', 'status', 'issue', 'theme'];   // remembered between visits
 try { Object.assign(state, Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('amble-mm-state') || '{}')).filter(([k]) => KEEP.includes(k)))); } catch (e) {}
 function keepState() { try { localStorage.setItem('amble-mm-state', JSON.stringify(Object.fromEntries(KEEP.map(k => [k, state[k]])))); } catch (e) {} }
 function applyTab() {
@@ -1427,7 +1430,12 @@ function renderTable(ms) {
     const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y));
     return (dir === 'asc' ? c : -c) || a.name.localeCompare(b.name);
   });
-  $('#mcount').textContent = `${list.length} mission${list.length === 1 ? '' : 's'}`;
+  // Include ideas: this pack's open ideas (and any search's) above the missions. Status, attention and theme filters
+  // are about missions, so with one of those on there are none.
+  const ideaRows = state.ideasIn && ideas && !state.status && !state.issue && !state.theme
+    ? ideas.map((x, i) => ({ ...x, i })).filter(x => !x.done && ideaInScope(x) && (!q || (qHits.q === q && qHits.ideas.some(h => h.i === x.i))
+        || (x.text + ' ' + (x.notes || '')).toLowerCase().includes(ql))) : [];
+  $('#mcount').textContent = `${list.length} mission${list.length === 1 ? '' : 's'}${ideaRows.length ? ` · ${ideaRows.length} idea${ideaRows.length === 1 ? '' : 's'}` : ''}`;
   navList = list; $('#tabN').textContent = list.length; keepState(); stepUi();
   $('#workBtn').hidden = !(filtersActive() && list.length);
   $('#workBtn').textContent = `Work through these (${list.length})`;
@@ -1452,7 +1460,13 @@ function renderTable(ms) {
   const more = total > list.length ? `<tfoot><tr><td colspan="${COLS.length + 1}" style="border:0;padding-top:12px">Showing ${list.length} of ${total}.
     <button class="link" id="more">Show ${Math.min(PAGE, total - list.length)} more</button> · <button class="link" id="allrows">Show all</button></td></tr></tfoot>` : '';
   const none = total ? '' : `<tbody><tr><td colspan="${COLS.length + 1}" class="muted" style="padding:16px 8px">No missions match.${filtersActive() ? ' <button class="link" data-clear>Clear filters</button>' : ''}</td></tr></tbody>`;
-  $('#mtable').innerHTML = head + `<tbody>${body}</tbody>` + none + more;
+  const ibody = ideaRows.length ? `<tbody class="idearows">${ideaRows.map(x => `<tr class="click idearow" tabindex="0" data-idea="${x.i}" title="Open this idea">
+    <td class="pick"></td><td class="num muted"></td>
+    <td>${esc(x.text)}${x.notes ? `<div class="muted" style="font-size:12px">${esc(x.notes.split('\n')[0].slice(0, 140))}</div>` : ''}</td>
+    <td class="c-pack">${x.pack ? esc(shortName(x.pack)) : '<span class="muted">No pack</span>'}</td><td class="c-mode"></td><td class="c-setting"></td><td class="c-cost"></td><td class="c-themes"></td>
+    <td><span class="chip ideachip">Idea</span><button class="btn tiny" type="button" data-iwrite-row="${x.i}">Write it</button></td>
+    <td class="num c-checked"></td><td class="num c-added">${esc(x.added || '')}</td><td class="num c-edited"></td></tr>`).join('')}</tbody>` : '';
+  $('#mtable').innerHTML = head + ibody + `<tbody>${body}</tbody>` + (ideaRows.length ? none.replace('No missions match.', 'No missions match, just ideas.') : none) + more;
 }
 
 // ---------- wiring ----------
@@ -1491,6 +1505,7 @@ async function loadData(full = false) {     // full: check every mission (the pa
   fillPacks();
   if (D.managed) { $('#newPackBtn').textContent = 'Packs'; $('#newPackBtn').title = 'Countries and packs, Live or Hidden (the intake\'s Packs page)'; }
   $('#drafts').checked = state.drafts;
+  $('#ideasIn').checked = state.ideasIn;
   $('#fIssue').innerHTML = `<option value="">Anything or nothing</option><option value="*">Any attention</option>` +
     Object.entries(D.attention).map(([k, a]) => `<option value="${k}">${esc(a.label)}</option>`).join('');
   $('#fThemeSel').innerHTML = `<option value="">Any theme</option>` + [...THEME_KEYS].sort((a, b) => D.themes[a].localeCompare(D.themes[b]))
@@ -1505,6 +1520,7 @@ async function loadData(full = false) {     // full: check every mission (the pa
 $('#pack').onchange = e => setPack(e.target.value);
 $('#country').onchange = e => setCountry(e.target.value);
 $('#drafts').onchange = e => { state.drafts = e.target.checked; render(); };
+$('#ideasIn').onchange = e => { state.ideasIn = e.target.checked; keepState(); renderTable(missionsNow()); };
 $('#order').onchange = e => { state.order = e.target.value; render(); };
 // a sort picked by clicking a column header that isn't in the list shows as "Column: Mission, A to Z" instead of a blank box
 function showSort() {
@@ -3243,11 +3259,17 @@ document.addEventListener('click', e => {
 
 // ---------- ideas page (mission-ideas.yaml, ignored by git) ----------
 let ideas = null, ideaHits = null, ideaEditing = -1, ideasAsked = false;
+function writeIdea(x) {            // a new mission from an idea: its name and pack filled in, its notes copied
+  $('#newBtn').click();
+  if (x.pack && D.packs[x.pack]) $('#nPack').value = x.pack;
+  $('#nName').value = x.text.replace(/\?$/, '').slice(0, 80); $('#nName').dispatchEvent(new Event('input'));
+  if (x.notes && navigator.clipboard) navigator.clipboard.writeText(x.notes).then(() => toast('The idea\'s notes are copied: paste them where they fit.'), () => {});
+}
 async function loadIdeas() {
   ideasAsked = true;
   const r = await api('api/ideas');
   if (!r.ok) { $('#ideaList').innerHTML = `<p class="muted">${esc(r.body.error || "Couldn't load the ideas.")}</p>`; return; }
-  ideas = r.body.ideas; renderIdeas(); searchIdeasLine();
+  ideas = r.body.ideas; renderIdeas(); searchIdeasLine(); if (state.ideasIn) renderTable(missionsNow());
 }
 const ideaPacks = () => Object.keys(D.packs).filter(inCountry).sort((a, b) => shortName(a).localeCompare(shortName(b)));
 const ideaPackOpts = chosen => `<option value="">No pack yet</option>` + ideaPacks().map(p =>
@@ -3308,6 +3330,7 @@ async function saveIdeas() {
   const r = await api('api/ideas', { method: 'POST', body: JSON.stringify({ ideas }) });
   if (!r.ok) { toast(r.body.error || 'Couldn\'t save the ideas.'); return false; }
   ideas = r.body.ideas;
+  if (state.ideasIn) renderTable(missionsNow());
   if (r.body.gitignoreAdded) toast('Added mission-ideas.yaml to .gitignore, so ideas stay on this computer.');
   renderIdeas();
   if ($('#ideaQ').value.trim()) ideaSearch();
@@ -3375,13 +3398,16 @@ $('#ideaList').addEventListener('click', async e => {
     }
     ideas.splice(i, 1); return saveIdeas();
   }
-  if (e.target.closest('[data-iwrite]')) {
-    $('#newBtn').click();
-    if (x.pack && D.packs[x.pack]) $('#nPack').value = x.pack;
-    $('#nName').value = x.text.replace(/\?$/, '').slice(0, 80); $('#nName').dispatchEvent(new Event('input'));
-    if (x.notes && navigator.clipboard) navigator.clipboard.writeText(x.notes).then(() => toast('The idea\'s notes are copied: paste them where they fit.'), () => {});
-  }
+  if (e.target.closest('[data-iwrite]')) writeIdea(x);
 });
+$('#mtable').addEventListener('click', e => {
+  const w = e.target.closest('[data-iwrite-row]');
+  if (w) { e.stopPropagation(); writeIdea(ideas[+w.dataset.iwriteRow]); return; }
+  const r = e.target.closest('[data-idea]');
+  if (r) { ideaEditing = +r.dataset.idea; setTab('ideas'); renderIdeas();
+           const t = $('#ideaList .editing'); if (t) { t.scrollIntoView({ block: 'center' }); t.querySelector('[data-e="text"]').focus(); } }
+});
+$('#mtable').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-idea]')) e.target.click(); });
 $('#ideaList').addEventListener('keydown', e => {
   if (!e.target.closest('.editing')) return;
   if (e.key === 'Escape') { ideaEditing = -1; renderIdeas(); }
