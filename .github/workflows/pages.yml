@@ -1,4 +1,13 @@
 # Checks every mission, builds catalog.json, and publishes the website to GitHub Pages.
+#
+# How long a push takes depends on what it changed:
+#   - Content only (missions, the roadmap, Field notes posts, the site notice): the content checks and the build, the
+#     share cards, then live. No browser tests: they test the site's code, and content-only pushes don't change any.
+#     These come from the intake's Publish, which has already run the same mission and roadmap checks.
+#   - Anything else (site code, pages, tools, this file): all of that plus every browser test, in Chromium, Firefox and
+#     WebKit at the same time. The site only goes live if all three pass.
+#   - Pull requests always get every test. Every Monday all the tests run anyway (nothing is deployed), to catch new
+#     content tripping over old code.
 name: Missions website
 
 on:
@@ -6,23 +15,45 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1"   # Mondays 09:17 UTC (1:17 am Pacific): the weekly full test run
 
 permissions:
   contents: read
 
 # each branch builds on its own, so a pull request can never replace a waiting deploy from main
 concurrency:
-  group: pages-${{ github.ref }}
+  group: pages-${{ github.ref }}-${{ github.event_name == 'schedule' && 'weekly' || 'push' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15   # checks and building take a couple of minutes: anything longer is stuck, so fail fast
+    outputs:
+      full: ${{ steps.what.outputs.full }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # the full history, so the footer can show when the missions last changed
+      - name: Decide which tests this push needs
+        id: what
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Content-only: every changed file is a mission, the roadmap, a Field notes post or the site notice.
+          # Anything else, or anything we can't tell (a new branch, a forced push, a pull request, the weekly run): all tests.
+          full=true
+          if [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+             && changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" 2>/dev/null) && [ -n "$changed" ]; then
+            other=$(printf '%s\n' "$changed" | grep -Ev '^(missions/.+|roadmap\.yaml|data/fieldnotes/.+|site/notice\.json)$' || true)
+            if [ -z "$other" ]; then full=false; fi
+            echo "Changed:"; printf '  %s\n' $changed
+          fi
+          if [ "$full" = true ]; then echo "Code or pages changed (or can't tell): every browser test runs."; \
+          else echo "Content only: no browser tests needed."; fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -55,7 +86,7 @@ jobs:
           python tools/build_icons.py --out _site/icons.json
           python tools/build_pages.py --out _site
           cp data/zips.json data/cities.json _site/
-      - name: Hand the built site to the browser job
+      - name: Hand the built site to the next job
         uses: actions/upload-artifact@v6
         with:
           name: built-site
@@ -65,14 +96,14 @@ jobs:
   # The share cards and the browser tests run inside Microsoft's Playwright image, which already has the three browsers
   # and everything they need. That skips "playwright install --with-deps", which downloads ~100 Ubuntu packages and
   # can crawl for half an hour when the Ubuntu mirror is slow. Keep the image's version the same as the pip install.
-  browsers:
+  cards:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     container:
       image: mcr.microsoft.com/playwright/python:v1.64.1-noble
     env:
-      HOME: /root   # Firefox won't start as root when HOME belongs to another user (Playwright's CI docs)
+      HOME: /root
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v6
@@ -83,25 +114,61 @@ jobs:
         run: python3 -m pip install playwright==1.64.1 pyyaml==6.0.1
       - name: Draw the share cards
         run: python3 tools/build_cards.py --out _site   # the picture shown when someone shares a mission, pack or idea page
-      - name: Test the site in Chromium
+      - name: Hand the finished site on
+        uses: actions/upload-artifact@v6
+        with:
+          name: finished-site
+          path: _site
+          retention-days: 1
+
+  # every browser test, in all three engines at once (only when code or pages changed; see the top of this file)
+  browsers:
+    needs: [build, cards]
+    if: needs.build.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false   # see every engine's result, not just the first to fail
+      matrix:
+        engine: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.64.1-noble
+    env:
+      HOME: /root   # Firefox won't start as root when HOME belongs to another user (Playwright's CI docs)
+      SMOKE_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v6
+        with:
+          name: finished-site
+          path: _site
+      - name: Install Playwright for Python (the browsers are already in the image)
+        run: python3 -m pip install playwright==1.64.1 pyyaml==6.0.1
+      - name: Test the site in ${{ matrix.engine }}
         run: python3 tools/smoke_test.py
-      - name: Test the site in Firefox
-        run: python3 tools/smoke_test.py
-        env:
-          SMOKE_ENGINE: firefox
-      - name: Test the site in WebKit (Safari's engine)
-        run: python3 tools/smoke_test.py
-        env:
-          SMOKE_ENGINE: webkit
+
+  # the site goes up only when everything it needed passed: the build and the cards always, the browser tests whenever
+  # they ran. Never for pull requests or the weekly run.
+  publish:
+    needs: [build, cards, browsers]
+    if: >-
+      always() && needs.build.result == 'success' && needs.cards.result == 'success'
+      && (needs.browsers.result == 'success' || needs.browsers.result == 'skipped')
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: finished-site
+          path: _site
       - name: Upload site
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   deploy:
-    needs: browsers
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: publish
     runs-on: ubuntu-latest
     concurrency:
       group: pages-deploy
