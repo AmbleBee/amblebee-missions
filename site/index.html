@@ -75,7 +75,7 @@
     <p class="eyebrow">Real-world dates &amp; adventures</p>
     <h1 id="roll-title">Where to next?</h1>
     <p class="hand">A little nudge to get out the door together.</p>
-    <p class="lede">Date ideas and small adventures near you, one mission at a time. Open one and go.</p>
+    <p class="lede">Real places near you, picked for who you're with. Pick a mood, get your mission, go.</p>
 
     <fieldset class="modes">
       <legend>I'm in the mood for</legend>
@@ -88,17 +88,12 @@
       <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
       Give me a mission
     </button>
-    <div class="pick-pills">
-      <button type="button" class="pill" id="near-toggle" aria-haspopup="dialog" aria-controls="pick-sheet">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-        <span id="near-label">Near you</span>
-      </button>
-      <button type="button" class="pill" id="filters-toggle" aria-haspopup="dialog" aria-controls="pick-sheet" aria-expanded="false">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-        <span id="filters-label">Filters</span>
-        <span class="fcount" id="filters-count" hidden></span>
-      </button>
-    </div>
+    <!-- one line for "where" and the filters: both open the same sheet -->
+    <button type="button" class="where-line" id="near-toggle" aria-haspopup="dialog" aria-controls="pick-sheet" aria-expanded="false">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span id="near-label">Near you</span><span class="where-sep" aria-hidden="true">·</span><span id="filters-toggle" class="where-filters"><span id="filters-label">no filters</span><span class="fcount" id="filters-count" hidden></span></span>
+      <span class="where-change">Change</span>
+    </button>
     <p class="match" id="match-count"></p>
     <button type="button" class="linkish" id="match-clear" hidden>Clear all</button>
   </div>
@@ -108,44 +103,34 @@
   </div>
 </section>
 
-<section class="how" aria-labelledby="how-title">
-  <h2 id="how-title">How it works</h2>
+<section class="how how-strip" aria-labelledby="how-title">
+  <h2 id="how-title" class="sr">How it works</h2>
   <ol class="how-steps">
-    <li><span class="how-n" aria-hidden="true">1</span><h3>Open a mission</h3><p>A date or an adventure, picked for your mood. Not feeling it? Open another.</p></li>
-    <li><span class="how-n" aria-hidden="true">2</span><h3>Go do it</h3><p>Together, out in the real world. No streaks, no failing.</p></li>
-    <li><span class="how-n" aria-hidden="true">3</span><h3>Bring back a story</h3><p>Take a few photos, mark it done, and collect a stamp in your book.</p></li>
+    <li><span class="how-n" aria-hidden="true">1</span><p><b>Open a mission.</b> Picked for your mood. Not feeling it? Open another.</p></li>
+    <li><span class="how-n" aria-hidden="true">2</span><p><b>Go do it, together.</b> Out in the real world. No streaks, no failing.</p></li>
+    <li><span class="how-n" aria-hidden="true">3</span><p><b>Keep the story.</b> Mark it done and collect a stamp. The photos are yours.</p></li>
   </ol>
 </section>
 
-<section id="browse" class="vibes" aria-labelledby="vibes-title">
-  <div class="vibes-head">
-    <h2 id="vibes-title">Or browse by vibe</h2>
-  </div>
-  <!--vibes-->
-  <div class="every-row">
-  <a class="every-bar" href="/missions/">
-    <span class="vibe-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-    <span class="every-text"><b>Every mission, every state</b><span>Browse all <!--live-count--> by state, or the ones you can do anywhere</span></span>
-    <svg class="every-go" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-  </a>
-  <a class="every-bar map-bar" href="/map/">
-    <span class="vibe-icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>
-    <span class="every-text"><b>Browse by map instead</b><span>See where the missions are, state by state, then zoom in</span></span>
-    <img class="map-mini" src="/mini-map.svg" alt="" width="150" height="92" loading="lazy">
-    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-  </a>
+<section id="browse" class="browse-home" aria-labelledby="browse-title">
+  <h2 id="browse-title">Rather browse?</h2>
+  <p class="browse-sub">Every mission lives in a place. Start with yours.</p>
+  <div class="browse-cards">
+    <a class="browse-card every-card" href="/missions/">
+      <b>Every mission, place by place</b>
+      <span>All <!--live-count--> missions, in every state plus Amble Anywhere, with how far along each one is</span>
+      <span class="pack-pills" id="pack-pills" aria-label="A few of the packs"></span>
+      <small class="pack-pills-note" id="pack-pills-note" hidden>A few packs, picked fresh on every visit</small>
+    </a>
+    <a class="browse-card map-card" href="/map/">
+      <span class="map-text"><b>The mission map</b><span>See where the missions are, state by state, then zoom in</span></span>
+      <img class="map-mini" src="/mini-map.svg" alt="" width="200" height="130" loading="lazy">
+    </a>
+    <!--vibe-links-->
   </div>
 </section>
 
-<section id="about" class="about-card" aria-labelledby="about-title">
-  <div>
-    <h2 id="about-title">Hand-built, just for getting out the door</h2>
-    <p>AmbleBee is a personal project. It started with a little camera that hands out missions and a frame that keeps the photos. The website works on its own, no gadget needed.</p>
-  </div>
-  <a class="about-more" href="/about/">Read our story →</a>
-</section>
-
-<section id="share" class="share" aria-labelledby="share-title">
+<section id="share" class="share share-card" aria-labelledby="share-title">
   <div>
     <h2 id="share-title">Know a great spot?</h2>
     <p>Every suggestion gets read, and you can be credited on the mission.</p>

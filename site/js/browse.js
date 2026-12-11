@@ -85,6 +85,8 @@ function renderBrowse() {
   if (S.booted && mc.textContent) announce(mc.textContent);
   const fc = $("#filters-count");
   fc.hidden = !active; fc.textContent = String(active);
+  const fl = $("#filters-label");   // the "where and filters" line under the big button
+  if (fl) fl.textContent = active ? (active === 1 ? "filter" : "filters") : "no filters";
   fc.setAttribute("aria-label", `${active} on`);
   syncUrl();
 }

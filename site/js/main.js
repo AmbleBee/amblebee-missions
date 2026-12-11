@@ -189,11 +189,27 @@ function openSheet({ first = false, focus = null } = {}) {
   if (first) writePref("asked", "1");
   renderBrowse();
   if (!d.open) d.showModal();
-  $("#filters-toggle").setAttribute("aria-expanded", "true");
+  $("#near-toggle").setAttribute("aria-expanded", "true");
   if (focus === "zip" || first) $("#zip-input").focus();
   else if (focus) focus.focus();
 }
 const closeSheet = () => { if ($("#pick-sheet").open) $("#pick-sheet").close(); };
+// "Rather browse?": three packs on the Every mission card, picked at random on each visit, each with how far
+// along it is (the tiers in catalog.json), so the card shows something different every time
+function packPills(data) {
+  const box = $("#pack-pills");
+  if (!box) return;
+  const tiers = data.tiers || [];
+  const tierOf = (n) => tiers.find((t) => n >= t.min && (t.max == null || n <= t.max));
+  const pool = (data.packs || []).filter((p) => p.id !== "anywhere" && p.count > 0 && tierOf(p.count));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const picks = pool.slice(0, 3);
+  box.replaceChildren(...picks.map((p) => {
+    const t = tierOf(p.count);
+    return h("span", { class: "pack-pill", style: `background:${t.fill};color:${t.text}` }, `${p.region || p.name} · ${t.name}`);
+  }));
+  $("#pack-pills-note").hidden = picks.length < 2;
+}
 // "browse by vibe" with more than 4: < and > slide the row about a screenful, and stop at each end
 function vibeSlider() {
   const row = $("#vibe-row");
@@ -287,9 +303,10 @@ async function start() {
     if (at >= 0) sel.value = String(WITHIN[S.unit][at]);
     refresh(); rerenderReveal();
   }));
-  $("#filters-toggle").addEventListener("click", () => openSheet({ focus: $("#filters .chips input") }));
+  // one line under the big button: where you are and the filters, both in the same sheet
   $("#near-toggle").addEventListener("click", () => openSheet({ focus: "zip" }));
-  $("#pick-sheet").addEventListener("close", () => $("#filters-toggle").setAttribute("aria-expanded", "false"));
+  $("#pick-sheet").addEventListener("close", () => $("#near-toggle").setAttribute("aria-expanded", "false"));
+  packPills(data);
   $("#filters-done").addEventListener("click", closeSheet);
   $("#sheet-open").addEventListener("click", () => { closeSheet(); roll(); });
   $("#sheet-skip").addEventListener("click", () => { closeSheet(); roll(); });

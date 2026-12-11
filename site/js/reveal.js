@@ -158,9 +158,14 @@ function renderTeaser() {
   }
   const env = envelope({ title: "Your next mission is sealed inside.", to,
     sub: activeFilters(f) || f.mode !== "any" || f.within != null ? `${n} ${n === 1 ? "mission fits" : "missions fit"} what you picked.`
-      : `${n} ${n === 1 ? "mission" : "missions"}, each one checked by hand.`,
-    button: "Open", onOpen: () => openFromHome() });
-  $("#ticket-slot").replaceChildren(env);
+      : `${n} ${n === 1 ? "mission" : "missions"}, each one checked by hand.` });
+  // no Open button of its own: Give me a mission opens it, so the page has one way in, and this note says so
+  // (pointing left beside it on a computer, up at it on a phone)
+  const hint = h("p", { class: "env-hint hand" });
+  hint.innerHTML = '<svg aria-hidden="true" width="56" height="36" viewBox="0 0 70 44" fill="none" stroke="currentColor" stroke-width="2.6" '
+    + 'stroke-linecap="round" stroke-linejoin="round"><path d="M66 6C50 30 28 36 8 30"/><path d="M18 22 8 30l12 6"/></svg>'
+    + "<span>Tap <b>Give me a mission</b> to open it</span>";
+  $("#ticket-slot").replaceChildren(env, hint);
 }
 function openFromHome() {
   const env = $("#ticket-slot .env");

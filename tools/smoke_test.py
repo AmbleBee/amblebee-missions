@@ -529,63 +529,70 @@ def all_missions(site, path="/missions/all/", viewport=DESKTOP):
     return page
 
 
-PREVIEW = 4   # missions per pack in "Every pack" with no filters (PACK_PREVIEW in site/js/browse.js)
-FOLD_MIN = 20   # packs with fewer live missions fold under "More packs" (PACK_FOLD_MIN in site/js/browse.js)
-
-
-def t_home_leads_with_one_button_and_browses_by_vibe(site, catalog):
+def t_home_leads_with_one_button_and_browses_by_place(site, catalog):
+    """Home A (2026-12-11): one big button; where you are and the filters on one line under it, opening the same sheet;
+    the envelope has no Open button of its own and points at the big one; Rather browse? has Every mission (with a
+    few packs, picked fresh on each visit) and the map."""
     page = site.home()
     assert page.locator("#packs").count() == 0, "the list moved to /missions/ and /missions/all/"
-    assert page.is_visible("#roll-btn") and page.is_visible("#near-toggle") and page.is_visible("#filters-toggle")
+    assert page.is_visible("#roll-btn") and page.is_visible("#near-toggle")
+    assert page.locator("#near-toggle #filters-toggle").count() == 1, "the filters are on the same line, not a second button"
+    assert page.inner_text("#filters-label") == "no filters"
     assert not page.is_visible("#pick-sheet"), "Where are you? and the filters wait in the sheet"
+    page.wait_for_selector("#ticket-slot .env")
+    assert page.locator("#ticket-slot .env-open").count() == 0, "the envelope has no Open button on the home page"
+    assert "Give me a mission" in page.inner_text("#ticket-slot .env-hint")
     assert page.locator(".how-steps li").count() == 3
-    vibes = page.locator(".vibe-grid a.vibe")
-    assert vibes.count() >= 4 and all(h.startswith("/") and h.endswith("/") for h in vibes.evaluate_all("as => as.map(a => a.getAttribute('href'))"))
+    vibes = page.locator(".browse-vibes a")
+    assert vibes.count() >= 1 and all(h.startswith("/") and h.endswith("/") for h in vibes.evaluate_all("as => as.map(a => a.getAttribute('href'))"))
     live = str(len(catalog["missions"]))
-    assert live in page.inner_text(".every-bar") and page.get_attribute(".every-bar", "href") == "/missions/"
-    packs = [p for p in catalog["packs"] if p["count"]]
-    big = [p for p in packs if p["count"] > PREVIEW]
-    p = max(big, key=lambda x: x["count"])
-    page.goto(site.base + "/missions/")            # by state: a taste of each pack, then its own page
-    more = page.locator(f'.pack-more[href="/packs/{p["id"]}/"]')
-    assert more.inner_text().startswith(f'{p["count"] - PREVIEW} more · Show all {p["count"]}')
-    first = sorted((m for m in catalog["missions"] if m["pack"] == p["id"]), key=lambda m: m["number"])[:PREVIEW]
-    section = page.locator(f'.pack[aria-label="{p["name"]}"]')
-    assert section.locator(".card:not([hidden]) h3").all_inner_texts() == [m["name"] for m in first], "the first missions by number"
-    assert page.locator('a[href="/missions/all/"]').count() >= 1, "and a way to see them all in one list"
-    page.goto(site.base + f'/packs/{p["id"]}/')     # and the Show all page lists every mission in the pack
-    assert page.locator(".cards .card").count() == p["count"]
+    assert live in page.inner_text(".every-card") and page.get_attribute(".every-card", "href") == "/missions/"
+    assert page.get_attribute(".map-card", "href") == "/map/" and page.locator(".map-card img.map-mini").count() == 1
+    tiers = [t["name"] for t in catalog["tiers"]]
+    pills = page.locator("#pack-pills .pack-pill").all_inner_texts()
+    places = [p for p in catalog["packs"] if p["count"] and p["id"] != "anywhere"]
+    assert len(pills) == min(3, len(places)) and all(any(x.endswith(" · " + t) for t in tiers) for x in pills), pills
+    page.click("#near-toggle")
+    assert page.is_visible("#pick-sheet") and page.get_attribute("#near-toggle", "aria-expanded") == "true"
 
 
-def t_small_packs_fold_under_more_packs(site, catalog):
-    packs = [p for p in catalog["packs"] if p["count"]]
-    is_big = lambda p: p["id"] == "anywhere" or p["count"] >= FOLD_MIN
-    lead = [p["name"] for p in sorted((p for p in packs if is_big(p)), key=lambda p: (p["id"] != "anywhere", -p["count"]))]
-    small = [p for p in packs if not is_big(p)]
+def t_every_mission_is_places_first(site, catalog):
+    """Every mission (/missions/): your home state (or how to set one), Amble Anywhere, then every state with its icon and
+    tier, biggest first; each opens the pack's own page. Search goes to the one-list page."""
+    places = [p for p in catalog["packs"] if p["count"] and p["id"] != "anywhere"]
     page = site.open("/missions/")
-    shown = page.locator(".page > section.pack").evaluate_all("els => els.map(e => e.getAttribute('aria-label'))")
-    assert shown == lead, "Amble Anywhere, then the big packs, biggest first"
-    fold = page.locator(".page details.more-packs")
-    assert fold.locator("section.pack").count() == len(small)
-    assert f"{len(small)} more packs" in fold.locator("summary").inner_text()
-    assert not fold.locator("section.pack").first.is_visible(), "small packs stay folded until asked for"
-    fold.locator("summary").click()
-    assert fold.locator("section.pack").first.is_visible()
-
-
-def t_phone_packs_swipe_sideways(site, catalog):
-    page = site.open("/missions/", PHONE)
-    row = page.locator(".pack.preview:has(.pack-more) .cards").first
-    row.scroll_into_view_if_needed()
-    assert row.evaluate("r => getComputedStyle(r).overflowX") == "auto"
-    assert row.evaluate("r => r.scrollWidth > r.clientWidth + 50"), "the row should be wider than the screen"
-    assert page.evaluate("document.scrollingElement.scrollWidth <= innerWidth"), "the page itself must not scroll sideways"
+    cards = page.locator("#state-grid .state-card")
+    assert cards.count() == len(places)
+    counts = [int(c) for c in cards.evaluate_all("els => els.map(e => e.dataset.count)")]
+    assert counts == sorted(counts, reverse=True), "biggest first"
+    first = places and max(places, key=lambda p: p["count"])
+    if first:
+        card = page.locator(f'#state-grid .state-card[data-pack="{first["id"]}"]')
+        assert card.get_attribute("href") == f'/packs/{first["id"]}/' and card.locator(".badge svg").count() == 1
+        tier = next(t["name"] for t in catalog["tiers"] if first["count"] >= t["min"] and (t["max"] is None or first["count"] <= t["max"]))
+        assert card.locator(".tier-pill").inner_text() == tier
+    if any(p["id"] == "anywhere" and p["count"] for p in catalog["packs"]):
+        assert page.get_attribute(".any-card", "href") == "/packs/anywhere/"
+    page.wait_for_selector("#home-slot .home-ask")
+    assert "Sign up" in page.inner_text("#home-slot") and page.locator('#home-slot a[href="/me/#me-open"]').count() == 1, \
+        "no profile: sign up or sign in to set your home state"
+    if first:
+        page.evaluate(f"AmbleDone.setSettings({{ home_state: '{first['id']}' }})")
+        page.wait_for_selector("#home-slot .home-card")
+        assert page.get_attribute("#home-slot .home-card", "href") == f'/packs/{first["id"]}/'
+        assert "your home state" in page.inner_text("#home-slot").lower()
+    page.select_option("#every-sort", "az")
+    names = cards.evaluate_all("els => els.map(e => e.dataset.name)")
+    assert names == sorted(names, key=str.lower) or names == sorted(names), names
+    page.fill("#every-q", "waterfall")
+    page.press("#every-q", "Enter")
+    page.wait_for_url("**/missions/all/?q=waterfall")
 
 
 def t_picker_comes_before_the_story(site, catalog):
     page = site.home()
     roll = page.locator(".roll h1").bounding_box()["y"]
-    assert roll < page.locator("#about").bounding_box()["y"]
+    assert roll < page.locator("#browse").bounding_box()["y"]
     assert roll < DESKTOP["height"] / 2
 
 
@@ -647,20 +654,7 @@ def t_search_matches_words_and_typos(site, catalog):
 
 
 def t_every_mission_and_vibe_pages_search_and_pick_a_pack(site, catalog):
-    """Every mission, All missions and the vibe pages all get search, filters and a pack menu."""
-    page = site.open("/missions/")
-    page.wait_for_selector(".pf-pack")
-    taste = page.locator("a.card:not([hidden])").count()
-    pack = max((p for p in catalog["packs"] if p["id"] != "anywhere"), key=lambda p: p["count"])
-    assert pack["count"] > PREVIEW
-    page.select_option(".pf-pack", pack["id"])
-    assert page.locator("a.card:not([hidden])").count() == pack["count"], "one pack picked: all of it, not a taste"
-    assert page.locator("section.pack:not([hidden])").count() == 1 and page.locator(".pack-more:not([hidden])").count() == 0
-    page.select_option(".pf-pack", "all")
-    assert page.locator("a.card:not([hidden])").count() == taste, "back to a taste of each pack"
-    page.fill(".pf-search", "waterfall")
-    page.wait_for_function("() => document.querySelector('.pf-count').textContent.includes('waterfall')")
-    assert page.locator("a.card:not([hidden])").count() > PREVIEW
+    """All missions and the vibe pages get search, filters and a pack menu (Every mission picks a place instead)."""
     kids = [m for m in catalog["missions"] if "kids" in (m.get("who") or [])]
     page = site.open("/kid-friendly-adventures/")
     page.wait_for_selector(".pf-pack")
@@ -1196,7 +1190,7 @@ def t_idea_pages_gather_missions_and_link_both_ways(site, catalog):
     kids = [m for m in catalog["missions"] if "kids" in (m.get("who") or [])]
     page = site.home()
     assert page.title().startswith("AmbleBee: Date Ideas"), "the home page has a searchable title"
-    page.locator(".vibe-grid a[href='/kid-friendly-adventures/']").click()   # Browse by vibe, from home
+    page.locator(".browse-vibes a[href='/kid-friendly-adventures/']").click()   # Browse by vibe, from home
     page.wait_for_selector("h1")
     assert page.inner_text("h1") == "Kid-Friendly Adventures"
     assert page.locator(".card").count() == len(kids)
