@@ -90,6 +90,20 @@
 
 
 # ---------- Done ----------
+- title: Homepage Re-design... Again
+  status: done
+  date: 2026-12-11
+  tag: website
+  summary: People trying the site told us the home page asked too much at once. Now there's one clear way to get a mission, and a simpler way to browse by place.
+  items:
+    - "**Give me a mission** is the one way in. The envelope waits for it instead of having its own Open button, and a little note points the way"
+    - "Where you are and your filters share one line under the button: tap **Change** to set either"
+    - How it works is now a short strip, so the good stuff sits higher on the page
+    - "Three clear ways to browse: every mission place by place, the [mission map](/map/), or by vibe"
+    - "[Every mission](/missions/) now starts with places: your home state up top, Amble Anywhere beside it, then every state with how far along it is"
+    - Set your home state in your [profile settings](/me/settings/) and it shows first on Every mission
+    - Each state card shows its icon, its stage and a big count of its missions, biggest first, or sort A to Z
+
 - title: Housecleaning, Part 5
   status: done
   date: 2026-12-10
