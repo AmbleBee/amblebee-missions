@@ -23,7 +23,7 @@ What it does
     would fail tools/check_missions.py isn't saved; you see why instead.
   - Needs attention: drafts, pins still to verify, missions not checked in six months, expired cautions, reminders that have come due,
     missing themes or "About this place", fields written twice, and anything failing a check.
-  - One-click publish: marks a draft as checked today and publishes it, once the checks pass.
+  - Publishing: untick Draft, set Last checked to today and save; the save adds `released` for you.
   - Saving writes the YAML file in missions/ directly. Fields you didn't touch keep their exact lines
     (comments included), so `git diff` shows only what you changed. Commit and push as usual.
 
@@ -431,7 +431,7 @@ def read_mission(pack, mid):
 ATTENTION = {        # code: (label shown on the dashboard, what it means: one short line)
     "fails-check": ("Fails a check", "The site won't build until it's fixed"),
     "doubled": ("Field written twice", "YAML keeps only the last copy; delete the other"),
-    "approx-pin": ("Pin to verify", "A note says the pin or address still needs checking"),
+    "approx-pin": ("Pin to verify", "Check it, then remove the # note (Notes in this file → Remove) and save"),
     "no-address": ("Draft with no address", "Add one if the place has one"),
     "no-pin": ("No pin yet", "Its pack needs coords for every mission"),
     "caution-expired": ("Expired caution", "Delete both caution lines"),
@@ -514,7 +514,7 @@ def file_facts(path):
     if path not in _files or _files[path][0] != key:
         text = path.read_text(encoding="utf-8")
         # the same "check the pin" notes the checker blocks on a live mission (the draft line's own note is the Draft badge)
-        approx = any(not line.startswith("draft:") for _, line in lib.pin_notes(text))
+        approx = [line for _, line in lib.pin_notes(text) if not line.startswith("draft:")]   # [] = none (falsy)
         data = yaml.load(text, Loader=lib._Loader) or {}
         ok = isinstance(data, dict)
         notes = ((lib.unit_issues(data) + lib.unit_word_issues(data)) if ok else [], lib.metric_long(data) if ok else [])
@@ -581,6 +581,7 @@ def attention(rows, packs, settings, full=False):
             issues.append("doubled")
         if approx:
             issues.append("approx-pin")
+            r["pinNotes"] = approx                     # the lines with the note, shown under Pin to verify
         if data.get("draft") and data.get("place") and not (data.get("place") or {}).get("address"):
             issues.append("no-address")
         if rule == "required" and not ((data.get("place") or {}).get("coords")):

@@ -790,7 +790,6 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
       <div class="msg" id="edMsg"></div>
       <button class="btn small" type="button" id="edRefreshFoot" title="Refresh Needs attention: recheck this mission and the missions it links to, that link to it, or that look like it (reads the saved files; your unsaved edits stay)">Refresh</button>
       <button class="btn small" type="button" id="edPreview" title="How it will look on the website and the Hive">Preview</button>
-      <button class="btn small publish" type="button" id="edPublish" hidden title="Sets checked to today, removes draft, then shows you the change">Checked today, publish</button>
       <button class="btn small primary" type="submit" id="edSave">Review and save</button>
     </div>
   </form>
@@ -2078,6 +2077,7 @@ function attnHtml() {
   if (soft.length) out.push(`<div class="alert warn"><b>Needs attention</b>${soft.some(i => SKIPPABLE[i]) ? ' <span class="muted">· underlined = click to skip</span>' : ''}<ul>${soft.map(i => `<li>${head(i)} ${esc(D.attention[i].help)}`
     + (i === 'units' && row.unitNotes ? `<ul>${row.unitNotes.map(n => `<li>${esc(shortNote(n))}</li>`).join('')}</ul>` : '')
     + (i === 'metric-long' && row.metricNotes ? `<ul>${row.metricNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
+    + (i === 'approx-pin' && row.pinNotes ? `<ul>${row.pinNotes.map(n => `<li><code>${esc(n)}</code></li>`).join('')}</ul>` : '')
     + (i === 'reminder-due' && row.reminderNote ? `<ul><li>${esc(row.reminderNote.text)} <span class="muted">(${esc(row.reminderNote.date)})</span></li></ul>` : '')
     + (i === 'skip-ending' && row.skipNotes ? `<ul>${row.skipNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + `</li>`).join('')}</ul></div>`);
   const skips = Array.isArray(ed.orig.skip_check) ? ed.orig.skip_check : [];
@@ -2089,7 +2089,6 @@ function attnHtml() {
 }
 // 'about: distance "2 miles" outside a token' → 'about: "2 miles"'; '… written in words' → '… (in words)'
 function shortNote(n) { return n.replace(/: \w+ ("[^"]*") outside a token$/, ': $1').replace(/: \w+ ("[^"]*") written in words$/, ': $1 (in words)'); }
-function setPublishBtn(isDraft) { $('#edPublish').hidden = !isDraft; }
 function setMode(mode) {
   ed.mode = mode;
   document.querySelectorAll('input[name=edMode]').forEach(i => { i.checked = i.value === mode; });
@@ -2109,7 +2108,7 @@ function gateEditor() {
   const gated = !ed.isNew && state !== 'draft' && !gateOk.has(key);
   $('#editor').classList.toggle('gated', gated);
   parts.forEach(el => { if (el) el.inert = gated; });
-  ['#edSave', '#edPublish', '#edDelete'].forEach(q => { $(q).disabled = gated; });
+  ['#edSave', '#edDelete'].forEach(q => { $(q).disabled = gated; });
   if (!gated) return;
   const say = !RUN_BY_SERVER
     ? (state === 'live' ? '<b>This mission is live on amblebee.com.</b> Edits save to its file here; the site changes once they\'re committed and pushed.'
@@ -2138,7 +2137,6 @@ async function openEditor(pack, id, keepMode = false) {
   $('#edTitle').textContent = ed.m.name || id;
   stepUi();
   $('#edPath').textContent = `${r.body.path} · ${packName(pack)}`;
-  setPublishBtn(!!ed.m.draft);
   const bl = r.body.baseline;
   if (bl && bl.data) {               // a draft: green shows everything changed since its first draft save
     const now = ed.m; ed.m = JSON.parse(JSON.stringify(bl.data));
@@ -2172,7 +2170,7 @@ function startNew(pack, id, name) {
     setting: 'either', season: 'any', time_of_day: 'any', travel: 'local', themes: [], tags: [] };
   $('#edTitle').textContent = name || 'New mission';
   $('#edPath').textContent = `missions/${pack}/${id}.yaml · new · ${packName(pack)}`;
-  setMsg('Not saved yet.'); setPublishBtn(true); stepUi();
+  setMsg('Not saved yet.'); stepUi();
   $('#yamlAttn').innerHTML = ''; yamlStatus('');
   setMode('form'); showSheet(); renderForm(); gateEditor();
   sessionSnaps[`${pack}/${id}`] = Object.fromEntries(Object.entries(fieldValues()).map(([k, v]) => [k, v === 'false' ? v : '']));
@@ -2390,17 +2388,6 @@ $('#delBody').addEventListener('click', e => {       // "Open it" beside a missi
 $('#delGo').onclick = confirmDelete;
 
 // ---------- one-click publish: checked today, no draft line, then the usual review ----------
-function publishYaml(t) {
-  const out = t.replace(/^draft:.*(\r?\n|$)/m, '');
-  if (/^checked:.*$/m.test(out)) return out.replace(/^checked:.*$/m, `checked: ${today()}`);
-  return /^number:/m.test(out) ? out.replace(/^number:/m, `checked: ${today()}\nnumber:`) : `checked: ${today()}\n` + out;
-}
-function publish() {
-  if (ed.mode === 'yaml') { $('#yamlText').value = publishYaml($('#yamlText').value); yamlLines(); }
-  else { $('#fDraft').checked = false; $('#fChecked').value = today(); if (!$('#fReleased').value) $('#fReleased').value = today(); }
-  ed.dirty = true;
-  saveMission(null, 'Publishing: checked is set to today and the draft line is gone.');
-}
 
 // ---------- YAML mode ----------
 function yamlLines(errLine = yamlLines.err) {
@@ -2476,7 +2463,6 @@ $('#yamlText').addEventListener('keydown', e => {
   ta.dispatchEvent(new Event('input'));
 });
 document.querySelectorAll('input[name=edMode]').forEach(i => i.addEventListener('change', () => switchMode(i.value)));
-$('#edPublish').onclick = publish;
 $('#diffBack').onclick = () => { $('#diffDlg').close(); pending = null; };
 $('#diffSave').onclick = () => confirmSave(false);
 $('#diffSaveNext').onclick = () => confirmSave(true);
@@ -3190,7 +3176,8 @@ async function refreshNeeds() {
     $('#edBody').insertAdjacentHTML('afterbegin', attnHtml());
     $('#yamlAttn').innerHTML = attnHtml();
     const more = r.body.missions.length - 1;
-    toast(`Rechecked this mission${more ? ` and ${more} linked one${more === 1 ? '' : 's'}` : ''}.`);
+    toast(`Rechecked this mission${more ? ` and ${more} linked one${more === 1 ? '' : 's'}` : ''}.`
+      + (ed.dirty ? ' It checks the saved file, so save to see your edits here.' : ''));
   } finally { b.classList.remove('spin'); b.disabled = foot.disabled = false; }
 }
 $('#edRefresh').onclick = refreshNeeds;

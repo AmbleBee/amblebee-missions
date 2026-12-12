@@ -1150,8 +1150,8 @@ To publish a verified draft:
 6. Run the mission validator.
 7. Commit and push the changes.
 
-The Mission Manager also provides a publishing action for verified drafts, and it fills in `released` for you. A live
-mission without `released` shows up under **Needs → No released date**.
+In Mission Management, untick **Draft**, click **Today** next to Last checked, then **Review and save**; the save fills
+in `released` for you. A live mission without `released` shows up under **Needs → No released date**.
 
 ### Date Validation
 
