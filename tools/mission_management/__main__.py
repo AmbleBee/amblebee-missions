@@ -522,6 +522,34 @@ def file_facts(path):
     return _files[path][1]
 
 
+def refresh_mission(pack, mid):
+    """The editor's refresh button: forget what's cached for this mission and the missions tied to it (the ones its
+    about links to with [[...]], the ones whose about links to it, and its possible duplicates), so the next
+    /api/data reads their saved files and checks them again. Returns the ids rechecked, this mission first."""
+    files = _mission_files()
+    by_id = {f.stem: rel for rel, f in files.items()}
+    own = f"{pack}/{mid}.yaml"
+    if own not in files:
+        raise ValueError("No such mission.")
+    _files.pop(files[own], None)                     # reread this one even if the file looks unchanged
+    data = file_facts(files[own])[0]
+    linked = set(lib.MISSION_LINK.findall(str(data.get("about") or ""))) if isinstance(data, dict) else set()
+    for rel, f in files.items():                      # missions whose about links here (each read once per change)
+        if rel != own:
+            other = file_facts(f)[0]
+            if isinstance(other, dict) and mid in lib.MISSION_LINK.findall(str(other.get("about") or "")):
+                linked.add(f.stem)
+    _dups.update(sig=True, pairs=extras.duplicates(MISSIONS))      # duplicates against every mission as they are now
+    linked |= {d["b"] if d["a"] == mid else d["a"] for d in _dups["pairs"] if mid in (d["a"], d["b"])}
+    linked.discard(mid)
+    for i in [mid, *sorted(linked)]:
+        rel = by_id.get(i)
+        if rel:
+            _files.pop(files[rel], None)
+            _checked["files"].pop(rel, None)          # checked again on the next /api/data
+    return [mid] + sorted(i for i in linked if i in by_id)
+
+
 def unit_notes(path):
     """(units outside tokens + in words, long in metric) for a mission file, worked out once per change (file_facts)."""
     file_facts(path)
@@ -1143,7 +1171,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path not in ("/api/mission", "/api/delete", "/api/preview", "/api/page-preview", "/api/parse", "/api/setup", "/api/checker", "/api/pack",
                         "/api/scoring", "/api/scoring/reset", "/api/pack/edit", "/api/bulk", "/api/ideas",
                         "/api/release", "/api/reveal", "/api/same-spot", "/api/links",
-                        "/api/links/start", "/api/link", "/api/link/mark", "/api/lock"):
+                        "/api/links/start", "/api/link", "/api/link/mark", "/api/lock", "/api/refresh"):
             return self._send(404, {"error": "Not found"})
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
@@ -1183,6 +1211,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._send(200, {"ok": True, "settings": settings, "note": note})
             if not ready():
                 return self._send(409, {"error": "Set up the repo first."})
+            if path == "/api/refresh":          # the editor's refresh button: this mission and the ones tied to it
+                pack, mid = str(body.get("pack") or ""), str(body.get("id") or "")
+                if not lib.ID_RE.match(mid) or not lib.ID_RE.match(pack):
+                    return self._send(404, {"error": "No such mission."})
+                try:
+                    return self._send(200, {"ok": True, "missions": refresh_mission(pack, mid)})
+                except ValueError as e:
+                    return self._send(404, {"error": str(e)})
             if path == "/api/pack/edit":        # dry run shows the change; a real one writes pack.yaml
                 code, out = extras.edit_pack(ROOT, MISSIONS, body, dry=body.get("dry", True))
                 if out.get("ok"):

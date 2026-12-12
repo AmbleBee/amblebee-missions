@@ -215,7 +215,7 @@ dialog.sheet.full { width: 100vw; box-shadow: none; }
 body.only > main { display: none; }
 body.only dialog.sheet { width: 100vw; box-shadow: none; }
 body.only dialog.sheet::backdrop { background: var(--oat); }
-body.only #edClose, body.only #edCancel, body.only #edFull, body.only #editor [data-stepnav] { display: none; }
+body.only #edClose, body.only #edFull, body.only #editor [data-stepnav] { display: none; }
 body.only.only-missing > main { display: block; }
 body.only.only-missing main > :not(#view) { display: none; }
 .sheet-head .headbtns { margin-left: auto; display: flex; gap: 2px; align-items: center; }
@@ -231,6 +231,10 @@ body.only.only-missing main > :not(#view) { display: none; }
 .pv mark.hl-tok, .pv mark.hl-loose { color: inherit; }
 .hl-on { position: relative; z-index: 1; background-color: transparent !important; }
 .x.fs { font-size: 22px; padding: 0 8px; }
+.x.rf { font-size: 22px; padding: 0 6px; }
+.x.rf.spin { animation: rfspin .8s linear infinite; cursor: progress; }
+@keyframes rfspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .x.rf.spin { animation: none; opacity: .5; } }
 .since { background: var(--sage-tint); box-shadow: inset 4px 0 0 var(--sage); border-radius: 12px; padding: 8px 12px; margin-top: 12px; font-size: 14px; }
 #lockBtn[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--honey); }
 .gitlist { list-style: none; margin: 0; padding: 0; }
@@ -258,7 +262,12 @@ dialog.small::backdrop { background: rgba(40, 28, 20, .35); }
 .sheet-foot { padding: 12px 22px 16px; border-top: 1px solid var(--line-strong); background: var(--paper); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .sheet-foot .msg { font-size: 14px; flex: 1 1 200px; }
 .sheet-foot .msg:empty { display: none; }
-.sheet-foot #edCancel { margin-left: 0; }
+.sheet-foot .msg { min-width: 0; }
+.savedmsg { position: relative; display: inline-block; font-weight: 700; cursor: default; }
+.savedmsg .savedpop { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 3; white-space: nowrap; font-weight: 400;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 10px;
+  font-size: 13px; box-shadow: var(--shadow); opacity: 0; visibility: hidden; transition: opacity .08s; }
+.savedmsg:hover .savedpop, .savedmsg:focus .savedpop { opacity: 1; visibility: visible; }
 .x { appearance: none; border: 0; background: none; color: var(--ink-2); font-size: 28px; line-height: 1; cursor: pointer; margin-left: auto; padding: 0 4px; }
 fieldset { border: 0; margin: 18px 0 0; padding: 16px 18px; background: var(--paper); border-radius: 16px; box-shadow: 0 2px 0 var(--line); }
 legend { float: left; width: 100%; padding: 0; margin-bottom: 8px; font: 600 18px/1.2 var(--display); font-variation-settings: "SOFT" 100; }
@@ -755,6 +764,7 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
       <div class="headbtns">
         <button class="btn tiny" type="button" id="edHist" title="Every save and commit for this mission: when, who, why and what changed">History</button>
         <button class="btn tiny hlbtn" type="button" id="edHl" aria-pressed="false" title="Mark every measurement in the form and the preview: green for unit tokens, amber for ones still written as plain text or in words">Highlight units</button>
+        <button class="x rf" type="button" id="edRefresh" title="Refresh Needs attention: recheck this mission and the missions it links to, that link to it, or that look like it (reads the saved files; your unsaved edits stay)" aria-label="Refresh Needs attention">↻</button>
         <button class="x fs" type="button" id="edFull" aria-pressed="false" title="Full width" aria-label="Full width">⤢</button>
         <button class="x" type="button" id="edClose" aria-label="Close">×</button>
       </div>
@@ -776,11 +786,9 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
       <div class="yamlstatus" id="yamlStatus" aria-live="polite"></div>
     </div>
     <div class="sheet-foot">
-      <div class="stepnav" data-stepnav><button class="btn tiny" type="button" data-step="-1" title="Previous mission in the list" aria-label="Previous mission">←</button>
-        <span class="pos" data-steppos></span><button class="btn tiny" type="button" data-step="1" title="Next mission in the list" aria-label="Next mission">→</button></div>
-      <div class="msg" id="edMsg"></div>
       <button class="btn small danger" type="button" id="edDelete" title="Delete this mission's file">Delete</button>
-      <button class="btn small" type="button" id="edCancel">Close</button>
+      <div class="msg" id="edMsg"></div>
+      <button class="btn small" type="button" id="edRefreshFoot" title="Refresh Needs attention: recheck this mission and the missions it links to, that link to it, or that look like it (reads the saved files; your unsaved edits stay)">Refresh</button>
       <button class="btn small" type="button" id="edPreview" title="How it will look on the website and the Hive">Preview</button>
       <button class="btn small publish" type="button" id="edPublish" hidden title="Sets checked to today, removes draft, then shows you the change">Checked today, publish</button>
       <button class="btn small primary" type="submit" id="edSave">Review and save</button>
@@ -2050,7 +2058,7 @@ function showSheet() {
 function attnHtml() {
   const row = D.missions.find(m => m.pack === ed.pack && m.id === ed.id);
   if (!row || ed.isNew) return '';
-  const out = [];
+  const out = [];   // wrapped in .attnbox (below) so the refresh button can swap it
   if (row.problems) out.push(`<div class="alert bad"><b>This mission fails a check</b>, so the site won't build until it's fixed:
     <ul>${row.problems.map((p, i) => `<li>${problemSkip(p) ? `<button class="linkish" type="button" data-skip="${problemSkip(p)}" data-skipi="${i}"
       title="Wrong for this mission? Click to skip this check here">${esc(p)}</button>` : esc(p)}</li>`).join('')}</ul></div>`);
@@ -2077,7 +2085,7 @@ function attnHtml() {
     `<li><b>${esc(k.check)}</b>${(k.match || []).length ? `: ${esc([].concat(k.match).join(', '))}` : ' (the whole check)'}
      <span class="muted">· ${esc(k.reason || 'no reason')} · ${k.until ? 'until ' + esc(String(k.until).slice(0, 10)) : 'no end date'}</span>
      <button class="btn tiny" type="button" data-unskip="${i}">Remove</button></li>`).join('')}</ul></div>`);
-  return out.join('');
+  return out.length ? `<div class="attnbox">${out.join('')}</div>` : '';
 }
 // 'about: distance "2 miles" outside a token' → 'about: "2 miles"'; '… written in words' → '… (in words)'
 function shortNote(n) { return n.replace(/: \w+ ("[^"]*") outside a token$/, ': $1').replace(/: \w+ ("[^"]*") written in words$/, ': $1 (in words)'); }
@@ -2112,13 +2120,14 @@ function gateEditor() {
   $('#edBody').insertAdjacentHTML('beforebegin', `<div class="edgate" id="edGate" role="alert"><p>${say}</p><div class="btns">
     <button type="button" class="btn small" id="gateNo">Not now</button><button type="button" class="btn small primary" id="gateGo">Edit anyway</button></div></div>`);
   $('#gateGo').onclick = () => { gateOk.add(key); gateEditor(); };
-  $('#gateNo').onclick = () => $('#edCancel').click();
+  $('#gateNo').onclick = closeEditor;
 }
 async function openEditor(pack, id, keepMode = false) {
   const mode = keepMode ? ed.mode : 'form';
   Object.assign(ed, { pack, id, isNew: false, dirty: false, dropComments: false, base: '', text: '', rmNotes: [], snapshot: null, since: '', sessionSnap: null,
                 skipAdd: [], skipDrop: [], skipWhy: '' });
   $('#edDelete').hidden = false;
+  $('#edRefreshFoot').hidden = $('#edRefresh').hidden = false;
   $('#edTitle').textContent = 'Loading…'; $('#edPath').textContent = `missions/${pack}/${id}.yaml`;
   { const g = $('#edGate'); if (g) g.remove(); $('#editor').classList.remove('gated'); }
   $('#edBody').innerHTML = ''; setMsg(''); setMode('form');
@@ -2158,6 +2167,7 @@ async function openEditor(pack, id, keepMode = false) {
 function startNew(pack, id, name) {
   Object.assign(ed, { pack, id, isNew: true, version: null, orig: {}, dirty: true, dropComments: false, base: '', text: '', rmNotes: [], snapshot: null, since: '', sessionSnap: null });
   $('#edDelete').hidden = true;                 // not saved yet: Close is all it takes
+  $('#edRefreshFoot').hidden = $('#edRefresh').hidden = true;
   ed.m = { draft: true, number: nextNumber(pack), name, mode: 'both', duration: 'short', effort: 'easy', cost: '$',
     setting: 'either', season: 'any', time_of_day: 'any', travel: 'local', themes: [], tags: [] };
   $('#edTitle').textContent = name || 'New mission';
@@ -2300,7 +2310,7 @@ async function confirmSave(andNext = false) {
       // refresh the editor with what's on disk now (and its new version), unless you've closed it or moved on
       if ($('#editor').open && ed.pack === pack && ed.id === id) {
         await openEditor(pack, id, true);
-        setMsg(`Saved to <code>${esc(b.path)}</code>. It waits on Publish until you send it.`, 'ok');
+        setMsg(`<span class="savedmsg" tabindex="0">Saved<span class="savedpop" role="tooltip">Saved to <code>${esc(b.path)}</code></span></span>`, 'ok');
       }
       finish(); toast(done);
       return;
@@ -2524,7 +2534,6 @@ $('#edBody').addEventListener('paste', e => {
 
 $('#edForm').addEventListener('submit', saveMission);
 $('#edClose').onclick = closeEditor;
-$('#edCancel').onclick = closeEditor;
 $('#editor').addEventListener('cancel', e => { e.preventDefault(); closeEditor(); });
 $('#edForm').addEventListener('input', e => {
   ed.dirty = true;
@@ -3165,6 +3174,27 @@ async function openHistory() {
   };
 }
 $('#edHist').onclick = openHistory;
+// ↻ refresh: recheck this mission and the missions tied to it, then redraw Needs attention (the form is left as it is)
+async function refreshNeeds() {
+  const b = $('#edRefresh'), foot = $('#edRefreshFoot');
+  if (ed.isNew || b.classList.contains('spin')) return;
+  const pack = ed.pack, id = ed.id;
+  b.classList.add('spin'); b.disabled = foot.disabled = true;
+  try {
+    const r = await api('api/refresh', { method: 'POST', body: JSON.stringify({ pack, id }) });
+    if (!r.ok) return toast(r.body.error || "Couldn't refresh this mission.");
+    if (!(await loadData())) return;
+    render();
+    if (ed.pack !== pack || ed.id !== id || !$('#editor').open) return;   // moved on meanwhile
+    $('#edBody').querySelectorAll('.attnbox').forEach(x => x.remove());
+    $('#edBody').insertAdjacentHTML('afterbegin', attnHtml());
+    $('#yamlAttn').innerHTML = attnHtml();
+    const more = r.body.missions.length - 1;
+    toast(`Rechecked this mission${more ? ` and ${more} linked one${more === 1 ? '' : 's'}` : ''}.`);
+  } finally { b.classList.remove('spin'); b.disabled = foot.disabled = false; }
+}
+$('#edRefresh').onclick = refreshNeeds;
+$('#edRefreshFoot').onclick = refreshNeeds;
 $('#histClose').onclick = () => $('#histDlg').close();
 
 $('#edHl').onclick = () => {
