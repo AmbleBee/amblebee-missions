@@ -2300,10 +2300,9 @@ function fixedInForm(i, row) {
   switch (i) {
     case 'no-address': return !!v('pAddress');
     case 'no-pin': return isFinite(parseFloat(v('pLat'))) && isFinite(parseFloat(v('pLng')));
-    case 'approx-pin': {
+    case 'approx-pin': {         // no "check the pin" note left in the form (marked for removal, or gone in YAML mode)
       const gone = new Set(ed.rmNotes || []);
-      const notes = (ed.notes || []).map((c, k) => [c, k]).filter(([c]) => (row.pinNotes || []).some(l => l.includes(c)));
-      return notes.length > 0 && notes.every(([, k]) => gone.has(k));
+      return !(ed.notes || []).some((c, k) => !gone.has(k) && isPinNote(c, row));
     }
     case 'no-link': return urlInputs().some(x => x.value.trim());
     case 'no-about': return !!v('fAbout');
@@ -2318,6 +2317,12 @@ function fixedInForm(i, row) {
     case 'no-themes': return document.querySelectorAll('input[name=fTheme]:checked').length > 0;
   }
   return false;
+}
+// a "check the pin" # note in the form now: the checker's own pattern, or one on a line the saved file flagged; never the draft line's
+function isPinNote(c, row) {
+  const onDraft = ((ed.text || '').match(/^draft:[^#\n]*(#.*)$/m) || [])[1];
+  if (onDraft && c.trim() === onDraft.trim()) return false;
+  return /#.*?\b(approx|verify|placeholder|confirm before)/i.test(c) || (row.pinNotes || []).some(l => l.includes(c));
 }
 let needsTimer = null;
 const applyNeedsSoon = () => { clearTimeout(needsTimer); needsTimer = setTimeout(applyNeeds, 120); };
@@ -2340,7 +2345,7 @@ function applyNeeds() {
     const hint = fixed ? '' : `<div class="needhint"><b>${esc(D.attention[i].label)}.</b> ${esc(say)}${skip}</div>`;
     if (i === 'approx-pin' || i === 'no-pin') {
       const gone = new Set(ed.rmNotes || []);
-      const notes = i === 'no-pin' ? [] : (ed.notes || []).map((c, k) => [c, k]).filter(([c]) => (row.pinNotes || []).some(l => l.includes(c)));
+      const notes = i === 'no-pin' ? [] : (ed.notes || []).map((c, k) => [c, k]).filter(([c]) => isPinNote(c, row));
       const rows = notes.map(([c, k]) => `<div class="pinnote${gone.has(k) ? ' gone' : ''}"><code>${esc(c)}</code>
         <a href="#" data-pinmap>Check on map ↗</a>
         <button type="button" class="btn tiny" data-rmnote="${k}">${gone.has(k) ? 'Keep the note' : 'Pin is right, remove note'}</button></div>`).join('');
