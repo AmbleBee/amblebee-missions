@@ -219,8 +219,7 @@ body.only #edClose, body.only #edFull, body.only #editor [data-stepnav] { displa
 body.only.only-missing > main { display: block; }
 body.only.only-missing main > :not(#view) { display: none; }
 .sheet-head .headbtns { margin-left: auto; display: flex; gap: 2px; align-items: center; flex: none; }
-.sheet-head > div:first-child { flex: 1 1 0; min-width: 0; }   /* a long name wraps in its own column; the buttons never move */
-.sheet-head > div:first-child .path { overflow-wrap: anywhere; }
+
 .sheet-head .headbtns .x { margin-left: 0; }
 .sheet-head .headbtns .hlbtn { margin-right: 8px; white-space: nowrap; }
 .hlbtn[aria-pressed=true] { background: var(--fill); color: #FFFDF8; box-shadow: none; }
@@ -249,10 +248,16 @@ body.only.only-missing main > :not(#view) { display: none; }
 dialog.small { border: 0; border-radius: 20px; padding: 22px; width: min(460px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
 dialog.small::backdrop { background: rgba(40, 28, 20, .35); }
 .sheet-inner { display: flex; flex-direction: column; height: 100%; }
-.sheet-head { padding: 18px 22px 12px; border-bottom: 2px dashed var(--line-strong); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: start; }
-/* ← 3 of 112 → on the left, Form | YAML pinned to the right, on one line under the title */
-.sheet-head .navrow { flex-basis: 100%; display: flex; align-items: center; gap: 10px; min-height: 34px; }
-.sheet-head .navrow .modeswitch { margin: 0 0 0 auto; }
+.sheet-head { padding: 18px 22px 12px; border-bottom: 2px dashed var(--line-strong); display: flex; gap: 12px 16px; align-items: start; }
+/* left: the name, then "area · Amble X"; right: the buttons, and under them ← 3 of 112 → beside Form | YAML */
+.sheet-head .headleft { flex: 1 1 0; min-width: 0; }
+.sheet-head .headleft h2 { line-height: 1.2; }
+.sheet-head .headleft .path, .sheet-head .headleft .packline { font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.sheet-head .headleft .path { margin-top: 4px; color: var(--ink-3); }
+.sheet-head .headleft .packline { color: var(--ink-2); }
+.sheet-head .headright { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.sheet-head .navrow { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.sheet-head .navrow .modeswitch { margin: 0; }
 .sheet-head h2 { font-size: 24px; }
 .sheet-head .path { font-size: 13px; color: var(--ink-3); font-family: ui-monospace, monospace; }
 .sheet-body { overflow-y: auto; padding: 4px 22px 30px; flex: 1; }
@@ -265,6 +270,7 @@ dialog.small::backdrop { background: rgba(40, 28, 20, .35); }
 .sheet-foot .msg { font-size: 14px; flex: 1 1 200px; }
 .sheet-foot .msg:empty { display: none; }
 .sheet-foot .msg { min-width: 0; }
+.sheet-foot #edDelete { margin-right: auto; }        /* Delete pinned left, the rest to the right */
 .savedmsg { position: relative; display: inline-block; font-weight: 700; cursor: default; }
 .savedmsg .savedpop { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 3; white-space: nowrap; font-weight: 400;
   background: var(--paper); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 10px;
@@ -337,6 +343,8 @@ tr.click:focus-visible td { outline: 2px solid var(--sage); }
 @media (max-width: 720px) {
   .brand span { font-size: 1.25rem; }
   .sheet-head, .sheet-body, .sheet-foot { padding-left: 14px; padding-right: 14px; }
+  .sheet-head { flex-wrap: wrap; }
+  .sheet-head .headright { width: 100%; }
   fieldset { padding: 14px; }
   .listrow.two, .listrow.gear { grid-template-columns: 1fr auto; }
   .listrow.two > :nth-child(2), .listrow.gear > :nth-child(2) { grid-column: 1; }
@@ -759,10 +767,12 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
 <dialog class="sheet" id="editor" aria-labelledby="edTitle">
   <form class="sheet-inner" id="edForm" novalidate>
     <div class="sheet-head">
-      <div>
+      <div class="headleft">
         <h2 id="edTitle">Mission</h2>
         <div class="path" id="edPath"></div>
+        <div class="packline" id="edPack"></div>
       </div>
+      <div class="headright">
       <div class="headbtns">
         <button class="btn tiny" type="button" id="edHist" title="Every save and commit for this mission: when, who, why and what changed">History</button>
         <button class="btn tiny hlbtn" type="button" id="edHl" aria-pressed="false" title="Mark every measurement in the form and the preview: green for unit tokens, amber for ones still written as plain text or in words">Highlight units</button>
@@ -778,6 +788,7 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
           <label><input type="radio" name="edMode" value="yaml"><span>YAML</span></label>
         </div></div>
       </div>
+      </div>
     </div>
     <div class="sheet-body" id="edBody"></div>
     <div class="sheet-body" id="yamlBody" hidden>
@@ -790,7 +801,6 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
     <div class="sheet-foot">
       <button class="btn small danger" type="button" id="edDelete" title="Delete this mission's file">Delete</button>
       <div class="msg" id="edMsg"></div>
-      <button class="btn small" type="button" id="edRefreshFoot" title="Refresh Needs attention: recheck this mission and the missions it links to, that link to it, or that look like it (reads the saved files; your unsaved edits stay)">Refresh</button>
       <button class="btn small" type="button" id="edPreview" title="How it will look on the website and the Hive">Preview</button>
       <button class="btn small primary" type="submit" id="edSave">Review and save</button>
     </div>
@@ -1657,6 +1667,11 @@ function toast(text) {
   const t = $('#toast'); t.textContent = text; t.classList.add('show');
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
 }
+// under the name: the file (missions/pack/id.yaml), then the pack (Amble Florida)
+function headWhere(pack, path) {
+  $('#edPath').textContent = path;
+  $('#edPack').textContent = pack;
+}
 function setMsg(html, kind = '') { $('#edMsg').innerHTML = html ? `<span class="${kind}">${html}</span>` : ''; }
 function nextNumber(pack) {
   const nums = D.missions.filter(m => m.pack === pack && Number.isInteger(m.number)).map(m => m.number);
@@ -2128,8 +2143,8 @@ async function openEditor(pack, id, keepMode = false) {
   Object.assign(ed, { pack, id, isNew: false, dirty: false, dropComments: false, base: '', text: '', rmNotes: [], snapshot: null, since: '', sessionSnap: null,
                 skipAdd: [], skipDrop: [], skipWhy: '' });
   $('#edDelete').hidden = false;
-  $('#edRefreshFoot').hidden = $('#edRefresh').hidden = false;
-  $('#edTitle').textContent = 'Loading…'; $('#edPath').textContent = `missions/${pack}/${id}.yaml`;
+  $('#edRefresh').hidden = false;
+  $('#edTitle').textContent = 'Loading…'; headWhere(packName(pack), `missions/${pack}/${id}.yaml`);
   { const g = $('#edGate'); if (g) g.remove(); $('#editor').classList.remove('gated'); }
   $('#edBody').innerHTML = ''; setMsg(''); setMode('form');
   showSheet();
@@ -2138,7 +2153,7 @@ async function openEditor(pack, id, keepMode = false) {
   ed.info = r.body; ed.version = r.body.version; ed.orig = r.body.data; ed.m = JSON.parse(JSON.stringify(r.body.data)); ed.text = r.body.text;
   $('#edTitle').textContent = ed.m.name || id;
   stepUi();
-  $('#edPath').textContent = `${r.body.path} · ${packName(pack)}`;
+  headWhere(packName(pack), r.body.path);
   const bl = r.body.baseline;
   if (bl && bl.data) {               // a draft: green shows everything changed since its first draft save
     const now = ed.m; ed.m = JSON.parse(JSON.stringify(bl.data));
@@ -2167,11 +2182,11 @@ async function openEditor(pack, id, keepMode = false) {
 function startNew(pack, id, name) {
   Object.assign(ed, { pack, id, isNew: true, version: null, orig: {}, dirty: true, dropComments: false, base: '', text: '', rmNotes: [], snapshot: null, since: '', sessionSnap: null });
   $('#edDelete').hidden = true;                 // not saved yet: Close is all it takes
-  $('#edRefreshFoot').hidden = $('#edRefresh').hidden = true;
+  $('#edRefresh').hidden = true;
   ed.m = { draft: true, number: nextNumber(pack), name, mode: 'both', duration: 'short', effort: 'easy', cost: '$',
     setting: 'either', season: 'any', time_of_day: 'any', travel: 'local', themes: [], tags: [] };
   $('#edTitle').textContent = name || 'New mission';
-  $('#edPath').textContent = `missions/${pack}/${id}.yaml · new · ${packName(pack)}`;
+  headWhere(`New · ${packName(pack)}`, `missions/${pack}/${id}.yaml`);
   setMsg('Not saved yet.'); stepUi();
   $('#yamlAttn').innerHTML = ''; yamlStatus('');
   setMode('form'); showSheet(); renderForm(); gateEditor();
@@ -3164,10 +3179,10 @@ async function openHistory() {
 $('#edHist').onclick = openHistory;
 // ↻ refresh: recheck this mission and the missions tied to it, then redraw Needs attention (the form is left as it is)
 async function refreshNeeds() {
-  const b = $('#edRefresh'), foot = $('#edRefreshFoot');
+  const b = $('#edRefresh');
   if (ed.isNew || b.classList.contains('spin')) return;
   const pack = ed.pack, id = ed.id;
-  b.classList.add('spin'); b.disabled = foot.disabled = true;
+  b.classList.add('spin'); b.disabled = true;
   try {
     const r = await api('api/refresh', { method: 'POST', body: JSON.stringify({ pack, id }) });
     if (!r.ok) return toast(r.body.error || "Couldn't refresh this mission.");
@@ -3180,10 +3195,9 @@ async function refreshNeeds() {
     const more = r.body.missions.length - 1;
     toast(`Rechecked this mission${more ? ` and ${more} linked one${more === 1 ? '' : 's'}` : ''}.`
       + (ed.dirty ? ' It checks the saved file, so save to see your edits here.' : ''));
-  } finally { b.classList.remove('spin'); b.disabled = foot.disabled = false; }
+  } finally { b.classList.remove('spin'); b.disabled = false; }
 }
 $('#edRefresh').onclick = refreshNeeds;
-$('#edRefreshFoot').onclick = refreshNeeds;
 $('#histClose').onclick = () => $('#histDlg').close();
 
 $('#edHl').onclick = () => {
