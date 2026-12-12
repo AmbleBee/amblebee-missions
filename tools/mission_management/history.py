@@ -88,6 +88,28 @@ def record(root, rel, action, reason="", who="", before="", after=""):
         pass
 
 
+def record_idea(root, rel, idea, who=""):
+    """The idea a new mission was written from, as the first line of its story: dated the day the idea was added
+    (so it sorts before the save that created the mission), with its text and notes. Never raises."""
+    try:
+        text = " ".join(str(idea.get("text") or "").split())[:200]
+        if not text:
+            return
+        try:
+            d = datetime.date.fromisoformat(str(idea.get("added") or "")[:10])
+            at = datetime.datetime(d.year, d.month, d.day, 9, 0).astimezone().isoformat(timespec="milliseconds")
+        except ValueError:
+            at = _now()
+        entry = {"at": at, "file": rel, "action": "idea", "reason": text, "notes": str(idea.get("notes") or "").strip()[:2000],
+                 "who": str(who or "").strip()[:80], "fields": [], "diff": []}
+        f = log_path(root)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with open(f, "a", encoding="utf-8") as out:
+            out.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except (OSError, TypeError, ValueError, AttributeError):
+        pass
+
+
 def _local(root, rels):
     f = log_path(root)
     if not f.exists():
@@ -163,7 +185,7 @@ def for_mission(root, pack, mid):
     for s in saves:
         t = _when(s.get("at"))
         entries.append({"kind": "save", "at": s.get("at"), "who": s.get("who", ""), "action": s.get("action", "edited"),
-                        "reason": s.get("reason", ""), "fields": s.get("fields", []), "diff": s.get("diff", []),
+                        "reason": s.get("reason", ""), "notes": s.get("notes", ""), "fields": s.get("fields", []), "diff": s.get("diff", []),
                         "cut": bool(s.get("cut")), "file": s.get("file"),
                         "committed": bool(last_commit and t and t <= last_commit)})
     times = sorted(_when(c["at"]) for c in commits if _when(c["at"]))

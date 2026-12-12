@@ -2453,7 +2453,9 @@ async function openEditor(pack, id, keepMode = false) {
   checkMissionLinks(pack, id);
 }
 function startNew(pack, id, name) {
-  Object.assign(ed, { pack, id, isNew: true, version: null, orig: {}, dirty: true, dropComments: false, base: '', text: '', rmNotes: [], snapshot: null, since: '', sessionSnap: null });
+  Object.assign(ed, { pack, id, isNew: true, version: null, orig: {}, dirty: true, dropComments: false, base: '', text: '', rmNotes: [], snapshot: null, since: '', sessionSnap: null,
+    fromIdea: pendingIdea });
+  pendingIdea = null;
   $('#edDelete').hidden = true;                 // not saved yet: Close is all it takes
   $('#edRefresh').hidden = true;
   ed.m = { draft: true, number: nextNumber(pack), name, mode: 'both', duration: 'short', effort: 'easy', cost: '$',
@@ -2469,6 +2471,7 @@ function startNew(pack, id, name) {
 // the request both "review" and "save" send, so what you saw is exactly what gets written
 function saveBody() {
   const b = { pack: ed.pack, id: ed.id, isNew: ed.isNew, version: ed.version };
+  if (ed.isNew && ed.fromIdea) b.idea = ed.fromIdea;
   if (ed.mode === 'yaml') b.yaml = $('#yamlText').value;
   else {
     b.data = collect(); if (ed.base) b.base = ed.base;
@@ -2591,9 +2594,11 @@ async function confirmSave(andNext = false) {
       ed.dirty = false; dropStash(ed.pack, ed.id);
       if (b.unchanged) { finish(); setMsg('No changes to save.'); return; }
       const was = ed.isNew, pack = ed.pack, id = ed.id;
-      ed.isNew = false;
+      ed.isNew = false; ed.fromIdea = null;
+      if (b.ideaRemoved) await loadIdeas();     // the idea's words are in the mission's History now
       await loadData(); render();
-      const done = was ? 'Mission created' : published ? 'Saved, out of draft. Publish it to put it on the site' : 'Mission saved';
+      const done = was ? (b.ideaRemoved ? 'Mission created. The idea is in its History and off the Ideas list' : 'Mission created')
+        : published ? 'Saved, out of draft. Publish it to put it on the site' : 'Mission saved';
       if (after && $('#editor').open) { await openEditor(after.pack, after.id); stepUi(); finish(); toast(done); return; }   // Save and continue
       // refresh the editor with what's on disk now (and its new version), unless you've closed it or moved on
       if ($('#editor').open && ed.pack === pack && ed.id === id) {
@@ -2849,6 +2854,7 @@ const slug = s => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').repl
 let idTouched = false;
 $('#newBtn').onclick = () => {
   if (!D) return;
+  pendingIdea = null;                 // a plain new mission (Write it sets this again right after)
   const packs = Object.keys(D.packs).filter(p => p !== 'general').sort((a, b) => shortName(a).localeCompare(shortName(b)));
   if (!packs.length) { toast('Make a pack first: + New pack.'); return openPackDlg(); }
   // inside the intake: Country first (United States, Canada…, Anywhere), then that country's packs (INT-28)
@@ -3407,6 +3413,8 @@ function histWhen(t) {
 }
 function histRow(e, i) {
   const who = e.who ? ` · ${esc(e.who)}` : '';
+  if (e.kind === 'save' && e.action === 'idea') return `<div class="histrow histidea"><div><b>Started from an idea</b> <span class="muted">added ${esc(String(e.at || '').slice(0, 10))}</span></div>
+    <div>${esc(e.reason)}</div>${e.notes ? `<div class="muted" style="white-space:pre-line">${esc(e.notes)}</div>` : ''}</div>`;
   if (e.kind === 'save') {
     const what = { created: 'Created', deleted: 'Deleted', edited: 'Saved' }[e.action] || 'Saved';
     const state = e.committed ? '' : ` <span class="chip draft">${D.needWhy ? 'Waiting on Publish' : 'Not committed yet'}</span>`;
@@ -3608,9 +3616,10 @@ document.addEventListener('click', e => {
 });
 
 // ---------- ideas page (mission-ideas.yaml, ignored by git) ----------
-let ideas = null, ideaHits = null, ideaEditing = -1, ideasAsked = false;
+let ideas = null, ideaHits = null, ideaEditing = -1, ideasAsked = false, pendingIdea = null;
 function writeIdea(x) {            // a new mission from an idea: its name and pack filled in, its notes copied
   $('#newBtn').click();
+  pendingIdea = { text: x.text, notes: x.notes || '', pack: x.pack || '', added: x.added || '' };   // its first save notes it and drops it
   if (x.pack && D.packs[x.pack]) $('#nPack').value = x.pack;
   $('#nName').value = x.text.replace(/\?$/, '').slice(0, 80); $('#nName').dispatchEvent(new Event('input'));
   if (x.notes && navigator.clipboard) navigator.clipboard.writeText(x.notes).then(() => toast('The idea\'s notes are copied: paste them where they fit.'), () => {});
@@ -4231,7 +4240,7 @@ function stashEdits() {
     const yaml = ed.mode === 'yaml';
     const name = yaml ? ((/^name:\s*(.+)$/m.exec($('#yamlText').value) || [])[1] || '').replace(/^["']|["']$/g, '') : ($('#fName') || {}).value;
     localStorage.setItem(STASH + ed.pack + '/' + ed.id, JSON.stringify({ at: Date.now(), isNew: ed.isNew, version: ed.version,
-      name: name || ed.id, ...(yaml ? { yaml: $('#yamlText').value } : { data: collect(), base: ed.base || '' }) }));
+      name: name || ed.id, fromIdea: ed.isNew ? ed.fromIdea || null : null, ...(yaml ? { yaml: $('#yamlText').value } : { data: collect(), base: ed.base || '' }) }));
   } catch (e) {}
 }
 let stashTimer = null;
@@ -4257,6 +4266,7 @@ function offerRestore() {
 }
 function restoreStash(st) {
   ed.restoring = true;
+  if (ed.isNew && st.fromIdea) ed.fromIdea = st.fromIdea;   // a minimized mission from an idea still drops it when saved
   if (st.yaml != null) {
     $('#yamlText').value = st.yaml; yamlLines(); setMode('yaml');
     $('#edBody').querySelectorAll('.restore').forEach(x => x.remove());

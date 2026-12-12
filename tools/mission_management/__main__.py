@@ -796,9 +796,32 @@ def save(body):
         keep_baseline(body.get("pack"), body.get("id"), before, text)
     except OSError:
         pass     # only the green marks depend on it
-    history.record(ROOT, str(path.relative_to(ROOT)), "edited" if before else "created", body.get("reason"),
-                   body.get("_who"), before, text)
-    return 200, {"ok": True, "version": version_of(text), "path": str(path.relative_to(ROOT))}
+    rel = str(path.relative_to(ROOT))
+    idea = body.get("idea") if not before and isinstance(body.get("idea"), dict) else None
+    if idea:                                    # written from an idea: its words start the mission's history
+        history.record_idea(ROOT, rel, idea, body.get("_who"))
+    history.record(ROOT, rel, "edited" if before else "created", body.get("reason"), body.get("_who"), before, text)
+    out = {"ok": True, "version": version_of(text), "path": rel}
+    if idea:
+        out["ideaRemoved"] = drop_idea(idea)
+    return 200, out
+
+
+def drop_idea(idea):
+    """Take the idea a new mission was written from off the Ideas list (its words are in the mission's history now).
+    Matched on its text, pack and added date, so an edit to another idea in the meantime doesn't matter."""
+    try:
+        ideas = extras.load_ideas(ROOT)
+    except ValueError:
+        return False
+    key = lambda x: (" ".join(str(x.get("text") or "").split()), str(x.get("pack") or ""), str(x.get("added") or "")[:10])
+    want = key(idea)
+    for k, x in enumerate(ideas):
+        if key(x) == want:
+            del ideas[k]
+            extras.save_ideas(ROOT, ideas)
+            return True
+    return False
 
 
 def delete_mission(body):
