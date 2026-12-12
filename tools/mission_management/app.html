@@ -13,6 +13,7 @@
 
 :root {
   color-scheme: light;
+  --rail: #E3D7C1; --rail-hover: #EADFCC; --rail-green: #3F5233;   /* the new layout's left rail: a shade darker than the page */
   --oat: #EFE7D8; --linen: #FAF5EC; --paper: #FFFDF8; --line: #E4D9C6; --line-strong: #D9CDB6;
   --ink: #4A3323; --ink-2: #6E5543; --ink-3: #8C7663;
   --sage: #566B48; --sage-tint: #E3EAD6; --old-tint: #C5D4AE; --honey: #D8A65A; --honey-tint: #F6E6C6; --honey-deep: #946628;
@@ -30,6 +31,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
+    --rail: #18130F; --rail-hover: #241D18; --rail-green: #9AAE85;
     --oat: #211B16; --linen: #2A231D; --paper: #322A23; --line: #43382E; --line-strong: #54473A;
     --ink: #F3E9DC; --ink-2: #D7C8B6; --ink-3: #AE9E8B;
     --sage: #9AAE85; --sage-tint: #34402B; --old-tint: #4C6040; --honey: #D8A65A; --honey-tint: #4A3A22; --honey-deep: #E3B977;
@@ -44,6 +46,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --rail: #18130F; --rail-hover: #241D18; --rail-green: #9AAE85;
   --oat: #211B16; --linen: #2A231D; --paper: #322A23; --line: #43382E; --line-strong: #54473A;
   --ink: #F3E9DC; --ink-2: #D7C8B6; --ink-3: #AE9E8B;
   --sage: #9AAE85; --sage-tint: #34402B; --old-tint: #4C6040; --honey: #D8A65A; --honey-tint: #4A3A22; --honey-deep: #E3B977;
@@ -448,22 +451,26 @@ tr.click:focus-visible td { outline: 2px solid var(--sage); }
 .apprail, .pagetitle, .topsearch, .appmorewrap { display: none; }
 body.mm-new #layoutNew { display: none; }
 body.mm-new .apprail { display: flex; flex-direction: column; gap: 2px; position: fixed; left: 0; top: 0; bottom: 0; width: 240px; box-sizing: border-box;
-  padding: 16px 12px 14px 14px; border-right: 1px solid var(--line-strong); background: var(--oat); overflow-y: auto; z-index: 20; }
+  padding: 16px 12px 14px 14px; border-right: 1px solid var(--line-strong); background: var(--rail); overflow-y: auto; z-index: 20;
+  scrollbar-width: thin; scrollbar-color: transparent transparent; }
+/* the rail's scroll bar stays out of sight until you're over the rail, and then it's a thin one */
+body.mm-new .apprail:hover { scrollbar-color: var(--line-strong) transparent; }
 body.booting .apprail { visibility: hidden; }
 body.mm-new main { max-width: none; margin: 0 0 0 240px; padding: 0 24px 64px; }
 .railbrand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); padding: 0 6px 14px; }
 .railbrand span { display: flex; flex-direction: column; font: 600 19px/1.1 var(--display); font-variation-settings: "SOFT" 100; }
-.railbrand em { font: 800 12.5px/1.3 var(--body); font-style: normal; color: var(--sage-deep); }
+.railbrand em { font: 800 12.5px/1.3 var(--body); font-style: normal; color: var(--rail-green); }
 .railnav { display: flex; flex-direction: column; gap: 2px; }
 .railnav button, .railpacks button { appearance: none; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--ink);
   display: flex; justify-content: space-between; align-items: center; gap: 8px; border-radius: 10px; }
 .railnav button { padding: 9px 10px; font-weight: 700; font-size: 14px; }
 .railnav button[aria-selected=true] { background: var(--paper); font-weight: 800; box-shadow: 0 1px 0 var(--line); }
-.railnav button:hover, .railpacks button:hover { background: var(--linen); }
+.railnav button:hover, .railpacks button:hover { background: var(--rail-hover); }
 .apprail .n { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
 .railpackhead { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 18px 10px 6px; font-size: 11.5px; font-weight: 800;
   letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
 .railpackhead select { border: 0; background: transparent; font: 700 12.5px var(--body); color: var(--sage-deep); max-width: 130px; text-transform: none; letter-spacing: 0; padding: 0; min-height: 0; }
+body.mm-new .railpackhead select { color: var(--rail-green); }
 .railpacks { display: flex; flex-direction: column; gap: 1px; }
 .railpacks button { padding: 6px 10px; font-weight: 600; font-size: 13.5px; }
 .railpacks button .pn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
