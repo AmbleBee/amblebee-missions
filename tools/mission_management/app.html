@@ -218,7 +218,9 @@ body.only dialog.sheet::backdrop { background: var(--oat); }
 body.only #edClose, body.only #edFull, body.only #editor [data-stepnav] { display: none; }
 body.only.only-missing > main { display: block; }
 body.only.only-missing main > :not(#view) { display: none; }
-.sheet-head .headbtns { margin-left: auto; display: flex; gap: 2px; align-items: center; }
+.sheet-head .headbtns { margin-left: auto; display: flex; gap: 2px; align-items: center; flex: none; }
+.sheet-head > div:first-child { flex: 1 1 0; min-width: 0; }   /* a long name wraps in its own column; the buttons never move */
+.sheet-head > div:first-child .path { overflow-wrap: anywhere; }
 .sheet-head .headbtns .x { margin-left: 0; }
 .sheet-head .headbtns .hlbtn { margin-right: 8px; white-space: nowrap; }
 .hlbtn[aria-pressed=true] { background: var(--fill); color: #FFFDF8; box-shadow: none; }
