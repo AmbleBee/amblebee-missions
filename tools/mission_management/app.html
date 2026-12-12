@@ -2128,6 +2128,7 @@ function renderUnits(text, system) {
 // counters, theme cap, kids section, map link
 function refreshLive() {
   const L = D.schema.limits;
+  if (ed.mode !== 'yaml' && !ed.isNew) applyNeedsSoon();
   const rc = document.getElementById('fRemindClear');
   if (rc) rc.hidden = !(($('#fReminder') || {}).value || ($('#fRemindDate') || {}).value);
   const counts = { fShort: [L.short], fDesc: [L.description, 400], fAbout: [L.about], fCaution: [L.caution, 120], fReminder: [L.reminder] };
@@ -2290,21 +2291,53 @@ function attnHtml(forForm = false) {
      <button class="btn tiny" type="button" data-unskip="${i}">Remove</button></li>`).join('')}</ul></div>`);
   return out.length ? `<div class="attnbox">${out.join('')}</div>` : '';
 }
+// A field warning the form has already fixed, unsaved: it steps aside as you type and comes back if you undo it, or close
+// without saving (the next open reads the file again). Refresh rechecks the saved files; these still follow the form.
+function fixedInForm(i, row) {
+  const v = id => ((document.getElementById(id) || {}).value || '').trim();
+  const day = id => { const t = v(id); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : ''; };
+  const today = new Date().toISOString().slice(0, 10);
+  switch (i) {
+    case 'no-address': return !!v('pAddress');
+    case 'no-pin': return isFinite(parseFloat(v('pLat'))) && isFinite(parseFloat(v('pLng')));
+    case 'approx-pin': {
+      const gone = new Set(ed.rmNotes || []);
+      const notes = (ed.notes || []).map((c, k) => [c, k]).filter(([c]) => (row.pinNotes || []).some(l => l.includes(c)));
+      return notes.length > 0 && notes.every(([, k]) => gone.has(k));
+    }
+    case 'no-link': return urlInputs().some(x => x.value.trim());
+    case 'no-about': return !!v('fAbout');
+    case 'no-released': return !!day('fReleased') || ($('#fDraft') || {}).checked;
+    case 'stale': {
+      const c = day('fChecked'); if (!c) return false;
+      return (Date.parse(today) - Date.parse(c)) / 864e5 <= ((D.settings || {}).stale_days ?? 182);
+    }
+    case 'caution-expired': return !v('fCaution') || !day('fCautionUntil') || day('fCautionUntil') >= today;
+    case 'reminder-due': return !v('fReminder') || !day('fRemindDate') || day('fRemindDate') > today;
+    case 'needs-21': return !!($('#fAge') || {}).checked;
+    case 'no-themes': return document.querySelectorAll('input[name=fTheme]:checked').length > 0;
+  }
+  return false;
+}
+let needsTimer = null;
+const applyNeedsSoon = () => { clearTimeout(needsTimer); needsTimer = setTimeout(applyNeeds, 120); };
 // marks each field the Needs box left out (amber outline + a line under it), the pin's # note with its own buttons, then the rail
 function applyNeeds() {
   const body = $('#edBody');
   body.querySelectorAll('.needhint, .pinnote').forEach(x => x.remove());
   body.querySelectorAll('.needs').forEach(x => x.classList.remove('needs'));
-  ed.inlineNotes = [];
+  ed.inlineNotes = []; ed.fixedNow = new Set();
   const row = curRow();
   if (row && !ed.isNew) for (const i of row.issues) {
     if (!inlineHere(row, i)) continue;
     const el = body.querySelector(NEED_AT[i]);
     const box = i === 'no-themes' ? el.closest('fieldset') : (el.closest('label.toggle') || el.closest('.f') || el.closest('fieldset'));
-    box.classList.add('needs');
+    const fixed = fixedInForm(i, row);
+    if (fixed) ed.fixedNow.add(i);
+    if (!fixed) box.classList.add('needs');
     const say = i === 'reminder-due' ? `Due ${row.reminderNote.date}: ${row.reminderNote.text}` : NEED_SAY[i];
     const skip = NEED_SKIP[i] ? ` <button class="linkish" type="button" data-skip="${NEED_SKIP[i]}" title="Wrong for this mission? Skip this check here">Skip</button>` : '';
-    const hint = `<div class="needhint"><b>${esc(D.attention[i].label)}.</b> ${esc(say)}${skip}</div>`;
+    const hint = fixed ? '' : `<div class="needhint"><b>${esc(D.attention[i].label)}.</b> ${esc(say)}${skip}</div>`;
     if (i === 'approx-pin' || i === 'no-pin') {
       const gone = new Set(ed.rmNotes || []);
       const notes = i === 'no-pin' ? [] : (ed.notes || []).map((c, k) => [c, k]).filter(([c]) => (row.pinNotes || []).some(l => l.includes(c)));
@@ -2314,7 +2347,8 @@ function applyNeeds() {
       ed.inlineNotes.push(...notes.map(([, k]) => k));
       const at = box.querySelector('.maplink');
       if (at) at.insertAdjacentHTML('beforebegin', hint + rows); else box.insertAdjacentHTML('beforeend', hint + rows);
-    } else if (i === 'no-themes') box.querySelector('legend').insertAdjacentHTML('afterend', hint);
+    } else if (!hint) continue;
+    else if (i === 'no-themes') box.querySelector('legend').insertAdjacentHTML('afterend', hint);
     else box.insertAdjacentHTML('beforeend', hint);
   }
   if ($('#notesBox')) $('#notesBox').innerHTML = notesHtml();
@@ -2333,7 +2367,7 @@ function buildRail() {
   const rail = $('#edRail'), body = $('#edBody');
   if (!rail || !D) return;
   const sets = [...body.querySelectorAll('fieldset')].filter(f => !f.hidden && f.querySelector('legend'));
-  const row = curRow(), n = row && !ed.isNew ? row.issues.filter(i => i !== 'draft').length : 0;
+  const row = curRow(), n = row && !ed.isNew ? row.issues.filter(i => i !== 'draft' && !(ed.fixedNow && ed.fixedNow.has(i))).length : 0;
   const state = ed.isNew ? 'New' : ed.m && ed.m.draft ? 'Draft' : 'Live';
   const cur = rail.querySelector('a[aria-current=true]'), curId = cur && cur.dataset.sec;
   rail.innerHTML = `<span class="railhead">${state} · ${n ? `${n} to fix` : 'all good'}</span>` + sets.map((f, k) => {
