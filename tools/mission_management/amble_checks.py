@@ -20,8 +20,9 @@ from pathlib import Path
 
 import yaml
 
-CHECKER_VERSION = 7   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
-                      # 5: optional `skip_check`, square-mile tokens, written-out measurements noted; 6: skip codes for Needs reminders
+CHECKER_VERSION = 8   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
+                      # 5: optional `skip_check`, square-mile tokens, written-out measurements noted; 6: skip codes for Needs reminders;
+                      # 8: optional `reminder` and `remind_date` (a private note to yourself, due on a date)
 
 # pack.yaml `places`: whether this pack's missions are about a real spot.
 #   required  every mission needs a place with coords (state packs: Near you and distances use them)
@@ -49,7 +50,8 @@ LIST_ALLOWED = {
     "discounts": {"senior", "military", "first-responder", "healthcare", "educator", "student", "government", "local", "birthday"},
 }
 KNOWN = set(REQUIRED) | set(ALLOWED) | set(LIST_ALLOWED) | {"place", "for_kids", "steps", "routine", "tags", "gear", "credit", "suggestion", "skip_check",
-                                                              "caution", "caution_until", "draft", "themes", "checked", "released", "about", "min_age"}
+                                                              "caution", "caution_until", "draft", "themes", "checked", "released", "about", "min_age",
+                                                              "reminder", "remind_date"}
 GEAR = {
     # Water
     "kayak", "canoe", "paddleboard", "life-jackets", "wetsuit", "river-tube", "fishing-gear",
@@ -534,6 +536,7 @@ CHECKED_EARLIEST = datetime.date(2026, 1, 1)   # a checked date before this is a
 MISSION_LINK = re.compile(r"\[\[([a-z0-9-]+)\]\]")   # [[wallowa-lake-tramway]] in an about links to that mission
 ABOUT_MAX = 1500   # the "About this place" section on a mission's web page; a few short paragraphs at most
 DESCRIPTION_MAX = 800   # the mission card on the Hive and the top of the ticket: what to do, not the whole story (aim for about 400)
+REMINDER_MAX = 300  # a private note to yourself ("Renovation done? Take out the closed-wing line"); never published
 CAUTION_MAX = 200  # the yellow box on the website ticket; about 3 lines on a phone, so shorter is better
 # min_age: everyone has to be at least this old, because the place or the activity needs it (today: alcohol). The
 # website shows it as a "21+" badge. Global Guidelines rule 1.6: alcohol missions show the local legal drinking age.
@@ -577,6 +580,19 @@ def expired_cautions(missions, today=None):
         if m.get("caution") and d and d < today:
             out.append((m, d))
     return out
+
+
+def reminders_due(missions, today=None):
+    """Missions whose reminder date has come (remind_date today or earlier): [(mission, date)], oldest first.
+    A reminder is a private note to yourself (like "the east wing reopens in March; take out the closed line"), so
+    it's never published and never an error: Mission Management lists it under Needs, and the checker prints it."""
+    today = today or datetime.date.today()
+    out = []
+    for m in missions:
+        d = caution_until_date(m.get("remind_date"))
+        if isinstance(m.get("reminder"), str) and m["reminder"].strip() and d and d <= today:
+            out.append((m, d))
+    return sorted(out, key=lambda x: x[1])
 
 
 def drink_words(m):
@@ -686,7 +702,7 @@ def _mission(data, f, folder, source):
     m = {**DEFAULTS, **m, "id": f.stem, "pack": folder, "file": str(f), "unit_issues": raw_units,
          "metric_long": long_metric, "unit_words": words}
     m["full_id"] = f"{source}/{f.stem}"
-    for key in ("caution_until", "checked", "released"):   # dates travel as plain "YYYY-MM-DD" text
+    for key in ("caution_until", "checked", "released", "remind_date"):   # dates travel as plain "YYYY-MM-DD" text
         d = caution_until_date(m.get(key))
         if d:
             m[key] = d.isoformat()
@@ -1050,6 +1066,21 @@ def _check_missions(root, packs, missions, mine, texts, problems, partial):
                 problems.append(f"{where}: caution_until is set but there's no caution for it to end")
             if not caution_until_date(m["caution_until"]):
                 problems.append(f"{where}: caution_until should be a date like 2026-12-01 (YYYY-MM-DD)")
+        # reminder + remind_date: a private note to yourself that comes due on a date (never published)
+        rm = m.get("reminder")
+        has_rm = isinstance(rm, str) and bool(rm.strip())
+        if "reminder" in m and rm not in (None, ""):
+            if not has_rm:
+                problems.append(f"{where}: reminder should be a note as text")
+            elif len(rm.strip()) > REMINDER_MAX:
+                problems.append(f"{where}: reminder is {len(rm.strip())} characters; keep it to {REMINDER_MAX}")
+            if m.get("remind_date") in (None, ""):
+                problems.append(f"{where}: reminder needs a remind_date (the day you want to be reminded, YYYY-MM-DD)")
+        if "remind_date" in m and m["remind_date"] not in (None, ""):
+            if not has_rm:
+                problems.append(f"{where}: remind_date is set but there's no reminder for it")
+            if not caution_until_date(m["remind_date"]):
+                problems.append(f"{where}: remind_date should be a date like 2027-03-01 (YYYY-MM-DD)")
         # min_age: a whole number above the site's own 18+, like 21 for a brewery (shown as a "21+" badge)
         if "min_age" in m and m["min_age"] not in (None, ""):
             age = m["min_age"]

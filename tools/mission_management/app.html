@@ -1028,7 +1028,7 @@ function applyTab() {
   ['#tiles', '#overview'].forEach(id => $(id).classList.toggle('tab-off', state.tab === 'ideas'));   // the pack summary isn't about ideas
 }
 function setTab(t) { state.tab = t; applyTab(); keepState(); scrollTo({ top: 0 }); }
-const HOT = ['fails-check', 'doubled', 'caution-expired', 'link-broken'];   // these block or mislead; the rest are reminders
+const HOT = ['fails-check', 'doubled', 'caution-expired', 'reminder-due', 'link-broken'];   // these block or mislead; the rest are reminders
 try { const t = localStorage.getItem('amble-mm-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 
 // ---------- scoring (bands come from scoring.yaml, per pack) ----------
@@ -1620,7 +1620,7 @@ const DEFAULTS = { cost: '$', setting: 'either', season: 'any', time_of_day: 'an
 // the keys this form owns; anything else in a file is passed through untouched
 const MANAGED = ['draft', 'checked', 'released', 'number', 'name', 'mode', 'who', 'place', 'short', 'description', 'about', 'steps',
   'for_kids', 'gear', 'duration', 'effort', 'cost', 'setting', 'season', 'time_of_day', 'travel', 'check_ahead',
-  'discounts', 'min_age', 'routine', 'caution', 'caution_until', 'themes', 'tags', 'credit'];
+  'discounts', 'min_age', 'routine', 'caution', 'caution_until', 'reminder', 'remind_date', 'themes', 'tags', 'credit'];
 const LABELS = {
   mode: { date: 'Date', both: 'Both', adventure: 'Adventure' },
   duration: { short: 'Short (1–3 hrs)', 'half-day': 'Half day', 'all-day': 'All day' },
@@ -1789,6 +1789,14 @@ function renderForm(info = {}) {
     <div class="row">${field('fCautionUntil', 'Hide it after', `<input type="date" id="fCautionUntil" value="${esc(m.caution_until || '')}">`, 'for temporary things like closures')}</div>
   </fieldset>
 
+  <fieldset><legend>Reminder</legend>
+    <p class="help" style="margin:0">A note to yourself, never published. On its date the mission shows up under <b>Needs → Reminder due</b>
+      (for example: the renovation ends, the closed wing reopens, take that line out of the description).</p>
+    ${field('fReminder', 'Reminder', text('fReminder', m.reminder, `maxlength="${L.reminder}" placeholder="East wing should reopen. Take the closed-wing line out of the description and caution."`), '', 1)}
+    <div class="row">${field('fRemindDate', 'Remind me on', `<input type="date" id="fRemindDate" value="${esc(m.remind_date || '')}">`, 'the day it shows under Needs')}
+      <div class="f" style="align-self:end"><button type="button" class="btn tiny" id="fRemindClear" ${m.reminder || m.remind_date ? '' : 'hidden'}>Done, clear it</button></div></div>
+  </fieldset>
+
   <fieldset><legend>Themes <span class="count" id="themeCount"></span></legend>
     <p class="help" style="margin:0">Pick up to ${D.themesMax} that really fit. These are the website's filter chips.</p>
     <div class="themekey"><span><i class="k-sugg"></i><b>Blue = suggested</b> from this mission's tags and words (click to pick it)</span>
@@ -1922,7 +1930,9 @@ function renderUnits(text, system) {
 // counters, theme cap, kids section, map link
 function refreshLive() {
   const L = D.schema.limits;
-  const counts = { fShort: [L.short], fDesc: [L.description, 400], fAbout: [L.about], fCaution: [L.caution, 120] };
+  const rc = document.getElementById('fRemindClear');
+  if (rc) rc.hidden = !(($('#fReminder') || {}).value || ($('#fRemindDate') || {}).value);
+  const counts = { fShort: [L.short], fDesc: [L.description, 400], fAbout: [L.about], fCaution: [L.caution, 120], fReminder: [L.reminder] };
   for (const [id, [max, aim]] of Object.entries(counts)) {
     const el = document.getElementById(id), c = document.querySelector(`[data-count="${id}"]`);
     if (!el || !c) continue;
@@ -2023,6 +2033,7 @@ function collect() {
   set('routine', $('#fRoutine').checked);
   if ($('#fAge')) set('min_age', $('#fAge').checked ? (Number(ed.orig.min_age) >= ageFor(ed.pack) ? ed.orig.min_age : ageFor(ed.pack)) : '');
   set('caution', v('fCaution').trim()); set('caution_until', v('fCautionUntil'));
+  set('reminder', v('fReminder').trim()); set('remind_date', v('fRemindDate'));
   set('themes', keepOrder('themes', THEME_KEYS.filter(t => checked('fTheme').includes(t))));
   set('tags', v('fTags').split(',').map(t => t.trim()).filter(Boolean));
   set('credit', v('fCredit').trim());
@@ -2059,6 +2070,7 @@ function attnHtml() {
   if (soft.length) out.push(`<div class="alert warn"><b>Needs attention</b>${soft.some(i => SKIPPABLE[i]) ? ' <span class="muted">· underlined = click to skip</span>' : ''}<ul>${soft.map(i => `<li>${head(i)} ${esc(D.attention[i].help)}`
     + (i === 'units' && row.unitNotes ? `<ul>${row.unitNotes.map(n => `<li>${esc(shortNote(n))}</li>`).join('')}</ul>` : '')
     + (i === 'metric-long' && row.metricNotes ? `<ul>${row.metricNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '')
+    + (i === 'reminder-due' && row.reminderNote ? `<ul><li>${esc(row.reminderNote.text)} <span class="muted">(${esc(row.reminderNote.date)})</span></li></ul>` : '')
     + (i === 'skip-ending' && row.skipNotes ? `<ul>${row.skipNotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + `</li>`).join('')}</ul></div>`);
   const skips = Array.isArray(ed.orig.skip_check) ? ed.orig.skip_check : [];
   if (skips.length) out.push(`<div class="alert"><b>Checks skipped on this mission:</b><ul class="skiplist">${skips.map((k, i) =>
@@ -2537,6 +2549,7 @@ $('#edForm').addEventListener('click', e => {
   }
   else if (t.id === 'addLink') { $('#links').insertAdjacentHTML('beforeend', linkRow()); refreshLive(); }
   else if (t.id === 'addGear') { $('#gear').insertAdjacentHTML('beforeend', gearRow()); markChanges(); }
+  else if (t.id === 'fRemindClear') { $('#fReminder').value = ''; $('#fRemindDate').value = ''; t.hidden = true; ed.dirty = true; refreshLive(); markChanges(); }
   else if (t.id === 'fToday') { $('#fChecked').value = today(); ed.dirty = true; markChanges(); }
   else if (t.id === 'reloadMission') { ed.dirty = false; dropStash(ed.pack, ed.id); openEditor(ed.pack, ed.id); }
 });
@@ -3101,7 +3114,7 @@ function hlRefresh() {
 let hlQueued = false;
 function hlSoon() { if (hlQueued) return; hlQueued = true; requestAnimationFrame(() => { hlQueued = false; hlRefresh(); }); }
 // ---------- History: every save made here (with its reason and what changed) and every commit, newest first ----------
-const FIELD_NAME = { short: 'short', description: 'description', about: 'about', caution: 'caution', steps: 'steps',
+const FIELD_NAME = { short: 'short', description: 'description', about: 'about', caution: 'caution', reminder: 'reminder', steps: 'steps',
   skip_check: 'skipped checks', draft: 'draft', released: 'released', checked: 'checked' };
 function histWhen(t) {
   const d = new Date(t);

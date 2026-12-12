@@ -21,7 +21,7 @@ What it does
   - Editing: every field of a mission in a form, or the file itself in YAML mode (for comments and anything
     the form doesn't cover). Every save shows you exactly which lines will change first, and a change that
     would fail tools/check_missions.py isn't saved; you see why instead.
-  - Needs attention: drafts, pins still to verify, missions not checked in six months, expired cautions,
+  - Needs attention: drafts, pins still to verify, missions not checked in six months, expired cautions, reminders that have come due,
     missing themes or "About this place", fields written twice, and anything failing a check.
   - One-click publish: marks a draft as checked today and publishes it, once the checks pass.
   - Saving writes the YAML file in missions/ directly. Fields you didn't touch keep their exact lines
@@ -355,7 +355,7 @@ def dashboard_data(full=False):
             "lists": {k: sorted(v) for k, v in lib.LIST_ALLOWED.items()},
             "gear": sorted(lib.GEAR), "rent": ["on-site", "nearby", "no"],
             "limits": {"short": lib.SHORT_MAX, "description": lib.DESCRIPTION_MAX, "about": lib.ABOUT_MAX,
-                       "caution": lib.CAUTION_MAX, "credit": lib.CREDIT_MAX, "links": lib.LINKS_MAX,
+                       "caution": lib.CAUTION_MAX, "reminder": lib.REMINDER_MAX, "credit": lib.CREDIT_MAX, "links": lib.LINKS_MAX,
                        "linkLabel": lib.LINK_LABEL_MAX},
             # unit tokens, so the live character counts count what readers see ({2.4 mi} = "2.4 miles"); app.html's
             # renderUnits() mirrors amble_checks.render_units, and test_checker.py checks they agree
@@ -435,6 +435,7 @@ ATTENTION = {        # code: (label shown on the dashboard, what it means: one s
     "no-address": ("Draft with no address", "Add one if the place has one"),
     "no-pin": ("No pin yet", "Its pack needs coords for every mission"),
     "caution-expired": ("Expired caution", "Delete both caution lines"),
+    "reminder-due": ("Reminder due", "Your note to yourself: update the mission, then clear the reminder"),
     "needs-21": ("Alcohol, no age", "Tick the drinking-age box if it's about drinking"),
     "stale": ("Checked 6+ months ago", "Hours, prices and places change"),
     "no-themes": ("No themes", "Won't show under any theme chip"),
@@ -559,6 +560,9 @@ def attention(rows, packs, settings, full=False):
         until = lib.caution_until_date(data.get("caution_until"))
         if data.get("caution") and until and until < today:
             issues.append("caution-expired")
+        if lib.reminders_due([data], today):
+            issues.append("reminder-due")
+            r["reminderNote"] = {"text": str(data.get("reminder")).strip(), "date": lib.caution_until_date(data.get("remind_date")).isoformat()}
         if lib.needs_min_age([{**data, "id": r["id"], "pack": r["pack"]}], MISSIONS, ok=age_ok, ages=ages):
             issues.append("needs-21")
         checked = lib.caution_until_date(data.get("checked"))

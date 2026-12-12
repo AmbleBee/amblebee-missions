@@ -63,9 +63,9 @@ def parse(q):
 
 
 LABELS = {"name": "Name", "short": "Short", "description": "Description", "about": "About", "steps": "Step",
-          "tips": "Tip", "place": "Place", "address": "Address", "caution": "Caution", "tags": "Tag", "credit": "Credit",
+          "tips": "Tip", "place": "Place", "address": "Address", "caution": "Caution", "tags": "Tag", "credit": "Credit", "reminder": "Reminder",
           "text": "Idea", "notes": "Notes"}
-SKIP = {"themes", "id", "pack", "number", "draft", "checked", "released", "added", "edited", "lat", "lng", "lon",
+SKIP = {"themes", "id", "pack", "number", "draft", "checked", "released", "remind_date", "added", "edited", "lat", "lng", "lon",
         "latitude", "longitude", "coords", "url", "website", "suggestion", "skip"}
 RANK = ["name", "text", "short", "description", "about", "steps", "tips", "notes"]
 

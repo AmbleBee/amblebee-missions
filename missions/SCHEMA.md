@@ -370,6 +370,8 @@ Effort should reflect what visitors reasonably need to complete the mission.
 | `min_age` | Minimum age for alcohol missions, such as `21`; shown as a 21+ badge | None |
 | `caution` | Important website-only safety or visitor warning | None |
 | `caution_until` | Expiration date for a temporary warning | None |
+| `reminder` | A private note to yourself, such as "the renovation ends; take out the closed-wing line" (maximum 300 characters; never published) | None |
+| `remind_date` | The day the `reminder` comes due and shows under **Needs → Reminder due** (never published) | None |
 | `checked` | Date the mission was last verified | None |
 | `released` | Date the mission went live; Mission Management writes it when a draft is published | None |
 | `draft` | Prevents an unfinished mission from being published | `false` |
@@ -612,6 +614,67 @@ If the referenced mission is still a draft, the name is displayed as plain text.
 The validator checks these references for mistakes.
 
 Internal mission links are currently supported in `about`, not in other text fields.
+
+### Measurements (Unit Tokens)
+
+Write every measurement in curly braces, with the unit you're using: temperatures, distances, areas, speeds, weights
+and volumes. The website shows each one in the reader's units. Today that's always US units. Letting each reader pick
+metric comes later, with the UK work.
+
+| You write | US readers see | Metric readers will see |
+|---|---|---|
+| `{30 F}` / `{-1 C}` | 30°F | -1°C |
+| `{5 mi}` / `{2 km}` | 5 miles / 1.2 miles | 8 km / 2 km |
+| `{200 ft}` / `{60 m}` | 200 feet / 200 feet | 61 m / 60 m |
+| `{40 yd}` | 40 yards | 37 m |
+| `{3 in}` / `{30 cm}` / `{5 mm}` | 3 inches / 12 inches / 0.2 inches | 7.6 cm / 30 cm / 5 mm |
+| `{2 acres}` / `{2 ha}` | 2 acres / 4.9 acres | 0.8 hectares / 2 hectares |
+| `{35 sq ft}` / `{3 sq m}` | 35 square feet / 32 square feet | 3.3 m² / 3 m² |
+| `{12 sq mi}` / `{30 sq km}` | 12 square miles / 12 square miles | 31 km² / 30 km² |
+| `{25 mph}` / `{40 km/h}` | 25 mph | 40 km/h |
+| `{5 lb}` / `{2 kg}` | 5 pounds / 4.4 pounds | 2.3 kg / 2 kg |
+| `{8 oz}` / `{500 g}` | 8 ounces / 18 ounces | 227 g / 500 g |
+| `{2 gal}` / `{4 L}` | 2 gallons / 1.1 gallons | 7.6 L / 4 L |
+| `a loop of {3-5 mi}` | a loop of 3–5 miles | a loop of 4.8–8 km |
+| `a {10 mi adj} hike` | a 10-mile hike | a 16 km hike |
+| `a {35 sq ft adj} room` | a 35-square-foot room | a 3.3 m² room |
+| `a {12 sq mi adj} park` | a 12-square-mile park | a 31 km² park |
+| `{an 8 ft adj} ledge` | an 8-foot ledge | a 2.4 m ledge |
+| `{a 5 mi adj} trail` | a 5-mile trail | an 8 km trail |
+| `{10 F diff} colder up top` | 10°F colder up top | 6°C colder up top |
+| `{35 million gal}` a day | 35 million gallons a day | 132 million L a day |
+| `{a 35 million gal adj} spring` | a 35-million-gallon spring | a 132 million L spring |
+
+- Units: `F`, `C`, `mi`, `km`, `ft`, `m`, `yd`, `in`, `cm`, `mm`, `acres` (or `acre`, `ac`), `ha`, `sq ft` (or
+  `ft2`, `ft²`), `sq m` (or `m2`, `m²`), `sq mi` (or `mi2`, `mi²`, `square miles`), `sq km` (or `km2`, `km²`), `mph`, `km/h`, `lb`, `kg`, `oz`, `g`, `gal`, `L`. Capitals don't matter:
+  `{80 FT}` works.
+- A token keeps the number and unit you typed, so US readers see exactly what you wrote (`{0.25 mi}` → 0.25 miles).
+  Converted values are rounded to friendly numbers, and very large ones move up a unit (`{72 oz}` → 2 kg, not 2,041 g).
+- Use `adj` when the measurement describes a noun ("a 10-mile hike", "a 130-foot tower", "a 35-square-foot room").
+- For millions and billions, put the word in the token: `{35 million gal}`, `{1.2 billion gal}`. Type smaller
+  numbers in full: `{55000 sq ft}`, not `{55 thousand sq ft}`.
+- Use `diff` for a change in temperature ("{10 F diff} colder"). It converts without the 32° offset.
+- Tokens work in every text field: `short`, `description`, `about`, `caution`, steps and the kids' version. Mission
+  names aren't checked (they're proper names, like "The 72-ounce Steak Challenge"), but tokens work there too.
+- If a value **starts** with a token, put the whole value in quotes: `short: "{30 F} nights up top"`. Mission
+  Management adds the quotes for you.
+- Length limits count the text as US readers see it: `{2.4 mi}` counts as "2.4 miles", and the braces don't count.
+  If a field fits in US units but runs over in metric, that's only a note.
+- Durations and prices are never tokens: write "30 minutes" and "$5" as plain text.
+- Until `UNITS_REQUIRED` is switched on, a measurement written outside a token is only a reminder: the checker prints
+  a note, and Mission Management lists it under **Needs → Units outside tokens**.
+- **A or an before a measurement goes inside the token**: `{an 8 ft adj} ledge`, not `an {8 ft adj} ledge`. The
+  site then picks "a" or "an" for the number each reader sees ("an 8-foot ledge", "a 2.4 m ledge"), by how it's said:
+  "an" for numbers said starting with eight, eleven or eighteen (8, 80, 800, 8,000, 11, 18, 18,000), "a" for the rest
+  (1,100 is "one thousand one hundred"). Typing `a` or `an` in the token doesn't matter; a capital stays a capital
+  (`{An 8 ft adj}`). The checker notes an article left outside a token.
+- **Measurements written in words** ("three miles", "two and a half miles", "half a mile", "a mile", "a few feet",
+  "sixty-five mph", "seventy degrees", "highs in the seventies", "in the low forties") can't be converted, so the
+  checker notes them too. Give them digits in a token: "about `{3 mi}`", "`{0.5 mi}`", "nearly `{1 mi}`",
+  "`{70 F}`". This is always only a note, even once `UNITS_REQUIRED` is on. Unit words must be lowercase to be
+  noticed, so place names like "Five Mile Road" or "Mile End" are left alone.
+- If the checker flags something that isn't a measurement (a film format like 35mm, a name), skip that spot with
+  [`skip_check`](#skipping-a-check).
 
 ---
 
@@ -970,6 +1033,62 @@ This is useful for temporary closures, construction, or maintenance.
 Do not use an expiration date for permanent conditions such as unreliable cell coverage.
 
 The validator reports expired cautions for cleanup, but an expired warning does not cause the build to fail.
+
+### Reminders
+
+Use `reminder` and `remind_date` to remind yourself to revisit a mission on a certain day. They suit changes you
+know are coming but can't write in yet: a renovation that ends in March, one wing closed while the rest stays open, a
+trail that reopens next season, or a caution you'll want to reword rather than just hide.
+
+```yaml
+caution: "The east wing is closed for renovation; the rest of the museum is open."
+caution_until: 2027-03-01
+reminder: "East wing should reopen. Take the closed-wing line out of the description and check the new exhibits."
+remind_date: 2027-03-01
+```
+
+How it works:
+
+- A reminder is a note to yourself. It is **never published**: not on the website, the Hive, the camera or
+  `catalog.json`.
+- From its `remind_date` onward, the mission shows up in Mission Management under **Needs → Reminder due**, with
+  your note. `check_missions.py` also prints due reminders. A due reminder never fails the build.
+- Once you've updated the mission, delete both lines. In Mission Management, click **Done, clear it** in the
+  Reminder section.
+- `reminder` and `remind_date` go together: one without the other fails the check. The date uses `YYYY-MM-DD`, and
+  the note is plain text of up to 300 characters.
+- A reminder doesn't change what visitors see. To show or hide a warning by date, use `caution` and
+  `caution_until`. A reminder is for the edits you'll have to make by hand when that day comes.
+
+### Alcohol and Minimum Age
+
+AmbleBee is for adults (18+), but the US legal drinking age is 21. A mission built around alcohol, such as a bar, brewery, winery, distillery, pub, cocktail class or wine tasting, must say so with `min_age`:
+
+```yaml
+min_age: 21
+```
+
+The website shows a **21+** badge on the mission ticket, the mission's page and its share card, with a reminder to bring ID and plan a sober ride home. The value is also published in `catalog.json`.
+
+Rules:
+
+- `min_age` is a whole number above 18 (the site's own minimum) and no higher than 25. Leave it out when 18+ is enough.
+- Use it when the drinking is the point of the mission, or when the venue itself is 21+.
+- Don't use it when a drink is just one option (a café patio, a movie with popcorn and a drink, a farmers market in an old brewery). Write "a drink" rather than naming wine or beer, so the mission works for everyone.
+- Never encourage drinking and driving. If a mission moves between wineries, breweries or bars, say to pick a designated driver, book a tour or walk.
+- Never build a mission around getting drunk: no drinking games, no "a drink at every stop".
+
+These follow the AmbleBee Global Guidelines (rule 1.6).
+
+The validator reminds you about missions whose name, short line, description, photo prompts or tags mention bars, breweries, wineries, distilleries, pubs, cocktails, wine or beer but have no `min_age`. The background in `about` is not searched. The reminder never fails the build.
+
+When a mission uses one of those words without being about drinking ("lunch on a gravel bar", "a farmers market in an old brewery"), add its file name to `missions/age-ok.yaml`:
+
+```yaml
+- pearl-farmers-market   # a farmers market in an old brewery
+```
+
+A site where the legal drinking age is 18 sets `DRINKING_AGE = 18` in the checker, and the reminder turns itself off.
 
 ---
 

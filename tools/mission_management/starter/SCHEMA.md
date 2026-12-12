@@ -370,13 +370,15 @@ Effort should reflect what visitors reasonably need to complete the mission.
 | `min_age` | Minimum age for alcohol missions, such as `21`; shown as a 21+ badge | None |
 | `caution` | Important website-only safety or visitor warning | None |
 | `caution_until` | Expiration date for a temporary warning | None |
+| `reminder` | A private note to yourself, such as "the renovation ends; take out the closed-wing line" (maximum 300 characters; never published) | None |
+| `remind_date` | The day the `reminder` comes due and shows under **Needs → Reminder due** (never published) | None |
 | `checked` | Date the mission was last verified | None |
 | `released` | Date the mission went live; Mission Management writes it when a draft is published | None |
 | `draft` | Prevents an unfinished mission from being published | `false` |
 | `routine` | Marks a repeatable activity or routine | `false` |
 | `themes` | Up to six predefined activity themes | None |
 | `tags` | Additional searchable keywords | Empty list |
-| `credit` | Optional contributor name | None |
+| `credit` | Optional contributor name, shown as "Suggested by …" (maximum 40 characters) | None |
 | `suggestion` | The AmbleBee Intake suggestion number a mission came from (added for you; never published) | None |
 | `skip_check` | Turns off a check that gets this mission wrong, with a reason (see [Skipping a Check](#skipping-a-check); never published) | None |
 
@@ -1032,6 +1034,32 @@ Do not use an expiration date for permanent conditions such as unreliable cell c
 
 The validator reports expired cautions for cleanup, but an expired warning does not cause the build to fail.
 
+### Reminders
+
+Use `reminder` and `remind_date` to remind yourself to revisit a mission on a certain day. They suit changes you
+know are coming but can't write in yet: a renovation that ends in March, one wing closed while the rest stays open, a
+trail that reopens next season, or a caution you'll want to reword rather than just hide.
+
+```yaml
+caution: "The east wing is closed for renovation; the rest of the museum is open."
+caution_until: 2027-03-01
+reminder: "East wing should reopen. Take the closed-wing line out of the description and check the new exhibits."
+remind_date: 2027-03-01
+```
+
+How it works:
+
+- A reminder is a note to yourself. It is **never published**: not on the website, the Hive, the camera or
+  `catalog.json`.
+- From its `remind_date` onward, the mission shows up in Mission Management under **Needs → Reminder due**, with
+  your note. `check_missions.py` also prints due reminders. A due reminder never fails the build.
+- Once you've updated the mission, delete both lines. In Mission Management, click **Done, clear it** in the
+  Reminder section.
+- `reminder` and `remind_date` go together: one without the other fails the check. The date uses `YYYY-MM-DD`, and
+  the note is plain text of up to 300 characters.
+- A reminder doesn't change what visitors see. To show or hide a warning by date, use `caution` and
+  `caution_until`. A reminder is for the edits you'll have to make by hand when that day comes.
+
 ### Alcohol and Minimum Age
 
 AmbleBee is for adults (18+), but the US legal drinking age is 21. A mission built around alcohol, such as a bar, brewery, winery, distillery, pub, cocktail class or wine tasting, must say so with `min_age`:
@@ -1044,7 +1072,7 @@ The website shows a **21+** badge on the mission ticket, the mission's page and 
 
 Rules:
 
-- `min_age` is a whole number above 18 (the site's own minimum). Leave it out when 18+ is enough.
+- `min_age` is a whole number above 18 (the site's own minimum) and no higher than 25. Leave it out when 18+ is enough.
 - Use it when the drinking is the point of the mission, or when the venue itself is 21+.
 - Don't use it when a drink is just one option (a café patio, a movie with popcorn and a drink, a farmers market in an old brewery). Write "a drink" rather than naming wine or beer, so the mission works for everyone.
 - Never encourage drinking and driving. If a mission moves between wineries, breweries or bars, say to pick a designated driver, book a tour or walk.
@@ -1118,10 +1146,12 @@ To publish a verified draft:
 2. Confirm coordinates and important visitor information.
 3. Remove `draft: true`.
 4. Add `checked` using the actual verification date.
-5. Run the mission validator.
-6. Commit and push the changes.
+5. Add `released` with today's date (the day it goes live).
+6. Run the mission validator.
+7. Commit and push the changes.
 
-The Mission Manager also provides a publishing action for verified drafts.
+The Mission Manager also provides a publishing action for verified drafts, and it fills in `released` for you. A live
+mission without `released` shows up under **Needs → No released date**.
 
 ### Date Validation
 
