@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 4
 name: Mid America Adventure
 mode: both
@@ -6,25 +7,27 @@ who: [friends, family, kids]
 place:
   name: Mid America Adventure (formerly Six Flags St. Louis)
   area: Eureka, west of St. Louis
-  address: 4900 Six Flags Rd, Eureka, MO 63025  # verify: road name may change after the rebrand
-  coords: [38.51400, -90.67600]  # APPROX: set at the main gate before publishing
+  address: 4900 Six Flags Rd, Eureka, MO 63025
+  coords: [38.51244, -90.67492]
   website: https://midamericaadventure.enchantedparks.com
-short: Mid America Adventure near St. Louis. Ride the wooden coasters; each pick a ride for the other.
+short: Mid America Adventure near St. Louis. Ride the wooden coasters and pick a ride for someone else.
 description: >
-  Spend the day at St. Louis's big theme park, open since 1971. Ride the classic
-  wooden coasters like the Screamin' Eagle and American Thunder, cool off on the
-  rapids, and each pick one ride the other has to go on with you. Get a photo of you right after the scariest drop. The park runs spring through
-  fall, with Halloween events in October.
+  Spend the day at St. Louis's big theme park. Ride the classic wooden
+  coasters like the Screamin' Eagle and American Thunder, cool off on the
+  rapids, and each pick one ride someone else has to go on with you. Get a
+  photo of you right after the scariest drop.
 about: >
-  The park opened in 1971 as Six Flags Over Mid-America and took on a new
-  name after it changed owners. Its Screamin' Eagle wooden coaster, opened in
-  1976, was once the longest and fastest wooden coaster in the world.
+  The park opened in 1971 as Six Flags Over Mid-America and later became
+  Six Flags St. Louis. In 2026 it was sold and renamed Mid America
+  Adventure. Its Screamin' Eagle wooden coaster opened in 1976 for the
+  country's Bicentennial and was once the tallest and fastest wooden
+  coaster in the world.
 
-  The park runs spring through fall, with Halloween events in October. Check
-  the current name, hours and ticket site before you go, since things
-  changed with the rebrand.
+  The park has 10 roller coasters, and admission includes the Hurricane
+  Harbor water park next door. It runs spring through fall, with Halloween
+  events in October.
 for_kids:
-  short: Theme park day! Find each thing.
+  short: Theme park day! Can you spot them all?
   steps:
     - Your favorite ride
     - A roller coaster
@@ -40,4 +43,4 @@ time_of_day: daytime
 travel: local
 check_ahead: [hours, tickets, seasonal]
 themes: [thrills, playful, holidays]
-tags: [mid america adventure, former six flags st louis, screamin eagle, wooden roller coasters, theme park, st-louis]
+tags: [mid america adventure, former six flags st louis, screamin eagle, wooden roller coasters, hurricane harbor, st louis]

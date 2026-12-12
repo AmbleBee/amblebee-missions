@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-11
+released: 2026-12-12
 number: 3
 name: Craters of the Moon
 mode: both
@@ -6,22 +7,36 @@ who: [solo, friends, family, kids]
 place:
   name: Craters of the Moon visitor center
   area: US-20/26/93, near Arco
-  coords: [43.46100, -113.56300]  # APPROX: set at the visitor center before publishing
-  website: https://www.nps.gov/crmo
+  address: 1266 Craters Loop Road, Arco, ID 83213
+  coords: [43.46189, -113.56209]
+  website: https://www.nps.gov/crmo/index.htm
 short: Craters of the Moon near Arco. Climb a cinder cone and walk into a lava tube.
 description: >
   Drive the loop road through a black, otherworldly lava field, climb
-  Inferno Cone for the view over the volcanic plain, then walk into the lava
-  tubes at the Caves Area with a good flashlight each. Each find the
-  strangest lava shape you can and give it a name. The photo to get: you on
-  top of Inferno Cone with the lava field stretching away.
+  Inferno Cone for the view over the volcanic plain, then walk into
+  Indian Tunnel, a lava tube at the Caves Area, with a dependable light each.
+  Each find the strangest lava shape you can and give it a name. The photo to
+  get: you on top of Inferno Cone with the lava field stretching away. Get a
+  free cave permit at the visitor center first, and wear clothes and shoes
+  that have never been in another cave.
 about: >
-  The lava here erupted from a long crack in the Earth called the Great
-  Rift, between about 15,000 and 2,000 years ago. Apollo astronauts trained
-  here in 1969 to study volcanic rock before going to the moon.
+  Craters of the Moon has the largest young lava field in the lower 48
+  states. It poured out along the Great Rift, a line of cracks stretching
+  over {52 mi}, in eruptions that began about 15,000 years ago and ended
+  about 2,100 years ago. Inferno Cone, a cinder cone with no visible crater,
+  gives the best view of the line of cones that marks the rift. In 1969, Apollo
+  14 astronauts visited to study the volcanic geology and practice exploring
+  a harsh landscape.
 
-  Get a free cave permit at the visitor center first. It's also an
-  International Dark Sky Park, so on a clear night the Milky Way shows. Summer
+  Only two lava tube caves are open, Indian Tunnel, about {800 ft} long, and
+  Dewdrop Cave, and only in the warm months. A free permit is required, and
+  every adult in your group has to come to the visitor center to get it. To
+  protect bats from white-nose syndrome, nothing that has been in another cave
+  can come in with you, including clothes, shoes, flashlights and phones.
+
+  It's an International Dark Sky Park, certified in 2017, and the Milky Way
+  usually shows about 2 hours after sunset, best near a new moon. The
+  loop road is usually open to cars from mid-April to mid-November, and summer
   afternoons on black rock get very hot, so go early.
 for_kids:
   short: Moon hunt! Find each thing.
@@ -38,6 +53,6 @@ setting: outdoor
 season: [spring, summer, fall]
 time_of_day: morning
 travel: day-trip
-check_ahead: [seasonal, conditions]
-themes: [caves, rocks-fossils, parks]
-tags: [craters of the moon, lava tubes, inferno cone, apollo astronaut training, dark sky park, geology]
+check_ahead: [hours, seasonal, conditions]
+themes: [caves, rocks-fossils, parks, hiking, stars, views]
+tags: [craters of the moon, lava tubes, indian tunnel, inferno cone, apollo 14 astronauts, international dark sky park, idaho, geology]

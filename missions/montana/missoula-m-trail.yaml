@@ -1,33 +1,32 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 3
 name: Climb to the M
 mode: adventure
 who: [solo, friends]
 place:
-  name: M Trail trailhead, Mount Sentinel
+  name: M Trail trailhead, Mount Sentinel (Campus Dr, across from Aber Hall)
   area: University of Montana, Missoula
-  address: Campus Dr (east end, by Washington-Grizzly Stadium), Missoula, MT 59812
   coords: [46.86220, -113.98046]
   website: https://www.umt.edu/natural-areas/mtrail.php
 short: The M Trail in Missoula. Zigzag up to the giant hillside M and photograph the whole valley.
 description: >
   Start at the east edge of the University of Montana campus and grind up
-  the steep zigzag of switchbacks on Mount Sentinel's grassy face to the big
-  concrete M everyone in town can see. It's only about {0.75 mi} and 13
-  switchbacks, but it climbs about {650 ft}, so take breathers and look back
-  as the city opens up below. Sit on the M and get a photo of the whole
-  valley, the river and the campus spread out under your feet. If your legs
-  still want more, the trail keeps going to the summit, a much bigger climb.
-  Bring water; the slope has no shade. Campus lots near the trailhead may
-  charge for parking, and dogs must be leashed.
+  the zigzag switchbacks on Mount Sentinel's grassy face to the big
+  concrete M everyone in town can see. Take breathers and look back as the
+  city opens up below. Sit on the M and get a photo of the whole valley,
+  the river and the campus spread out under your feet.
 about: >
-  University of Montana forestry students first built an M of whitewashed
-  rocks on Mount Sentinel in the early 1900s, and the concrete M has been
-  there for decades. It's lit up for special occasions like homecoming.
+  Forestry students cut the first trail up Mount Sentinel in 1908, and the
+  next year students built an M out of whitewashed rocks. Every year after
+  that, freshmen hiked up to give it a fresh coat of whitewash, until the
+  concrete M replaced it in 1968. It measures {125 ft} by {100 ft}, which
+  is why the whole town can see it.
 
-  The climb is about {0.75 mi} up 13 switchbacks, gaining about {650 ft}. If
-  your legs want more, the trail keeps going to the summit, a much bigger
-  climb. Bring water; the slope has no shade. Dogs must be leashed.
+  The climb is about {0.75 mi} up 13 switchbacks, gaining about {650 ft}.
+  If your legs want more, the trail keeps going to the summit, about {1.75
+  mi} from the start. Bring water, since the slope has no shade. Campus
+  lots near the trailhead may charge for parking, and keep dogs on a leash.
 duration: short
 effort: moderate
 cost: free

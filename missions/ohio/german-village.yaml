@@ -1,34 +1,39 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 3
 name: Wander German Village
 mode: both
 who: [solo, friends]
 place:
-  name: German Village
+  name: German Village Meeting Haus (visitor center)
   area: German Village, Columbus
   address: 588 S 3rd St, Columbus, OH 43215
-  coords: [39.94970, -82.99580]  # APPROX: set at the German Village visitor center (Meeting Haus) before publishing
+  coords: [39.95031, -82.99490]
   website: https://germanvillage.com
-short: Walk the brick streets of German Village. Get lost in the 32-room bookstore.
+short: German Village in Columbus. Walk the brick streets and get lost in a 32-room bookstore.
 description: >
-  A neighborhood of tiny brick cottages, brick sidewalks and hidden gardens,
-  built by German immigrants in the 1800s. Wander the side streets, stop in
-  The Book Loft (a maze of more than thirty rooms of books) and pick a book
-  for each other, then rest in Schiller Park. Find a German bakery or a beer
-  hall for a snack on the way back. The photo to get: you in one of The Book
-  Loft's narrow rooms of shelves.
+  Wander a neighborhood of tiny brick cottages, brick sidewalks and hidden
+  gardens, built by German immigrants in the 1800s. Stroll the side
+  streets, then get lost in The Book Loft, a maze of more than thirty rooms
+  of books, and pick out one you'd never normally read (or pick one for
+  each other). Rest in Schiller Park, and find a German bakery or a beer
+  hall for a snack on the way back. The photo to get: you in one of The
+  Book Loft's narrow rooms of shelves.
 about: >
-  German immigrants built this neighborhood in the mid-1800s. It fell on
-  hard times after anti-German feeling during World War I, and part of it
-  was torn down for a highway in the 1950s. Residents formed the German
-  Village Society in 1960 and restored it house by house.
+  German immigrants built this neighborhood in the mid-1800s. During World
+  War I, anti-German feeling ran so high that street names were changed,
+  Schiller Park was renamed Washington Park, and German books were burned
+  at the foot of the Schiller statue. By the 1950s the area had declined,
+  and about a third of it was torn down for the interstate. Residents
+  formed the German Village Society in 1960 and restored it house by house.
 
-  It's now one of the largest privately funded historic districts on the
-  National Register. The Book Loft fills 32 rooms of an old building, and
-  Schiller Park's statue of the poet dates to 1891.
+  It's now the largest privately funded historic district on the National
+  Register. The Book Loft fills 32 rooms of pre-Civil War brick buildings
+  that once held a saloon and a nickelodeon theater. Schiller Park's statue
+  of the poet was cast in Germany and dedicated on July 4, 1891.
 steps:
   - The prettiest brick street
-  - The book they picked for you
+  - The book you picked
   - Schiller Park
   - Your snack
 duration: short
@@ -38,5 +43,5 @@ setting: outdoor
 season: any
 time_of_day: daytime
 travel: local
-themes: [walks, history, markets]
-tags: [walking, history, bookstore, neighborhood, columbus]
+themes: [walks, history, architecture, food]
+tags: [german village, the book loft, schiller park, brick streets, historic district, columbus]

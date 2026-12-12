@@ -1,30 +1,37 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 3
 name: Walk the Brooklyn Bridge
 mode: both
 who: [solo, friends, family, kids]
 place:
-  name: Brooklyn Bridge walkway (Brooklyn entrance)
+  name: Brooklyn Bridge walkway (Washington St stairs, DUMBO)
   area: DUMBO, Brooklyn
-  coords: [40.69960, -73.99030]  # APPROX: set at the Brooklyn-side pedestrian entrance before publishing
+  coords: [40.70059, -73.98988]
+  website: https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml
 short: Walk the Brooklyn Bridge from DUMBO into Manhattan, skyline ahead the whole way.
 description: >
   Start on the Brooklyn side so the Manhattan skyline is ahead of you the
   whole walk. Stop under the stone towers, look back for the Statue of
-  Liberty off to the south, and each count the bridges you can see. The photo
-  to get: you under a stone tower with the cables fanning out above. Stay out
-  of the bike lane.
+  Liberty off to the southwest, and count how many other bridges you can
+  see. The photo to get: you under a stone tower with the cables fanning
+  out above.
 about: >
   The Brooklyn Bridge opened in 1883, the first steel-wire suspension bridge
   in the world. When its engineer, Washington Roebling, got too sick to
   visit the site, his wife Emily Warren Roebling carried his instructions
-  and oversaw much of the building. She was the first person to cross it.
+  and oversaw much of the building. She was the first person to cross it,
+  riding over with a rooster in her lap for luck.
 
-  In 1884, P.T. Barnum marched 21 elephants across to prove the bridge was
-  safe. It's about {1 mi} across; go at sunrise or early morning before the
-  crowds, and grab a bagel in DUMBO before you start.
+  A deadly stampede on the bridge a week after it opened left people
+  nervous, so in 1884 P.T. Barnum marched 21 elephants across to prove it
+  was safe. Since 2021 bikes have had their own lane on the roadway, so the
+  raised promenade is just for walkers.
+
+  The walk is about {1 mi} across. Go at sunrise or early morning before
+  the crowds, and grab a bagel in DUMBO before you start.
 for_kids:
-  short: Bridge walk! Find each thing.
+  short: Bridge walk! Can you spot them all?
   steps:
     - A stone tower
     - A boat on the river
@@ -38,5 +45,8 @@ setting: outdoor
 season: any
 time_of_day: morning
 travel: local
-themes: [views, walks, architecture]
+themes: [views, walks, architecture, history]
 tags: [brooklyn bridge walk, dumbo, manhattan skyline, emily roebling, sunrise walk, nyc]
+skip_check:
+  - check: no_address
+    reason: Staircase has no official address

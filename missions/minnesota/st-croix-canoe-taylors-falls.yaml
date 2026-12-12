@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-11
+released: 2026-12-12
 number: 3
 name: Canoe the St. Croix from Taylors Falls
 mode: both
@@ -7,29 +8,36 @@ place:
   name: Taylors Falls Canoe & Kayak Rental
   area: Taylors Falls, St. Croix Valley
   address: 307 Milltown Rd, Taylors Falls, MN 55084
-  coords: [45.39600, -92.65500]  # APPROX: set at the rental office before publishing
+  coords: [45.39233, -92.66698]
   website: https://www.taylorsfallscanoe.com
 short: Canoe the St. Croix from Taylors Falls, MN. Paddle past cliffs and picnic on an island beach.
 description: >
   Start the morning poking around the glacial potholes in Interstate State
   Park, giant holes the old river drilled into the rock. Then rent a canoe
   and let the outfitter's shuttle bring you back later while you paddle about
-  seven miles down the St. Croix to Osceola Landing, past tall cliffs, eagles
+  {7 mi} down the St. Croix to Osceola Landing, past tall cliffs, eagles
   and sandy islands made for a long lunch stop. The current is gentle, but
   it's still a few hours of paddling. Get a photo of you in the
   canoe with the cliffs behind you. Finish with burgers at the old drive-in
   in Taylors Falls. You'll need a Minnesota state park vehicle permit, and
-  the outfitter sat out the 2026 season, so confirm it's running before you go.
+  the outfitter and the drive-in both close for the winter, so confirm
+  they're running before you go.
 about: >
-  Interstate State Park, opened in 1895 by Minnesota and Wisconsin together,
-  was the first state park shared by two states. Its glacial potholes were
-  drilled into the rock by swirling meltwater and stones at the end of the
-  Ice Age; the deepest is around {60 ft}.
+  Interstate State Park was created in 1895 as the first park in the country
+  to sit in two states, and Wisconsin added its side in 1900. Its glacial
+  potholes were drilled into 1.1-billion-year-old basalt by swirling
+  meltwater, sand and stones at the end of the last Ice Age. The deepest, the
+  Bottomless Pit, is about {60 ft} deep, and it is often called the deepest
+  known pothole in the world.
 
-  The St. Croix was one of the first rivers protected as a National Wild and
-  Scenic River, in 1968. You'll need a Minnesota state park vehicle permit.
-  The outfitter sat out the 2026 season, so confirm it's running before you
-  go.
+  The St. Croix was one of the first eight rivers protected under the
+  National Wild and Scenic Rivers Act, in 1968. The outfitter's most popular
+  float, the Osceola Landing paddle, takes about 2 to 3 hours with a shuttle
+  back, and canoes, single kayaks and double kayaks are all available. The
+  rental base is open from early May to mid-October.
+
+  Round it off at The Drive In, an old-fashioned spot with hand-packed burgers,
+  homemade root beer and carhops, open from mid-April to mid-October.
 steps:
   - The deepest glacial pothole
   - You in the canoe, cliffs behind
@@ -47,6 +55,6 @@ setting: outdoor
 season: [spring, summer, fall]
 time_of_day: daytime
 travel: day-trip
-check_ahead: [seasonal, reservation, conditions]
-themes: [lakes-rivers, boating, rocks-fossils, picnic]
-tags: [st croix river canoeing, taylors falls, glacial potholes, interstate state park, river picnic, st-croix]
+check_ahead: [seasonal, hours, reservation, conditions]
+themes: [lakes-rivers, boating, rocks-fossils, picnic, food, history]
+tags: [st croix river canoeing, taylors falls canoe, glacial potholes, interstate state park, bottomless pit, osceola landing, river picnic, st croix, taylors falls drive in]

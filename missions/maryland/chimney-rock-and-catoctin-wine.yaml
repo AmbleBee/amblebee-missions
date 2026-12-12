@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-11
+released: 2026-12-12
 number: 3
 name: Chimney Rock, Then a Catoctin Tasting
 mode: date
@@ -6,37 +7,42 @@ place:
   name: Catoctin Mountain Park Visitor Center
   area: Catoctin Mountains, Thurmont
   address: 14707 Park Central Rd, Thurmont, MD 21788
-  coords: [39.63330, -77.44990]  # APPROX: set at the trailhead before publishing
-  website: https://www.nps.gov/cato
+  coords: [39.63425, -77.45002]
+  website: https://www.nps.gov/cato/index.htm
   links:
     - label: Catoctin Breeze Vineyard
       url: https://www.catoctinbreeze.com
 short: Catoctin Mountain Park in Thurmont, MD. Scramble to Chimney Rock, then a winery tasting.
 description: >
-  Hike the loop up to Wolf Rock, a jumble of giant boulders split by deep
-  cracks, and over to Chimney Rock, an outcrop looking out over the valley.
+  Hike the loop up to Chimney Rock, an outcrop looking out over the valley,
+  and over to Wolf Rock, a jumble of giant boulders split by deep cracks.
   Each guess how many miles away the farthest hill is. The photo to get: the
-  two of you sitting at the edge of Chimney Rock. Then drive about ten
-  minutes to Catoctin Breeze Vineyard for a tasting on the stone patio. Pick
-  a designated driver for the ride home.
+  two of you sitting at the edge of Chimney Rock. Then drive a short way to
+  Catoctin Breeze Vineyard for a tasting, with a stone patio if the weather
+  is kind. Pick a designated driver for the ride home.
 about: >
-  Catoctin Mountain Park began in 1936, when the government bought worn-out
-  farmland and crews from the WPA and the Civilian Conservation Corps turned
-  it into a recreation area for city families.
+  The Chimney Rock and Wolf Rock loop in Catoctin Mountain Park is about
+  {3.9 mi} and climbs roughly {600 ft} to the ridge. The park calls it the
+  most strenuous trail it has, so wear real shoes and follow the orange
+  blazes. Both rocks make good lunch stops, and Chimney Rock looks east over
+  the piedmont. Watch for rattlesnakes near the rocks.
 
-  In 1942, President Franklin Roosevelt picked one of its camps as a cool
-  mountain retreat and named it Shangri-La. President Eisenhower renamed it
-  Camp David, after his grandson. It's still hidden inside the park, closed to
-  the public and left off maps.
+  The park began in the 1930s, when the government bought worn-out farmland
+  to turn into a recreation area for families from Washington, D.C. and
+  Baltimore. In 1942, President Franklin Roosevelt chose a mountain retreat
+  here and named it Shangri-La. In 1953, President Eisenhower renamed it Camp
+  David, after his grandson. It's still inside the park, closed to the public.
 
-  The loop is about four miles, with the steepest climbing in the park. Book a
-  table at the vineyard ahead; it's 21 and up and closed some weekdays.
+  Catoctin Breeze Vineyard is a short drive away. It's adults only (21 and
+  up), parties are limited to six, and tables for the tasting room, lounge
+  and stone patio are best booked ahead. It's closed Tuesdays and Wednesdays
+  and over the late-December holidays.
 steps:
-  - The two of you in a crack in Wolf Rock
   - Sitting together at Chimney Rock
+  - The two of you in a crack in Wolf Rock
   - A toast at the vineyard
 duration: half-day
-effort: moderate
+effort: hard
 cost: $$$
 setting: either
 season: [spring, summer, fall]
@@ -44,5 +50,6 @@ time_of_day: daytime
 travel: drive
 check_ahead: [hours, reservation, conditions]
 min_age: 21
-themes: [views, hiking, drinks, romantic]
-tags: [chimney rock catoctin, wolf rock, catoctin mountain park, catoctin breeze vineyard, hike and wine, thurmont]
+caution: The gaps between the rocks at Chimney Rock look smaller than they are, and people are often seriously hurt jumping them. Don't jump across.
+themes: [views, hiking, drinks, romantic, mountains, history]
+tags: [chimney rock catoctin, wolf rock, catoctin mountain park, camp david, catoctin breeze vineyard, hike and wine, thurmont]

@@ -1,37 +1,45 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 3
 name: Swamp Boat Tour
 mode: both
 who: [solo, friends, family, kids]
 place:
-  name: Honey Island Swamp
+  name: Cajun Encounters Boat Launch, Honey Island Swamp
   area: Pearl River, near Slidell
-  coords: [30.31000, -89.73000]  # APPROX: pick a tour operator's dock and use its coords
-short: Swamp boat tour in Honey Island Swamp near Slidell. Spot an alligator and photograph it.
+  address: C E Transportations, 55345 US-90, Slidell, LA 70461
+  coords: [30.23129, -89.66987]
+  website: https://www.cajunencounters.com
+short: Honey Island Swamp near Slidell. Take a boat tour, spot an alligator and photograph it.
 description: >
   Ride a boat into Honey Island Swamp near Slidell, through cypress trees
-  draped in Spanish moss. Keep your eyes on the water for alligators, turtles
-  and herons, and see who spots the first gator. Ask your guide about the
-  Honey Island Swamp Monster, then each decide whether you believe in it. Warm
-  months bring out the most gators. The photo to get: the best gator shot of
-  the day.
+  draped in Spanish moss. Keep your eyes on the water for alligators,
+  turtles and herons, and try to be the first to spot a gator. Ask your
+  guide about the Honey Island Swamp Monster, then decide whether you
+  believe in it. The photo to get: the best gator shot of the day.
 about: >
   Honey Island Swamp is one of the least-changed river swamps in the
-  country, a huge protected area along the Pearl River. It also has its own
-  legend: the Honey Island Swamp Monster, a big, hairy creature some locals
-  claim to have seen since the 1960s. Ask your guide.
+  country. It covers about {70000 acres} between the Pearl and West Pearl
+  rivers, and roughly half of it is protected as part of the Pearl River
+  Wildlife Management Area. Alligators, turtles, herons, raccoons, owls and
+  wild hogs all live here.
 
-  Warm months bring out the most gators; in winter they're slower and
-  harder to spot.
+  The swamp also has its own legend: the Honey Island Swamp Monster, a big,
+  hairy creature first reported in 1963 by Harlan Ford, a retired air
+  traffic controller and wildlife photographer. Ask your guide for the
+  rest of the story.
+
+  Tours last about two hours. Warm months bring out the most gators; in
+  winter they're slower and harder to spot.
 for_kids:
-  short: Swamp safari! Find each animal.
+  short: Swamp safari! Can you spot them all?
   steps:
     - The swamp boat
     - An alligator!
     - A big bird
     - A turtle
     - A selfie on the boat!
-duration: half-day
+duration: short
 effort: easy
 cost: $$$
 setting: outdoor

@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 4
 name: The Hershey Story
 mode: both
@@ -7,26 +8,31 @@ place:
   name: The Hershey Story, The Museum on Chocolate Avenue
   area: Hershey
   address: 63 W Chocolate Ave, Hershey, PA 17033
-  coords: [40.28560, -76.65380]  # APPROX: set at the museum entrance before publishing
+  coords: [40.28514, -76.65205]
   website: https://hersheystory.org
-short: Learn how Hershey made chocolate for everyone, then taste chocolate from around the world.
+short: The Hershey Story in Hershey, PA. Learn how Milton Hershey did it, then taste chocolate.
 description: >
   Walk through Milton Hershey's story, from failed candy shops to the
   chocolate town he built, then head to the tasting bar for warm drinking
-  chocolate from around the world. Book a hands-on Chocolate Lab class if you
-  want to make your own. Afterward, walk Chocolate Avenue and find the Kiss-
-  shaped streetlights. The photo to get: you under one of the Kiss-shaped
-  streetlights.
+  chocolate from around the world. To make your own chocolate, grab
+  Chocolate Lab tickets at the desk when you arrive; they're first come,
+  first served. Afterward, walk Chocolate Avenue and find both kinds of
+  Kiss-shaped streetlights. The photo to get: you under one of them.
 about: >
-  Milton Hershey failed at candy-making more than once before his Lancaster
-  caramel company took off. He sold it in 1900 for $1 million and put the
-  money into milk chocolate and a whole town built around his factory.
+  Milton Hershey failed at candy-making twice before his Lancaster caramel
+  company took off. He sold it in 1900 for $1 million and put the money
+  into milk chocolate and a whole town built around his factory.
 
-  He also founded a school for orphaned boys in 1909, now the Milton Hershey
-  School, and left most of his fortune to it. The Kiss-shaped streetlights
-  on Chocolate Avenue have lit the street since the 1960s.
+  He and his wife Catherine founded a school for orphaned boys in 1909, now
+  the Milton Hershey School. In 1918, three years after she died, he gave
+  his entire fortune in company stock to the school's trust. The 107
+  Kiss-shaped streetlights on Chocolate Avenue went up in December 1963,
+  some wrapped and some unwrapped.
+
+  Kids must be at least 4 to join a Chocolate Lab class. There's free
+  parking in the garage behind the museum.
 for_kids:
-  short: Chocolate town hunt! Find each thing.
+  short: Chocolate town hunt! Can you spot them all?
   steps:
     - Something shaped like a chocolate Kiss
     - A really old candy wrapper
@@ -41,4 +47,4 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [hours, tickets]
 themes: [museums, food, history, make-something]
-tags: [chocolate, museum, food, sweets, rainy-day]
+tags: [hershey story, milton hershey, chocolate tasting, chocolate lab, chocolate avenue, rainy day]

@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 4
 name: Stan Hywet Hall and Gardens
 mode: both
@@ -7,28 +8,34 @@ place:
   name: Stan Hywet Hall and Gardens
   area: Akron
   address: 714 N Portage Path, Akron, OH 44303
-  coords: [41.11860, -81.54860]
+  coords: [41.11967, -81.54862]
   website: https://stanhywet.org
-short: Tour a 65-room Tudor mansion, then pick your favorite garden room outside.
+short: Stan Hywet in Akron. Tour a 65-room Tudor mansion, then find your favorite garden room.
 description: >
-  The country estate built by Goodyear's founder: a 65-room Tudor-style manor
-  full of carved wood, hidden nooks and grand halls, surrounded by formal
-  gardens, a long birch allée and an English garden. Each pick the room you'd
-  live in. It's open from spring through fall, and in December the house is
-  decorated for Deck the Hall nights. The photo to get: you at the end of the
-  long birch allée.
+  Explore the country estate built by Goodyear's founder: a 65-room
+  Tudor-style manor full of carved wood, hidden nooks and grand halls,
+  surrounded by formal gardens, a long birch allée and an English garden.
+  Pick the room you'd live in (if you're with others, compare picks). From
+  late November through December the house is decorated for Deck the Hall
+  nights. The photo to get: you at the end of the long birch allée.
 about: >
   F.A. Seiberling, who co-founded Goodyear, finished the house in 1915 and
   named it Stan Hywet, Old English for "stone quarry," after the old quarry
   on the land. Its 65 rooms and {70 acres} were planned by architect Charles
-  Schneider and landscape designer Warren Manning.
+  Schneider and landscape designer Warren Manning. In January 1915 the
+  family sailed to England on the Lusitania to shop for furnishings, just
+  months before it sank. The birch allée has been restored from the
+  original rootstock.
 
-  In 1935, Henrietta Seiberling arranged a meeting at the estate's Gate
-  Lodge between Bill Wilson and Dr. Bob Smith, the meeting that led to the
-  founding of Alcoholics Anonymous.
+  On Mother's Day 1935, Henrietta Seiberling arranged a meeting at the
+  estate's Gate Lodge between Bill Wilson and Dr. Bob Smith, the meeting
+  that led to the founding of Alcoholics Anonymous.
+
+  The estate opens in April and runs through fall. For Deck the Hall, the
+  grounds glow with over a million lights, and tickets are sold ahead only.
 steps:
   - The room you'd live in
-  - The room they'd live in
+  - The birch allée
   - Your favorite garden
 duration: half-day
 effort: easy
@@ -38,7 +45,7 @@ season: [spring, summer, fall, winter]
 time_of_day: daytime
 travel: day-trip
 check_ahead: [hours, tickets, seasonal]
-themes: [gardens, history, holidays]
+themes: [gardens, history, architecture, holidays]
 tags: [stan hywet hall, goodyear founder mansion, akron gardens, tudor manor, deck the hall, akron]
 skip_check:
   - check: links

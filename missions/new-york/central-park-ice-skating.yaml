@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 4
 name: Ice Skating in Central Park
 mode: both
@@ -6,27 +7,29 @@ who: [friends, family, kids]
 place:
   name: Wollman Rink
   area: Central Park, near E 62nd St
-  coords: [40.76780, -73.97450]  # APPROX: set at the rink entrance before publishing
-  website: https://www.wollmanskatingrink.com  # verify
+  address: 830 5th Ave, Central Park, New York, NY 10065
+  coords: [40.76783, -73.97448]
+  website: https://wollmanrinknyc.com
 short: Wollman Rink in Central Park. Skate with the skyline over the trees and link arms for a lap.
 description: >
-  Lace up at Wollman Rink in the south end of Central Park, with the hotels of
-  Central Park South lit up over the trees. Link arms for at least one full
-  lap, no matter who wobbles, and get a photo of you on the ice with
-  the skyline behind you. Go on a weeknight or early on a weekday for a less
-  crowded rink. Skating runs in the cold months, roughly late fall through
-  winter; check this season's dates and book a time slot ahead.
+  Lace up at Wollman Rink in the south end of Central Park, with the hotels
+  of Central Park South lit up over the trees. Link arms for at least one
+  full lap, no matter who wobbles, and grab a hot chocolate when you're
+  done. The photo to get: you on the ice with the skyline behind you.
 about: >
-  Wollman Rink opened in 1950 at the south end of Central Park. It has turned
-  up in a long list of movies, including Love Story, Home Alone 2, Serendipity
-  and Stepmom, and the hotels rising over the trees along Central Park South
-  make the view pure New York.
+  Wollman Rink opened in 1950, built with a gift from Kate Wollman in
+  memory of her family, on what was once the north end of the Pond. It has
+  turned up in a long list of movies, including Love Story, Serendipity,
+  Stepmom and Home Alone 2, where the Wet Bandits plot their toy store
+  robbery while skating here. The hotels rising over the trees along
+  Central Park South make the view pure New York.
 
-  Skating runs in the cold months, roughly late fall through winter. Go on a
-  weeknight or early on a weekday for a less crowded rink, and book a time
-  slot ahead.
+  Skating runs from late October into March. Book a time slot ahead, and go
+  on a weeknight or early on a weekday for a less crowded rink and lower
+  prices. New Yorkers with an IDNYC or library card can get a cheap
+  walk-up ticket that includes skates and cocoa.
 for_kids:
-  short: Skating fun! Find each thing.
+  short: Skating fun! Can you spot them all?
   steps:
     - Your skates
     - A tall building
@@ -35,7 +38,7 @@ for_kids:
     - A selfie on the ice!
 duration: short
 effort: moderate
-cost: $$
+cost: $$$
 setting: outdoor
 season: [fall, winter]
 time_of_day: evening

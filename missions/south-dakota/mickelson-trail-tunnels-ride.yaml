@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-11
+released: 2026-12-12
 number: 3
 name: Mickelson Trail Tunnel Ride
 mode: both
@@ -7,32 +8,47 @@ place:
   name: Rabbit Bicycles (Mickelson Trail, Hill City)
   area: Hill City, Black Hills
   address: 175 Walnut Ave, Hill City, SD 57745
-  coords: [43.93180, -103.57530]  # APPROX: set at the shop entrance before publishing
+  coords: [43.93309, -103.57431]
   website: https://www.rabbitbicyclessd.com
   links:
     - label: Trail passes and info
       url: https://gfp.sd.gov/parks/detail/george-s--mickelson-trail/
-short: Shuttle up to Rochford and pedal about {22 mi} back to Hill City, through old railroad tunnels.
-description: >
-  Rent bikes in Hill City, book a shuttle drop-off at the Rochford
-  trailhead, and spend the day pedaling the George S. Mickelson Trail back
-  to town. This old rail line is crushed limestone through pine forest and
-  over railroad bridges, and the ride passes three of the trail's four rock
-  tunnels, one between Rochford and Mystic and two south of Mystic. It's a
-  gentle grade but still about {22 mi} of mixed uphill and downhill, so pack
-  snacks and plenty of water: trail water is shut off in the off-season and
-  cell coverage is spotty. Stop for a photo of you with your bikes at the
-  mouth of a tunnel. Book bikes and the shuttle ahead, and buy a daily trail
-  pass at the trailhead.
-about: >
-  The trail follows an old Burlington Northern rail line that was abandoned
-  in 1983. It opened as a trail in 1998 and runs {109 mi} from Deadwood to
-  Edgemont, with more than 100 converted railroad bridges and four rock
-  tunnels.
+    - label: Shuttle reservations
+      url: https://www.rabbitbicyclessd.com/shuttle-services
+    - label: Trail map
+      url: https://gfp.sd.gov/userdocs/gsmt_brochure.pdf
 
-  It's named for George S. Mickelson, the South Dakota governor who backed
-  the project and died in a 1993 plane crash. The grade never gets steeper
-  than about four percent, so the climbs are long but gentle.
+short: Shuttle to Rochford and pedal {22.5 mi} back to Hill City through three railroad tunnels.
+
+description: >
+  Rent bikes in Hill City and book a shuttle to the Rochford trailhead.
+  Pedal the George S. Mickelson Trail back to town, following a crushed
+  stone rail bed through pine forests, across old railroad bridges
+  and through three rock tunnels. The route covers {22.5 mi}, including
+  a sustained climb after Mystic before descending into Hill City.
+  Pack lunch, snacks and enough water for the entire ride, and download
+  the trail map before leaving. Stop safely beside the trail for a
+  photo with your bikes at the mouth of a tunnel. Reserve bikes and
+  the shuttle ahead, wear helmets and purchase daily trail passes
+  at the trailhead.
+
+about: >
+  The Mickelson Trail follows a rail line built in 1890 and 1891 by the
+  Chicago, Burlington & Quincy Railroad. It was the state's first
+  rail-trail, with the first miles opening in 1991 and the full route
+  finished in 1998. It runs {109 mi} from Deadwood to Edgemont, crossing
+  more than 100 former railroad bridges and passing through four rock tunnels.
+
+  It's named for George S. Mickelson, the South Dakota governor who pushed
+  the project. Most of the trail has a grade of four percent or less,
+  although some sections are more demanding.
+
+  Riding south from Rochford takes you through Tunnel C before
+  reaching Mystic, followed by Tunnels B and A. The fourth tunnel
+  lies north of Rochford and is not included in this ride. Rabbit
+  Bicycles rents hybrid, electric and fat tire bikes, and its shuttles
+  fill up quickly.
+
 duration: all-day
 effort: moderate
 gear:
@@ -43,7 +59,7 @@ setting: outdoor
 season: [spring, summer, fall]
 time_of_day: daytime
 travel: drive
-check_ahead: [reservation, seasonal, conditions]
-themes: [caves, forests, biking]
-tags: [biking, rail-trail, tunnels, forest, black-hills, hill-city, rochford]
-credit:
+check_ahead: [hours, reservation, seasonal, conditions]
+caution: "Cell service may be nonexistent. Carry enough water for the entire ride and download an offline trail map."
+themes: [biking, forests, history, architecture, mountains, small-towns]
+tags: [mickelson trail, rail trail, railroad tunnels, black hills, hill city, rochford, bike rental, bike shuttle]

@@ -1,0 +1,61 @@
+checked: 2026-12-11
+released: 2026-12-12
+number: 18
+name: Lunch Among the Olive Trees
+mode: both
+who: [solo, friends, family]
+
+place:
+  name: Queen Creek Olive Mill
+  area: Queen Creek, Arizona
+  address: 25062 S Meridian Rd, Queen Creek, AZ 85142
+  coords: [33.22125, -111.58308]
+  website: https://www.queencreekolivemill.com/
+  links:
+    - label: Olive Oil 101 Tour
+      url: https://www.queencreekolivemill.com/pages/olive-oil-101
+    - label: Dining and menus
+      url: https://www.queencreekolivemill.com/pages/dining-at-the-queen-creek-olive-mill
+short: Queen Creek Olive Mill, Arizona. Tour the mill, taste fresh olive oil and eat lunch in the grove.
+
+description: >
+  Visit the Queen Creek Olive Mill and pick up tickets for the Olive
+  Oil 101 tour. Learn how olives are harvested and turned into extra
+  virgin olive oil, then put your newfound tasting skills to work
+  sampling different oils in the marketplace. Find a favorite and
+  think of something you'd cook with it at home. Order lunch from
+  the mill's kitchen and, weather permitting, find a table among
+  the olive trees. Capture a photo of your lunch in the grove.
+
+about: >
+  Queen Creek Olive Mill is a family-run olive farm on the far southeast
+  edge of metro Phoenix, and it bills itself as Arizona's only working
+  olive farm and mill. Perry and Brenda Rea moved from Michigan in 1997
+  to try growing olives in the Sonoran Desert. Perry likes to say he went
+  "from motor oil to olive oil" after a career in the car business. Today
+  the estate presses its own extra virgin olive oil and draws hundreds of
+  thousands of visitors a year.
+
+  The Olive Oil 101 tour takes about 45 minutes and covers harvesting,
+  milling, bottling and how to taste oil like a pro. Tickets are sold at
+  the marketplace checkout, and seats are limited and first come, first
+  served, so arrive early on weekends. The tour is wheelchair accessible
+  with light walking. It can be held indoors or out, and the milling
+  machinery isn't always running.
+
+  The marketplace sells olive oils, balsamic vinegars, stuffed olives and
+  tapenades. For lunch, The Olive Branch outdoor kitchen serves food out
+  among the trees, and there are indoor options too, including an Italian
+  bistro. The cooler months are best for eating in the grove, while
+  indoor seating is the escape from summer heat.
+
+duration: short
+effort: easy
+cost: $$
+setting: either
+season: any
+time_of_day: daytime
+travel: local
+check_ahead: [hours, tickets]
+themes: [food, markets, relaxing, romantic]
+tags: [olive oil, olive grove, farm tour, olive oil tasting, agritourism, farm to table, queen creek]

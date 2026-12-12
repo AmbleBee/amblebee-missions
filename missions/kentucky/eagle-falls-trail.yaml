@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-11
+released: 2026-12-12
 number: 3
 name: Eagle Falls Over Cumberland Falls
 mode: both
@@ -6,26 +7,31 @@ who: [solo, friends]
 place:
   name: Eagle Falls Trailhead, Cumberland Falls State Resort Park
   area: Daniel Boone National Forest, near Corbin
-  address: KY-90, Corbin, KY 40701  # verify: small Eagle Falls lot just across the river bridge from the falls overlook
-  coords: [36.83678, -84.34553]  # trailhead, from Hiking Project
-  website: https://parks.ky.gov/corbin/parks/resort/cumberland-falls-state-resort-park
+  address: Old Cumberland Falls Rd, Parkers Lake, KY 42634
+  coords: [36.83660, -84.34511]
+  website: https://parks.ky.gov/explore/cumberland-falls-state-resort-park-7786
 short: Eagle Falls Trail at Cumberland Falls, KY. Climb to hidden Eagle Falls and look back at the big one.
 description: >
-  Drive across the river bridge from the busy main overlook and climb the
-  Eagle Falls Trail on stairs and rocky ledges above the Cumberland River.
-  Take the stair spur down to the base of Eagle Falls, a narrow ribbon
-  dropping into a rocky pool, with the much bigger Cumberland Falls roaring in
-  the distance. The photo to get: you on the rocks at the base with both
-  waterfalls in view.
+  Skip the crowd at the main overlook and climb the Eagle Falls Trail on
+  stairs and rocky ledges above the Cumberland River. Take the stair spur down
+  to the base of Eagle Falls, a narrow ribbon dropping about {44 ft} into a
+  rocky pool, with the much bigger Cumberland Falls roaring in the distance.
+  The photo to get: you on the rocks at the base with both waterfalls in view.
 about: >
-  Cumberland Falls is called the "Niagara of the South," a wide curtain of
-  water about {68 ft} tall. On clear nights around the full moon, its mist
-  makes a moonbow, a rainbow lit by moonlight, one of the only places in the
-  Western Hemisphere where that happens regularly.
+  Cumberland Falls is called the "Niagara of the South," a curtain of water
+  about {125 ft} wide with {a 68 ft} drop. On clear nights within a couple of
+  days of a full moon, its mist can make a moonbow, a rainbow lit by
+  moonlight, and it is one of the only places in the Western Hemisphere where
+  that happens regularly. Low water or cloud can leave it out, so check the
+  park's moonbow schedule if you want to stay for it.
 
-  The Eagle Falls Trail is about a mile and a half and steep in spots. The
-  steps get slick when wet, and the small lot fills on summer weekends, so
-  go early.
+  Eagle Falls drops about {44 ft} into the Cumberland River's edge, and the
+  trail to it climbs on stairs, with railings along one cliff section, and
+  loops back past Eagle Creek, where you can wade in the shallows. Count on
+  roughly {1.5 mi} and about {400 ft} of climbing, and wear boots, since the
+  rock and steps get slick when wet.
+
+  Parking is limited and fills up on busy summer weekends, so go early.
 duration: short
 effort: moderate
 cost: free
@@ -34,5 +40,5 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [conditions]
-themes: [hiking, waterfalls, rocks-fossils]
-tags: [eagle falls trail, cumberland falls, moonbow, waterfall hike, daniel boone national forest, corbin]
+themes: [hiking, waterfalls, rocks-fossils, views, forests, lakes-rivers]
+tags: [eagle falls trail, cumberland falls, moonbow, niagara of the south, waterfall hike, kentucky waterfall, daniel boone national forest, corbin]

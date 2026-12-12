@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 3
 name: Stroll Through Longwood Gardens
 mode: both
@@ -7,24 +8,26 @@ place:
   name: Longwood Gardens
   area: Kennett Square
   address: 1001 Longwood Rd, Kennett Square, PA 19348
-  coords: [39.87120, -75.67470]  # APPROX: set at the visitor center entrance before publishing
+  coords: [39.87114, -75.67466]
   website: https://longwoodgardens.org
-short: Get lost together in Longwood's gardens and glasshouses. Find the fountains.
+short: Longwood Gardens in Kennett Square. Wander the gardens and glasshouses and find the fountains.
 description: >
   Longwood is one of the grandest gardens in the country: acres of flower
-  gardens and woodland walks, a huge glass conservatory, treehouses, and
-  fountain gardens that put on shows on some evenings. Each pick a favorite
-  spot and take the other there. At the holidays the whole place is lit up for
-  A Longwood Christmas. Buy timed tickets ahead; it's closed some days of the
-  week. The photo to get: you in the spot you picked.
+  gardens and woodland walks, huge glass conservatories, treehouses, and
+  fountain gardens that put on shows. Pick a favorite spot along the way,
+  and if you came with others, take them there. At the holidays the whole
+  place is lit up for A Longwood Christmas. The photo to get: you in the
+  spot you picked.
 about: >
   Pierre S. du Pont bought the land in 1906 to save its old trees from being
   cut for lumber, then spent decades building gardens, fountains and the
   huge conservatory, which opened in 1921.
 
-  Longwood now covers about 1,100 acres. Its Main Fountain Garden was
-  rebuilt and reopened in 2017, and a big new glass conservatory opened in
-  2024. Each season brings a different display, so it's worth coming back.
+  Longwood now covers about {1100 acres}. Its Main Fountain Garden was
+  rebuilt and reopened in 2017, and the glass West Conservatory opened in
+  2024. The big fountains run from late spring through fall, and each
+  season brings a different display, so it's worth coming back. Buy timed
+  tickets ahead, and note that the gardens are closed most Tuesdays.
 duration: half-day
 effort: easy
 cost: $$$
@@ -33,5 +36,5 @@ season: any
 time_of_day: any
 travel: day-trip
 check_ahead: [tickets, hours, seasonal]
-themes: [gardens, holidays, romantic]
-tags: [gardens, flowers, fountains, romantic, holiday-lights]
+themes: [gardens, walks, holidays, romantic]
+tags: [flowers, fountains, conservatory, treehouses, a longwood christmas, kennett square]

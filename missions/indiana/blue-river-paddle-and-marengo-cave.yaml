@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-11
+released: 2026-12-12
 number: 3
 name: Blue River Paddle and Marengo Cave
 mode: date
@@ -6,30 +7,42 @@ place:
   name: Cave Country Canoes
   area: Milltown, Southern Indiana cave country
   address: 112 W Main St, Milltown, IN 47145
-  coords: [38.34220, -86.27650]  # APPROX: set at the outfitter before publishing
+  coords: [38.34137, -86.27450]
   website: https://www.cavecountrycanoes.com
   links:
     - label: Marengo Cave
       url: https://www.marengocave.com
-short: Blue River paddle in Milltown, Indiana, then go underground at Marengo Cave.
+short: Paddle Indiana's Blue River from Milltown, then go underground at Marengo Cave.
 description: >
   Ride the outfitter's bus up to the launch and paddle about {7 mi} of the
-  Blue River back to Milltown, through riffles and deep green pools under
-  limestone bluffs. Pull over on a gravel bar for a packed lunch and each
-  find the flattest skipping stone. The photo to get: the two of you in your
-  boats with the bluffs behind you. Then dry off and tour Marengo Cave's
-  glittering formations.
+  Blue River back to Milltown, in a kayak or canoe, through riffles and deep
+  green pools under limestone bluffs. Pull over on a sandbar for a packed
+  lunch and each find the flattest skipping stone. The photo to get: the two
+  of you in your boats with the bluffs behind you. Then dry off and take a
+  tour of Marengo Cave's glittering formations.
 about: >
-  The Blue River is one of Indiana's protected scenic rivers, known for its
-  clear water and the caves and springs along its banks.
+  The Blue River is part of Indiana's Natural, Scenic and Recreational River
+  System, and Cave Country Canoes runs the classic half-day float: a short bus
+  ride to a private launch, then about {7 mi} of easy current back to town in
+  3 to 5 hours. Kayaks and canoes are both available, and sandbars and
+  islands along the way are made for picnics, wading and skipping stones.
+  Stay on the river and its banks, since the land around it is private.
 
-  Marengo Cave was found in 1883 by two kids, a brother and sister who
-  crawled into a sinkhole with candles. It's now a National Natural Landmark
-  and stays about {52 F} all year, so bring a layer. Reserve the river trip
-  ahead; it runs roughly April through October.
+  Marengo Cave has a great origin story. On September 6, 1883, two kids,
+  Orris (11) and Blanche (15) Hiestand, slipped into a sinkhole with a
+  couple of candles and found it. There's a rival tale about chasing a
+  rabbit, but the cave's owners tell the candle version. It became a U.S.
+  National Natural Landmark in 1984. Choose between the Crystal Palace tour
+  (about 40 minutes, big flowstone rooms) and the Dripstone Trail (about an
+  hour, soda straws, totem-pole stalagmites and the Penny Ceiling).
+
+  The cave stays about {52 F} all year, so bring a light jacket even in July.
+  Reserve the river trip ahead; the outfitter runs it from spring into early
+  fall (weekends only at the start and end of the season), and the river
+  level can change the plan.
 steps:
   - Your paddles raised at the launch
-  - The two of you on a gravel bar for lunch
+  - The two of you on a sandbar for lunch
   - The best formation in the cave
 gear:
   - item: kayak
@@ -43,6 +56,6 @@ setting: outdoor
 season: [spring, summer, fall]
 time_of_day: daytime
 travel: day-trip
-check_ahead: [seasonal, reservation, conditions]
-themes: [lakes-rivers, boating, caves]
-tags: [blue river kayaking, marengo cave, southern indiana caves, canoe trip, limestone bluffs, milltown]
+check_ahead: [seasonal, reservation, tickets, conditions]
+themes: [lakes-rivers, boating, caves, swimming, history, forests]
+tags: [blue river kayaking, blue river canoe trip, marengo cave, marengo cave tours, southern indiana caves, indiana cave country, limestone bluffs, milltown, things to do near marengo indiana]

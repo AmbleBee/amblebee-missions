@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-11
+released: 2026-12-12
 number: 3
 name: Crane Beach Dunes Loop
 mode: adventure
@@ -7,27 +8,35 @@ place:
   name: Crane Beach on the Crane Estate
   area: Ipswich, North Shore
   address: 310 Argilla Rd, Ipswich, MA 01938
-  coords: [42.68340, -70.76500]  # APPROX: set at the trailhead kiosk before publishing
+  coords: [42.68499, -70.76676]
   website: https://thetrustees.org/place/crane-beach-on-the-crane-estate/
 short: Crane Beach in Ipswich. Trek the dune trails, then walk the shoreline back.
 description: >
-  Skip the beach towel crowd and head for the trail kiosk at the east end of
-  the parking lot. The marked trails wind through pitch pine and up over
-  big open dunes that feel more like a desert than Massachusetts, then drop
-  you onto the beach for the walk back along the water. A loop of a few miles is
-  plenty, and soft sand makes it a real workout. Get a group photo on the
-  highest dune with the ocean behind you. Pack water and a picnic, and do a
-  tick check afterward. Reserve a parking pass ahead on weekends, stay out of
-  fenced dune areas, and leave dogs home from April through September.
+  Skip the beach towel crowd and follow the marked dune trails. They wind
+  through pitch pine and up over big open dunes that feel more like a desert
+  than Massachusetts, then drop you onto the beach for the walk back along
+  the water. Pick any stretch of the {5.5 mi} of trails; the soft sand makes
+  even a short loop a real workout. Get a group photo on the highest dune
+  with the ocean behind you. Pack water and a picnic, and do a tick check
+  afterward. Reserve a parking pass ahead on weekends, stay out of fenced
+  dune areas, and leave dogs home from April through September.
 about: >
-  The Crane Estate belonged to plumbing-fixture millionaire Richard T. Crane
-  Jr., whose 1920s Great House still stands on Castle Hill above the beach.
-  The dunes behind the beach are among the biggest in New England, with
-  pitch pines growing out of the sand.
+  Crane Beach sits on Castle Neck, where {5.5 mi} of trails run through
+  dunes, maritime scrub forest and beachfront, a spur of the Bay Circuit
+  Trail. The interior holds the North Shore's largest pitch pine forest, and
+  the beach is one of the most important nesting sites in the world for the
+  threatened piping plover, so keep out of the fenced nesting areas.
 
-  Greenhead flies can be fierce for a few weeks in midsummer, so check
-  before you go. Reserve a parking pass ahead on weekends, stay out of
-  fenced dune areas, and do a tick check afterward.
+  The land came from Chicago industrialist Richard T. Crane Jr., who bought
+  about {800 acres} here in 1910 and built the Great House on Castle Hill,
+  finished in 1928. His family gave the beach and dunes to The Trustees
+  after 1945. The beach is open from 8 AM to sunset, and the gate closes 20
+  minutes before sunset.
+
+  Passes are required on weekends and strongly recommended any other day. In
+  summer they're released on Mondays and Thursdays at noon. Dogs are allowed
+  only from October through March. Greenhead flies can be fierce for a few
+  weeks in July and early August, so check before you go.
 steps:
   - The first big dune
   - Your crew on the highest dune, ocean behind you
@@ -36,9 +45,10 @@ duration: half-day
 effort: moderate
 cost: $$
 setting: outdoor
-season: [spring, summer, fall]
+season: any
 time_of_day: daytime
 travel: drive
 check_ahead: [hours, reservation, conditions]
-themes: [hiking, beach, forests, views]
-tags: [crane beach, dune trails, crane estate, castle hill, north shore beach, ipswich]
+caution: The ocean here is cold enough to shock your body, and great white sharks have been seen near the beach. Swim only in the lifeguarded zones.
+themes: [hiking, beach, forests, views, wildlife, history]
+tags: [crane beach, crane beach dunes, dune trails, crane estate, castle hill, piping plover, north shore beach, ipswich ma]

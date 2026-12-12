@@ -1,31 +1,35 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 4
 name: Kayak Lady Bird Lake
 mode: both
 who: [solo, friends, family, kids]
 place:
-  name: Lady Bird Lake rentals near Zilker Park
-  area: Lady Bird Lake, Austin
-  coords: [30.26700, -97.76900]  # APPROX: set at a rental dock before publishing
+  name: Lady Bird Lake Rentals (lake side of the Holiday Inn, off East Ave)
+  area: Lady Bird Lake, downtown Austin
+  address: 20 N Interstate Hwy 35 Service Rd, Austin, TX 78701
+  coords: [30.25353, -97.73784]  # rental desk on the East Ave side of the Holiday Inn Town Lake
+  website: https://ladybirdlakerental.com
 short: Paddle Lady Bird Lake in the morning with the Austin skyline right in front of you.
 description: >
   Rent a double kayak or paddleboards and head out onto Lady Bird Lake, the
   calm river lake that runs right through downtown Austin. Go early, before
-  the heat and the crowds, and paddle toward the skyline, past turtles sunning
-  on logs and herons in the shallows. Paddle under the bridges, and get a photo
-  of you on the water with the towers behind you. Swimming isn't
-  allowed in the lake, so stay in the boat. Rentals are along the shore near
-  Zilker Park.
+  the heat and the crowds, and paddle west toward the skyline, past turtles
+  sunning on logs and herons in the shallows. Paddle under the bridges, and
+  get a photo of you on the water with the towers behind you.
 about: >
   Lady Bird Lake is a stretch of the Colorado River held back by Longhorn
-  Dam since 1960. It was renamed in 2007 for Lady Bird Johnson, who led the
-  effort to clean up the shore and build the trail around it.
+  Dam, built in 1960 to make a cooling pond for a power plant. It was
+  renamed in 2007 for Lady Bird Johnson, who had chaired the effort to
+  clean up the shore and build the trail around it, and who had turned
+  down the honor while she was alive.
 
   The Butler Hike-and-Bike Trail loops about {10 mi} around the lake.
   Motorboats aren't allowed, which keeps the water calm for paddlers, and
-  swimming has been banned since the 1960s.
+  swimming has been banned since 1964.
+caution: No swimming in the lake. Kids under 13 must wear a life jacket, and adults need one within reach.
 for_kids:
-  short: Paddle hunt! Find each thing.
+  short: Paddle hunt! Can you spot them all?
   steps:
     - A turtle on a log
     - A tall building
@@ -46,5 +50,4 @@ time_of_day: morning
 travel: local
 check_ahead: [conditions]
 themes: [views, boating, lakes-rivers, wildlife]
-tags: [lady bird lake kayak, austin skyline paddle, paddleboard rental, zilker park, downtown austin, austin]
-credit:
+tags: [lady bird lake kayak, austin skyline paddle, paddleboard rental, downtown austin, colorado river, austin]

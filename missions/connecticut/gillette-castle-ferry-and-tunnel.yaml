@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 3
 name: Ferry to Gillette Castle
 mode: adventure
@@ -7,34 +8,37 @@ place:
   name: Gillette Castle State Park
   area: East Haddam, Connecticut River
   address: 67 River Rd, East Haddam, CT 06423
-  coords: [41.42300, -72.42700]  # APPROX: set at the entrance before publishing
-  website: https://ctparks.com/parks/Gillette-Castle-State-Park
+  coords: [41.42308, -72.42734]  # visitor center next to the castle
+  website: https://ctparks.com/parks/gillette-castle-state-park
   links:
     - label: Chester-Hadlyme Ferry
-      url: https://portal.ct.gov/DOT/Traveler/ferries/Chester-Hadlyme-Ferry
+      url: https://portal.ct.gov/dot/travel-gateway/public-transportation/ct-ferries/chester-hadlyme-ferry
 short: Gillette Castle in East Haddam. Ride the tiny river ferry to a stone castle and a dark tunnel.
 description: >
   Drive onto the tiny Chester-Hadlyme car ferry for a short ride across the
   Connecticut River, with the stone castle watching from the cliff above.
-  Explore the grounds of the actor who played Sherlock Holmes, peek over the
-  stone walls at the river, and add a self-guided tour of the castle's
-  quirky rooms if it's open (late May through Columbus Day, plus a holiday
-  program). Then walk the Train Trail along the old route of his toy-sized
-  railroad and through a {75 ft adj} tunnel that gets very dark in the
-  middle, so bring a flashlight. Get a photo of the family at the tunnel
-  mouth. Castle tours are limited and seasonal, so book ahead, and check
-  that the ferry is running (it runs April through November and sometimes
-  stops for repairs).
+  Explore the castle grounds, peek over the stone walls at the river, and
+  tour the quirky rooms inside if it's open. Then walk the Train Trail along
+  the route of a toy-sized railroad and through a tunnel that gets very
+  dark in the middle, so bring a flashlight. Get a photo of the family at
+  the tunnel mouth.
 about: >
   The castle belonged to actor William Gillette, who played Sherlock Holmes
-  on stage more than a thousand times and gave Holmes his famous curved
-  pipe. He built the castle from 1914 to 1919, with hand-carved wooden
-  door latches, hidden mirrors to spy on his guests, and a small railroad he
-  drove around the grounds.
+  on stage more than a thousand times and is often credited with giving
+  Holmes his curved pipe. He built the castle from 1914 to 1919 and lived
+  there until his death in 1937. It's full of his inventions: hand-carved
+  wooden door latches, hidden mirrors to spy on guests, and a small
+  railroad he drove around the grounds. The state bought the estate in 1943.
 
-  The Chester-Hadlyme Ferry has crossed the river since the 1700s, making it
-  one of the oldest ferry crossings in the country. It runs from spring
-  through fall and sometimes pauses for repairs. Castle tours are seasonal.
+  The park grounds and trails are free and open year-round. Castle tours
+  are self-guided, take about an hour and sell out, so book ahead. They
+  run daily in summer, on weekends into fall, and during a holiday program
+  when the castle is decorated.
+
+  The Chester-Hadlyme Ferry has crossed the river since 1769 and is one of
+  the oldest ferry crossings in the country. It runs from April through
+  November, takes only a few minutes, and sometimes pauses for high water
+  or repairs, so check that it's running before you go.
 for_kids:
   short: Ride a ferry to a real castle!
   steps:
@@ -51,5 +55,5 @@ season: [spring, summer, fall]
 time_of_day: daytime
 travel: drive
 check_ahead: [hours, tickets, seasonal]
-themes: [hiking, boating, caves, history, architecture]
-tags: [gillette castle, chester hadlyme ferry, sherlock holmes actor, train trail tunnel, family day trip, east-haddam]
+themes: [boating, walks, history, architecture, parks, quirky]
+tags: [gillette castle, chester hadlyme ferry, william gillette, sherlock holmes actor, train trail tunnel, east haddam]

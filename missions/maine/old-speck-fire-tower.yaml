@@ -1,34 +1,34 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-11
+released: 2026-12-12
 number: 3
 name: Old Speck Fire Tower Climb
 mode: adventure
 who: [solo, friends, family]
 place:
   name: Grafton Notch State Park, Old Speck trailhead
-  area: Grafton Notch, near Newry
-  address: ME-26, Newry, ME 04261  # main Grafton Notch trailhead lot, west side of Route 26, about 12 mi north of US-2
-  coords: [44.58316, -70.95528]  # trailhead lot, from Maine Trail Finder
-  website: https://www.maine.gov/graftonnotch
-short: Old Speck in Grafton Notch, Maine. Climb the Appalachian Trail to the fire tower and spot Katahdin.
+  area: Grafton Notch, Route 26 north of Newry
+  coords: [44.58988, -70.94725]
+  website: https://apps.web.maine.gov/cgi-bin/online/doc/parksearch/details.pl?park_id=1
+short: Old Speck in Grafton Notch, Maine. Climb the Appalachian Trail to a summit tower with huge views.
 description: >
   Climb Old Speck on the Appalachian Trail, following a brook through birch
-  woods before the long, steep, rocky push to the summit. Climb the old fire
-  tower for a huge view over the western mountains, and each try to spot
-  the Presidentials and maybe Katahdin far away. The photo to get: you at
-  the top of the tower with the mountains all around.
+  woods before the long, steep, rocky push to the summit. Climb the
+  observation tower for a huge view over the western mountains, and try to
+  pick out Mount Washington and the Presidentials far to the southwest. The
+  photo to get: you at the top of the tower with the mountains all around.
 about: >
-  Old Speck is one of the highest peaks in Maine, about {4200 ft}. The hike
-  is about seven and a half miles round trip with roughly {2700 ft} of
-  climbing; plan on four to seven hours.
+  Old Speck is the highest peak in the Mahoosuc Range and the fifth highest
+  in Maine, about {4170 ft}. The hike is about {7.6 mi} round trip with
+  roughly {2700 ft} of climbing; plan on four to seven hours.
 
   Just south on the Appalachian Trail is Mahoosuc Notch, a boulder-filled
   ravine famous as one of the hardest miles of the whole trail. Bold hikers
   can start up the Eyebrow Trail's iron rungs and ladders. Start early and
-  pack plenty of water. The park day-use fee has been cash or check only.
+  pack plenty of water. There's a day-use fee at the trailhead.
 steps:
   - The brook near the bottom
   - The steepest part of the climb
-  - Everyone on top of the fire tower
+  - You on top of the tower
 duration: half-day
 effort: hard
 cost: $
@@ -38,4 +38,4 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [conditions, seasonal]
 themes: [views, hiking, mountains]
-tags: [old speck mountain, grafton notch state park, appalachian trail, fire tower hike, mahoosuc range, newry]
+tags: [old speck mountain, grafton notch state park, appalachian trail, observation tower hike, mahoosuc range, newry]
