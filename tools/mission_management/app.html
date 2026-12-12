@@ -207,21 +207,17 @@ th .arrow { color: var(--sage); }
 .btn.danger { box-shadow: inset 0 0 0 2.5px var(--bad); }
 
 /* ---- editor ---- */
-dialog.sheet { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(760px, 100vw); max-width: 100vw; border: 0;
-  padding: 0; background: var(--oat); color: var(--ink); box-shadow: -10px 0 30px rgba(0, 0, 0, .18); }
+dialog.sheet { margin: 0; height: 100dvh; max-height: 100dvh; width: 100vw; max-width: 100vw; border: 0;
+  padding: 0; background: var(--oat); color: var(--ink); }
 dialog.sheet::backdrop { background: rgba(40, 28, 20, .35); }
-dialog.sheet.full { width: 100vw; box-shadow: none; }
 /* ?only=<pack>/<id>: just this mission's editor, filling the frame (the admin's report page shows it beside the report) */
 body.only > main { display: none; }
 body.only dialog.sheet { width: 100vw; box-shadow: none; }
 body.only dialog.sheet::backdrop { background: var(--oat); }
-body.only #edClose, body.only #edFull, body.only #editor [data-stepnav] { display: none; }
+body.only #edClose, body.only #edMin, body.only #editor [data-stepnav] { display: none; }
 body.only.only-missing > main { display: block; }
 body.only.only-missing main > :not(#view) { display: none; }
-.sheet-head .headbtns { margin-left: auto; display: flex; gap: 2px; align-items: center; flex: none; }
 
-.sheet-head .headbtns .x { margin-left: 0; }
-.sheet-head .headbtns .hlbtn { margin-right: 8px; white-space: nowrap; }
 .hlbtn[aria-pressed=true] { background: var(--fill); color: #FFFDF8; box-shadow: none; }
 /* Highlight units: a copy of the field's text sits behind it, with the measurements marked */
 .hlmirror { position: absolute; z-index: 0; overflow: hidden; pointer-events: none; color: transparent; border-style: solid; border-color: transparent; margin: 0; }
@@ -248,18 +244,66 @@ body.only.only-missing main > :not(#view) { display: none; }
 dialog.small { border: 0; border-radius: 20px; padding: 22px; width: min(460px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
 dialog.small::backdrop { background: rgba(40, 28, 20, .35); }
 .sheet-inner { display: flex; flex-direction: column; height: 100%; }
-.sheet-head { padding: 18px 22px 12px; border-bottom: 2px dashed var(--line-strong); display: flex; gap: 12px 16px; align-items: start; }
-/* left: the name, then "area · Amble X"; right: the buttons, and under them ← 3 of 112 → beside Form | YAML */
+.sheet-head { padding: 10px 16px; border-bottom: 2px dashed var(--line-strong); display: flex; align-items: center; gap: 10px 12px; }
+/* one row: rail toggle, ← n of N →, the name (pack beside it, file under it), then Form | YAML, ⋯, ↻, minimize, × */
 .sheet-head .headleft { flex: 1 1 0; min-width: 0; }
-.sheet-head .headleft h2 { line-height: 1.2; }
-.sheet-head .headleft .path, .sheet-head .headleft .packline { font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
-.sheet-head .headleft .path { margin-top: 4px; color: var(--ink-3); }
-.sheet-head .headleft .packline { color: var(--ink-2); }
-.sheet-head .headright { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.sheet-head .navrow { display: flex; align-items: center; gap: 10px; min-height: 34px; }
-.sheet-head .navrow .modeswitch { margin: 0; }
-.sheet-head h2 { font-size: 24px; }
-.sheet-head .path { font-size: 13px; color: var(--ink-3); font-family: ui-monospace, monospace; }
+.sheet-head .titleline { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.sheet-head h2 { font-size: 22px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sheet-head .packline { font-size: 13px; color: var(--ink-2); white-space: nowrap; flex: none; }
+.sheet-head .path { font-size: 12.5px; color: var(--ink-3); font-family: ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet-head .headbtns { display: flex; gap: 2px; align-items: center; flex: none; }
+.sheet-head .headbtns .x, .sheet-head .railbtn { margin-left: 0; width: 40px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; }
+.sheet-head .headbtns .x:hover, .sheet-head .railbtn:hover { background: var(--linen); }
+.sheet-head .x.rf { font-size: 22px; } .sheet-head .modeswitch { margin: 0 8px 0 0; }
+.sheet-head .railbtn[aria-pressed=false] { color: var(--ink-3); }
+.moremenu { position: relative; }
+.morepop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; min-width: 220px; background: var(--paper); border: 1px solid var(--line-strong);
+  border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; }
+.morepop[hidden] { display: none; }
+.morepop button { text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 10px 12px; font: 700 14px var(--body); color: var(--ink);
+  cursor: pointer; display: flex; justify-content: space-between; gap: 16px; }
+.morepop button:hover { background: var(--linen); }
+#edHl::after { content: 'off'; font-weight: 400; color: var(--ink-3); } #edHl[aria-pressed=true]::after { content: 'on'; font-weight: 800; color: var(--sage); }
+/* the section rail beside the form; folds away (the form takes the room) and hides in YAML mode */
+.edmain { flex: 1; min-height: 0; display: flex; }
+.edrail { width: 210px; flex: none; overflow-y: auto; padding: 14px 8px 14px 14px; border-right: 1px solid var(--line-strong); display: flex; flex-direction: column; gap: 2px; }
+.edcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.edcol .sheet-body { min-height: 0; }
+#editor.railoff .edrail, #editor.yamlmode .edrail { display: none; }
+.edrail .railhead { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding: 0 10px 8px; }
+.edrail a { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; color: var(--ink);
+  text-decoration: none; font-weight: 700; font-size: 14px; }
+.edrail a:hover { background: var(--linen); }
+.edrail a[aria-current=true] { background: var(--paper); font-weight: 800; box-shadow: 0 1px 0 var(--line); }
+.edrail .nbadge { font-size: 11.5px; font-weight: 800; background: var(--honey-tint); color: var(--ink); border-radius: 999px; padding: 1px 8px; }
+.edrail .cdot { width: 8px; height: 8px; border-radius: 50%; background: var(--sage); flex: none; }
+.edrail .raillegend { margin-top: auto; font-size: 12px; color: var(--ink-2); padding: 12px 10px 0; display: flex; flex-direction: column; gap: 6px; }
+.edrail .raillegend span { display: flex; align-items: center; gap: 8px; }
+.edrail .ndot { width: 8px; height: 8px; border-radius: 50%; background: var(--honey-deep); flex: none; }
+#editor:not(.railoff) #edBody > .since { display: none; }      /* the rail's legend says it */
+/* a problem shown on its own field: amber outline and a line saying what's wrong */
+#edBody .needs :is(input:not([type=checkbox]):not([type=radio]), textarea, select) { border-color: var(--honey) !important; box-shadow: 0 0 0 1px var(--honey); }
+.needhint { font-size: 13px; color: var(--ink-2); margin-top: 6px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.needhint::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--honey-deep); flex: none; }
+.needhint b { color: var(--ink); }
+.pinnote { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; background: var(--honey-tint); border-radius: 10px; padding: 8px 10px 8px 12px; margin-top: 8px; }
+.pinnote code { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; font-size: 12.5px; }
+.pinnote.gone code { text-decoration: line-through; opacity: .6; }
+.pinnote a { color: var(--sage); font-weight: 700; font-size: 13px; }
+.f:has(.pinnote) .maplink { display: none; }          /* the note's own link opens the same map */
+/* minimized missions: tabs along the bottom right */
+#dock { position: fixed; right: 16px; bottom: 0; z-index: 30; display: flex; gap: 6px; align-items: flex-end; justify-content: flex-end;
+  flex-wrap: wrap-reverse; max-width: calc(100vw - 32px); }
+#dock[hidden] { display: none; }
+.docktab { display: flex; align-items: center; background: var(--paper); border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 12px 12px 0 0;
+  box-shadow: 0 -4px 14px rgba(90, 62, 43, .12); }
+.docktab .open { border: 0; background: transparent; padding: 11px 4px 11px 14px; font: 700 14px var(--body); color: var(--ink); max-width: 230px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.docktab .open .dpack { font-weight: 400; color: var(--ink-2); font-size: 12.5px; }
+.docktab .udot { width: 8px; height: 8px; border-radius: 50%; background: var(--honey-deep); flex: none; }
+.docktab .close { border: 0; background: transparent; color: var(--ink-2); font-size: 20px; line-height: 1; padding: 8px 12px 8px 6px; cursor: pointer; }
+.docktab .open:hover, .docktab .close:hover { color: var(--sage); }
+@media (max-width: 900px) { .edrail, #edRailBtn { display: none; } .sheet-head { flex-wrap: wrap; } .sheet-head .headleft { order: 5; flex-basis: 100%; } }
 .sheet-body { overflow-y: auto; padding: 4px 22px 30px; flex: 1; }
 /* a live mission, or one waiting to publish, opens behind a warning: Edit anyway lifts it */
 .edgate { display: flex; gap: 12px 16px; align-items: center; flex-wrap: wrap; margin: 12px 22px 4px; padding: 14px 16px; border-radius: 14px;
@@ -343,8 +387,6 @@ tr.click:focus-visible td { outline: 2px solid var(--sage); }
 @media (max-width: 720px) {
   .brand span { font-size: 1.25rem; }
   .sheet-head, .sheet-body, .sheet-foot { padding-left: 14px; padding-right: 14px; }
-  .sheet-head { flex-wrap: wrap; }
-  .sheet-head .headright { width: 100%; }
   fieldset { padding: 14px; }
   .listrow.two, .listrow.gear { grid-template-columns: 1fr auto; }
   .listrow.two > :nth-child(2), .listrow.gear > :nth-child(2) { grid-column: 1; }
@@ -767,29 +809,36 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
 <dialog class="sheet" id="editor" aria-labelledby="edTitle">
   <form class="sheet-inner" id="edForm" novalidate>
     <div class="sheet-head">
+      <button class="x railbtn" type="button" id="edRailBtn" aria-pressed="true" aria-label="Hide the section list" title="Hide or show the section list">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <div class="stepnav" data-stepnav><button class="btn tiny" type="button" data-step="-1" title="Previous mission in the list" aria-label="Previous mission">←</button>
+        <span class="pos" data-steppos></span><button class="btn tiny" type="button" data-step="1" title="Next mission in the list" aria-label="Next mission">→</button></div>
       <div class="headleft">
-        <h2 id="edTitle">Mission</h2>
+        <div class="titleline"><h2 id="edTitle">Mission</h2><span class="packline" id="edPack"></span></div>
         <div class="path" id="edPath"></div>
-        <div class="packline" id="edPack"></div>
       </div>
-      <div class="headright">
       <div class="headbtns">
-        <button class="btn tiny" type="button" id="edHist" title="Every save and commit for this mission: when, who, why and what changed">History</button>
-        <button class="btn tiny hlbtn" type="button" id="edHl" aria-pressed="false" title="Mark every measurement in the form and the preview: green for unit tokens, amber for ones still written as plain text or in words">Highlight units</button>
-        <button class="x rf" type="button" id="edRefresh" title="Refresh Needs attention: recheck this mission and the missions it links to, that link to it, or that look like it (reads the saved files; your unsaved edits stay)" aria-label="Refresh Needs attention">↻</button>
-        <button class="x fs" type="button" id="edFull" aria-pressed="false" title="Full width" aria-label="Full width">⤢</button>
-        <button class="x" type="button" id="edClose" aria-label="Close">×</button>
-      </div>
-      <div class="navrow">
-        <div class="stepnav" data-stepnav><button class="btn tiny" type="button" data-step="-1" title="Previous mission in the list" aria-label="Previous mission">←</button>
-          <span class="pos" data-steppos></span><button class="btn tiny" type="button" data-step="1" title="Next mission in the list" aria-label="Next mission">→</button></div>
         <div class="modeswitch"><div class="seg" role="radiogroup" aria-label="Edit with">
           <label><input type="radio" name="edMode" value="form" checked><span>Form</span></label>
           <label><input type="radio" name="edMode" value="yaml"><span>YAML</span></label>
         </div></div>
-      </div>
+        <div class="moremenu">
+          <button class="x more" type="button" id="edMore" aria-haspopup="true" aria-expanded="false" aria-label="More: History, Highlight units" title="History and Highlight units">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+          <div class="morepop" id="edMorePop" hidden>
+            <button type="button" id="edHist" title="Every save and commit for this mission: when, who, why and what changed">History</button>
+            <button type="button" id="edHl" aria-pressed="false" title="Mark every measurement in the form and the preview: green for unit tokens, amber for ones still written as plain text or in words">Highlight units</button>
+          </div>
+        </div>
+        <button class="x rf" type="button" id="edRefresh" title="Refresh Needs attention: recheck this mission and the missions it links to, that link to it, or that look like it (reads the saved files; your unsaved edits stay)" aria-label="Refresh Needs attention">↻</button>
+        <button class="x mini" type="button" id="edMin" aria-label="Minimize" title="Minimize: park it in a tab at the bottom right, unsaved edits and all">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19h14"/></svg></button>
+        <button class="x" type="button" id="edClose" aria-label="Close">×</button>
       </div>
     </div>
+    <div class="edmain">
+      <nav class="edrail" id="edRail" aria-label="Sections"></nav>
+      <div class="edcol">
     <div class="sheet-body" id="edBody"></div>
     <div class="sheet-body" id="yamlBody" hidden>
       <div id="yamlAttn"></div>
@@ -797,6 +846,8 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
       <div class="code"><div class="gutter" id="yamlGutter" aria-hidden="true"></div>
         <textarea id="yamlText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Mission YAML"></textarea></div>
       <div class="yamlstatus" id="yamlStatus" aria-live="polite"></div>
+    </div>
+      </div>
     </div>
     <div class="sheet-foot">
       <button class="btn small danger" type="button" id="edDelete" title="Delete this mission's file">Delete</button>
@@ -1707,13 +1758,14 @@ function gearRow(g = {}) {
 // ---------- the form ----------
 // the file's # notes: kept through every save, removed one at a time only when you say so
 function notesHtml() {
-  const gone = new Set(ed.rmNotes || []);
+  const gone = new Set(ed.rmNotes || []), shown = new Set(ed.inlineNotes || []);
+  const box = $('#notesBox'); if (box) box.hidden = ed.notes.every((_, i) => shown.has(i));
   return `<b>Notes in this file</b> <span class="muted" style="font-weight:400">(# comments the form can't show). They're kept when you save,
     even on lines you change; remove one with its button.</span>
-    <ul style="list-style:none;padding:0;margin:8px 0 0">${ed.notes.map((c, i) => `<li style="display:flex;gap:10px;align-items:center;padding:3px 0">
+    <ul style="list-style:none;padding:0;margin:8px 0 0">${ed.notes.map((c, i) => shown.has(i) ? '' : `<li style="display:flex;gap:10px;align-items:center;padding:3px 0">
       <code style="${gone.has(i) ? 'text-decoration:line-through;opacity:.55' : ''}">${esc(c)}</code>
       <button type="button" class="${gone.has(i) ? 'link' : 'btn tiny'}" data-rmnote="${i}" style="margin-left:auto;white-space:nowrap">${gone.has(i) ? 'Keep it' : 'Remove'}</button></li>`).join('')}</ul>
-    ${gone.size ? `<div class="help" style="margin-top:4px">${gone.size} note${gone.size === 1 ? '' : 's'} will be removed when you save.</div>` : ''}`;
+    ${[...gone].filter(i => !shown.has(i)).length ? `<div class="help" style="margin-top:4px">${[...gone].filter(i => !shown.has(i)).length} note${[...gone].filter(i => !shown.has(i)).length === 1 ? '' : 's'} will be removed when you save.</div>` : ''}`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-rmnote]');
@@ -1882,6 +1934,7 @@ function markChanges() {
   }
   $('#edBody').querySelectorAll('.changed').forEach(b => { if (!changed.has(b)) b.classList.remove('changed', 'earlier'); });
   changed.forEach(b => { b.classList.add('changed'); b.classList.toggle('earlier', !fresh.has(b)); });
+  buildRail();
 }
 
 // units:start (unit tokens written out the way the site shows them; mirrors amble_checks.render_units)
@@ -1971,7 +2024,7 @@ function refreshLive() {
   const mode = (document.querySelector('input[name=fMode]:checked') || {}).value;
   const rw = $('#romanticWarn'); if (rw) rw.hidden = !(mode === 'adventure' && picked.some(i => i.value === 'romantic'));
   const kids = [...document.querySelectorAll('input[name=fWho]:checked')].some(i => i.value === 'kids');
-  const ks = $('#kidsSet'); if (ks) ks.hidden = !kids;
+  const ks = $('#kidsSet'); if (ks && ks.hidden !== !kids) { ks.hidden = !kids; buildRail(); }
   const lat = parseFloat(($('#pLat') || {}).value), lng = parseFloat(($('#pLng') || {}).value), map = $('#pMap');
   if (map) {
     const okPin = Number.isFinite(lat) && Number.isFinite(lng);
@@ -2071,8 +2124,22 @@ function showSheet() {
   $('#edBody').scrollTop = 0;
 }
 // what the dashboard says about this mission, shown at the top of the editor
-function attnHtml() {
-  const row = D.missions.find(m => m.pack === ed.pack && m.id === ed.id);
+// problems that belong to one field: shown on that field in the form (applyNeeds), so the top box keeps only the rest
+const NEED_AT = { 'approx-pin': '#pLat', 'no-pin': '#pLat', 'no-address': '#pAddress', 'no-link': '#pWebsite', 'no-about': '#fAbout',
+  'no-released': '#fReleased', stale: '#fChecked', 'caution-expired': '#fCaution', 'reminder-due': '#fReminder', 'needs-21': '#fAge',
+  'no-themes': '#themeCount' };
+const NEED_SAY = { 'approx-pin': 'Still marked to verify: check it on the map, then remove the note.', 'no-pin': 'Its pack needs a pin for every mission.',
+  'no-address': 'Missing: add one if the place has one.', 'no-link': 'No website or extra link yet.', 'no-about': 'Empty: the page is thinner without it.',
+  'no-released': 'Live, but no released date.', stale: 'Checked 6+ months ago: hours, prices and places change.',
+  'caution-expired': 'Its end date has passed: delete the caution and its date.', 'needs-21': 'Mentions alcohol: tick this if it\'s about drinking.',
+  'no-themes': 'None picked: it won\'t show under any theme chip.' };
+const NEED_SKIP = { units: 'units', 'needs-21': 'needs_21', 'link-broken': 'links', 'link-moved': 'links', 'no-link': 'no_link',
+  'no-about': 'no_about', 'no-released': 'no_released', 'no-themes': 'no_themes', 'no-address': 'no_address', stale: 'stale', 'metric-long': 'metric_long' };
+const curRow = () => D && D.missions.find(m => m.pack === ed.pack && m.id === ed.id);
+const inlineHere = (row, i) => ed.mode !== 'yaml' && !!NEED_AT[i] && !!$('#edBody ' + NEED_AT[i]) && !(i === 'reminder-due' && !row.reminderNote);
+function attnHtml(forForm = false) {
+  const row = curRow();
+  if (forForm) queueMicrotask(applyNeeds);       // once the box is in the form, mark the fields it leaves out
   if (!row || ed.isNew) return '';
   const out = [];   // wrapped in .attnbox (below) so the refresh button can swap it
   if (row.problems) out.push(`<div class="alert bad"><b>This mission fails a check</b>, so the site won't build until it's fixed:
@@ -2083,11 +2150,9 @@ function attnHtml() {
       return `<li><b>${esc(o.name)}</b> <span class="muted">(${esc(shortName(o.pack))} · ${esc(t.why)})</span>
         <button class="btn tiny" type="button" data-edit="${esc(o.pack)}/${esc(o.id)}">Open it</button>
         <button class="btn tiny" type="button" data-sameok="${esc(row.id)}|${esc(o.id)}">Different on purpose</button></li>`; }).join('')}</ul></div>`);
-  const soft = row.issues.filter(i => !['fails-check', 'doubled', 'draft', 'twin'].includes(i));
+  const soft = row.issues.filter(i => !['fails-check', 'doubled', 'draft', 'twin'].includes(i) && !(forForm && inlineHere(row, i)));
   // a warning the check can get wrong: its heading is a link that opens the Skip pop-up (no extra buttons everywhere)
-  const SKIPPABLE = { units: 'units', 'needs-21': 'needs_21', 'link-broken': 'links', 'link-moved': 'links', 'no-link': 'no_link',
-    'no-about': 'no_about', 'no-released': 'no_released', 'no-themes': 'no_themes', 'no-address': 'no_address', stale: 'stale',
-    'metric-long': 'metric_long' };
+  const SKIPPABLE = NEED_SKIP;
   const head = i => SKIPPABLE[i] && (i !== 'units' || row.unitNotes) && (!SKIPPABLE[i].startsWith('links') || row.linkNotes)
     ? `<button class="linkish" type="button" data-skip="${SKIPPABLE[i]}" title="Wrong for this mission? Click to skip this check here"><b>${esc(D.attention[i].label)}.</b></button>`
     : `<b>${esc(D.attention[i].label)}.</b>`;
@@ -2104,6 +2169,91 @@ function attnHtml() {
      <button class="btn tiny" type="button" data-unskip="${i}">Remove</button></li>`).join('')}</ul></div>`);
   return out.length ? `<div class="attnbox">${out.join('')}</div>` : '';
 }
+// marks each field the Needs box left out (amber outline + a line under it), the pin's # note with its own buttons, then the rail
+function applyNeeds() {
+  const body = $('#edBody');
+  body.querySelectorAll('.needhint, .pinnote').forEach(x => x.remove());
+  body.querySelectorAll('.needs').forEach(x => x.classList.remove('needs'));
+  ed.inlineNotes = [];
+  const row = curRow();
+  if (row && !ed.isNew) for (const i of row.issues) {
+    if (!inlineHere(row, i)) continue;
+    const el = body.querySelector(NEED_AT[i]);
+    const box = i === 'no-themes' ? el.closest('fieldset') : (el.closest('label.toggle') || el.closest('.f') || el.closest('fieldset'));
+    box.classList.add('needs');
+    const say = i === 'reminder-due' ? `Due ${row.reminderNote.date}: ${row.reminderNote.text}` : NEED_SAY[i];
+    const skip = NEED_SKIP[i] ? ` <button class="linkish" type="button" data-skip="${NEED_SKIP[i]}" title="Wrong for this mission? Skip this check here">Skip</button>` : '';
+    const hint = `<div class="needhint"><b>${esc(D.attention[i].label)}.</b> ${esc(say)}${skip}</div>`;
+    if (i === 'approx-pin' || i === 'no-pin') {
+      const gone = new Set(ed.rmNotes || []);
+      const notes = i === 'no-pin' ? [] : (ed.notes || []).map((c, k) => [c, k]).filter(([c]) => (row.pinNotes || []).some(l => l.includes(c)));
+      const rows = notes.map(([c, k]) => `<div class="pinnote${gone.has(k) ? ' gone' : ''}"><code>${esc(c)}</code>
+        <a href="#" data-pinmap>Check on map ↗</a>
+        <button type="button" class="btn tiny" data-rmnote="${k}">${gone.has(k) ? 'Keep the note' : 'Pin is right, remove note'}</button></div>`).join('');
+      ed.inlineNotes.push(...notes.map(([, k]) => k));
+      const at = box.querySelector('.maplink');
+      if (at) at.insertAdjacentHTML('beforebegin', hint + rows); else box.insertAdjacentHTML('beforeend', hint + rows);
+    } else if (i === 'no-themes') box.querySelector('legend').insertAdjacentHTML('afterend', hint);
+    else box.insertAdjacentHTML('beforeend', hint);
+  }
+  if ($('#notesBox')) $('#notesBox').innerHTML = notesHtml();
+  buildRail();
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#edBody .pinnote [data-rmnote]')) setTimeout(applyNeeds);
+  if (e.target.closest('[data-pinmap]')) {              // the pin as it is in the boxes right now
+    e.preventDefault();
+    const m = $('#pMap');
+    if (m && !m.hidden && !m.href.endsWith('#')) window.open(m.href, '_blank', 'noopener'); else toast('Type a pin first.');
+  }
+});
+// the section rail: one link per card in the form, with how many problems it holds and a dot where it changed since the draft
+function buildRail() {
+  const rail = $('#edRail'), body = $('#edBody');
+  if (!rail || !D) return;
+  const sets = [...body.querySelectorAll('fieldset')].filter(f => !f.hidden && f.querySelector('legend'));
+  const row = curRow(), n = row && !ed.isNew ? row.issues.filter(i => i !== 'draft').length : 0;
+  const state = ed.isNew ? 'New' : ed.m && ed.m.draft ? 'Draft' : 'Live';
+  const cur = rail.querySelector('a[aria-current=true]'), curId = cur && cur.dataset.sec;
+  rail.innerHTML = `<span class="railhead">${state} · ${n ? `${n} to fix` : 'all good'}</span>` + sets.map((f, k) => {
+    if (!f.id) f.id = 'sec-' + k;
+    const name = (f.querySelector('legend').firstChild.textContent || '').trim();
+    const needs = f.querySelectorAll('.needs').length + (f.classList.contains('needs') ? 1 : 0);
+    const changed = f.querySelector('.changed') || f.classList.contains('changed');
+    return `<a href="#${f.id}" data-sec="${f.id}"${(curId ? curId === f.id : k === 0) ? ' aria-current="true"' : ''}>${esc(name)}${needs ? `<span class="nbadge">${needs}</span>` : changed ? '<span class="cdot" title="changed since the draft started"></span>' : ''}</a>`;
+  }).join('') + `<div class="raillegend"><span><i class="ndot"></i>needs attention</span>${ed.since ? '<span><i class="cdot"></i>changed since the draft</span>' : ''}</div>`;
+}
+$('#edRail').addEventListener('click', e => {
+  const a = e.target.closest('a[data-sec]'); if (!a) return;
+  e.preventDefault();
+  const f = document.getElementById(a.dataset.sec); if (!f) return;
+  const body = $('#edBody');
+  body.scrollTo({ top: f.offsetTop - body.offsetTop - 12, behavior: 'smooth' });
+  $('#edRail').querySelectorAll('a[data-sec]').forEach(x => { if (x === a) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+});
+$('#edBody').addEventListener('scroll', () => {       // the card at the top of the form is the one lit up in the rail
+  const body = $('#edBody'), top = body.scrollTop + body.offsetTop + 40;
+  const sets = [...body.querySelectorAll('fieldset[id]')].filter(f => !f.hidden);
+  let id = null;
+  sets.forEach(f => { if (f.offsetTop <= top) id = f.id; });
+  if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4 && sets.length) id = sets[sets.length - 1].id;
+  $('#edRail').querySelectorAll('a[data-sec]').forEach(x => { if (x.dataset.sec === id) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+}, { passive: true });
+function setRail(on) {
+  $('#editor').classList.toggle('railoff', !on);
+  $('#edRailBtn').setAttribute('aria-pressed', String(on));
+  $('#edRailBtn').setAttribute('aria-label', on ? 'Hide the section list' : 'Show the section list');
+  try { localStorage.setItem('mm.rail', on ? '1' : '0'); } catch (e) {}
+}
+$('#edRailBtn').onclick = () => setRail($('#editor').classList.contains('railoff'));
+try { if (localStorage.getItem('mm.rail') === '0') setRail(false); } catch (e) {}
+// ⋯: History and Highlight units
+$('#edMore').onclick = e => { e.stopPropagation(); const pop = $('#edMorePop'); pop.hidden = !pop.hidden; $('#edMore').setAttribute('aria-expanded', String(!pop.hidden)); };
+document.addEventListener('click', e => {
+  const pop = $('#edMorePop');
+  if (pop.hidden || e.target.closest('#edMore') || e.target.closest('#edHl')) return;   // Highlight units stays open so you see it flip
+  pop.hidden = true; $('#edMore').setAttribute('aria-expanded', 'false');
+});
 // 'about: distance "2 miles" outside a token' → 'about: "2 miles"'; '… written in words' → '… (in words)'
 function shortNote(n) { return n.replace(/: \w+ ("[^"]*") outside a token$/, ': $1').replace(/: \w+ ("[^"]*") written in words$/, ': $1 (in words)'); }
 function setMode(mode) {
@@ -2111,6 +2261,7 @@ function setMode(mode) {
   document.querySelectorAll('input[name=edMode]').forEach(i => { i.checked = i.value === mode; });
   $('#edBody').hidden = mode !== 'form';
   $('#yamlBody').hidden = mode !== 'yaml';
+  $('#editor').classList.toggle('yamlmode', mode === 'yaml');
   if (mode === 'yaml') yamlLines();
 }
 // A live mission (or one with changes already waiting) opens read-only behind a warning, so nothing that's on the site
@@ -2140,6 +2291,7 @@ function gateEditor() {
 }
 async function openEditor(pack, id, keepMode = false) {
   const mode = keepMode ? ed.mode : 'form';
+  undock(pack, id);
   Object.assign(ed, { pack, id, isNew: false, dirty: false, dropComments: false, base: '', text: '', rmNotes: [], snapshot: null, since: '', sessionSnap: null,
                 skipAdd: [], skipDrop: [], skipWhy: '' });
   $('#edDelete').hidden = false;
@@ -2171,7 +2323,7 @@ async function openEditor(pack, id, keepMode = false) {
   ed.since = bl ? `<div class="since">Green shows what changed since this ${bl.data ? 'became a draft' : 'draft was started'}
     (${esc(bl.since)}): <i class="k-now"></i>this session, <i class="k-old"></i>an earlier one. It clears once the mission goes live.</div>` : '';
   markChanges();
-  $('#edBody').insertAdjacentHTML('afterbegin', attnHtml() + ed.since);
+  $('#edBody').insertAdjacentHTML('afterbegin', attnHtml(true) + ed.since);
   $('#yamlText').value = r.body.text; yamlStatus('');
   $('#yamlAttn').innerHTML = attnHtml();
   setMode(mode);
@@ -2459,7 +2611,7 @@ async function switchMode(to) {
   ed.orig = parsed.data; ed.m = JSON.parse(JSON.stringify(parsed.data));
   ed.rmNotes = [];                            // the YAML you typed is the truth now, notes included
   renderForm({ duplicates: parsed.duplicates, comments: parsed.comments });
-  $('#edBody').insertAdjacentHTML('afterbegin', attnHtml() + (ed.since || ''));
+  $('#edBody').insertAdjacentHTML('afterbegin', attnHtml(true) + (ed.since || ''));
   setMode('form');
 }
 $('#yamlText').addEventListener('scroll', syncGutter);
@@ -3190,7 +3342,7 @@ async function refreshNeeds() {
     render();
     if (ed.pack !== pack || ed.id !== id || !$('#editor').open) return;   // moved on meanwhile
     $('#edBody').querySelectorAll('.attnbox').forEach(x => x.remove());
-    $('#edBody').insertAdjacentHTML('afterbegin', attnHtml());
+    $('#edBody').insertAdjacentHTML('afterbegin', attnHtml(true));
     $('#yamlAttn').innerHTML = attnHtml();
     const more = r.body.missions.length - 1;
     toast(`Rechecked this mission${more ? ` and ${more} linked one${more === 1 ? '' : 's'}` : ''}.`
@@ -3772,21 +3924,12 @@ const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise
   if (u.get('tab') && ['missions', 'balance', 'themes', 'ideas'].includes(u.get('tab'))) state.tab = u.get('tab');
   if (u.get('iq')) { $('#ideaQ').value = u.get('iq'); ideaSearch(); }
   if (u.get('q')) { state.q = u.get('q'); $('#q').value = state.q; } })();
-loadData(true).then(ok => { if (ok) { render(); pollLinks(); openOnly(); } })
+loadData(true).then(ok => { if (ok) { render(); pollLinks(); openOnly(); renderDock(); } })
   .catch(err => { $('#view').innerHTML = `<div class="card"><h2>Couldn't load missions</h2><p>${esc(err && err.message || err)}</p></div>`; })
   .then(() => fontsReady)
   .then(() => requestAnimationFrame(() => document.body.classList.remove('booting')));
 
-// ---------- full-width editor ----------
-function setFull(on) {
-  $('#editor').classList.toggle('full', on);
-  $('#edFull').setAttribute('aria-pressed', String(on));
-  $('#edFull').title = $('#edFull').ariaLabel = on ? 'Normal width' : 'Full width';
-  $('#edFull').textContent = on ? '⤡' : '⤢';
-  try { localStorage.setItem('ambleFull', on ? '1' : ''); } catch (e) {}
-}
-$('#edFull').onclick = () => setFull(!$('#editor').classList.contains('full'));
-try { if (localStorage.getItem('ambleFull')) setFull(true); } catch (e) {}
+
 
 // ---------- Lock: an optional temporary key, forgotten when the manager stops ----------
 let lockWaiters = null;
@@ -3862,6 +4005,58 @@ $('#stopGo').onclick = async () => {
   document.title = 'Stopped · AmbleBee Mission Management';
 };
 
+// ---------- minimize: the mission waits in a tab at the bottom right; its unsaved edits wait with it (the stash below) ----------
+const DOCK = 'ambleDock';
+function dockList() { try { return JSON.parse(localStorage.getItem(DOCK) || '[]'); } catch (e) { return []; } }
+function setDock(list) { try { localStorage.setItem(DOCK, JSON.stringify(list)); } catch (e) {} renderDock(); stashNote(); }
+function undock(pack, id) {
+  const l = dockList(), had = l.some(t => t.pack === pack && t.id === id);
+  if (had) setDock(l.filter(t => !(t.pack === pack && t.id === id)));
+  return had;
+}
+function renderDock() {
+  let box = $('#dock');
+  if (!box) { document.body.insertAdjacentHTML('beforeend', '<div id="dock" role="toolbar" aria-label="Minimized missions" hidden></div>'); box = $('#dock'); }
+  const list = ONLY ? [] : dockList();
+  box.hidden = !list.length;
+  box.innerHTML = list.map(t => { const key = `${t.pack}/${t.id}`, unsaved = !!readStash(t.pack, t.id);
+    return `<div class="docktab"><button type="button" class="open" data-dockopen="${esc(key)}" title="${esc(t.name)} (${esc(key)})${unsaved ? ': unsaved edits' : ''}">
+      ${unsaved ? '<i class="udot" aria-label="unsaved edits"></i>' : ''}${esc(t.name)}${t.isNew ? ' <span class="dpack">new</span>' : ''}</button>
+      <button type="button" class="close" data-dockclose="${esc(key)}" aria-label="Close ${esc(t.name)}">×</button></div>`; }).join('');
+}
+function minimizeEditor() {
+  if (ONLY || !ed.id) return;
+  stashEdits();                                   // unsaved edits stay on this device until you're back
+  const name = (($('#fName') || {}).value || $('#edTitle').textContent || ed.id).trim();
+  setDock([...dockList().filter(t => !(t.pack === ed.pack && t.id === ed.id)), { pack: ed.pack, id: ed.id, name, isNew: !!ed.isNew }].slice(-8));
+  ed.dirty = false; $('#editor').close();
+}
+$('#edMin').onclick = minimizeEditor;
+async function openDocked(pack, id) {
+  if ($('#editor').open) return;
+  const st = readStash(pack, id), saved = D.missions.some(m => m.pack === pack && m.id === id);
+  undock(pack, id);
+  if (st && st.isNew && !saved) {                 // never saved yet: start it again from what you'd typed
+    if (!(pack in D.packs)) { dropStash(pack, id); return toast('That pack is gone, so those edits were dropped.'); }
+    startNew(pack, id, st.name); restoreStash(st); return;
+  }
+  if (!saved) return toast('That mission isn\'t there any more.');
+  await openEditor(pack, id);
+  if (st && ed.pack === pack && ed.id === id && $('#editor').open) restoreStash(st);
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-dockopen]');
+  if (o) { const [pack, id] = o.dataset.dockopen.split('/'); return openDocked(pack, id); }
+  const c = e.target.closest('[data-dockclose]');
+  if (!c) return;
+  const [pack, id] = c.dataset.dockclose.split('/'), t = dockList().find(x => x.pack === pack && x.id === id) || { name: id };
+  if (readStash(pack, id)) {
+    if (!confirm(`Close ${t.name} and throw away its unsaved edits?`)) return;
+    dropStash(pack, id);
+  }
+  undock(pack, id);
+});
+
 // ---------- unsaved edits survive a closed tab (kept on this device until you save or throw them away) ----------
 const STASH = 'ambleUnsaved:';
 function dropStash(pack, id) { try { localStorage.removeItem(STASH + pack + '/' + id); } catch (e) {} stashNote(); }
@@ -3911,7 +4106,7 @@ function restoreStash(st) {
     ed.m = JSON.parse(JSON.stringify(st.data)); ed.base = st.base || '';
     const info = ed.info || {};
     renderForm({ duplicates: info.duplicates, comments: info.comments });
-    $('#edBody').insertAdjacentHTML('afterbegin', (ed.isNew ? '' : attnHtml()) + (ed.since || ''));
+    $('#edBody').insertAdjacentHTML('afterbegin', (ed.isNew ? '' : attnHtml(true)) + (ed.since || ''));
     setMode('form');
   }
   ed.dirty = true; ed.restoring = false;
@@ -3920,7 +4115,8 @@ function restoreStash(st) {
 }
 function stashNote() {
   let box = $('#stashNote');
-  const list = D ? allStashes() : [];
+  const docked = new Set(dockList().map(t => `${t.pack}/${t.id}`));
+  const list = D ? allStashes().filter(x => !docked.has(x.key)) : [];
   if (!list.length) { if (box) box.remove(); return; }
   if (!box) { $('#attnCard').insertAdjacentHTML('beforebegin', '<div class="restore card" id="stashNote" data-tab="missions" style="background:var(--honey-tint)"></div>'); box = $('#stashNote'); }
   box.innerHTML = `<b>Unsaved edits on this device</b> (the tab closed before they were saved):
