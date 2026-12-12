@@ -1461,8 +1461,8 @@ def t_forms_say_when_the_mailbox_is_closed(site, catalog):
     page.wait_for_selector(".intake-down", state="visible")   # contact has no Google Form: email instead
     site.intake.mode = "up"
     page = site.open("/suggest/idea/")
-    site.intake.mode = "down"
-    page.wait_for_selector(".intake-form", state="visible")
+    page.wait_for_selector(".intake-form", state="visible")       # the health check has had its "up" answer
+    site.intake.mode = "down"                                     # only now: switched any sooner, a late health check sees "down"
     page.fill("#idea-title", "Tide pools")
     page.fill("#idea-body", "Go at low tide and find three different sea stars.")
     page.click(".intake-form button[type=submit]")                # the server vanishes mid-send
@@ -3972,6 +3972,7 @@ def main():
         for name, fn in tests:
             label = re.sub(r"^t_", "", name).replace("_", " ")
             site.errors = []
+            site.intake.mode = "up"   # a test that fails halfway can't leave the fake intake down for every test after it
             try:
                 fn(site, catalog)
                 if site.errors:
