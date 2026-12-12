@@ -444,6 +444,80 @@ tr.click:focus-visible td { outline: 2px solid var(--sage); }
 .filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .filters select { max-width: 220px; }
 
+/* ---------- the new layout (body.mm-new): a rail on the left, a one-row top bar, a compact table. Classic: none of this ---------- */
+.apprail, .pagetitle, .topsearch, .appmorewrap { display: none; }
+body.mm-new #layoutNew { display: none; }
+body.mm-new .apprail { display: flex; flex-direction: column; gap: 2px; position: fixed; left: 0; top: 0; bottom: 0; width: 240px; box-sizing: border-box;
+  padding: 16px 12px 14px 14px; border-right: 1px solid var(--line-strong); background: var(--oat); overflow-y: auto; z-index: 20; }
+body.booting .apprail { visibility: hidden; }
+body.mm-new main { max-width: none; margin: 0 0 0 240px; padding: 0 24px 64px; }
+.railbrand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); padding: 0 6px 14px; }
+.railbrand span { display: flex; flex-direction: column; font: 600 19px/1.1 var(--display); font-variation-settings: "SOFT" 100; }
+.railbrand em { font: 800 12.5px/1.3 var(--body); font-style: normal; color: var(--sage-deep); }
+.railnav { display: flex; flex-direction: column; gap: 2px; }
+.railnav button, .railpacks button { appearance: none; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--ink);
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; border-radius: 10px; }
+.railnav button { padding: 9px 10px; font-weight: 700; font-size: 14px; }
+.railnav button[aria-selected=true] { background: var(--paper); font-weight: 800; box-shadow: 0 1px 0 var(--line); }
+.railnav button:hover, .railpacks button:hover { background: var(--linen); }
+.apprail .n { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+.railpackhead { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 18px 10px 6px; font-size: 11.5px; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.railpackhead select { border: 0; background: transparent; font: 700 12.5px var(--body); color: var(--sage-deep); max-width: 130px; text-transform: none; letter-spacing: 0; padding: 0; min-height: 0; }
+.railpacks { display: flex; flex-direction: column; gap: 1px; }
+.railpacks button { padding: 6px 10px; font-weight: 600; font-size: 13.5px; }
+.railpacks button .pn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.railpacks button[aria-current=true] { background: var(--paper); font-weight: 800; box-shadow: 0 1px 0 var(--line); }
+.railpacks button.hiddenpack .pn { opacity: .6; }
+.railpacks .db { font-style: normal; background: var(--honey-tint); color: var(--ink); border-radius: 999px; padding: 0 6px; font-size: 11.5px; font-weight: 800; margin-left: 6px; }
+.railfoot { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 6px 0; border-top: 1px solid var(--line-strong); }
+.railfoot #generated { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
+body.mm-new .topbar { margin: 0 -24px; padding: 12px 24px; }
+body.mm-new header.top { flex-wrap: nowrap; gap: 14px; }
+body.mm-new header.top .brand, body.mm-new .tabs, body.mm-new .tagline, body.mm-new #countryWrap,
+body.mm-new #mainControls > label:has(#pack) { display: none; }
+body.mm-new .pagetitle { display: block; font-size: 26px; margin: 0; white-space: nowrap; }
+body.mm-new .topsearch { display: flex; flex: 1 1 0; max-width: 620px; min-width: 0; }
+body.mm-new .topsearch[hidden] { display: none; }
+body.mm-new .topsearch input { width: 100%; min-height: 42px; border-radius: 999px; padding: 0 18px; }
+body.mm-new header.top nav { margin-left: auto; flex-wrap: nowrap; }
+body.mm-new .navbtns { flex-wrap: nowrap; align-items: center; }
+body.mm-new .appmorewrap { display: inline-flex; position: relative; }
+body.mm-new .appmorebtn { min-width: 44px; justify-content: center; padding: 0 10px; }
+.appmore { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; min-width: 240px; background: var(--paper); border: 1px solid var(--line-strong);
+  border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.appmore[hidden] { display: none; }
+.appmore .btn, .appmore .theme-btn { width: 100%; justify-content: flex-start; box-shadow: none; background: transparent; border-radius: 8px; min-height: 40px;
+  padding: 0 12px; font: 700 14px var(--body); color: var(--ink); border: 0; text-align: left; }
+.appmore .btn:hover, .appmore .theme-btn:hover { background: var(--linen); }
+.appmore #layoutClassic { border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; margin-top: 4px; color: var(--ink-2); }
+body.mm-new .topbar .controls { margin: 0; padding: 0; }
+body.mm-new .tiles { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 16px; }
+body.mm-new .tile { padding: 10px 14px; border-radius: 14px; }
+body.mm-new .tile .v { font-size: 24px; }
+body.mm-new #missionsCard { padding-top: 6px; }
+body.mm-new #missionsCard > h2, body.mm-new #missionsCard > h2 + p.sub { display: none; }
+body.mm-new .mfilters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; }
+body.mm-new .mfilters { padding: 10px 14px; margin-bottom: 8px; }
+body.mm-new .mfilters label { flex: 0 1 180px; }
+body.mm-new .mfilters .right { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: flex-end; padding-bottom: 2px; }
+body.mm-new .mtools { display: none; }
+body.mm-new .mtools:has(#linkRun:not(:empty)) { display: flex; padding: 4px 14px 8px; }
+body.mm-new #mtable td.c-themes .themetext { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: min(22em, 24cqi); }
+body.mm-new .mfilters label.chk { flex: none; flex-direction: row; align-items: center; gap: 6px; font-size: 13px; color: var(--ink); padding-bottom: 9px; }
+body.mm-new #mtable .c-mode, body.mm-new #mtable .c-setting, body.mm-new #mtable .c-added { display: none; }
+body.mm-new #mtable .c-status { white-space: nowrap; }
+.needline { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); margin-left: 8px; vertical-align: middle; }
+.needline i { width: 8px; height: 8px; border-radius: 50%; background: var(--honey-deep); flex: none; }
+.needline.hot { color: var(--bad); font-weight: 700; } .needline.hot i { background: var(--bad); }
+.themetext { font-size: 12.5px; color: var(--ink-2); }
+@media (max-width: 900px) {
+  body.mm-new .apprail { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line-strong); }
+  body.mm-new .railpacks { max-height: 200px; overflow-y: auto; }
+  body.mm-new main { margin-left: 0; }
+  body.mm-new header.top { flex-wrap: wrap; }
+}
+
 /* ---------- editor: form / YAML switch, code box, diff ---------- */
 .modeswitch { margin-top: 8px; }
 .modeswitch .seg span { min-height: 30px; padding: 0 12px; font-size: 13px; }
@@ -672,6 +746,27 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
   <ellipse cx="45" cy="14" rx="5.5" ry="4" fill="#E8B54A"/><path d="M44 10.4 v7.2 M47 10.8 v6.4" stroke="#5A3E2B" stroke-width="1.6"/>
   <circle cx="50" cy="13.6" r="2.4" fill="#5A3E2B"/></svg>
   <p role="status">Loading, please be patient<span class="dots"><span>.</span><span>.</span><span>.</span></span></p></div>
+<!-- the new layout's rail (body.mm-new); the classic layout doesn't show it -->
+<aside class="apprail" id="appRail" aria-label="Mission Management">
+  <a class="railbrand" href="#" aria-label="AmbleBee Mission Management">
+    <svg aria-hidden="true" width="40" height="34" viewBox="0 0 52 44">
+      <path d="M6 40 h30" stroke="#7A5A42" stroke-width="3" stroke-linecap="round"/>
+      <path d="M9 40 C9 30 11 22 21 13 C31 22 33 30 33 40z" fill="#D8A65A"/>
+      <path d="M11.5 32 h19 M10 36 h22 M13.5 27 h15 M16.5 22 h9" stroke="#B5853F" stroke-width="2" stroke-linecap="round"/>
+      <path d="M17 40 v-4 a4 4 0 0 1 8 0 v4z" fill="#5A3E2B"/>
+      <ellipse cx="45" cy="14" rx="5.5" ry="4" fill="#E8B54A"/><path d="M44 10.4 v7.2 M47 10.8 v6.4" stroke="#5A3E2B" stroke-width="1.6"/>
+      <circle cx="50" cy="13.6" r="2.4" fill="#5A3E2B"/></svg>
+    <span>AmbleBee<em>Mission Management</em></span></a>
+  <nav class="railnav" aria-label="Sections">
+    <button type="button" data-tabbtn="missions" aria-selected="true">Missions <span class="n" id="railN"></span></button>
+    <button type="button" data-tabbtn="balance" aria-selected="false">Balance</button>
+    <button type="button" data-tabbtn="themes" aria-selected="false">Themes</button>
+    <button type="button" data-tabbtn="ideas" aria-selected="false">Ideas <span class="n" id="railIdeasN"></span></button>
+  </nav>
+  <div class="railpackhead"><span>Packs</span><span id="railCountry"></span></div>
+  <div class="railpacks" id="railPacks"></div>
+  <div class="railfoot" id="railFoot"></div>
+</aside>
 <main>
   <div class="topbar" id="topbar">
   <header class="top">
@@ -689,6 +784,8 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
       </svg>
       <span>AmbleBee <em>Mission Management</em></span>
     </a>
+    <h1 class="pagetitle" id="pageTitle">Missions</h1>
+    <div class="topsearch" id="topSearch"></div>
     <nav>
       <span class="navbtns">
         <button class="btn small" id="scanBtn" type="button" title="Run every check the build runs, over the whole repo">Scan for problems</button>
@@ -698,6 +795,10 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
         <button class="btn small" id="gitBtn" type="button" hidden title="Files changed since your last commit"></button>
         <button class="btn small" id="lockBtn" type="button" aria-pressed="false" title="Set a shorter key to type on your other devices">Key for other devices</button>
         <button class="btn small" id="stopBtn" type="button" title="Shut the manager down (no terminal needed)">Stop</button>
+        <span class="appmorewrap"><button class="btn small appmorebtn" id="appMoreBtn" type="button" aria-haspopup="true" aria-expanded="false"
+          aria-label="More: Scan for problems, packs, settings, light or dark, classic layout" title="Scan, packs, settings and more">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+          <span class="appmore" id="appMore" hidden></span></span>
       </span>
     </nav>
   </header>
@@ -714,6 +815,7 @@ mark.q { background: #f6d58f; color: inherit; border-radius: 3px; box-shadow: 0 
       </select>
     </label>
     <button class="theme-btn" id="themeBtn" type="button">Light / dark</button>
+    <button class="link" id="layoutNew" type="button" title="The rail on the left and one-row top bar (switch back any time from its ⋯ menu)">Try the new layout</button>
   </div>
   <div class="tabs" role="tablist" id="tabs" aria-label="Sections">
     <button type="button" role="tab" data-tabbtn="missions" aria-selected="true">Missions <span class="n" id="tabN"></span></button>
@@ -1094,6 +1196,8 @@ function keepState() { try { localStorage.setItem('amble-mm-state', JSON.stringi
 function applyTab() {
   document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('tab-off', el.dataset.tab !== 'all' && el.dataset.tab !== state.tab));
   document.querySelectorAll('[data-tabbtn]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tabbtn === state.tab)));
+  $('#pageTitle').textContent = { missions: 'Missions', balance: 'Balance', themes: 'Themes', ideas: 'Ideas' }[state.tab] || 'Missions';
+  $('#topSearch').hidden = state.tab !== 'missions';
   $('#orderWrap').style.display = state.pack === 'all' && state.tab === 'balance' ? '' : 'none';
   ['#tiles', '#overview'].forEach(id => $(id).classList.toggle('tab-off', state.tab === 'ideas'));   // the pack summary isn't about ideas
 }
@@ -1445,7 +1549,7 @@ function renderPack(ms) {
 // the third item is its class: c-… columns step aside on a narrow page (the CSS under "the Missions table fits its box")
 const COLS = [
   ['number', '#', 'num'], ['name', 'Mission'], ['pack', 'Pack', 'c-pack'], ['mode', 'Mode', 'c-mode'], ['setting', 'Setting', 'c-setting'],
-  ['cost', 'Cost', 'c-cost'], ['themes', 'Themes', 'c-themes'], ['draft', 'Status'], ['checked', 'Checked', 'num c-checked'],
+  ['cost', 'Cost', 'c-cost'], ['themes', 'Themes', 'c-themes'], ['draft', 'Status', 'c-status'], ['checked', 'Checked', 'num c-checked'],
   ['added', 'Added', 'num c-added'], ['edited', 'Last edited', 'num c-edited'],
 ];
 const THEMES_SHOWN = 2;   // more than this in a row makes it tall; the rest show as "+3" (hover for all of them)
@@ -1486,8 +1590,16 @@ function renderAttention(ms) {
     o.textContent = o.value ? `${o.dataset.label} (${pool(o.value).filter(m => statusMatch(m, o.value)).length})` : o.dataset.label;
   });
 }
-const badges = m => m.issues.filter(i => i !== 'draft').map(i =>
-  `<span class="chip issue ${HOT.includes(i) ? 'hot' : ''}" title="${esc(D.attention[i].help)}">${esc(D.attention[i].label)}</span>`).join('');
+// the new layout says it in one line ("Pin · Address · Link"); the classic one keeps a chip each
+const NEED_SHORT = { 'approx-pin': 'Pin', 'no-pin': 'No pin', 'no-address': 'Address', 'no-link': 'Link', units: 'Units', 'metric-long': 'Metric',
+  'no-themes': 'Themes', 'no-about': 'About', 'no-released': 'Released', stale: 'Stale', 'link-broken': 'Broken link', 'link-moved': 'Link moved',
+  'fails-check': 'Fails a check', doubled: 'Doubled field', 'caution-expired': 'Caution ended', 'needs-21': '21+', twin: 'Duplicate?',
+  'skip-ending': 'Skip ending', 'reminder-due': 'Reminder' };
+const badges = m => {
+  const is = m.issues.filter(i => i !== 'draft');
+  if (NEW_UI) return is.length ? `<span class="needline${is.some(i => HOT.includes(i)) ? ' hot' : ''}" title="${esc(is.map(i => D.attention[i].label).join(', '))}"><i></i>${esc(is.map(i => NEED_SHORT[i] || D.attention[i].label).join(' · '))}</span>` : '';
+  return is.map(i => `<span class="chip issue ${HOT.includes(i) ? 'hot' : ''}" title="${esc(D.attention[i].help)}">${esc(D.attention[i].label)}</span>`).join('');
+};
 // Where a mission stands against the website: 'draft', 'live', 'waiting' (ready, not pushed yet) or 'edits'
 // (live, with changes here that aren't pushed yet). D.publish comes from the server's git comparison.
 function pubState(m) {
@@ -1537,7 +1649,7 @@ function renderTable(ms) {
     ? ideas.map((x, i) => ({ ...x, i })).filter(x => !x.done && ideaInScope(x) && (!q || (qHits.q === q && qHits.ideas.some(h => h.i === x.i))
         || (x.text + ' ' + (x.notes || '')).toLowerCase().includes(ql))) : [];
   $('#mcount').textContent = `${list.length} mission${list.length === 1 ? '' : 's'}${ideaRows.length ? ` · ${ideaRows.length} idea${ideaRows.length === 1 ? '' : 's'}` : ''}`;
-  navList = list; $('#tabN').textContent = list.length; keepState(); stepUi();
+  navList = list; $('#tabN').textContent = list.length; $('#railN').textContent = list.length; keepState(); stepUi();
   $('#workBtn').hidden = !(filtersActive() && list.length);
   $('#workBtn').textContent = `Work through these (${list.length})`;
   const total = list.length;
@@ -1551,9 +1663,10 @@ function renderTable(ms) {
     <td>${esc(m.name)}<div class="muted" style="font-size:12px">${esc(m.id)}</div>${(h => h && h.field !== 'Name'
       ? `<div class="qfound"><span class="where">${esc(h.field)}:</span> ${markSnip(h.snip)}</div>` : '')(found && found.get(`${m.pack}/${m.id}`))}</td>
     <td class="c-pack">${esc(shortName(m.pack))}</td><td class="c-mode">${esc(m.mode)}</td><td class="c-setting">${esc(m.setting)}</td><td class="c-cost">${esc(m.cost)}</td>
-    <td class="c-themes">${m.themes.slice(0, THEMES_SHOWN).map(t => `<span class="chip">${esc(D.themes[t] || t)}</span>`).join('')}${m.themes.length > THEMES_SHOWN
-      ? `<span class="chip more" title="${esc(m.themes.map(t => D.themes[t] || t).join(', '))}">+${m.themes.length - THEMES_SHOWN}</span>` : ''}</td>
-    <td>${pubChip(m)}${m.suggestion ? `<span class="chip suggested" title="From suggestion #${esc(String(m.suggestion))} in AmbleBee Intake">Suggested</span>` : ''}${badges(m)}</td>
+    <td class="c-themes">${NEW_UI ? `<span class="themetext" title="${esc(m.themes.map(t => D.themes[t] || t).join(', '))}">${esc(m.themes.slice(0, THEMES_SHOWN).map(t => D.themes[t] || t).join(', '))}${m.themes.length > THEMES_SHOWN ? ` +${m.themes.length - THEMES_SHOWN}` : ''}</span>`
+      : m.themes.slice(0, THEMES_SHOWN).map(t => `<span class="chip">${esc(D.themes[t] || t)}</span>`).join('') + (m.themes.length > THEMES_SHOWN
+      ? `<span class="chip more" title="${esc(m.themes.map(t => D.themes[t] || t).join(', '))}">+${m.themes.length - THEMES_SHOWN}</span>` : '')}</td>
+    <td class="c-status">${pubChip(m)}${m.suggestion ? `<span class="chip suggested" title="From suggestion #${esc(String(m.suggestion))} in AmbleBee Intake">Suggested</span>` : ''}${badges(m)}</td>
     <td class="num c-checked ${m.checked ? '' : 'muted'}">${m.checked || '–'}</td>
     <td class="num c-added">${m.added || ''}</td>
     <td class="num c-edited">${m.edited || ''}</td>
@@ -1565,7 +1678,7 @@ function renderTable(ms) {
     <td class="pick"></td><td class="num muted"></td>
     <td>${esc(x.text)}${x.notes ? `<div class="muted" style="font-size:12px">${esc(x.notes.split('\n')[0].slice(0, 140))}</div>` : ''}</td>
     <td class="c-pack">${x.pack ? esc(shortName(x.pack)) : '<span class="muted">No pack</span>'}</td><td class="c-mode"></td><td class="c-setting"></td><td class="c-cost"></td><td class="c-themes"></td>
-    <td><span class="chip ideachip">Idea</span><button class="btn tiny" type="button" data-iwrite-row="${x.i}">Write it</button></td>
+    <td class="c-status"><span class="chip ideachip">Idea</span><button class="btn tiny" type="button" data-iwrite-row="${x.i}">Write it</button></td>
     <td class="num c-checked"></td><td class="num c-added">${esc(x.added || '')}</td><td class="num c-edited"></td></tr>`).join('')}</tbody>` : '';
   $('#mtable').innerHTML = head + ibody + `<tbody>${body}</tbody>` + (ideaRows.length ? none.replace('No missions match.', 'No missions match, just ideas.') : none) + more;
 }
@@ -1580,6 +1693,7 @@ function render() {
   if (state.q.trim()) runSearch();                 // a save may have changed what matches
   if (ideas) renderIdeas(); else if (!ideasAsked) loadIdeas();
   applyTab();
+  renderRail();
 }
 function fillPacks() {
   const opts = Object.keys(D.packs).filter(inCountry).sort((a, b) => shortName(a).localeCompare(shortName(b)));
@@ -3534,7 +3648,7 @@ function renderIdeas() {
   }
   let list = ideas.map((x, i) => ({ ...x, i })).filter(ideaInScope);
   const open = list.filter(x => !x.done).length, doneN = list.length - open;
-  $('#ideasN').textContent = open || '';
+  $('#ideasN').textContent = open || ''; $('#railIdeasN').textContent = open || '';
   $('#ideasCount').textContent = list.length ? `${open} to do${doneN ? ` · ${doneN} done` : ''}${state.pack !== 'all' ? ` in ${shortName(state.pack)}` : ''}` : '';
   const searching = $('#ideaQ').value.trim() && ideaHits;
   if (!$('#ideaShowDone').checked && !searching) list = list.filter(x => !x.done);
@@ -3924,6 +4038,43 @@ const fontsReady = Promise.race([document.fonts ? document.fonts.ready : Promise
   if (u.get('tab') && ['missions', 'balance', 'themes', 'ideas'].includes(u.get('tab'))) state.tab = u.get('tab');
   if (u.get('iq')) { $('#ideaQ').value = u.get('iq'); ideaSearch(); }
   if (u.get('q')) { state.q = u.get('q'); $('#q').value = state.q; } })();
+// ---------- layout: the rail + one-row top bar (new, the default) or the page from before it (⋯ → Classic layout) ----------
+// Nothing is rebuilt: the new layout moves the same buttons, menus and search box into the rail and the top bar, so every
+// one of them works the same way in both. The choice is kept on this device (localStorage mm.layout).
+const NEW_UI = !ONLY && (() => { try { return localStorage.getItem('mm.layout') !== 'classic'; } catch (e) { return true; } })();
+function setLayout(v) { try { localStorage.setItem('mm.layout', v); } catch (e) {} location.reload(); }
+$('#layoutNew').onclick = () => setLayout('new');
+if (NEW_UI) {
+  document.body.classList.add('mm-new');
+  const more = $('#appMore');
+  ['#scanBtn', '#newPackBtn', '#settingsBtn', '#lockBtn', '#themeBtn', '#stopBtn'].forEach(q => { if ($(q)) more.appendChild($(q)); });
+  more.insertAdjacentHTML('beforeend', '<button type="button" class="btn small" id="layoutClassic" title="Back to the layout from before the rail; the ⋯ menu… or Try the new layout switches again">Classic layout</button>');
+  $('#layoutClassic').onclick = () => setLayout('classic');
+  $('#topSearch').appendChild($('#q'));
+  $('#q').placeholder = 'Search everything: names, steps, about…';
+  $('#railCountry').appendChild($('#country'));
+  $('#railFoot').append($('#gitBtn'), $('#generated'));
+  const mf = $('.mfilters');
+  [$('#drafts'), $('#ideasIn')].forEach(x => { const l = x.closest('label'); l.classList.add('chk'); mf.appendChild(l); });
+  mf.appendChild($('.mtools .right'));             // the count, Work through these, Clear filters, Check all links: same row
+  $('#appMoreBtn').onclick = e => { e.stopPropagation(); more.hidden = !more.hidden; $('#appMoreBtn').setAttribute('aria-expanded', String(!more.hidden)); };
+  document.addEventListener('click', e => { if (!more.hidden && !e.target.closest('#appMore')) { more.hidden = true; $('#appMoreBtn').setAttribute('aria-expanded', 'false'); } });
+  more.addEventListener('click', e => { if (e.target.closest('button') && e.target.id !== 'themeBtn') { more.hidden = true; $('#appMoreBtn').setAttribute('aria-expanded', 'false'); } });
+  $('#railPacks').addEventListener('click', e => { const b = e.target.closest('[data-railpack]'); if (b) setPack(b.dataset.railpack); });
+}
+// the rail's pack list: All packs, then each pack in this country with its live count and its drafts
+function renderRail() {
+  if (!NEW_UI || !D) return;
+  $('#railCountry').hidden = $('#countryWrap').hidden;
+  const packs = Object.keys(D.packs).filter(inCountry).sort((a, b) => shortName(a).localeCompare(shortName(b)));
+  const cur = p => state.pack === p ? ' aria-current="true"' : '';
+  $('#railPacks').innerHTML = `<button type="button" data-railpack="all"${cur('all')}><span class="pn">All packs</span><span class="n">${packs.length}</span></button>` +
+    packs.map(p => {
+      const ms = D.missions.filter(m => m.pack === p), live = ms.filter(m => !m.draft).length, dr = ms.length - live;
+      return `<button type="button" data-railpack="${esc(p)}"${cur(p)}${packHidden(p) ? ' class="hiddenpack"' : ''} title="${esc(packName(p))}: ${live} live, ${dr} draft${dr === 1 ? '' : 's'}${packHidden(p) ? ' (hidden)' : ''}">
+        <span class="pn">${esc(shortName(p))}</span><span class="n">${live}${dr ? `<i class="db">+${dr}</i>` : ''}</span></button>`;
+    }).join('');
+}
 loadData(true).then(ok => { if (ok) { render(); pollLinks(); openOnly(); renderDock(); } })
   .catch(err => { $('#view').innerHTML = `<div class="card"><h2>Couldn't load missions</h2><p>${esc(err && err.message || err)}</p></div>`; })
   .then(() => fontsReady)
