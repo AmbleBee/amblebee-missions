@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 49
 name: Santa Cruz Beach Boardwalk
 mode: both
@@ -6,15 +7,16 @@ who: [solo, friends, family, kids]
 place:
   name: Santa Cruz Beach Boardwalk
   area: Main Beach, Santa Cruz
-  coords: [36.96400, -122.01800]  # APPROX: set at the main entrance before publishing
+  address: 515 Beach St, Santa Cruz, CA 95060
+  coords: [36.96465, -122.01893]
   website: https://beachboardwalk.com
 short: Santa Cruz Beach Boardwalk. Ride the 1924 Giant Dipper, then grab a caramel apple on the sand.
 description: >
   Ride the Giant Dipper, a wooden roller coaster from 1924, then hop on the
-  old carousel and try to grab the brass ring as you go around. Win each
-  other a prize at the games, share a caramel apple or saltwater taffy, and
-  walk out on the wharf to see the sea lions underneath. The photo to get:
-  you on the beach with the coaster behind you.
+  old carousel, grab a ring as you go around and try to toss it into the
+  clown's mouth. Win a prize at the games, grab a caramel apple or saltwater
+  taffy, and walk out on the wharf to see the sea lions underneath. The
+  photo to get: you on the beach with the coaster behind you.
 about: >
   The Boardwalk opened in 1907 and is the oldest surviving amusement park in
   California. The Giant Dipper and the 1911 Looff carousel are both National
@@ -22,9 +24,10 @@ about: >
   still try for the brass ring. Movie fans may know the Boardwalk from The
   Lost Boys.
 
-  Rides run daily in summer and mostly on weekends the rest of the year.
+  It's free to walk in; you buy tickets for the rides. Rides run daily in
+  summer and mostly on weekends the rest of the year.
 for_kids:
-  short: Boardwalk fun! Find each thing.
+  short: Boardwalk fun! Can you spot them all?
   steps:
     - The wooden roller coaster
     - The carousel
@@ -40,4 +43,4 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [hours, seasonal]
 themes: [beach, thrills, playful]
-tags: [santa cruz beach boardwalk, giant dipper, looff carousel, brass ring, beach amusement park, santa-cruz]
+tags: [santa cruz beach boardwalk, giant dipper, looff carousel, brass ring, beach amusement park, santa cruz]

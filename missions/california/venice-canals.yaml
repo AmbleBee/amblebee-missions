@@ -1,30 +1,35 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-13
 number: 13
 name: Venice Canals Walk
 mode: both
 who: [solo, friends, family, kids]
 place:
-  name: Venice Canals Historic District
+  name: Venice Canals Historic District (enter at Dell Ave & S Venice Blvd)
   area: Venice, Los Angeles
-  coords: [33.98420, -118.46660]  # APPROX: set at a canal bridge (Dell Ave) before publishing
-short: Venice Canals in LA. Wander the little bridges and each pick the house you'd live in.
+  coords: [33.98327, -118.46542]
+  website: https://www.venicecanalsla.com/en
+short: Venice Canals in LA. Wander the little bridges and pick the house you'd live in.
 description: >
   Leave the noise of the boardwalk behind and wander the quiet canals a few
   blocks inland: arched footbridges, ducks, little rowboats and every style
-  of house right on the water. Each pick the house you'd move into and say
-  why. The photo to get: you on the prettiest bridge. Then walk back to
-  Venice Beach for the sunset.
+  of house right on the water. Pick the house you'd move into and say why
+  (if you're with others, compare picks). The photo to get: you on the
+  prettiest bridge. Then walk back to Venice Beach for the sunset.
 about: >
-  Developer Abbot Kinney built Venice of America in 1905, with canals,
-  gondolas and Italian-style buildings modeled on Venice, Italy. In 1929 most
-  of the canals were filled in and paved over for cars, and only a handful
-  survived.
+  Developer Abbot Kinney opened Venice of America in 1905, with canals,
+  gondolas and Italian-style buildings modeled on Venice, Italy. In 1929,
+  with cars taking over, his canals were filled in and paved into streets.
+  The canals you can walk today were a quieter side project nearby, and
+  they're the ones that survived.
 
-  The surviving canals were listed on the National Register of Historic Places
-  in 1982, then restored and reopened in 1993. These are people's front yards,
-  so keep it quiet and stay on the public walkways.
+  They were listed on the National Register of Historic Places in 1982,
+  then restored and reopened in 1993. The easiest way in is from Dell Ave
+  at South Venice Blvd. These are people's front yards, so keep it quiet
+  and stay on the public walkways. There are no boat rentals, but you can
+  launch your own kayak or paddleboard from the ramp on Venice Blvd.
 for_kids:
-  short: Canal walk! Find each thing.
+  short: Canal walk! Can you spot them all?
   steps:
     - A little bridge
     - A duck
@@ -39,4 +44,7 @@ season: any
 time_of_day: any
 travel: local
 themes: [walks, quirky, architecture, romantic, history]
-tags: [venice canals, venice beach, abbot kinney, canal walk, historic district, los-angeles]
+tags: [venice canals, venice beach, abbot kinney, canal walk, historic district, los angeles]
+skip_check:
+  - check: no_address
+    reason: No specific area for this location

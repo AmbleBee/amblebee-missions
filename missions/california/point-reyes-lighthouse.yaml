@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 51
 name: Point Reyes Lighthouse and Elephant Seals
 mode: both
@@ -6,20 +7,20 @@ who: [solo, friends, family, kids]
 place:
   name: Point Reyes Lighthouse parking
   area: Point Reyes National Seashore
-  coords: [37.99600, -123.01800]  # APPROX: set at the lighthouse parking before publishing
-  website: https://www.nps.gov/pore
+  coords: [37.99778, -123.01203]
+  website: https://www.nps.gov/pore/index.htm
 short: Point Reyes Lighthouse and elephant seals. Walk down to the windswept light, then the seals.
 description: >
   Drive out to the far tip of Point Reyes and walk down the long staircase
-  to the old lighthouse perched on the cliffs. Count the steps on the way
-  down and see who guesses closest. Then stop at the Elephant Seal Overlook
-  near Chimney Rock to watch the huge seals on the beach below. The photo to
-  get: you on the windy cliff with the lighthouse below.
+  to the old lighthouse perched on the cliffs. Guess how many steps there
+  are, then count them on the way down. Then stop at the Elephant Seal
+  Overlook near Chimney Rock to watch the huge seals on the beach below.
+  The photo to get: you on the windy cliff with the lighthouse below.
 about: >
   Point Reyes is one of the windiest and foggiest places on the Pacific
-  coast. The lighthouse went up in 1870, and its giant glass lens was made
-  in France. The staircase down to it has about 300 steps, and the climb back
-  up is the hard part.
+  coast. The lighthouse went up in 1870, and its giant glass lens, the
+  largest size ever made for lighthouses, came from France. The staircase
+  down to it has about 300 steps, and the climb back up is the hard part.
 
   Elephant seals came back to Point Reyes in the 1970s after being hunted
   nearly to extinction. In winter you'll see bulls fighting and newborn
@@ -27,7 +28,7 @@ about: >
   winter weekends a shuttle may be required, and the lighthouse stairs keep
   limited hours.
 for_kids:
-  short: Coast hunt! Find each thing.
+  short: Coast hunt! Can you spot them all?
   steps:
     - The lighthouse
     - A giant seal
@@ -43,4 +44,4 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [hours, seasonal, conditions]
 themes: [beach, wildlife, history, views, parks]
-tags: [point reyes lighthouse, elephant seals, chimney rock, whale watching, national seashore, bay-area]
+tags: [point reyes lighthouse, elephant seals, chimney rock, whale watching, national seashore, bay area]

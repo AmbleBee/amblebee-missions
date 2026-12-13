@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 43
 name: Sundial Bridge at Night
 mode: both
@@ -6,25 +7,27 @@ who: [solo, friends, family, kids]
 place:
   name: Sundial Bridge, Turtle Bay
   area: Sacramento River, Redding
-  coords: [40.59300, -122.37700]  # APPROX: set at the bridge's south end before publishing
+  address: 844 Sundial Bridge Dr, Redding, CA 96003
+  coords: [40.59126, -122.37755]  # set at the bridge's south end, then delete this comment
+  website: https://www.turtlebay.org/sundial-bridge
 short: Sundial Bridge in Redding. Walk across the glowing glass bridge at night over the river.
 description: >
-  Walk out onto the Sundial Bridge at dusk, when its glass deck glows from
-  underneath and the giant leaning tower lights up over the Sacramento
-  River. Stand in the middle and look down through the glowing deck, and
-  each guess how tall the tower is. Then walk the river trail a little way.
-  The photo to get: you with the whole bridge lit up behind you.
+  Walk out onto the Sundial Bridge at dusk, when its glass deck glows
+  aquamarine from underneath and the giant leaning tower lights up over the
+  Sacramento River. Stand in the middle, look down through the glowing deck,
+  and guess how tall the tower is before you look it up. Then walk the river
+  trail a little way. The photo to get: you with the whole bridge lit up
+  behind you.
 about: >
   Architect Santiago Calatrava designed the bridge, which opened in 2004.
-  Its tower, more than 200 feet tall, really does work as a giant sundial.
-  Its shadow tells the time, though it's only exactly right on the summer
-  solstice.
+  Its {217 ft} tower really does work as a giant sundial: its shadow tells
+  the time, though it's said to be exact only on the summer solstice.
 
   The bridge has no supports in the water, to protect the salmon that
-  spawn in the river below. It's free and open all night, and Turtle Bay
+  spawn in the river below. It's free and open daily, and Turtle Bay
   Exploration Park is right next to it.
 for_kids:
-  short: Bridge hunt! Find each thing.
+  short: Bridge hunt! Can you spot them all?
   steps:
     - The tall white tower
     - The glowing floor

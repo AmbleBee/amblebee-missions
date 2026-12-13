@@ -1,21 +1,23 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 47
 name: Muir Woods Before the Crowds
 mode: both
 who: [solo, friends, family, kids]
 place:
-  name: Muir Woods National Monument (main entrance)
+  name: Muir Woods National Monument (Visitor Center)
   area: Mill Valley, Marin County
-  coords: [37.89200, -122.57200]  # APPROX: set at the main entrance before publishing
-  website: https://www.nps.gov/muwo
+  address: 1 Muir Woods Rd, Mill Valley, CA 94941
+  coords: [37.89283, -122.57248]
+  website: https://www.nps.gov/muwo/index.htm
 short: Muir Woods near Mill Valley. Walk the redwoods first thing in the morning, while it's quiet.
 description: >
   Book the earliest parking reservation and walk into an old-growth redwood
-  forest a few miles from the Golden Gate Bridge, while it's still misty and
-  quiet. Follow the boardwalk along Redwood Creek to Cathedral Grove, where
-  visitors are asked to stay silent, and stand together for one full minute
-  just listening. The photo to get: you looking straight up at the tallest
-  trees.
+  forest about {11 mi} from the Golden Gate Bridge, while it's still misty
+  and quiet. Follow the boardwalk along Redwood Creek to Cathedral Grove,
+  where visitors are asked to stay silent, and stand still for one full
+  minute just listening. The photo to get: you looking straight up at the
+  tallest trees.
 about: >
   In 1908, a local couple, William and Elizabeth Kent, donated the land to
   save it from logging, and President Theodore Roosevelt made it a national
@@ -24,9 +26,12 @@ about: >
   Franklin Roosevelt in Cathedral Grove.
 
   The tallest trees here are about {250 ft}. Driving in needs a parking
-  reservation, which sells out, and there's an entrance fee.
+  reservation, which sells out; there's also a reservable shuttle. Adults
+  pay an entrance fee at the Visitor Center, and kids under 16 get in free.
+  There's no cell service in the woods, so download your tickets before
+  you go.
 for_kids:
-  short: Redwood hunt! Find each thing.
+  short: Redwood hunt! Can you spot them all?
   steps:
     - A giant redwood
     - A tree you can stand inside
@@ -35,11 +40,13 @@ for_kids:
     - A selfie in the forest!
 duration: short
 effort: easy
-cost: $
+cost: $$
 setting: outdoor
 season: any
 time_of_day: morning
 travel: day-trip
 check_ahead: [reservation]
+reminder: Recheck the parking/shuttle reservation system and entrance fee; update about and cost if they changed.
+remind_date: 2027-12-01
 themes: [walks, forests, parks]
-tags: [muir woods, old-growth redwoods, cathedral grove, redwood creek, john muir, bay-area]
+tags: [muir woods, old-growth redwoods, cathedral grove, redwood creek, john muir, bay area]

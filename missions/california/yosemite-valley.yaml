@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 21
 name: Yosemite Valley
 mode: both
@@ -6,15 +7,15 @@ who: [solo, friends, family, kids]
 place:
   name: Tunnel View, Yosemite National Park
   area: Yosemite Valley, Yosemite National Park
-  coords: [37.71560, -119.67700]  # APPROX: set at the Tunnel View parking lot before publishing
+  coords: [37.71579, -119.67746]
   website: https://www.nps.gov/yose/planyourvisit/index.htm
 short: Yosemite Valley. Take in Tunnel View, then walk to the base of Lower Yosemite Fall.
 description: >
   Stop at Tunnel View for the famous first look down Yosemite Valley: El
   Capitan, Bridalveil Fall and Half Dome all in one frame. The photo to get:
   you at the wall with the whole valley behind you. Then drive into the
-  valley, walk the easy loop to the base of Lower Yosemite Fall, and see who
-  gets mistier.
+  valley, walk the easy loop to the base of Lower Yosemite Fall, and get
+  close enough to feel the mist.
 about: >
   In 1864, President Lincoln signed the Yosemite Grant, protecting the
   valley for public use, the first time the U.S. government set aside land
@@ -22,10 +23,12 @@ about: >
 
   Yosemite Falls drops about {2400 ft}, one of the tallest waterfalls in
   North America. Spring has the most water; by late summer the falls can be
-  a trickle. Entrance stations are cashless, and some busy seasons have
-  needed a reservation to drive in, so check the park website.
+  a trickle. No entrance reservation is needed in 2026, but from spring
+  through fall, arrive before 9 a.m. or after 5 p.m. to dodge the traffic.
+  Entrance stations are cashless, and visitors who aren't U.S. residents
+  pay an extra per-person fee unless they have an annual pass.
 for_kids:
-  short: Big valley hunt! Find each thing.
+  short: Big valley hunt! Can you spot them all?
   steps:
     - The giant rock wall
     - A waterfall
@@ -39,5 +42,8 @@ season: any
 time_of_day: morning
 travel: day-trip
 check_ahead: [conditions]
-themes: [views, hiking, waterfalls, mountains, parks]
-tags: [yosemite valley, tunnel view, lower yosemite fall, el capitan, half dome, national-park]
+themes: [views, walks, waterfalls, mountains, parks]
+tags: [yosemite valley, tunnel view, lower yosemite fall, el capitan, half dome, yosemite falls]
+skip_check:
+  - check: no_address
+    reason: parking lot has no address

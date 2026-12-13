@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 19
 name: Twin Peaks
 mode: both
@@ -6,24 +7,29 @@ who: [solo, friends, family, kids]
 place:
   name: Twin Peaks (Christmas Tree Point)
   area: Twin Peaks, San Francisco
-  coords: [37.75440, -122.44770]  # APPROX: set at the Christmas Tree Point lot before publishing
-short: Twin Peaks in San Francisco. Take in the 360-degree view and name three landmarks.
+  coords: [37.75492, -122.44665]
+  website: https://recpark.sf.gov/Facilities/Facility/Details/Twin-Peaks-384
+short: Twin Peaks in San Francisco. Take in the view over the city and name three landmarks.
 description: >
   Drive or walk up to Twin Peaks, near the center of San Francisco, for a
-  360-degree view over the whole city and the bay. Each spot three landmarks
-  you can name, like the Bay Bridge, Salesforce Tower and Alcatraz, and
-  whoever names the most wins. The photo to get: you with downtown behind
-  you. Climb one of the peaks if you're up for it.
+  huge view over the whole city and the bay. Name three landmarks you can
+  spot, like the Bay Bridge, Salesforce Tower and Alcatraz (if you're with
+  others, see who can name the most). Then climb one of the peaks for the
+  full 360. The photo to get: you with downtown behind you.
 about: >
-  The two peaks rise about {900 ft}, among the highest points in the city.
-  The giant red-and-white tower nearby is Sutro Tower, which has sent TV and
-  radio signals across the Bay Area since 1973.
+  The two peaks rise about {922 ft}, second only to Mount Davidson among
+  the city's hills. The giant red-and-white tower nearby is Sutro Tower,
+  which started sending TV and radio signals across the Bay Area on July 4,
+  1973. Christmas Tree Point, by the parking lot, faces north and east; the
+  short climb up a peak opens the view in every direction. The eastern half
+  of the figure-eight road over the top has been car-free since 2016, so
+  it's great for walking.
 
   It's always windy and often foggy, so bring a jacket and check that the
-  fog has cleared before you go. Sunset and night views over the city lights
-  are both great.
+  fog has cleared before you go. Sunset and night views over the city
+  lights are both great.
 for_kids:
-  short: City lookout! Find each thing.
+  short: City lookout! Can you spot them all?
   steps:
     - A big bridge
     - The tallest building
@@ -38,4 +44,4 @@ time_of_day: any
 travel: local
 check_ahead: [conditions]
 themes: [views, sunsets, romantic]
-tags: [twin peaks, san francisco views, christmas tree point, sutro tower, city lights, san-francisco]
+tags: [twin peaks, san francisco views, christmas tree point, sutro tower, city lights, san francisco]

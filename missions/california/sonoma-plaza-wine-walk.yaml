@@ -1,11 +1,14 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 50
 name: Sonoma Plaza Wine Walk
 mode: date
 place:
-  name: Sonoma Plaza
+  name: Sonoma Plaza (Sonoma Valley Visitors Bureau)
   area: Downtown Sonoma
-  coords: [38.29300, -122.45800]  # APPROX: set at the plaza before publishing
+  address: 453 1st St E, Sonoma, CA 95476
+  coords: [38.29275, -122.45712]
+  website: https://www.sonomavalley.com/things-to-do/attractions/sonoma-plaza/
 short: Sonoma Plaza wine walk. Stroll the historic plaza's tasting rooms and pick a glass for each other.
 description: >
   Leave the car parked and spend an afternoon around Sonoma's shady
@@ -14,14 +17,16 @@ description: >
   other to try. Pack or buy a picnic and eat it on the plaza lawn. The
   photo to get: the two of you by the duck pond.
 about: >
-  Sonoma Plaza is full of California history. Mission San Francisco
-  Solano, on one corner, was the last of the 21 California missions, founded
-  in 1823. In 1846, a group of settlers raised the first Bear Flag right on
-  the plaza and declared the short-lived California Republic. The bear is
-  still on the state flag.
+  Sonoma Plaza is full of California history. General Vallejo laid it out
+  in 1835, and at {8 acres} it's the largest plaza of its kind in the state.
+  Mission San Francisco Solano, on one corner, was the last of the 21
+  California missions, founded in 1823. In 1846, a group of settlers raised
+  the first Bear Flag right on the plaza and declared the short-lived
+  California Republic. The bear is still on the state flag.
 
-  There are more than two dozen tasting rooms within a short walk. No
-  driving is needed between tastings, but plan your ride home.
+  Tasting rooms line the plaza and the side streets, all within a short
+  walk, so there's no driving between tastings.
+caution: Plan your ride home before the first pour.
 duration: half-day
 effort: easy
 cost: $$$
@@ -31,5 +36,5 @@ time_of_day: daytime
 travel: day-trip
 check_ahead: [hours]
 min_age: 21
-themes: [walks, picnic, drinks, romantic]
-tags: [sonoma plaza, wine walk, bear flag revolt, mission san francisco solano, picnic, wine-country]
+themes: [walks, picnic, drinks, romantic, history]
+tags: [sonoma plaza, wine walk, bear flag revolt, mission san francisco solano, wine country, sonoma]

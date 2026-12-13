@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 37
 name: Zabriskie Point Sunrise, Death Valley
 mode: both
@@ -6,27 +7,29 @@ who: [solo, friends, family, kids]
 place:
   name: Zabriskie Point
   area: Death Valley National Park, near Furnace Creek
-  coords: [36.42000, -116.81000]  # APPROX: set at the Zabriskie Point parking before publishing
-  website: https://www.nps.gov/deva
+  coords: [36.42091, -116.80973]
+  website: https://www.nps.gov/deva/index.htm
 short: Zabriskie Point sunrise in Death Valley. Watch the badlands glow, then walk Badwater Basin.
 description: >
   Get to Zabriskie Point before dawn and walk up to the overlook as the first
   light turns the folded, golden badlands pink and orange. Bring coffee and a
   blanket, since desert mornings are cold. Afterward, drive down to Badwater
-  Basin and walk out onto the white salt flats, and each look up at the cliff
-  to spot the tiny "sea level" sign high above you. The photo to get: you on
+  Basin and walk out onto the white salt flats, then look up at the cliff to
+  spot the tiny "sea level" sign high above you. The photo to get: you on
   the salt with that sign far overhead.
 about: >
   Zabriskie Point is named for Christian Zabriskie, who ran the borax
-  company famous for its 20-mule-team wagons. Badwater Basin, about {280 ft}
-  below sea level, is the lowest point in North America. The hottest air
-  temperature ever recorded on Earth was measured nearby at Furnace Creek.
+  company famous for its 20-mule-team wagons. Badwater Basin, about
+  {18 mi} south of the Furnace Creek Visitor Center, sits {282 ft} below
+  sea level, the lowest point in North America. Furnace Creek holds the
+  official world record for the hottest air temperature, {134 F}, set in
+  1913.
 
   The salt flats form a honeycomb of white crust; walk out past the busy
   first stretch to find the cleanest patterns. Go from fall to spring, since
   summer heat here is dangerous.
 for_kids:
-  short: Desert hunt! Find each thing.
+  short: Desert hunt! Can you spot them all?
   steps:
     - The sunrise
     - Wavy colorful hills
@@ -42,4 +45,7 @@ time_of_day: morning
 travel: day-trip
 check_ahead: [conditions]
 themes: [views, deserts, parks, sunsets]
-tags: [zabriskie point, death valley sunrise, badwater basin, salt flats, lowest point, death-valley]
+tags: [zabriskie point, death valley sunrise, badwater basin, salt flats, lowest point, death valley]
+skip_check:
+  - check: no_address
+    reason: "Viewpoint: Has no address"

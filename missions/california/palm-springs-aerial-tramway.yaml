@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 36
 name: Palm Springs Aerial Tramway
 mode: both
@@ -6,26 +7,27 @@ who: [solo, friends, family, kids]
 place:
   name: Palm Springs Aerial Tramway, Valley Station
   area: Chino Canyon, Palm Springs
-  coords: [33.83700, -116.61400]  # APPROX: set at the Valley Station parking before publishing
+  address: 1 Tramway Rd, Palm Springs, CA 92262
+  coords: [33.83743, -116.61393]
   website: https://pstramway.com
 short: Palm Springs Aerial Tramway. Ride the rotating tram from the desert floor up into pine forest.
 description: >
   Ride the rotating tram car up the cliffs of Chino Canyon, from palm trees
-  to pine forest in about ten minutes, and each guess how much colder it'll
-  be at the top. Walk the trails at Mountain Station and find a viewpoint
-  over the whole Coachella Valley. The photo to get: you with the desert far
-  below. Bring a jacket; in winter there can be snow.
+  to pine forest in about ten minutes, and guess how much colder it'll be at
+  the top. Walk the trails at Mountain Station and find a viewpoint over the
+  whole Coachella Valley. The photo to get: you with the desert far below.
 about: >
   The tramway opened in 1963, and its cars, added in 2000, are the largest
   rotating tram cars in the world. They turn slowly as they climb, so
-  everyone gets the view. You start at about {2600 feet} and end at about
-  {8500 ft}.
+  everyone gets the view. You start at about {2643 ft} and end at about
+  {8516 ft}.
 
-  Up top it's often {30-40 f} cooler than Palm Springs, and you're at the
-  edge of Mount San Jacinto State Park's wilderness, with miles of trails.
-  The tram closes for a few weeks each fall for maintenance.
+  Up top it's often {30-40 F diff} cooler than Palm Springs, and snow is
+  common from November through April, so bring a jacket. You step out at
+  the edge of Mount San Jacinto State Park's wilderness, with miles of
+  trails. The tram closes for a few weeks each fall for maintenance.
 for_kids:
-  short: Sky ride! Find each thing.
+  short: Sky ride! Can you spot them all?
   steps:
     - The spinning tram
     - The desert far below
@@ -40,5 +42,11 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [hours, tickets]
-themes: [views, mountains, deserts]
-tags: [palm springs aerial tramway, rotating tram, mount san jacinto, coachella valley views, desert to pines, palm-springs]
+themes: [views, mountains, deserts, parks]
+tags: [palm springs aerial tramway, rotating tram, mount san jacinto, coachella valley views, desert to pines, palm springs]
+skip_check:
+  - check: links
+    match:
+      - https://pstramway.com
+    reason: "Checked by hand: it works"
+    until: 2027-06-13

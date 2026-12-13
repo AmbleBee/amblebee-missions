@@ -1,29 +1,34 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-12
+released: 2026-12-12
 number: 45
 name: Old Sacramento and Tower Bridge at Night
 mode: both
 who: [solo, friends, family, kids]
 place:
-  name: Old Sacramento Waterfront
+  name: Old Sacramento Waterfront (Visitors Center)
   area: Downtown Sacramento
-  coords: [38.58000, -121.50800]  # APPROX: set at the waterfront boardwalk before publishing
+  address: 1002 2nd St, Sacramento, CA 95814
+  coords: [38.58290, -121.50435]
+  website: https://oldsacramento.com
 short: Old Sacramento at night. Stroll the gold-rush streets, then cross the glowing Tower Bridge.
 description: >
   Spend an evening in Old Sacramento's gold-rush streets, with wooden
   sidewalks and old brick saloons. Have dinner by the river, then walk the
   boardwalk to the golden Tower Bridge, all lit up over the Sacramento
-  River, and cross it. Each count the old-time painted signs on the way. The
+  River, and cross it. Count the old-time painted signs on the way. The
   photo to get: you with the glowing bridge behind you.
 about: >
   Old Sacramento boomed during the Gold Rush. It was the western end of the
   Pony Express and where the first transcontinental railroad started, which
   you can see at [[california-state-railroad-museum]].
 
-  Tower Bridge opened in 1935. Its middle section lifts straight up to let
-  tall boats through, and it was painted its famous gold in the early 2000s.
-  Weekend nights are the liveliest. Grab saltwater taffy on the way back.
+  Tower Bridge opened in 1935. Its middle section lifts nearly {100 ft}
+  straight up to let tall boats through, and it was painted its famous gold
+  in 2002 after a public vote. Weekend nights are the liveliest, and kids
+  will spot the Ferris wheel and carousel on the waterfront. Grab saltwater
+  taffy on the way back.
 for_kids:
-  short: Night walk! Find each thing.
+  short: Night walk! Can you spot them all?
   steps:
     - The gold bridge
     - A wooden sidewalk
@@ -32,7 +37,7 @@ for_kids:
     - A selfie with the bridge!
 duration: short
 effort: easy
-cost: $
+cost: $$
 setting: outdoor
 season: any
 time_of_day: evening
