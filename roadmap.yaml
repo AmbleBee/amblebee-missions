@@ -55,9 +55,8 @@
   summary: For anyone who'd like to build one, a little camera made for missions. Its e-ink screen shows your mission, and it drops your photos off at the Hive when it docks. Totally optional; your phone works great.
  
 - title: The AmbleBee Hive, Version 1
-  status: next
+  status: later
   tag: hive
-  when: A little each month
   summary: A photo frame for your wall that keeps your missions and your memories together. Pick a mission on the frame, go do it, then scan the QR code with your phone to send it your photos.
   items:
     - Missions on the frame, from the same list as the website
@@ -65,12 +64,10 @@
     - Flip through the photos and keep the good ones. The Hive gently flags dark, blurry and duplicate shots, but never removes anything on its own
     - Every finished mission becomes a memory, with its photos and a note.
 
-- title: Seasonal Themes
+- title: Beyond The Mission
   status: next
-  tag: website
-  when: Planning since Nov 4, 2026
-  summary: Special looks for the website around holidays and seasons, shown only for a short window each time. The rest of the year the site stays its plain self, and a switch in the footer turns the seasonal look off if you'd rather not see it.
- 
+  summary: Not every adventure begins with a destination. We're exploring new ways for AmbleBee to bring experiences together through shared interests, meaningful causes, and a greater sense of purpose. Something new is taking shape behind the scenes, and we're looking forward to sharing it when the time is right.
+
 - title: Happy Holidays from AmbleBee
   status: doing
   tag: organization
