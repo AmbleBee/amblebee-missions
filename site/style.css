@@ -2380,9 +2380,13 @@ h1[tabindex="-1"]:focus { outline: none; }
 
 /* ---- Programs (tools/build_programs.py, site/js/program.js): /programs/<id>/ ---- */
 .prog-head { position: relative; border-radius: 22px; padding: 26px 26px 22px; margin: 6px 0 16px; background: var(--sand); }
-.prog-head.has-img { background: linear-gradient(rgba(33, 27, 22, .55), rgba(33, 27, 22, .55)), var(--prog-img) center / cover; color: #FFFDF8; }
+.prog-head.has-img { background: linear-gradient(rgba(33, 27, 22, .5), rgba(33, 27, 22, .5)), var(--prog-img) center / cover; color: #FFFDF8;
+  min-height: clamp(200px, 26vw, 340px); display: flex; flex-direction: column; justify-content: flex-end; }
+/* the image is cropped 1600x500 in AmbleBee Intake; phones show the part picked there (image_x) */
+@media (max-width: 700px) { .prog-head.has-img { background-position: center, var(--prog-x, 50%) center; min-height: 240px; } }
 .prog-kicker { margin: 0; font: 800 .78rem var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--sage-deep); }
 .prog-head.has-img .prog-kicker { color: #E3EAD6; }
+.prog-head.has-img h1, .prog-head.has-img .prog-tagline { color: #FFFDF8; text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
 .prog-head h1 { margin: 4px 0 2px; font-size: clamp(2rem, 5vw, 3rem); }
 .prog-tagline { margin: 0; font-size: 1.15rem; font-weight: 700; }
 .prog-motto { margin: 8px 0 0; font: 700 1.25rem var(--hand); color: var(--honey-deep); }

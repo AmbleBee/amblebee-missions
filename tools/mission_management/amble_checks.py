@@ -20,11 +20,11 @@ from pathlib import Path
 
 import yaml
 
-CHECKER_VERSION = 10  # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
+CHECKER_VERSION = 11  # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
                       # 5: optional `skip_check`, square-mile tokens, written-out measurements noted; 6: skip codes for Needs reminders;
                       # 8: optional `reminder` and `remind_date` (a private note to yourself, due on a date);
                       # 9: optional `programs` on missions, and program pages in programs/<id>.md;
-                      # 10: a program's `about` paragraph, and room for a longer page
+                      # 10: a program's `about` paragraph, and room for a longer page; 11: a program's image_x (where phones look)
 
 # pack.yaml `places`: whether this pack's missions are about a real spot.
 #   required  every mission needs a place with coords (state packs: Near you and distances use them)
@@ -838,7 +838,7 @@ def live_stats(packs, missions):
 # programs (`programs: [after-dark]`). Each program is one file, programs/<id>.md, next to missions/ (like icons/), never
 # a folder inside missions/, which would read as a pack: a --- block of fields, then the page itself in Markdown.
 PROGRAMS_DIR = "programs"
-PROGRAM_KEYS = {"name", "tagline", "motto", "about", "season", "image"}
+PROGRAM_KEYS = {"name", "tagline", "motto", "about", "season", "image", "image_x"}
 PROGRAM_NAME_MAX = 40        # "After Dark"; the site adds "AmbleBee:" itself
 PROGRAM_TAGLINE_MAX = 80
 PROGRAM_MOTTO_MAX = 60
@@ -926,6 +926,12 @@ def program_problems(pid, p, root=None):
             problems.append(f"image should be a file name in {PROGRAMS_DIR}/images/ ({', '.join(PROGRAM_IMAGES)})")
         elif root is not None and not (programs_dir(root) / "images" / img).is_file():
             problems.append(f"image '{img}' isn't in {PROGRAMS_DIR}/images/")
+    ix = p.get("image_x")
+    if ix not in (None, ""):
+        if isinstance(ix, bool) or not isinstance(ix, (int, float)) or not 0 <= ix <= 1:
+            problems.append("image_x should be a number from 0 (phones show the left of the image) to 1 (the right)")
+        elif img in (None, ""):
+            problems.append("image_x is set but there's no image for it")
     body = p.get("body") or ""
     if not body.strip():
         problems.append("the page is empty: write it below the second --- line")

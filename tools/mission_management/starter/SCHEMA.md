@@ -984,7 +984,8 @@ The page itself, in Markdown: what the program is about, its goals, why it matte
 | `motto` | An optional short motto, maximum 60 characters, shown near the top | No |
 | `about` | One plain paragraph saying what the program is, without the details (no headings, lists or blank lines), maximum 600 characters. Shown above the page's tabs | Yes |
 | `season` | Seasons the program is in, from `spring`, `summer`, `fall`, `winter`. Leave it out (or write `any`) when it fits all year; out of season, the page says so and still lists everything | No |
-| `image` | The header image's file name in `programs/images/` (`.jpg`, `.png` or `.webp`) | No |
+| `image` | The header image's file name in `programs/images/` (`.jpg`, `.png` or `.webp`). AmbleBee Intake crops it to 1600×500 | No |
+| `image_x` | Which part of the image phones show, from `0` (left) to `1` (right); `0.5` when left out | No |
 
 Below the second `---` line is the page, up to 50,000 characters. It can't be empty. It's the program page's
 **Program** tab; each `#` heading becomes an entry in the page's section list, so visitors can jump to it.

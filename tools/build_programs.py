@@ -112,7 +112,11 @@ def program_main(p, missions, packs, card, image_url="", posts_html=""):
     side = (f'<nav class="prog-toc" aria-label="Sections"><p>On this page</p><ol>{toc_links}</ol></nav>' if toc else "")
     jump = (f'<details class="prog-jump"><summary>Jump to a section</summary><ol>{toc_links}</ol></details>' if toc else "")
     seasons = p.get("season") if isinstance(p.get("season"), list) else []
-    head_style = f' style="--prog-img:url(\'{esc(image_url)}\')"' if image_url else ""
+    try:
+        ix = min(1.0, max(0.0, float(p.get("image_x", 0.5))))
+    except (TypeError, ValueError):
+        ix = 0.5
+    head_style = f' style="--prog-img:url(\'{esc(image_url)}\');--prog-x:{ix * 100:.1f}%"' if image_url else ""
     count = f' <span class="n">{len(rows)}</span>'
     tabs = "".join(f'<a role="tab" id="tab-{k}" href="#{k}" aria-controls="{k}" aria-selected="{"true" if k == "program" else "false"}"'
                    + ("" if k == "program" else ' tabindex="-1"') + f'>{label}{count if k == "missions" else ""}</a>'

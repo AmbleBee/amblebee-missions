@@ -624,8 +624,12 @@ class ProgramsTest(unittest.TestCase):
         (self.tmp / "programs" / "images").mkdir(parents=True)
         (self.tmp / "programs" / "images" / "sky.jpg").write_bytes(b"jpg")
         (self.tmp / "programs" / "_template.md").write_text("not a program", encoding="utf-8")
-        self.program(extra="image: sky.jpg\n")
+        self.program(extra="image: sky.jpg\nimage_x: 0.25\n")
         self.assertEqual(self.problems(), [])
+        self.program(extra="image: sky.jpg\nimage_x: 2\n")
+        self.assertProblem(self.problems(), "image_x should be a number")
+        self.program(extra="image_x: 0.5\n")
+        self.assertProblem(self.problems(), "no image for it")
         self.assertEqual(list(lib.load_programs(self.root)), ["after-dark"])
 
     def test_catalog_lists_programs_without_the_page(self):
