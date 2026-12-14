@@ -257,7 +257,7 @@
    "programs": [],
    "series": {
     "name": "Developing AmbleBee",
-    "of": 5,
+    "of": 6,
     "part": 1,
     "posts": [
      {
@@ -289,6 +289,12 @@
       "number": 5,
       "slug": "unplanned-planning",
       "title": "Unplanned Planning"
+     },
+     {
+      "current": false,
+      "number": 6,
+      "slug": "field-notes-about-field-notes",
+      "title": "Field Notes About Field Notes"
      }
     ]
    },
@@ -570,7 +576,7 @@
    "programs": [],
    "series": {
     "name": "Developing AmbleBee",
-    "of": 5,
+    "of": 6,
     "part": 2,
     "posts": [
      {
@@ -602,6 +608,12 @@
       "number": 5,
       "slug": "unplanned-planning",
       "title": "Unplanned Planning"
+     },
+     {
+      "current": false,
+      "number": 6,
+      "slug": "field-notes-about-field-notes",
+      "title": "Field Notes About Field Notes"
      }
     ]
    },
@@ -1071,7 +1083,7 @@
    "programs": [],
    "series": {
     "name": "Developing AmbleBee",
-    "of": 5,
+    "of": 6,
     "part": 3,
     "posts": [
      {
@@ -1103,6 +1115,12 @@
       "number": 5,
       "slug": "unplanned-planning",
       "title": "Unplanned Planning"
+     },
+     {
+      "current": false,
+      "number": 6,
+      "slug": "field-notes-about-field-notes",
+      "title": "Field Notes About Field Notes"
      }
     ]
    },
@@ -1485,7 +1503,7 @@
    "programs": [],
    "series": {
     "name": "Developing AmbleBee",
-    "of": 5,
+    "of": 6,
     "part": 4,
     "posts": [
      {
@@ -1517,6 +1535,12 @@
       "number": 5,
       "slug": "unplanned-planning",
       "title": "Unplanned Planning"
+     },
+     {
+      "current": false,
+      "number": 6,
+      "slug": "field-notes-about-field-notes",
+      "title": "Field Notes About Field Notes"
      }
     ]
    },
@@ -1969,7 +1993,7 @@
    "programs": [],
    "series": {
     "name": "Developing AmbleBee",
-    "of": 5,
+    "of": 6,
     "part": 5,
     "posts": [
      {
@@ -2001,6 +2025,12 @@
       "number": 5,
       "slug": "unplanned-planning",
       "title": "Unplanned Planning"
+     },
+     {
+      "current": false,
+      "number": 6,
+      "slug": "field-notes-about-field-notes",
+      "title": "Field Notes About Field Notes"
      }
     ]
    },
@@ -2011,6 +2041,321 @@
     "Behind The Scenes",
     "Developing AmbleBee",
     "Research"
+   ]
+  },
+  {
+   "blocks": [
+    {
+     "text": "For its first week, every Field Note on AmbleBee was, technically, a page that didn't exist.",
+     "type": "p"
+    },
+    {
+     "text": "Surprisingly, that's not a metaphor. When you opened a post, the site went looking for it, didn't find it, showed you the \"Page not found\" page, and then quietly painted the post over the top before you noticed. You saw a blog. Google saw a website full of missing pages, shrugged, and moved on. And if the little server in my house went down, so did every word I'd written.",
+     "type": "p"
+    },
+    {
+     "text": "It's fixed now. But it felt like the right way to introduce a blog: by admitting it spent its first week pretending to exist. If you know me, that shouldn't surprise you. I seem to try the hard way at least four times before realizing there might be an easier way.",
+     "type": "p"
+    },
+    {
+     "text": "So, hi! This is Field Notes. Let me back up.",
+     "type": "p"
+    },
+    {
+     "text": "Why a Blog at All",
+     "type": "h2"
+    },
+    {
+     "text": "Because I felt like it. Pack it up, post closed, that's all for now…",
+     "type": "p"
+    },
+    {
+     "text": "In reality, the answer is just as simple, and I'll now explain it in excruciating detail.",
+     "type": "p"
+    },
+    {
+     "text": "I'm the kind of person who won't listen to a thing you say unless you tell me why it matters. Tell me to put another log on the fire, and I'll do it. Tell me the fire's running out of fuel, and I'll never have to be told again. In this case, the [bee trail](/roadmap/) is the what, and Field Notes is the why.",
+     "type": "p"
+    },
+    {
+     "text": "This is where I tell the story behind my decisions. Eventually, I'm going to make a decision that angers a lot of people, and I don't want to explain it 300 times. So I'll explain it once, here, and if you have more questions, *then* you can shoot me ~~a message~~. Some of it is pretty straightforward. Other stuff won't really make sense until you understand what broke and what I had to decide to fix it.",
+     "type": "p"
+    },
+    {
+     "text": "I also didn't want to call it a \"blog,\" because it's not 2008, and \"News\" sounded like I had something important to say. When, let's be real, most of this is a slightly unhinged rant about what I hate about the internet, and how I intend to fix it from my keyboard. Anyway, field notes are what you scribble down while you're out there: what you saw, what surprised you, and what you'd do differently next time. That's what these are, just from the other side of the website.",
+     "type": "p"
+    },
+    {
+     "text": "And honestly? That first answer wasn't entirely a joke. I like writing. Most of what I write is jumbled nonsense, with the meaning buried so deep you'd need a shovel and a permit to find it. But somewhere in there, there's usually a point, and I enjoy digging for it. Field Notes gives me an excuse to keep digging, and you a front-row seat to watch me do it.",
+     "type": "p"
+    },
+    {
+     "text": "And honestly, pt. 2: you know how you're in the shower, thinking about absolutely nothing, and you get this insane epiphany that feels like it's going to change your life forever? That's what writing these posts does to me. Half my best ideas started in a Field Notes draft. One was so ridiculous that I spent the next 30 hours programming a new feature just to make it true. And it cuts both ways: if it's not worth writing about, it's not worth building. Every block of code has a story to tell, and I'll ramble about it all day long.",
+     "type": "p"
+    },
+    {
+     "text": "So, without further ado, I hereby chronicle my struggles with building a blog instead of using a proper blogging site.",
+     "type": "p"
+    },
+    {
+     "text": "Reinventing the Wheel",
+     "type": "h2"
+    },
+    {
+     "text": "Before we go any further, I should probably address the rather large elephant in the room.",
+     "type": "p"
+    },
+    {
+     "text": "Blogging is a solved problem. It's been solved since before I was old enough to understand what a blog was. There are entire companies dedicated to making sure people like me never have to experience any of the things I'm about to describe.",
+     "type": "p"
+    },
+    {
+     "text": "I knew that going in.",
+     "type": "p"
+    },
+    {
+     "text": "But none of them would fit inside my own AmbleBee admin panel, no matter how hard I shoved. Sure, I could have embedded one with an iframe, but that felt too easy. Like a trap. Then I'd be dependent on someone else's editor, and one day, boom: discontinued. Or now you have to pay for it. Or it's so bloated it takes a full minute to load a paragraph.",
+     "type": "p"
+    },
+    {
+     "text": "And now that I think about it? That's probably the same reason I didn't build the site itself on something like Squarespace. The hard way and I are good friends.",
+     "type": "p"
+    },
+    {
+     "text": "I also wanted the freedom to decide what a blog should and shouldn't do. So how hard could it be? Blogs have been around since 1994. I'd like to think technology has advanced a little since then.",
+     "type": "p"
+    },
+    {
+     "text": "So here we are. In one corner: a stubborn, slightly insane mechanic with three decades of technological advancement at his fingertips. In the other: some hypothetical MIT graduate from 1994, with years of programming experience and a $3,870 Macintosh PowerBook 180.",
+     "type": "p"
+    },
+    {
+     "text": "Surely, I have the upper hand.",
+     "type": "p"
+    },
+    {
+     "text": "Anyway…",
+     "type": "p"
+    },
+    {
+     "text": "Filling In a Form",
+     "type": "h2"
+    },
+    {
+     "text": "The first version of the Field Notes editor was a special kind of hell I wouldn't wish on my worst enemy. I built it out of blocks, and while that sounded like a good idea when I was coding it, dear god. Just no. Click the heading block, type the heading, click the paragraph block, write the paragraph.",
+     "type": "p"
+    },
+    {
+     "text": "Except line breaks didn't work, so every paragraph needed its own block, and then I was right back at the heading block again. Oh, and did I mention I had to scroll back up to the top of the page to click the heading button, then scroll down to fill it in, then scroll back up to the paragraph button, then scroll back down to write it?",
+     "type": "p"
+    },
+    {
+     "text": "When I sat down to write my first Field Note in my shiny, new, hot-off-the-IDE blogging tool, I felt an emotion so far past rage that I'm sure there's no name for it.",
+     "type": "p"
+    },
+    {
+     "text": "So I fixed it.",
+     "type": "p"
+    },
+    {
+     "text": "Ctrl+A, Delete",
+     "type": "h2"
+    },
+    {
+     "text": "Out went the blocks, and back came a blank page in my code editor. I did what I should have done from the beginning and used markdown. A `#` for a new heading, a blank line for a new paragraph, and photos dropped in exactly where I want them. Real line breaks, finally.",
+     "type": "p"
+    },
+    {
+     "text": "I tried that first post again, and it went from 0 to 100 real fast. Writing in the new editor felt like a day at the spa. Then, halfway through that post, I lost it again.",
+     "type": "p"
+    },
+    {
+     "text": "The Cursor That Ran Away",
+     "type": "h2"
+    },
+    {
+     "text": "I found a bug. Every time I typed a letter, the cursor jumped to the very bottom of the post. Every time I added a link, the whole page jumped back to the top. Type a letter, scroll back up. Type another letter, scroll back up. Add a link, and lose your place entirely.",
+     "type": "p"
+    },
+    {
+     "text": "For a while, the editor fought back with every keystroke. It was the most efficient way I've ever found to not write a blog post. But I'm determined to let you read my half-delusional rants, so I fixed that too. One step closer to something not completely broken.",
+     "type": "p"
+    },
+    {
+     "text": "Judging a Post by Its Cover",
+     "type": "h2"
+    },
+    {
+     "text": "Every post gets a header with its title and its Field Note number on it, generated automatically. Getting there took a few tries.",
+     "type": "p"
+    },
+    {
+     "text": "The first designs were fine, in the way that something can be technically correct while still making you want to bash your head into a wall. There was a \"Desk View\" phase. We don't talk about the Desk View.",
+     "type": "p"
+    },
+    {
+     "text": "Where I landed is a darkened photo with the title centered on top. Simple, readable, and it looks like it belongs on AmbleBee.",
+     "type": "p"
+    },
+    {
+     "text": "The photos behind the headers live in their own small library, five of them right now, kept separate from the photos inside the posts. Each one gets cropped twice at the same time: once wide for computers, and once square for phones. So the interesting part of the picture stays in frame wherever you're reading.",
+     "type": "p"
+    },
+    {
+     "text": "Now, those headers and photos load straight from the site, as small copies sized for the page. That's also what finally made the posts real pages, instead of very convincing missing ones.",
+     "type": "p"
+    },
+    {
+     "text": "Small Things That Took Too Long",
+     "type": "h2"
+    },
+    {
+     "text": "Almost every formatting tool in Field Notes was built in a panic, for exactly one post.",
+     "type": "p"
+    },
+    {
+     "text": "**Quotes** came first, for [AmbleBee: A Developing Story](/fieldnotes/amblebee-a-developing-story/). Some things just deserve to be set apart from the rest.",
+     "type": "quote"
+    },
+    {
+     "text": "**Strikethrough** came next, for [The Board Wants Your Data](/fieldnotes/why-amblebee-doesnt-want-your-data/). The Board kept sending memos, and I needed a way to ~~approve them~~ show you exactly what I crossed out.",
+     "type": "p"
+    },
+    {
+     "text": "**Code blocks** were built for [The Life of a Mission](/fieldnotes/the-life-of-a-mission/), so I could show the search tricks I use to find places, like `site:` and `inurl:`. Then I looked at the post on the site and couldn't see them. They were technically there, just invisible. They're a light sage green now, which I'm told is a nice color. I'll take your word for it.",
+     "type": "p"
+    },
+    {
+     "text": "Then there are the things that weren't for any one post.",
+     "type": "p"
+    },
+    {
+     "text": "**A thumbs up**, for when a post makes you smile. No account, and nothing stored about you. [The privacy page](/privacy/) has the details, because of course it does.",
+     "type": "p"
+    },
+    {
+     "text": "**The flip.** Posts list newest first, but there's a button to start from No. 01 if you'd rather watch this whole thing slowly get its act together.",
+     "type": "p"
+    },
+    {
+     "text": "**Scheduling.** Posts can be written ahead of time and set to go up on their own, and I can fix a post's date after the fact.",
+     "type": "p"
+    },
+    {
+     "text": "Is this insane? Yes. Should I have just used Blogger? Also yes. Should I use strikethrough less? ~~Yes.~~ No. I built that feature for a reason, and I'm going to use it.",
+     "type": "p"
+    },
+    {
+     "text": "The Number",
+     "type": "h2"
+    },
+    {
+     "text": "Every Field Note gets a number the first time it's published, and that number never changes.",
+     "type": "p"
+    },
+    {
+     "text": "If I edit a post, it keeps its number. If I publish something new tomorrow, it gets the next one. No reshuffling, no quietly renumbering things to bury the post I'm embarrassed about. No. 01 will always be the first one, even when it's the oldest and most cringe-worthy thing here.",
+     "type": "p"
+    },
+    {
+     "text": "It's a small promise, but I like it. Things here stay in the order they happened.",
+     "type": "p"
+    },
+    {
+     "text": "What's Next",
+     "type": "h2"
+    },
+    {
+     "text": "Most posts will fall into a few series.",
+     "type": "p"
+    },
+    {
+     "text": "**Developing AmbleBee** is the long one, like this post. Next up is *Stamps Without Streaks*, about why the Stamp Book will never take anything away from you.",
+     "type": "p"
+    },
+    {
+     "text": "**Months of Strangers** is what happens when I look at the numbers: which missions get opened, which get skipped, and what surprised me. It counts in months, and it's going to keep counting in months. One month. Five. Twelve. Eighteen. I refuse to switch to years.",
+     "type": "p"
+    },
+    {
+     "text": "**The Board's Annual Report** shows up every January. The Board of Directors (who, as regular readers know, is also me) presents exactly what AmbleBee cost to run that year, down to the dollar. Spoiler: it's not much.",
+     "type": "p"
+    },
+    {
+     "text": "Everything else is shorter. A new feature, a mission that surprised me, a mistake worth confessing.",
+     "type": "p"
+    },
+    {
+     "text": "If something I wrote is wrong, or you've got a story that belongs here, [tell me](/contact/).",
+     "type": "p"
+    },
+    {
+     "text": "Thanks for reading. Now go do a mission.",
+     "type": "p"
+    }
+   ],
+   "cover": null,
+   "edited_at": "2026-11-30T04:15:41+00:00",
+   "header": {
+    "backdrop": "/fieldnotes/backdrop/4fzguq5EEIx-QZGK.jpg",
+    "phone_x": 0.81,
+    "shade": 0.5
+   },
+   "minutes": 9,
+   "number": 6,
+   "posted_at": "2026-12-14T14:59:00+00:00",
+   "programs": [],
+   "series": {
+    "name": "Developing AmbleBee",
+    "of": 6,
+    "part": 6,
+    "posts": [
+     {
+      "current": false,
+      "number": 1,
+      "slug": "amblebee-a-developing-story",
+      "title": "AmbleBee: A Developing Story"
+     },
+     {
+      "current": false,
+      "number": 2,
+      "slug": "why-amblebee-doesnt-want-your-data",
+      "title": "The Board Wants Your Data"
+     },
+     {
+      "current": false,
+      "number": 3,
+      "slug": "the-life-of-a-mission",
+      "title": "The Life of a Mission"
+     },
+     {
+      "current": false,
+      "number": 4,
+      "slug": "stamps-without-streaks",
+      "title": "Stamps Without Streaks"
+     },
+     {
+      "current": false,
+      "number": 5,
+      "slug": "unplanned-planning",
+      "title": "Unplanned Planning"
+     },
+     {
+      "current": true,
+      "number": 6,
+      "slug": "field-notes-about-field-notes",
+      "title": "Field Notes About Field Notes"
+     }
+    ]
+   },
+   "slug": "field-notes-about-field-notes",
+   "summary": "About Field Notes.",
+   "title": "Field Notes About Field Notes",
+   "topics": [
+    "Behind The Scenes",
+    "Story",
+    "Site Updates",
+    "Developing AmbleBee"
    ]
   }
  ]
