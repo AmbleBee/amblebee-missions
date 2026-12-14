@@ -23,10 +23,10 @@ import yaml
 # The order keys appear in the existing files. New keys go into this order; unknown keys go last.
 ORDER = ["draft", "checked", "released", "number", "name", "mode", "who", "place", "short", "description", "about",
          "steps", "for_kids", "gear", "duration", "effort", "cost", "setting", "season", "time_of_day", "travel",
-         "check_ahead", "discounts", "min_age", "routine", "caution", "caution_until", "reminder", "remind_date", "themes", "tags", "credit", "suggestion",
+         "check_ahead", "discounts", "min_age", "routine", "caution", "caution_until", "reminder", "remind_date", "themes", "tags", "programs", "credit", "suggestion",
          "skip_check"]
 PLACE_ORDER = ["name", "area", "address", "coords", "website", "links"]
-FLOW_LISTS = {"who", "season", "check_ahead", "discounts", "themes", "tags"}
+FLOW_LISTS = {"who", "season", "check_ahead", "discounts", "themes", "tags", "programs"}
 FOLDED = {"description", "about"}
 WIDTH = 76          # what most of the existing description/about blocks wrap at
 DATE_KEYS = {"checked", "released", "caution_until", "remind_date"}

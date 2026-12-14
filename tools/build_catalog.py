@@ -16,7 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from missions_lib import THEMES, check_catalog, live_stats, load_catalog, pack_tier, tier_place, tier_table  # noqa: E402
+from missions_lib import (THEMES, check_catalog, live_stats, load_catalog, load_programs, pack_tier,  # noqa: E402
+                          tier_place, tier_table)
 
 PRIVATE_KEYS = {"file", "about", "suggestion", "unit_issues", "metric_long", "unit_words", "skip_check", "reminder", "remind_date"}  # local paths never go into the published file; a mission's about is for its
 # web page only; suggestion just links a mission back to AmbleBee Intake; skip_check is for the checker; reminder and
@@ -59,6 +60,12 @@ def build(folder):
         "tiers": tier_table(),
         "missions": out_missions,
     }
+    # programs (programs/<id>.md): the card fields only; the page itself is for the website, not the Hive. Left out
+    # while there are none, so adding this didn't change every Hive's content hash for nothing
+    programs = [{k: p[k] for k in ("id", "name", "tagline", "motto", "season", "image") if p.get(k) not in (None, "")}
+                for p in sorted(load_programs(folder).values(), key=lambda p: str(p.get("name", "")).lower())]
+    if programs:
+        body["programs"] = programs
     # content hash: lets the Hive's "Check for updates" tell instantly whether anything changed. It leaves out
     # the date and the draft count, so editing a draft doesn't send every Hive off to download the same missions
     published = {**body, "source": {k: v for k, v in body["source"].items() if k != "updated"},

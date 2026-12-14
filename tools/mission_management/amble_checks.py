@@ -20,9 +20,10 @@ from pathlib import Path
 
 import yaml
 
-CHECKER_VERSION = 8   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
+CHECKER_VERSION = 9   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
                       # 5: optional `skip_check`, square-mile tokens, written-out measurements noted; 6: skip codes for Needs reminders;
-                      # 8: optional `reminder` and `remind_date` (a private note to yourself, due on a date)
+                      # 8: optional `reminder` and `remind_date` (a private note to yourself, due on a date);
+                      # 9: optional `programs` on missions, and program pages in programs/<id>.md
 
 # pack.yaml `places`: whether this pack's missions are about a real spot.
 #   required  every mission needs a place with coords (state packs: Near you and distances use them)
@@ -51,7 +52,7 @@ LIST_ALLOWED = {
 }
 KNOWN = set(REQUIRED) | set(ALLOWED) | set(LIST_ALLOWED) | {"place", "for_kids", "steps", "routine", "tags", "gear", "credit", "suggestion", "skip_check",
                                                               "caution", "caution_until", "draft", "themes", "checked", "released", "about", "min_age",
-                                                              "reminder", "remind_date"}
+                                                              "reminder", "remind_date", "programs"}
 GEAR = {
     # Water
     "kayak", "canoe", "paddleboard", "life-jackets", "wetsuit", "river-tube", "fishing-gear",
@@ -830,6 +831,98 @@ def live_stats(packs, missions):
             "states_total": len(states)}
 
 
+# ---- Programs (programs-PLAN.md) ----
+# A program is an AmbleBee-run collection with its own page, like "AmbleBee: After Dark" (the night sky). Packs say where a
+# mission belongs; programs say what bigger purpose it serves, so a mission stays in its pack and can join several
+# programs (`programs: [after-dark]`). Each program is one file, programs/<id>.md, next to missions/ (like icons/), never
+# a folder inside missions/, which would read as a pack: a --- block of fields, then the page itself in Markdown.
+PROGRAMS_DIR = "programs"
+PROGRAM_KEYS = {"name", "tagline", "motto", "season", "image"}
+PROGRAM_NAME_MAX = 40        # "After Dark"; the site adds "AmbleBee:" itself
+PROGRAM_TAGLINE_MAX = 80
+PROGRAM_MOTTO_MAX = 60
+PROGRAM_BODY_MAX = 10000     # the page: room to write, but not a book
+PROGRAM_IMAGES = ("jpg", "jpeg", "png", "webp")
+EXTRA_PROGRAMS = set()       # programs AmbleBee Intake keeps to itself until they're published; the intake fills this in,
+                             # so missions can name them there while GitHub (which can't see them) still refuses
+_FRONT = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n(.*))?\Z", re.S)
+
+
+def programs_dir(root):
+    """The programs/ folder that belongs with this missions/ folder."""
+    return Path(root).parent / PROGRAMS_DIR
+
+
+def parse_program(text):
+    """(fields, page) from a program file's text. Raises ValueError when it isn't shaped like one."""
+    m = _FRONT.match(text.replace("\r\n", "\n"))
+    if not m:
+        raise ValueError("should start with a line of ---, the fields (name: ..., tagline: ...), another line of ---, "
+                         "then the page in Markdown")
+    try:
+        data = yaml.load(m.group(1), Loader=_Loader) or {}
+    except yaml.YAMLError as e:
+        raise ValueError(f"the fields between the --- lines aren't valid YAML ({e})") from e
+    if not isinstance(data, dict):
+        raise ValueError("the part between the --- lines should be fields (name: ..., tagline: ...)")
+    return data, (m.group(2) or "").strip()
+
+
+def load_programs(root):
+    """{id: program} for every programs/<id>.md (files starting with _ are left out, like _template.md). Each program
+    is its fields plus "id", "body" (the page) and "file". Raises ValueError naming a file that can't be read."""
+    folder, out = programs_dir(root), {}
+    if not folder.is_dir():
+        return out
+    for f in sorted(folder.glob("*.md")):
+        if f.name.startswith("_"):
+            continue
+        try:
+            data, body = parse_program(f.read_text(encoding="utf-8"))
+        except ValueError as e:
+            raise ValueError(f"{PROGRAMS_DIR}/{f.name}: {e}") from e
+        out[f.stem] = {**data, "id": f.stem, "body": body, "file": str(f)}
+    return out
+
+
+def program_problems(pid, p, root=None):
+    """Problems in one program, without the file name in front. root (missions/) lets it check the header image."""
+    problems = []
+    if not ID_RE.match(pid):
+        problems.append("the file name is its id: use lowercase letters, numbers and dashes, like after-dark.md")
+    for key in sorted(set(p) - PROGRAM_KEYS - {"id", "body", "file"}):
+        problems.append(f"'{key}' isn't a program field (use {', '.join(sorted(PROGRAM_KEYS))})")
+    for key, most, need in (("name", PROGRAM_NAME_MAX, True), ("tagline", PROGRAM_TAGLINE_MAX, True),
+                            ("motto", PROGRAM_MOTTO_MAX, False)):
+        v = p.get(key)
+        if v in (None, ""):
+            if need:
+                problems.append(f"needs a {key}")
+        elif not isinstance(v, str) or not v.strip():
+            problems.append(f"{key} should be text")
+        elif len(v.strip()) > most:
+            problems.append(f"{key} is {len(v.strip())} characters; keep it to {most}")
+    if isinstance(p.get("name"), str) and p["name"].strip().lower().startswith("amblebee"):
+        problems.append("name: leave out \"AmbleBee:\" (the site adds it), so just \"After Dark\"")
+    season = p.get("season")
+    if season not in (None, "", "any"):
+        ok = LIST_ALLOWED["season"]
+        if not isinstance(season, list) or not season or any(x not in ok for x in season):
+            problems.append(f"season should be a list of {sorted(ok)} (or left out when the program fits all year)")
+    img = p.get("image")
+    if img not in (None, ""):
+        if not isinstance(img, str) or "/" in img or "\\" in img or img.rsplit(".", 1)[-1].lower() not in PROGRAM_IMAGES:
+            problems.append(f"image should be a file name in {PROGRAMS_DIR}/images/ ({', '.join(PROGRAM_IMAGES)})")
+        elif root is not None and not (programs_dir(root) / "images" / img).is_file():
+            problems.append(f"image '{img}' isn't in {PROGRAMS_DIR}/images/")
+    body = p.get("body") or ""
+    if not body.strip():
+        problems.append("the page is empty: write it below the second --- line")
+    elif len(body) > PROGRAM_BODY_MAX:
+        problems.append(f"the page is {len(body)} characters; keep it to {PROGRAM_BODY_MAX}")
+    return problems
+
+
 def check_catalog(root, only=None, loaded=None, texts=None):
     """Returns a list of problems (empty = all good).
 
@@ -878,11 +971,30 @@ def check_catalog(root, only=None, loaded=None, texts=None):
                             f"with no description. Add one with the mission manager's New pack button, or copy pack.yaml "
                             f"from another pack folder and edit it.")
 
+    # programs/<id>.md: each program page's own rules (missions naming them are checked with the missions)
+    try:
+        programs = load_programs(root)
+    except ValueError as e:
+        problems.append(str(e))
+        programs = {}
+    for pid, p in programs.items():
+        problems += [f"{PROGRAMS_DIR}/{pid}.md: {x}" for x in program_problems(pid, p, root)]
+
     return _check_missions(root, packs, missions, mine, texts, problems, False)
 
 
 def _check_missions(root, packs, missions, mine, texts, problems, partial):
     """check_catalog()'s rules for missions: every mission, or (partial) only those `mine` picks, against all the others."""
+    _programs = []
+
+    def known_programs():   # read once, and only when some mission names a program
+        if not _programs:
+            try:
+                ids = set(load_programs(root))
+            except ValueError:   # the full check reports the broken file itself
+                ids = set()
+            _programs.append(ids | EXTRA_PROGRAMS)
+        return _programs[0]
     # a field written twice: YAML silently keeps only the last copy, so the first one is easy to miss
     for m in missions:
         if not mine(m):
@@ -1081,6 +1193,18 @@ def _check_missions(root, packs, missions, mine, texts, problems, partial):
                 problems.append(f"{where}: remind_date is set but there's no reminder for it")
             if not caution_until_date(m["remind_date"]):
                 problems.append(f"{where}: remind_date should be a date like 2027-03-01 (YYYY-MM-DD)")
+        # programs: the programs this mission is part of, as ids (programs/<id>.md); a mission can be in several
+        pr = m.get("programs")
+        if pr not in (None, "", []):
+            if not isinstance(pr, list) or not all(isinstance(x, str) and x.strip() for x in pr):
+                problems.append(f"{where}: programs should be a list of program ids, like programs: [after-dark]")
+            else:
+                for x in sorted({x for x in pr if pr.count(x) > 1}):
+                    problems.append(f"{where}: programs lists '{x}' twice")
+                for x in pr:
+                    if x not in known_programs():
+                        problems.append(f"{where}: programs lists '{x}', but there's no {PROGRAMS_DIR}/{x}.md "
+                                        "(typo, or isn't that program published yet?)")
         # min_age: a whole number above the site's own 18+, like 21 for a brewery (shown as a "21+" badge)
         if "min_age" in m and m["min_age"] not in (None, ""):
             age = m["min_age"]

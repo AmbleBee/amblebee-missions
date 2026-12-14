@@ -542,5 +542,96 @@ class PackTierTest(unittest.TestCase):
         self.assertIsNone(lib.tier_place({"id": "anywhere", "region": "Anywhere"}))
 
 
+PROGRAM = """\
+---
+name: After Dark
+tagline: Bring back the stars.
+{extra}---
+# The sky is half of every view
+
+Go look up.
+"""
+
+
+class ProgramsTest(unittest.TestCase):
+    """programs/<id>.md (a program's page) and a mission's `programs` list."""
+    setUp, problems, assertProblem = CheckerTest.setUp, CheckerTest.problems, CheckerTest.assertProblem
+
+    def program(self, pid="after-dark", extra="", text=None):
+        folder = self.tmp / "programs"
+        folder.mkdir(exist_ok=True)
+        (folder / f"{pid}.md").write_text(text if text is not None else PROGRAM.format(extra=extra), encoding="utf-8")
+
+    def test_no_programs_folder_is_fine(self):
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(lib.load_programs(self.root), {})
+
+    def test_program_and_mission_pass(self):
+        self.program(extra="motto: Experience. Discover. Preserve.\nseason: [summer, fall]\n")
+        self.program("amble-wild")
+        self.assertEqual(self.problems(extra="programs: [after-dark, amble-wild]\n"), [])
+        p = lib.load_programs(self.root)["after-dark"]
+        self.assertEqual((p["name"], p["season"]), ("After Dark", ["summer", "fall"]))
+        self.assertTrue(p["body"].startswith("# The sky"))
+
+    def test_unknown_program(self):
+        self.program()
+        self.assertProblem(self.problems(extra="programs: [after-drak]\n"), "no programs/after-drak.md")
+
+    def test_unpublished_program_known_only_to_the_intake(self):
+        self.assertProblem(self.problems(extra="programs: [after-dark]\n"), "no programs/after-dark.md")
+        self.addCleanup(setattr, lib, "EXTRA_PROGRAMS", set())
+        lib.EXTRA_PROGRAMS = {"after-dark"}
+        self.assertEqual(self.problems(extra="programs: [after-dark]\n"), [])
+
+    def test_programs_must_be_a_list_without_repeats(self):
+        self.program()
+        self.assertProblem(self.problems(extra="programs: after-dark\n"), "should be a list")
+        self.assertProblem(self.problems(extra="programs: [after-dark, after-dark]\n"), "'after-dark' twice")
+        self.assertEqual(self.problems(extra="programs: []\n"), [])
+
+    def test_check_one_sees_programs(self):
+        self.program()
+        self.problems()
+        text = (self.root / "oregon" / "test-falls.yaml").read_text() + "programs: [nope]\n"
+        self.assertTrue(any("no programs/nope.md" in x for x in lib.check_one(self.root, "oregon", "test-falls", text)))
+
+    def test_program_rules(self):
+        self.program(extra="colour: blue\nseason: [summer, monsoon]\nimage: sky.png\n")
+        found = self.problems()
+        for words in ("'colour' isn't a program field", "season should be a list", "image 'sky.png' isn't in programs/images/"):
+            self.assertProblem(found, words)
+        self.program(text="---\nname: \"AmbleBee: After Dark\"\n---\n")
+        found = self.problems()
+        for words in ("needs a tagline", "leave out", "the page is empty"):
+            self.assertProblem(found, words)
+        self.program(text="name: After Dark\n")
+        self.assertProblem(self.problems(), "should start with a line of ---")
+
+    def test_bad_file_name_and_long_text(self):
+        self.program("After_Dark")
+        self.assertProblem(self.problems(), "use lowercase letters")
+        self.program("after-dark", extra=f"motto: {'x' * 61}\n")
+        self.assertProblem(self.problems(), "motto is 61 characters")
+
+    def test_image_and_template(self):
+        (self.tmp / "programs" / "images").mkdir(parents=True)
+        (self.tmp / "programs" / "images" / "sky.jpg").write_bytes(b"jpg")
+        (self.tmp / "programs" / "_template.md").write_text("not a program", encoding="utf-8")
+        self.program(extra="image: sky.jpg\n")
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(list(lib.load_programs(self.root)), ["after-dark"])
+
+    def test_catalog_lists_programs_without_the_page(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import build_catalog
+        self.program(extra="season: any\n")
+        self.problems(extra="programs: [after-dark]\n")
+        cat = build_catalog.build(self.root)
+        self.assertEqual(cat["programs"], [{"id": "after-dark", "name": "After Dark", "tagline": "Bring back the stars.",
+                                            "season": "any"}])
+        self.assertEqual(cat["missions"][0]["programs"], ["after-dark"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

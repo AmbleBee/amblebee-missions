@@ -23,11 +23,12 @@ For general contribution instructions, see [CONTRIBUTING.md](../CONTRIBUTING.md)
 8. [Photo Prompts and Kids' Versions](#photo-prompts-and-kids-versions)
 9. [Gear Requirements](#gear-requirements)
 10. [Themes and Tags](#themes-and-tags)
-11. [Safety and Visitor Information](#safety-and-visitor-information)
-12. [Drafts, Verification, and Publication](#drafts-verification-and-publication)
-13. [Mission IDs and Numbering](#mission-ids-and-numbering)
-14. [Validation](#validation)
-15. [Maintainer Reference](#maintainer-reference)
+11. [Programs](#programs)
+12. [Safety and Visitor Information](#safety-and-visitor-information)
+13. [Drafts, Verification, and Publication](#drafts-verification-and-publication)
+14. [Mission IDs and Numbering](#mission-ids-and-numbering)
+15. [Validation](#validation)
+16. [Maintainer Reference](#maintainer-reference)
 
 ---
 
@@ -114,6 +115,9 @@ AmbleBee uses the following hierarchy:
 - **Source:** The overall collection and its author.
 - **Pack:** A group of missions organized around a region, theme, or interest.
 - **Mission:** An individual experience or activity.
+
+Programs sit beside this, not inside it: a mission stays in its pack and can also be part of one or more
+[programs](#programs), which live in `programs/` next to `missions/`.
 
 ### Example Directory Structure
 
@@ -378,6 +382,7 @@ Effort should reflect what visitors reasonably need to complete the mission.
 | `routine` | Marks a repeatable activity or routine | `false` |
 | `themes` | Up to six predefined activity themes | None |
 | `tags` | Additional searchable keywords | Empty list |
+| `programs` | The [programs](#programs) this mission is part of, by id, such as `[after-dark]` | None |
 | `credit` | Optional contributor name, shown as "Suggested by …" (maximum 40 characters) | None |
 | `suggestion` | The AmbleBee Intake suggestion number a mission came from (added for you; never published) | None |
 | `skip_check` | Turns off a check that gets this mission wrong, with a reason (see [Skipping a Check](#skipping-a-check); never published) | None |
@@ -933,6 +938,58 @@ The script does not replace themes already assigned to a mission.
 
 ---
 
+## Programs
+
+A program is an AmbleBee-run collection with its own page, such as **AmbleBee: After Dark** (the night sky). **Packs
+say where a mission belongs; programs say what bigger purpose it serves.** A planetarium mission stays in Amble Oregon
+and is also part of After Dark; a constellation mission stays in Amble Anywhere and joins it too.
+
+### Adding a Mission to a Program
+
+List the program ids in `programs`:
+
+```yaml
+programs: [after-dark]
+```
+
+- A mission can be in several programs, or none. List each id once.
+- Every id must match a program file, `programs/<id>.md`. A typo, or a program that isn't published yet, fails the check.
+- `programs` is published in `catalog.json`, so the website can show "Part of AmbleBee: After Dark" on the mission.
+
+### Program Files
+
+Each program is one Markdown file in the `programs/` folder **next to** `missions/` (never a folder inside
+`missions/`, which would read as a pack). The file name is the program's id, like a mission's: `after-dark.md` is
+`after-dark`. Files starting with `_` are ignored.
+
+```markdown
+---
+name: After Dark
+tagline: Bring back the stars.
+motto: Experience. Discover. Preserve.
+image: after-dark.jpg
+---
+# The sky is half of every view
+
+The page itself, in Markdown: what the program is about, its goals, why it matters, where to learn more.
+```
+
+| Field | Purpose | Required |
+|---|---|---|
+| `name` | The program's name without "AmbleBee:" (the site adds it), maximum 40 characters | Yes |
+| `tagline` | One line under the name, maximum 80 characters | Yes |
+| `motto` | An optional short motto, maximum 60 characters | No |
+| `season` | Seasons the program is in, from `spring`, `summer`, `fall`, `winter`. Leave it out (or write `any`) when it fits all year; out of season, the page says so and still lists everything | No |
+| `image` | The header image's file name in `programs/images/` (`.jpg`, `.png` or `.webp`) | No |
+
+Below the second `---` line is the page, up to 10,000 characters. It can't be empty.
+
+In AmbleBee Intake, programs are written on the Programs page and stay on the intake until they're published, so a
+program in progress never reaches GitHub. Each mission's own `season`, not the program's, says when that mission is
+best.
+
+---
+
 ## Safety and Visitor Information
 
 Mission details should help visitors understand what they may need to check before going.
@@ -1282,6 +1339,7 @@ Validation includes:
 - Verification dates and draft status.
 - Internal mission references.
 - `skip_check` entries (known check codes, a reason, valid dates).
+- `programs` lists (each id once, and a real `programs/<id>.md`), and each program file's fields and page.
 - Other structural and consistency rules.
 
 The Mission Manager uses the same underlying validation rules when saving mission changes.
