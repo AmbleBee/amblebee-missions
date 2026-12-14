@@ -1860,6 +1860,42 @@ const seg = (name, key, v) => `<div class="seg" role="radiogroup">${ORDERS[key].
   `<label><input type="radio" name="${name}" value="${x}" ${x === v ? 'checked' : ''}><span>${esc(opt(key, x))}</span></label>`).join('')}</div>`;
 const chips = (name, values, chosen, labels = {}) => `<div class="chips">${values.map(x =>
   `<label class="chipbox"><input type="checkbox" name="${name}" value="${esc(x)}" ${chosen.includes(x) ? 'checked' : ''}><span>${esc(labels[x] || x)}</span></label>`).join('')}</div>`;
+// Programs (programs-PLAN.md), only inside AmbleBee Intake (D.programs comes from it). A live program is saved in this
+// mission's file (`programs:`) with the rest of the form. One that isn't live yet keeps its missions on the intake, so
+// ticking it saves there at once and the file isn't touched until the program goes out on Publish.
+function programChips(m) {
+  const P = D.programs;
+  if (!P || !(P.programs || []).length) return '';
+  const mine = Array.isArray(m.programs) ? m.programs : [];
+  const box = p => {
+    const on = p.live ? mine.includes(p.id) : ((P.members || {})[p.id] || []).includes(ed.id);
+    const off = !p.live && ed.isNew;
+    return `<label class="chipbox"${off ? ' title="Save the new mission first"' : ''}><input type="checkbox" name="${p.live ? 'fProg' : 'fProgU'}"
+      value="${esc(p.id)}" ${on ? 'checked' : ''} ${off ? 'disabled' : ''}><span>${esc(p.name)}${p.live ? '' : '&nbsp;<small>(not live yet)</small>'}</span></label>`;
+  };
+  return `<div class="f"><span class="lbl">Programs <span class="help">live ones save with the mission; ones not live yet are kept
+    on the intake until they go out</span></span><div class="chips">${P.programs.map(box).join('')}</div></div>`;
+}
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (!t || t.name !== 'fProgU') return;
+  const P = D.programs, pid = t.value, on = t.checked, name = (P.programs.find(p => p.id === pid) || {}).name || pid;
+  t.disabled = true;
+  let r, body = {};
+  try {
+    r = await fetch('/programs/api/mission', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ program: pid, mission: ed.id, on }) });
+    body = await r.json().catch(() => ({}));
+  } catch (err) { r = null; }
+  t.disabled = false;
+  if (r && r.ok) {
+    (P.members = P.members || {})[pid] = body.missions || [];
+    toast(on ? `Added to ${name}, kept on the intake until it goes live` : `Taken out of ${name}`);
+  } else {
+    t.checked = !on;
+    toast(r && r.status === 403 ? `You can't change programs (it needs the Programs permission)` : (body.error || `Couldn't change ${name}`));
+  }
+});
 const listRows = (name, items, placeholder) => `<div data-list="${name}">${(items.length ? items : ['']).map(v =>
   `<div class="listrow"><input type="text" data-item="${name}" value="${esc(v)}" placeholder="${esc(placeholder)}"><button type="button" class="rm" data-rm aria-label="Remove">×</button></div>`).join('')}</div>
   <button type="button" class="btn tiny" data-add="${name}" style="margin-top:8px">+ Add another</button>`;
@@ -1970,6 +2006,7 @@ function renderForm(info = {}) {
     <div class="f"><span class="lbl">Season <span class="help">none ticked = any season</span></span>${chips('fSeason', ORDERS.season, season)}</div>
     <div class="f"><span class="lbl">Check ahead</span>${chips('fCheck', D.schema.lists.check_ahead, m.check_ahead || [])}</div>
     <div class="f"><span class="lbl">Discounts the place offers</span>${chips('fDisc', D.schema.lists.discounts, m.discounts || [])}</div>
+    ${programChips(m)}
     <label class="toggle" style="margin-top:12px"><input type="checkbox" id="fRoutine" ${m.routine ? 'checked' : ''}> Repeatable routine</label>
     ${ageFor(ed.pack) > D.siteMinAge ? `<label class="toggle" style="margin-top:12px"><input type="checkbox" id="fAge" ${Number(m.min_age) >= ageFor(ed.pack) ? 'checked' : ''}> ${ageFor(ed.pack)}+ (built around alcohol: a bar, brewery, winery, distillery or cocktails)</label>
     <p class="help" style="margin:4px 0 0">Shows a ${ageFor(ed.pack)}+ badge on the website${ageFor(ed.pack) !== D.drinkingAge ? ' (this pack\'s drinking age, from its country settings)' : ''}. Keep the wording safe: no drinking and driving, nothing built around getting drunk.</p>` : ''}
@@ -2236,6 +2273,12 @@ function collect() {
   set('themes', keepOrder('themes', THEME_KEYS.filter(t => checked('fTheme').includes(t))));
   set('tags', v('fTags').split(',').map(t => t.trim()).filter(Boolean));
   set('credit', v('fCredit').trim());
+  if (D.programs && (D.programs.programs || []).length) {   // live programs ride along in the file; others are kept on the intake
+    const live = new Set(D.programs.programs.filter(p => p.live).map(p => p.id));
+    const kept = (Array.isArray(ed.orig.programs) ? ed.orig.programs : []).filter(x => !live.has(x));   // ids the chips don't show
+    const picked = [...kept, ...checked('fProg')];
+    if (picked.length) out.programs = picked; else delete out.programs;
+  }
   return out;
 }
 
