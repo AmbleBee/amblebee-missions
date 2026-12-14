@@ -38,7 +38,8 @@ from build_cards import look_version  # noqa: E402
 from build_catalog import build  # noqa: E402
 from build_icons import load as load_icons  # noqa: E402
 import build_fieldnotes as fieldnotes  # noqa: E402
-from missions_lib import MISSION_LINK, PACK_TIERS, TIER_INVITE, load_catalog, pack_tier, tier_place  # noqa: E402
+import build_programs  # noqa: E402
+from missions_lib import MISSION_LINK, PACK_TIERS, TIER_INVITE, load_catalog, load_programs, pack_tier, tier_place  # noqa: E402
 
 BASE = "https://amblebee.com"
 SITE_NAME = "AmbleBee"
@@ -688,6 +689,7 @@ def build_pages(out):
     pack_about = {pid: str(pk.get("about") or "").strip() for pid, pk in raw_packs.items()}
     mission_about = {rm["id"]: str(rm.get("about") or "").strip() for rm in raw_missions}
     mission_names = {rm["id"]: rm.get("name") or rm["id"] for rm in raw_missions}
+    programs = load_programs(ROOT / "missions")   # programs/<id>.md: the pages, with their text (catalog.json has the cards)
     dates = git_dates()
     lastmod = {}   # page path -> date, for the sitemap
     until_script = '<script src="/until.js" defer></script>\n'
@@ -763,6 +765,7 @@ def build_pages(out):
 <p class="crumbs"><a href="/missions/">Every mission</a> › <a href="{esc(pack_path)}">{esc(pack.get("name"))}</a></p>
 {NEAR_NOTE if pack["id"] == "anywhere" else ""}
 {mission_html(m, pack, icons, today)}
+{build_programs.badge_html(m, programs)}
 <div class="ticket-actions">
   <a class="btn primary" href="{esc(app_link)}&amp;do=card">{icon(UI_ICON["share"], 20)}Share this mission</a>
   <a class="btn" href="{esc(app_link)}&amp;do=save">{icon(UI_ICON["download"], 20)}Save as image</a>
@@ -830,6 +833,35 @@ def build_pages(out):
         days += [d for d in [dates.get(f"missions/{p['id']}/pack.yaml")] if d]
         if days:
             lastmod[path] = max(days)
+
+    # programs (tools/build_programs.py): /programs/ and a page for each, with its missions from every pack
+    prog_list = sorted(programs.values(), key=lambda p: str(p.get("name") or p["id"]).lower())
+    in_prog = {pid: [m for m in missions if pid in (m.get("programs") or [])] for pid in programs}
+    build_programs.copy_images(ROOT, out)
+    fn_for = fieldnotes.load(ROOT)[0]
+    for p in prog_list:
+        path = f"/programs/{p['id']}/"
+        img = f"/programs/images/{p['image']}" if p.get("image") else ""
+        posts_html = "".join(fieldnotes.card(x) for x in fn_for if p["id"] in (x.get("programs") or []))
+        main = build_programs.program_main(p, in_prog[p["id"]], by_id, lambda m: mission_card(m, 3, with_pack=True), img, posts_html)
+        about = " ".join(str(p.get("about") or "").split())
+        desc = about if len(about) <= META_MAX else about[:META_MAX - 1].rsplit(" ", 1)[0] + "…"
+        ld = {"@context": "https://schema.org", "@graph": [
+            {"@type": "CollectionPage", "@id": BASE + path, "url": BASE + path, "name": f"AmbleBee: {p.get('name')}", "description": about},
+            crumbs_ld([("Programs", "/programs/"), (p.get("name"), path)])]}
+        image = share_card(f"program-{p['id']}", f"AmbleBee: {p.get('name')}: {p.get('tagline')}", badge="hive",
+                           eyebrow="AmbleBee Program", title=p.get("name"), text=p.get("tagline") or about,
+                           note=f"{len(in_prog[p['id']])} missions")
+        write(path, page(f"AmbleBee: {p.get('name')} · {p.get('tagline')}", desc, path, main, ld, brand, image=image,
+                         extra_script=PACK_FILTER_SCRIPTS + '<script src="/js/program.js" defer></script>\n'))
+        if dates.get(f"programs/{p['id']}.md"):
+            lastmod[path] = dates[f"programs/{p['id']}.md"]
+    if prog_list:
+        path = "/programs/"
+        intro = "AmbleBee programs gather missions around one bigger idea."
+        write(path, page("Programs · AmbleBee", intro, path, build_programs.index_main(prog_list, {k: len(v) for k, v in in_prog.items()}),
+                         {"@context": "https://schema.org", "@type": "CollectionPage", "@id": BASE + path, "url": BASE + path,
+                          "name": "AmbleBee programs", "description": intro}, brand))
 
     for c in collections:   # missions gathered by idea, grouped by pack (Amble Anywhere first)
         rows = c["missions"]
@@ -1042,7 +1074,7 @@ def build_pages(out):
         assert "<!--shared-head-->" in text, f"site/{name} lost its <!--shared-head--> line"
         text = text.replace("<!--shared-head-->", SHARED_HEAD).replace("<!--site-nav-->", nav_html(current)).replace("<!--site-footer-->", footer_html()).replace("<!--ideas-->", ideas_html(collections))
         text = text.replace("<!--vibes-->", vibes_html(collections)).replace("<!--live-count-->", str(stats["live"]))
-        text = text.replace("<!--vibe-links-->", vibe_card(collections))
+        text = text.replace("<!--vibe-links-->", vibe_card(collections)).replace("<!--programs-->", build_programs.home_html(prog_list))
         if name == "roadmap.html":   # the Bee trail gets its own share card; the home page keeps the envelope
             old = re.search(r'<meta property="og:image" content="[^"]*">', text)
             assert old, "site/roadmap.html lost its og:image line"

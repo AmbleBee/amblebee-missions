@@ -1,0 +1,183 @@
+"""Program pages (programs-PLAN.md): amblebee.com/programs/ and /programs/<id>/, from programs/<id>.md.
+
+build_pages.py calls write_programs() on every deploy. AmbleBee Intake's Preview button calls program_main() too
+(from its approved copy of tools/), so the preview is drawn by exactly the code the site uses.
+
+A program page: the "AmbleBee Program" label, its name, tagline and motto (over its header image, if it has one), the
+About paragraph, then three tabs, each with its own link: Program (#program, the page itself, with a section list built
+from its # headings), Missions (#missions, A to Z, closest first once a ZIP is set) and Read More (#read-more, Field
+Notes posts tagged with the program in the intake's Blog editor, from data/fieldnotes/posts.json).
+
+The page's Markdown is a small, safe subset: # / ## / ### headings, paragraphs, **bold**, *italic*, [links](https://…),
+- and 1. lists, and > quotes. Everything else is shown as plain text; raw HTML never gets through.
+"""
+import html
+import re
+import shutil
+from pathlib import Path
+
+esc = html.escape
+TAB_LINE = "Read about the program, find a mission near you, or dig into the Field Notes."
+PANELS = (("program", "Program"), ("missions", "Missions"), ("read-more", "Read More"))
+
+
+def slug(text, taken):
+    base = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60] or "section"
+    s, n = base, 2
+    while s in taken or s in {p for p, _ in PANELS}:
+        s, n = f"{base}-{n}", n + 1
+    taken.add(s)
+    return s
+
+
+def inline(text):
+    """**bold**, *italic* and [links](url) in one line of already-plain text. Links: http(s), mailto or site paths."""
+    out, pos = [], 0
+    for m in re.finditer(r"\[([^\]\n]+)\]\(([^)\s]+)\)", text):
+        out.append(_emph(esc(text[pos:m.start()])))
+        url = m.group(2)
+        if re.match(r"^(https?://|mailto:|/[^/])", url):
+            ext = url.startswith("http") and not url.startswith("https://amblebee.com")
+            attrs = ' rel="noopener" target="_blank"' if ext else ""
+            out.append(f'<a href="{esc(url)}"{attrs}>{_emph(esc(m.group(1)))}</a>')
+        else:
+            out.append(_emph(esc(m.group(0))))
+        pos = m.end()
+    out.append(_emph(esc(text[pos:])))
+    return "".join(out)
+
+
+def _emph(t):
+    t = re.sub(r"\*\*(?=\S)(.+?)(?<=\S)\*\*", r"<strong>\1</strong>", t)
+    return re.sub(r"(?<![*\w])\*(?=\S)(.+?)(?<=\S)\*(?![*\w])", r"<em>\1</em>", t)
+
+
+def markdown(text):
+    """(html, sections): the page as HTML, and [(level, id, title)] for every # and ## heading (the section list)."""
+    lines = str(text or "").replace("\r\n", "\n").split("\n")
+    out, toc, taken, para, i = [], [], set(), [], 0
+
+    def flush():
+        if para:
+            out.append(f"<p>{inline(' '.join(x.strip() for x in para))}</p>")
+            para.clear()
+    while i < len(lines):
+        ln = lines[i]
+        h = re.match(r"^(#{1,3})\s+(.+?)\s*#*\s*$", ln)
+        if h:
+            flush()
+            level = len(h.group(1))
+            title = h.group(2).strip()
+            sid = slug(title, taken)
+            tag = f"h{level + 1}"   # the page's own title is the h1
+            out.append(f'<{tag} id="{sid}">{inline(title)}</{tag}>')
+            if level <= 2:
+                toc.append((level, sid, re.sub(r"[*_`]", "", title)))
+        elif re.match(r"^\s*([-*]|\d+[.)])\s+", ln):
+            flush()
+            ordered = bool(re.match(r"^\s*\d", ln))
+            items = []
+            while i < len(lines) and re.match(r"^\s*([-*]|\d+[.)])\s+", lines[i]):
+                items.append(re.sub(r"^\s*([-*]|\d+[.)])\s+", "", lines[i]))
+                i += 1
+            tag = "ol" if ordered else "ul"
+            out.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
+            continue
+        elif ln.startswith(">"):
+            flush()
+            quote = []
+            while i < len(lines) and lines[i].startswith(">"):
+                quote.append(lines[i][1:].strip())
+                i += 1
+            out.append(f"<blockquote><p>{inline(' '.join(quote))}</p></blockquote>")
+            continue
+        elif not ln.strip():
+            flush()
+        else:
+            para.append(ln)
+        i += 1
+    flush()
+    return "\n".join(out), toc
+
+
+
+
+def program_main(p, missions, packs, card, image_url="", posts_html=""):
+    """The <main> of a program page. p: the program (its fields and "body"); missions: the live missions in it;
+    card(mission): a mission's card HTML; image_url: its header image's address; posts_html: its Field Notes cards."""
+    body, toc = markdown(p.get("body") or "")
+    rows = sorted(missions, key=lambda m: str(m["name"]).lower())
+    cards = "".join(card(m) for m in rows)   # build_pages' mission cards, with the pack on top
+    toc_links = "".join(f'<li class="l{lv}"><a href="#{sid}">{esc(t)}</a></li>' for lv, sid, t in toc)
+    side = (f'<nav class="prog-toc" aria-label="Sections"><p>On this page</p><ol>{toc_links}</ol></nav>' if toc else "")
+    jump = (f'<details class="prog-jump"><summary>Jump to a section</summary><ol>{toc_links}</ol></details>' if toc else "")
+    seasons = p.get("season") if isinstance(p.get("season"), list) else []
+    head_style = f' style="--prog-img:url(\'{esc(image_url)}\')"' if image_url else ""
+    count = f' <span class="n">{len(rows)}</span>'
+    tabs = "".join(f'<a role="tab" id="tab-{k}" href="#{k}" aria-controls="{k}" aria-selected="{"true" if k == "program" else "false"}"'
+                   + ("" if k == "program" else ' tabindex="-1"') + f'>{label}{count if k == "missions" else ""}</a>'
+                   for k, label in PANELS)
+    return f"""<div class="page page-wide program-page" data-program="{esc(p['id'])}"{f' data-season="{esc(" ".join(seasons))}"' if seasons else ""}>
+<p class="crumbs"><a href="/programs/">Programs</a></p>
+<header class="prog-head{' has-img' if image_url else ''}"{head_style}>
+  <p class="prog-kicker">AmbleBee Program</p>
+  <h1>{esc(p.get('name') or p['id'])}</h1>
+  <p class="prog-tagline">{esc(p.get('tagline') or '')}</p>
+  {f'<p class="prog-motto">{esc(p["motto"])}</p>' if p.get("motto") else ""}
+</header>
+<p class="prog-season" data-season-note hidden>This program is out of season right now. Everything is still here, so you can plan ahead.</p>
+<p class="prog-about">{esc(' '.join(str(p.get('about') or '').split()))}</p>
+<p class="prog-tabline">{esc(TAB_LINE)}</p>
+<div class="prog-tabs" role="tablist" aria-label="{esc(p.get('name') or '')}">{tabs}</div>
+<section class="prog-panel" id="program" role="tabpanel" aria-labelledby="tab-program">
+  <div class="prog-body{' has-toc' if toc else ''}">{side}<article class="prog-text">{jump}{body}</article></div>
+</section>
+<section class="prog-panel" id="missions" role="tabpanel" aria-labelledby="tab-missions" hidden>
+  {('<p class="hand">Experience the program for yourself: add your ZIP to find the closest mission.</p>'
+    '<div class="pack-filters" data-pack="program"></div>'
+    f'<div class="cards pack-cards">{cards}</div>') if rows else '<p class="empty">Missions for this program are on the way.</p>'}
+</section>
+<section class="prog-panel" id="read-more" role="tabpanel" aria-labelledby="tab-read-more" hidden>
+  <h2 class="prog-rm-title">Field Notes about this program</h2>
+  {f'<div class="fn-grid prog-posts">{posts_html}</div>' if posts_html else f'<p class="empty">Field Notes for {esc(p.get("name") or "this program")} are on the way.</p>'}
+</section>
+</div>"""
+
+
+def index_main(programs, counts):
+    cards = "".join(
+        f'<a class="card prog-card" href="/programs/{esc(p["id"])}/"><span class="card-top"><span class="no">AmbleBee Program</span></span>'
+        f'<h2>{esc(p.get("name") or p["id"])}</h2><p class="s">{esc(p.get("tagline") or "")}</p>'
+        f'<span class="meta"><span>{counts.get(p["id"], 0)} mission{"s" if counts.get(p["id"], 0) != 1 else ""}</span></span></a>'
+        for p in programs)
+    return f"""<div class="page page-wide">
+<h1>Programs</h1>
+<p class="hand">AmbleBee programs gather missions around one bigger idea, with a page on what it's about and why it matters.</p>
+<div class="cards">{cards}</div>
+</div>"""
+
+
+def home_html(programs, shown=3):
+    """The home page's "Explore programs" section, near the bottom: a few programs and a link to the rest."""
+    if not programs:
+        return ""
+    cards = "".join(f'<a class="browse-card prog-home" href="/programs/{esc(p["id"])}/"><b>AmbleBee: {esc(p.get("name") or p["id"])}</b>'
+                    f'<span>{esc(p.get("tagline") or "")}</span></a>' for p in programs[:shown])
+    more = f'<p class="prog-more"><a href="/programs/">Every program</a></p>' if len(programs) > shown else ""
+    return (f'<section class="programs-home" aria-labelledby="programs-title"><h2 id="programs-title">Explore programs</h2>'
+            f'<div class="prog-home-cards">{cards}</div>{more}</section>')
+
+
+def badge_html(m, programs):
+    """ "Part of AmbleBee: After Dark" on a mission's page, for each published program it's in."""
+    ps = [programs[x] for x in (m.get("programs") or []) if x in programs]
+    if not ps:
+        return ""
+    return '<p class="prog-badge">' + " · ".join(
+        f'Part of <a href="/programs/{esc(p["id"])}/">AmbleBee: {esc(p.get("name") or p["id"])}</a>' for p in ps) + "</p>"
+
+
+def copy_images(root, out):
+    src = Path(root) / "programs" / "images"
+    if src.is_dir():
+        shutil.copytree(src, Path(out) / "programs" / "images", dirs_exist_ok=True)

@@ -20,10 +20,11 @@ from pathlib import Path
 
 import yaml
 
-CHECKER_VERSION = 9   # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
+CHECKER_VERSION = 10  # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
                       # 5: optional `skip_check`, square-mile tokens, written-out measurements noted; 6: skip codes for Needs reminders;
                       # 8: optional `reminder` and `remind_date` (a private note to yourself, due on a date);
-                      # 9: optional `programs` on missions, and program pages in programs/<id>.md
+                      # 9: optional `programs` on missions, and program pages in programs/<id>.md;
+                      # 10: a program's `about` paragraph, and room for a longer page
 
 # pack.yaml `places`: whether this pack's missions are about a real spot.
 #   required  every mission needs a place with coords (state packs: Near you and distances use them)
@@ -837,11 +838,12 @@ def live_stats(packs, missions):
 # programs (`programs: [after-dark]`). Each program is one file, programs/<id>.md, next to missions/ (like icons/), never
 # a folder inside missions/, which would read as a pack: a --- block of fields, then the page itself in Markdown.
 PROGRAMS_DIR = "programs"
-PROGRAM_KEYS = {"name", "tagline", "motto", "season", "image"}
+PROGRAM_KEYS = {"name", "tagline", "motto", "about", "season", "image"}
 PROGRAM_NAME_MAX = 40        # "After Dark"; the site adds "AmbleBee:" itself
 PROGRAM_TAGLINE_MAX = 80
 PROGRAM_MOTTO_MAX = 60
-PROGRAM_BODY_MAX = 10000     # the page: room to write, but not a book
+PROGRAM_ABOUT_MAX = 600      # one paragraph above the tabs: what the program is, not the details
+PROGRAM_BODY_MAX = 50000     # the Program tab: room for a long page, but it stops an accidental paste of something huge
 PROGRAM_IMAGES = ("jpg", "jpeg", "png", "webp")
 EXTRA_PROGRAMS = set()       # programs AmbleBee Intake keeps to itself until they're published; the intake fills this in,
                              # so missions can name them there while GitHub (which can't see them) still refuses
@@ -902,6 +904,15 @@ def program_problems(pid, p, root=None):
             problems.append(f"{key} should be text")
         elif len(v.strip()) > most:
             problems.append(f"{key} is {len(v.strip())} characters; keep it to {most}")
+    about = p.get("about")
+    if about in (None, ""):
+        problems.append("needs an about: one paragraph saying what the program is")
+    elif not isinstance(about, str) or not about.strip():
+        problems.append("about should be text")
+    elif len(" ".join(about.split())) > PROGRAM_ABOUT_MAX:
+        problems.append(f"about is {len(' '.join(about.split()))} characters; keep it to {PROGRAM_ABOUT_MAX} (the details go in the page)")
+    elif "\n\n" in about.strip() or re.search(r"^\s*(#|[-*] )", about, re.M):
+        problems.append("about should be one plain paragraph: no headings, lists or blank lines (those go in the page)")
     if isinstance(p.get("name"), str) and p["name"].strip().lower().startswith("amblebee"):
         problems.append("name: leave out \"AmbleBee:\" (the site adds it), so just \"After Dark\"")
     season = p.get("season")

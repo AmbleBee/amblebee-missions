@@ -62,7 +62,7 @@ def build(folder):
     }
     # programs (programs/<id>.md): the card fields only; the page itself is for the website, not the Hive. Left out
     # while there are none, so adding this didn't change every Hive's content hash for nothing
-    programs = [{k: p[k] for k in ("id", "name", "tagline", "motto", "season", "image") if p.get(k) not in (None, "")}
+    programs = [{k: p[k] for k in ("id", "name", "tagline", "motto", "about", "season", "image") if p.get(k) not in (None, "")}
                 for p in sorted(load_programs(folder).values(), key=lambda p: str(p.get("name", "")).lower())]
     if programs:
         body["programs"] = programs

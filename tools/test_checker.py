@@ -546,6 +546,7 @@ PROGRAM = """\
 ---
 name: After Dark
 tagline: Bring back the stars.
+about: After Dark is AmbleBee's night sky program.
 {extra}---
 # The sky is half of every view
 
@@ -603,7 +604,7 @@ class ProgramsTest(unittest.TestCase):
             self.assertProblem(found, words)
         self.program(text="---\nname: \"AmbleBee: After Dark\"\n---\n")
         found = self.problems()
-        for words in ("needs a tagline", "leave out", "the page is empty"):
+        for words in ("needs a tagline", "leave out", "the page is empty", "needs an about"):
             self.assertProblem(found, words)
         self.program(text="name: After Dark\n")
         self.assertProblem(self.problems(), "should start with a line of ---")
@@ -613,6 +614,11 @@ class ProgramsTest(unittest.TestCase):
         self.assertProblem(self.problems(), "use lowercase letters")
         self.program("after-dark", extra=f"motto: {'x' * 61}\n")
         self.assertProblem(self.problems(), "motto is 61 characters")
+        self.program("after-dark", text=PROGRAM.format(extra="").replace("about: After Dark is AmbleBee's night sky program.",
+                                                                        "about: |\n  One.\n\n  Two."))
+        self.assertProblem(self.problems(), "one plain paragraph")
+        self.program("after-dark", text=PROGRAM.format(extra="") + "x" * 50001)
+        self.assertProblem(self.problems(), "keep it to 50000")
 
     def test_image_and_template(self):
         (self.tmp / "programs" / "images").mkdir(parents=True)
@@ -629,8 +635,37 @@ class ProgramsTest(unittest.TestCase):
         self.problems(extra="programs: [after-dark]\n")
         cat = build_catalog.build(self.root)
         self.assertEqual(cat["programs"], [{"id": "after-dark", "name": "After Dark", "tagline": "Bring back the stars.",
-                                            "season": "any"}])
+                                            "about": "After Dark is AmbleBee's night sky program.", "season": "any"}])
         self.assertEqual(cat["missions"][0]["programs"], ["after-dark"])
+
+
+class ProgramPageTest(unittest.TestCase):
+    """tools/build_programs.py: the page's Markdown, its section list, and nothing unsafe getting through."""
+
+    def test_markdown(self):
+        import build_programs as bp
+        html, toc = bp.markdown("# Why it matters\n\nGo **look** *up*. [DarkSky](https://darksky.org)\n\n## Good lighting\n"
+                                "- one\n- two\n\n> quiet\n\n<script>x</script> [bad](javascript:alert(1))\n\n# Why it matters")
+        self.assertIn('<h2 id="why-it-matters">', html)
+        self.assertIn('<h2 id="why-it-matters-2">', html)
+        self.assertIn('<h3 id="good-lighting">', html)
+        self.assertIn("<strong>look</strong> <em>up</em>", html)
+        self.assertIn('<a href="https://darksky.org" rel="noopener" target="_blank">DarkSky</a>', html)
+        self.assertIn("<ul><li>one</li><li>two</li></ul>", html)
+        self.assertNotIn("<script>", html)
+        self.assertNotIn('href="javascript', html)
+        self.assertEqual([t[1] for t in toc], ["why-it-matters", "good-lighting", "why-it-matters-2"])
+
+    def test_page(self):
+        import build_programs as bp
+        p = {"id": "after-dark", "name": "After Dark", "tagline": "Bring back the stars.", "about": "The night sky.",
+             "season": ["summer"], "body": "# One\n\nText."}
+        page = bp.program_main(p, [], {}, lambda m: "")
+        for bit in ('href="#program"', 'href="#missions"', 'href="#read-more"', 'data-season="summer"', "On this page",
+                    "Jump to a section", "Missions for this program are on the way", "Field Notes for After Dark are on the way"):
+            self.assertIn(bit, page)
+        self.assertEqual(bp.badge_html({"programs": ["after-dark", "unknown"]}, {"after-dark": p}),
+                         '<p class="prog-badge">Part of <a href="/programs/after-dark/">AmbleBee: After Dark</a></p>')
 
 
 if __name__ == "__main__":

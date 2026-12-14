@@ -967,6 +967,9 @@ Each program is one Markdown file in the `programs/` folder **next to** `mission
 name: After Dark
 tagline: Bring back the stars.
 motto: Experience. Discover. Preserve.
+about: >
+  After Dark is AmbleBee's night sky program: getting out to see the stars, learning what you're looking at, and
+  helping keep dark skies dark.
 image: after-dark.jpg
 ---
 # The sky is half of every view
@@ -978,11 +981,13 @@ The page itself, in Markdown: what the program is about, its goals, why it matte
 |---|---|---|
 | `name` | The program's name without "AmbleBee:" (the site adds it), maximum 40 characters | Yes |
 | `tagline` | One line under the name, maximum 80 characters | Yes |
-| `motto` | An optional short motto, maximum 60 characters | No |
+| `motto` | An optional short motto, maximum 60 characters, shown near the top | No |
+| `about` | One plain paragraph saying what the program is, without the details (no headings, lists or blank lines), maximum 600 characters. Shown above the page's tabs | Yes |
 | `season` | Seasons the program is in, from `spring`, `summer`, `fall`, `winter`. Leave it out (or write `any`) when it fits all year; out of season, the page says so and still lists everything | No |
 | `image` | The header image's file name in `programs/images/` (`.jpg`, `.png` or `.webp`) | No |
 
-Below the second `---` line is the page, up to 10,000 characters. It can't be empty.
+Below the second `---` line is the page, up to 50,000 characters. It can't be empty. It's the program page's
+**Program** tab; each `#` heading becomes an entry in the page's section list, so visitors can jump to it.
 
 In AmbleBee Intake, programs are written on the Programs page and stay on the intake until they're published, so a
 program in progress never reaches GitHub. Each mission's own `season`, not the program's, says when that mission is

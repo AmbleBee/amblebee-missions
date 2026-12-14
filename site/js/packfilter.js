@@ -25,7 +25,8 @@
   ];
   const everything = box.dataset.pack === "all";
   const searchable = box.hasAttribute("data-search") && typeof searchScore === "function";
-  const SORTS = [["pack", everything ? "By state" : "Pack order"], ["near", "Closest first"], ["far", "Farthest first"], ["new", "Newest first"], ["az", "A to Z"]];
+  const SORTS = [["pack", everything ? "By state" : box.dataset.pack === "program" ? "A to Z" : "Pack order"], ["near", "Closest first"], ["far", "Farthest first"], ["new", "Newest first"], ["az", "A to Z"]]
+    .filter(([v]) => !(box.dataset.pack === "program" && v === "az"));   // a program page is A to Z already
 
   fetch("/catalog.json", { cache: "force-cache" }).then((r) => r.json()).then(init, () => { /* no filters, the full list stays */ });
 
