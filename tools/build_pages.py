@@ -853,7 +853,7 @@ def build_pages(out):
                            eyebrow="AmbleBee Program", title=p.get("name"), text=p.get("tagline") or about,
                            note=f"{len(in_prog[p['id']])} missions")
         write(path, page(f"AmbleBee: {p.get('name')} · {p.get('tagline')}", desc, path, main, ld, brand, image=image,
-                         extra_script=PACK_FILTER_SCRIPTS + '<script src="/js/program.js" defer></script>\n'))
+                         extra_script='<script src="/js/program.js" defer></script>\n'))
         if dates.get(f"programs/{p['id']}.md"):
             lastmod[path] = dates[f"programs/{p['id']}.md"]
     if prog_list:

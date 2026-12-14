@@ -75,6 +75,63 @@
     heads.forEach(function (h) { io.observe(h); });
   }
 
+  // Missions: a ZIP (or "City, ST") puts the closest first, "as the bee flies", with each card's distance. The same
+  // lookup files as the homepage (zips.json, cities.json; data-geo points elsewhere in AmbleBee Intake's Preview). The
+  // ZIP you chose to remember on the homepage fills it in. Clearing the box goes back to A to Z.
+  var zip = page.querySelector("[data-zip]"), grid = page.querySelector(".prog-cards"), zmsg = page.querySelector("[data-zipmsg]");
+  if (zip && grid) {
+    var geo = page.getAttribute("data-geo") || "/", zips = null, cities = null;
+    var cards = [].slice.call(grid.querySelectorAll("a.card"));
+    var load = function (f, key) { return fetch(geo + f, { cache: "force-cache" }).then(function (r) { return r.json(); }).then(function (j) { return j[key]; }); };
+    var fold = function (t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); };
+    var find = function (text) {
+      if (/^\d{5}$/.test(text)) return (zips ? Promise.resolve(zips) : load("zips.json", "zips")).then(function (z) {
+        zips = z; var c = z[text]; return c ? { lat: c[0], lon: c[1], label: text } : null; });
+      return (cities ? Promise.resolve(cities) : load("cities.json", "cities")).then(function (cs) {
+        cities = cs; var m = /^(.*?)[,\s]+([a-z]{2})$/i.exec(text), st = m ? m[2].toUpperCase() : null, name = fold(m ? m[1] : text);
+        var c = cs.filter(function (x) { return fold(x[0]) === name && (!st || x[1] === st); })[0]
+          || cs.filter(function (x) { return fold(x[0]).indexOf(name) === 0 && (!st || x[1] === st); })[0];
+        return c ? { lat: c[2], lon: c[3], label: c[0] + ", " + c[1] } : null; });
+    };
+    var miles = function (a, b) {
+      var r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r;
+      var x = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.pow(Math.sin(dLon / 2), 2);
+      return 2 * 3958.76 * Math.asin(Math.sqrt(x));
+    };
+    var clear = function () {
+      cards.forEach(function (c) { var d = c.querySelector(".prog-dist"); if (d) d.remove(); grid.appendChild(c); });   // back to A to Z
+      zmsg.textContent = "";
+    };
+    var place = function (text) {
+      text = String(text || "").trim();
+      if (!text) { clear(); return; }
+      zmsg.textContent = "Looking it up…";
+      find(text).then(function (p) {
+        if (!p) { zmsg.textContent = /^\d+$/.test(text) ? "Couldn't find " + text + ". A ZIP code is 5 numbers, like 97201." : "Couldn't find " + text + ". Try adding the state, like Portland, OR."; return; }
+        zip.querySelector("input").value = p.label;
+        var rows = cards.map(function (c) {
+          var at = (c.getAttribute("data-coords") || "").split(",").map(Number);
+          return { c: c, d: at.length === 2 && !isNaN(at[0]) ? miles([p.lat, p.lon], at) : null };
+        });
+        rows.sort(function (a, b) { return (a.d === null) - (b.d === null) || (a.d || 0) - (b.d || 0); });
+        rows.forEach(function (r) {
+          var d = r.c.querySelector(".prog-dist");
+          if (r.d !== null) {
+            if (!d) { d = document.createElement("span"); d.className = "prog-dist"; (r.c.querySelector(".meta") || r.c).appendChild(d); }
+            d.textContent = (r.d < 10 ? r.d.toFixed(1) : Math.round(r.d)) + " mi";
+          } else if (d) d.remove();
+          grid.appendChild(r.c);
+        });
+        zmsg.textContent = "Closest to " + p.label + " first, as the bee flies.";
+      }, function () { zmsg.textContent = "Distance lookup isn't available right now."; });
+    };
+    zip.addEventListener("submit", function (e) { e.preventDefault(); place(zip.querySelector("input").value); });
+    zip.querySelector("input").addEventListener("input", function (e) { if (!e.target.value.trim()) clear(); });
+    var saved = null;
+    try { saved = localStorage.getItem("amble.zip"); } catch (e) { /* private mode */ }
+    if (saved) place(saved);
+  }
+
   // seasons: spring Mar–May, summer Jun–Aug, fall Sep–Nov, winter Dec–Feb
   var want = (page.getAttribute("data-season") || "").split(" ").filter(Boolean);
   if (want.length) {

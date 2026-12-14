@@ -2415,6 +2415,13 @@ h1[tabindex="-1"]:focus { outline: none; }
 .prog-jump summary + a { margin-top: 8px; border-top: 0; }
 .prog-jump a.l2 { padding-left: 14px; font-weight: 600; }
 .prog-rm-title { margin-top: 0; }
+.prog-near { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 6px; }
+.prog-near .hand { margin: 0; flex: 1 1 320px; }
+.prog-zip { display: flex; gap: 8px; }
+.prog-zip input { width: 13rem; max-width: 60vw; padding: 9px 14px; border-radius: 999px; border: 2px solid var(--line-strong); background: var(--paper); font: inherit; color: var(--ink); }
+.prog-zip .btn { margin: 0; padding: 9px 18px; }
+.prog-zipmsg { min-height: 1.4em; margin: 0 0 14px; color: var(--walnut-soft); font-size: .95rem; }
+.prog-cards .meta .prog-dist, .prog-cards .prog-dist { background: var(--sage-tint); color: var(--sage-ink); }
 @media (max-width: 760px) {
   .prog-jump { display: block; }   /* the "On this page" card hides on phones (.pg-toc), so the jump list takes its place */
   .prog-head { padding: 22px 20px 20px; }

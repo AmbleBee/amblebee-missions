@@ -109,7 +109,13 @@ def program_main(p, missions, packs, card, image_url="", posts_html=""):
     card(mission): a mission's card HTML; image_url: its header image's address; posts_html: its Field Notes cards."""
     body, toc = markdown(p.get("body") or "")
     rows = sorted(missions, key=lambda m: str(m["name"]).lower())
-    cards = "".join(card(m) for m in rows)
+    def located(m):   # each card says where it is, for "closest first" (site/js/program.js)
+        c = (m.get("place") or {}).get("coords")
+        html_ = card(m)
+        if isinstance(c, (list, tuple)) and len(c) == 2:
+            html_ = html_.replace('<a class="card"', f'<a class="card" data-coords="{c[0]},{c[1]}"', 1)
+        return html_
+    cards = "".join(located(m) for m in rows)   # build_pages' mission cards, with the pack on top, A to Z
     toc_links = "".join(f'<a class="l{lv}" href="#{sid}">{esc(t)}</a>' for lv, sid, t in toc)
     jump = (f'<details class="prog-jump"><summary>Jump to a section</summary>{toc_links}</details>' if toc else "")
     prose = f'<div class="pg-prose prog-text">{jump}{body}</div>'
@@ -141,9 +147,11 @@ def program_main(p, missions, packs, card, image_url="", posts_html=""):
 <section class="pg-band prog-band">
   <div class="prog-panel" id="program" role="tabpanel" aria-labelledby="tab-program">{program_tab}</div>
   <div class="prog-panel" id="missions" role="tabpanel" aria-labelledby="tab-missions" hidden>
-  {('<p class="hand">Experience the program for yourself: add your ZIP to find the closest mission.</p>'
-    '<div class="pack-filters" data-pack="program"></div>'
-    f'<div class="cards pack-cards">{cards}</div>') if rows else '<p class="empty">Missions for this program are on the way.</p>'}
+  {('<div class="prog-near"><p class="hand">Experience the program for yourself: add your ZIP to find the closest mission.</p>'
+    '<form class="prog-zip" data-zip><input type="text" autocomplete="postal-code" maxlength="40" '
+    'placeholder="ZIP or city (US)" aria-label="ZIP code or city"><button type="submit" class="btn">Find</button></form></div>'
+    '<p class="prog-zipmsg" role="status" data-zipmsg></p>'
+    f'<div class="cards prog-cards">{cards}</div>') if rows else '<p class="empty">Missions for this program are on the way.</p>'}
   </div>
   <div class="prog-panel" id="read-more" role="tabpanel" aria-labelledby="tab-read-more" hidden>
   <h2 class="prog-rm-title">Field Notes about this program</h2>
