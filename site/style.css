@@ -2390,9 +2390,11 @@ h1[tabindex="-1"]:focus { outline: none; }
 .prog-season { background: var(--honey-tint); border-radius: 12px; padding: 10px 14px; }
 .prog-about { font-size: 1.08rem; line-height: 1.6; max-width: 70ch; }
 .prog-tabline { color: var(--walnut-soft); margin: 18px 0 8px; }
-.prog-tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+.prog-tabs { display: flex; gap: 6px; box-shadow: inset 0 -2px 0 var(--line); margin-bottom: 18px; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; }   /* the line under the tabs is a shadow, so nothing hangs below and makes a scroll bar */
+.prog-tabs::-webkit-scrollbar { display: none; }
 .prog-tabs [role="tab"] { padding: 10px 16px; border-radius: 12px 12px 0 0; font-weight: 800; text-decoration: none; color: var(--walnut-soft);
-  margin-bottom: -2px; border-bottom: 3px solid transparent; white-space: nowrap; }
+  border-bottom: 3px solid transparent; white-space: nowrap; }
 .prog-tabs [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--fill); background: var(--paper); }
 .prog-tabs .n { display: inline-block; min-width: 1.5em; padding: 0 6px; border-radius: 99px; background: var(--sage-tint); color: var(--sage-ink); font-size: .8rem; }
 .prog-body.has-toc { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
