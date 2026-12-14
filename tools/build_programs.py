@@ -103,14 +103,18 @@ def markdown(text):
 
 
 def program_main(p, missions, packs, card, image_url="", posts_html=""):
-    """The <main> of a program page. p: the program (its fields and "body"); missions: the live missions in it;
+    """The <main> of a program page: the title card (label, name, tagline and motto, over the header image when there
+    is one), the About paragraph under it, and the tabs along the bottom edge of that part, then the linen band with the open tab: Program (the "On this page" card
+    beside the text), Missions or Read More. p: the program (its fields and "body"); missions: the live missions in it;
     card(mission): a mission's card HTML; image_url: its header image's address; posts_html: its Field Notes cards."""
     body, toc = markdown(p.get("body") or "")
     rows = sorted(missions, key=lambda m: str(m["name"]).lower())
-    cards = "".join(card(m) for m in rows)   # build_pages' mission cards, with the pack on top
-    toc_links = "".join(f'<li class="l{lv}"><a href="#{sid}">{esc(t)}</a></li>' for lv, sid, t in toc)
-    side = (f'<nav class="prog-toc" aria-label="Sections"><p>On this page</p><ol>{toc_links}</ol></nav>' if toc else "")
-    jump = (f'<details class="prog-jump"><summary>Jump to a section</summary><ol>{toc_links}</ol></details>' if toc else "")
+    cards = "".join(card(m) for m in rows)
+    toc_links = "".join(f'<a class="l{lv}" href="#{sid}">{esc(t)}</a>' for lv, sid, t in toc)
+    jump = (f'<details class="prog-jump"><summary>Jump to a section</summary>{toc_links}</details>' if toc else "")
+    prose = f'<div class="pg-prose prog-text">{jump}{body}</div>'
+    program_tab = (f'<div class="pg-cols pg-cols-toc"><nav class="pg-toc" aria-label="On this page"><h2>On this page</h2>{toc_links}</nav>'
+                   f'{prose}</div>' if toc else prose)
     seasons = p.get("season") if isinstance(p.get("season"), list) else []
     try:
         ix = min(1.0, max(0.0, float(p.get("image_x", 0.5))))
@@ -121,29 +125,30 @@ def program_main(p, missions, packs, card, image_url="", posts_html=""):
     tabs = "".join(f'<a role="tab" id="tab-{k}" href="#{k}" aria-controls="{k}" aria-selected="{"true" if k == "program" else "false"}"'
                    + ("" if k == "program" else ' tabindex="-1"') + f'>{label}{count if k == "missions" else ""}</a>'
                    for k, label in PANELS)
-    return f"""<div class="page page-wide program-page" data-program="{esc(p['id'])}"{f' data-season="{esc(" ".join(seasons))}"' if seasons else ""}>
-<p class="crumbs"><a href="/programs/">Programs</a></p>
-<header class="prog-head{' has-img' if image_url else ''}"{head_style}>
-  <p class="prog-kicker">AmbleBee Program</p>
-  <h1>{esc(p.get('name') or p['id'])}</h1>
-  <p class="prog-tagline">{esc(p.get('tagline') or '')}</p>
-  {f'<p class="prog-motto">{esc(p["motto"])}</p>' if p.get("motto") else ""}
-</header>
-<p class="prog-season" data-season-note hidden>This program is out of season right now. Everything is still here, so you can plan ahead.</p>
-<p class="prog-about">{esc(' '.join(str(p.get('about') or '').split()))}</p>
-<p class="prog-tabline">{esc(TAB_LINE)}</p>
-<div class="prog-tabs" role="tablist" aria-label="{esc(p.get('name') or '')}">{tabs}</div>
-<section class="prog-panel" id="program" role="tabpanel" aria-labelledby="tab-program">
-  <div class="prog-body{' has-toc' if toc else ''}">{side}<article class="prog-text">{jump}{body}</article></div>
+    return f"""<div class="page page-wide pg program-page" data-program="{esc(p['id'])}"{f' data-season="{esc(" ".join(seasons))}"' if seasons else ""}>
+<section class="pg-hero prog-hero">
+  <header class="prog-head{' has-img' if image_url else ''}"{head_style}>
+    <p class="eyebrow"><a href="/programs/">AmbleBee Program</a></p>
+    <h1>{esc(p.get('name') or p['id'])}</h1>
+    <p class="hand">{esc(p.get('tagline') or '')}</p>
+    {f'<p class="prog-motto">{esc(p["motto"])}</p>' if p.get("motto") else ""}
+  </header>
+  <p class="pg-lede">{esc(' '.join(str(p.get('about') or '').split()))}</p>
+  <p class="prog-season" data-season-note hidden>This program is out of season right now. Everything is still here, so you can plan ahead.</p>
+  <p class="prog-tabline">{esc(TAB_LINE)}</p>
+  <div class="prog-tabs" role="tablist" aria-label="{esc(p.get('name') or '')}">{tabs}</div>
 </section>
-<section class="prog-panel" id="missions" role="tabpanel" aria-labelledby="tab-missions" hidden>
+<section class="pg-band prog-band">
+  <div class="prog-panel" id="program" role="tabpanel" aria-labelledby="tab-program">{program_tab}</div>
+  <div class="prog-panel" id="missions" role="tabpanel" aria-labelledby="tab-missions" hidden>
   {('<p class="hand">Experience the program for yourself: add your ZIP to find the closest mission.</p>'
     '<div class="pack-filters" data-pack="program"></div>'
     f'<div class="cards pack-cards">{cards}</div>') if rows else '<p class="empty">Missions for this program are on the way.</p>'}
-</section>
-<section class="prog-panel" id="read-more" role="tabpanel" aria-labelledby="tab-read-more" hidden>
+  </div>
+  <div class="prog-panel" id="read-more" role="tabpanel" aria-labelledby="tab-read-more" hidden>
   <h2 class="prog-rm-title">Field Notes about this program</h2>
   {f'<div class="fn-grid prog-posts">{posts_html}</div>' if posts_html else f'<p class="empty">Field Notes for {esc(p.get("name") or "this program")} are on the way.</p>'}
+  </div>
 </section>
 </div>"""
 

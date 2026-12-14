@@ -20,7 +20,7 @@
   function fromHash(scroll) {
     var h = decodeURIComponent(location.hash.slice(1));
     var tab = tabs.filter(function (t) { return t.getAttribute("aria-controls") === h; })[0];
-    if (tab) { show(h); if (scroll) page.querySelector(".prog-tabs").scrollIntoView({ block: "start" }); return; }
+    if (tab) { show(h); if (scroll) page.querySelector(".prog-tabline").scrollIntoView({ block: "start" }); return; }
     var target = h && document.getElementById(h);
     if (target && target.closest("#program")) {   // a section of the page
       show("program");
@@ -49,7 +49,7 @@
   fromHash(false);
 
   // the section list: the section you're reading is marked as you scroll; a tap jumps there (and closes the phone list)
-  var links = [].slice.call(page.querySelectorAll(".prog-toc a, .prog-jump a"));
+  var links = [].slice.call(page.querySelectorAll(".pg-toc a, .prog-jump a"));
   var heads = [].slice.call(page.querySelectorAll(".prog-text h2[id], .prog-text h3[id]"));
   links.forEach(function (a) {
     a.addEventListener("click", function (e) {
