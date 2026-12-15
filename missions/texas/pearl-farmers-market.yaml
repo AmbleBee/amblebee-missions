@@ -1,4 +1,4 @@
-checked: 2026-11-22
+checked: 2026-12-15
 released: 2026-11-22
 number: 18
 name: Pearl Farmers Market
@@ -9,26 +9,28 @@ place:
   area: North of downtown San Antonio, on the River Walk
   address: 303 Pearl Pkwy, San Antonio, TX 78215
   coords: [29.44222, -98.47936]
-short: Pearl Farmers Market in San Antonio. Wander the stalls at an old brewery turned food hub.
+  website: https://atpearl.com/markets/
+short: Wander a Saturday farmers market at an old San Antonio brewery turned food hub.
 description: >
-  Spend a Saturday morning at the Pearl, an old 1880s brewery complex on the
-  San Antonio River turned into shops, restaurants and a big farmers market.
-  Stroll the stalls, catch the cooking demo or live music, and buy one thing
-  you've never tried; if you came with others, swap bites. Get coffee and
-  pastries for a breakfast by the river, then walk a stretch of the quieter
-  northern River Walk. Get a photo of you in front of the old brewhouse
-  tower.
+  Spend a Saturday morning at the Pearl, an old brewery complex on the San
+  Antonio River turned into shops, restaurants and a big farmers market.
+  Stroll the stalls, see what's in season, and buy one thing you've never
+  tried; if you came with others, swap bites. Get coffee and pastries for a
+  breakfast by the river, then walk a stretch of the quieter northern River
+  Walk. Get a photo of you in front of the old brewhouse tower.
 about: >
-  The Pearl Brewery made beer here from 1883 until 2001. The old brewhouse
-  is now the Hotel Emma, named for Emma Koehler, who ran the brewery after
-  her husband died in 1914. The Culinary Institute of America has a campus
-  here too, so the food scene is serious.
+  The Pearl Brewery was founded in 1883 and brewed beer here for over a
+  century. The old brewery building is now the Hotel Emma, named for Emma
+  Koehler, who ran the brewery after her husband Otto died in 1914 and kept
+  it going through Prohibition. Its original {134 ft adj} tower still stands.
+  The Culinary Institute of America has its Texas campus here too, so the
+  food scene is serious.
 
-  The Saturday farmers market is producer-only, with every vendor from
-  within about {150 mi} of the city, and it's been named one of the best in
-  the country. Sunday brings a different makers market. The River Walk's
-  Museum Reach runs from the Pearl south toward downtown, past public art
-  and a lock and dam that boats go through.
+  The Saturday farmers market is mostly producer-only: vendors grow, raise or
+  make what they sell, and all come from within {150 mi} of San Antonio.
+  Sunday brings a makers market with local artisans. The River Walk's Museum
+  Reach runs from the Pearl south toward downtown, past public art. Market
+  days and hours can change, so check before you go.
 for_kids:
   short: Market hunt! Can you find them all?
   steps:
@@ -45,5 +47,5 @@ season: any
 time_of_day: morning
 travel: local
 check_ahead: [hours]
-themes: [food, markets, lakes-rivers, history, walks]
+themes: [food, markets, lakes-rivers, history, walks, architecture]
 tags: [pearl farmers market, the pearl san antonio, pearl brewery, river walk, weekend market, things to do in san antonio]

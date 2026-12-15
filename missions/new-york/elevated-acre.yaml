@@ -1,4 +1,4 @@
-checked: 2026-11-22
+checked: 2026-12-15
 released: 2026-11-22
 number: 16
 name: The Elevated Acre
@@ -9,26 +9,26 @@ place:
   area: Financial District, Lower Manhattan
   address: 55 Water St, New York, NY 10041
   coords: [40.70335, -74.00855]
-short: The Elevated Acre in the Financial District. Ride the escalators to a hidden lawn over the river.
+  website: https://55water.com/
+short: Ride the escalators to a hidden lawn above the East River in the Financial District.
 description: >
   Find the escalators tucked between the towers at 55 Water Street and ride
-  up to a secret {1 acre adj} park three stories above the street. Walk up
-  the sloping path through the dune grasses and watch the view open up,
-  until the East River and the Brooklyn Bridge appear in front of you. Bring
-  a snack, grab a spot on the amphitheater steps, and watch the helicopters
-  and ferries go by. Get a photo of you on the boardwalk with the river
-  behind you.
+  up to a secret {1 acre adj} park high above the street. Walk up the
+  sloping path and watch the view open up until the East River and the
+  Brooklyn Bridge appear in front of you. Bring a snack, grab a spot on the
+  amphitheater steps, and watch the boats and helicopters go by. Get a photo
+  of you on the boardwalk with the river behind you.
 about: >
   The Elevated Acre is a "privately owned public space," a park a building's
   owners built and keep open to everyone in exchange for being allowed to
   build bigger. Today's design, by Ken Smith and Rogers Marvel Architects,
-  won a design competition and opened in 2005. The slope is designed to hide
-  the river until you reach the top.
+  won a design competition and opened in 2005.
 
-  It has a lawn ringed by amphitheater steps, a hardwood boardwalk about {30
-  ft} above the street with views to Governors Island and Brooklyn Heights,
-  and a light tower you can spot from the FDR Drive. It's free, but it
-  sometimes closes for private events, so check before you go.
+  It has a lawn ringed by seven tiers of amphitheater steps, a hardwood
+  boardwalk about {30 ft} above the East River with views of the Brooklyn
+  and Manhattan bridges, and a glowing light tower you can spot from the FDR
+  Drive. It's free, but hours change with the season and for events, so check
+  before you go.
 for_kids:
   short: Secret park! Can you find them all?
   steps:
@@ -45,5 +45,5 @@ season: [spring, summer, fall]
 time_of_day: daytime
 travel: local
 check_ahead: [hours]
-themes: [views, picnic, lakes-rivers, quirky]
-tags: [elevated acre, hidden park nyc, 55 water street, east river views, privately owned public space, free things to do nyc]
+themes: [views, picnic, lakes-rivers, quirky, architecture]
+tags: [elevated acre, hidden park nyc, 55 water street, east river views, privately owned public space]

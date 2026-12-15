@@ -1,4 +1,4 @@
-checked: 2026-11-22
+checked: 2026-12-15
 released: 2026-11-22
 number: 17
 name: Kansas City Jazz Night
@@ -8,25 +8,28 @@ place:
   area: Crossroads, Kansas City
   address: 1813 Grand Blvd, Kansas City, MO 64108
   coords: [39.09116, -94.58121]
-short: Kansas City jazz night at the Black Dolphin. Dress up for live jazz in a glowing vintage lounge.
+  website: https://blackdolphinlounge.com/
+short: Dress up for live jazz in a glowing, vintage Kansas City lounge.
 description: >
   Dress up a little and spend an evening at the Black Dolphin, a dark,
   vintage lounge glowing red and purple, with live Kansas City jazz. Grab a
   table near the band, put your phones away and really listen; each pick
-  your favorite song of the night. If its sister club next door, the Green
-  Lady Lounge, is open, your cover usually gets you in there for one more
-  set. The photo to get: the two of you in the lounge glow.
+  your favorite song of the night. If the Green Lady Lounge next door is
+  open, ask at the door how the cover and drink tab work between the two
+  rooms, then stop in for one more set. The photo to get: the two of you in
+  the lounge glow.
 about: >
   Kansas City is one of jazz's hometowns. In the 1920s and 30s, under
   political boss Tom Pendergast, clubs around 18th and Vine and 12th Street
   stayed open all night, and musicians jammed until morning. Count Basie came
-  up in Bennie Moten's band here, and Kansas City native Charlie Parker pushed
-  the sound toward bebop.
+  up in Bennie Moten's band here, and Charlie Parker, who grew up in Kansas
+  City, pushed the sound toward bebop.
 
   The American Jazz Museum at 18th and Vine tells the story. The Black
-  Dolphin and the Green Lady Lounge next door share an owner and usually a
-  single small cover, but they're 21 and up and closed some nights, so check
-  before you go.
+  Dolphin and the Green Lady Lounge are sister rooms side by side on Grand
+  Boulevard. Both are 21 and up and may charge a cover, and the Black Dolphin
+  keeps a Wednesday-through-Sunday live schedule. Schedules change, so check
+  the calendars before you go.
 duration: short
 effort: easy
 cost: $$
@@ -36,5 +39,5 @@ time_of_day: night
 travel: local
 check_ahead: [hours]
 min_age: 21
-themes: [shows, romantic, drinks, history]
+themes: [shows, romantic, relaxing, drinks, history]
 tags: [black dolphin, green lady lounge, kansas city jazz, live jazz lounge, crossroads district, kansas city date night]

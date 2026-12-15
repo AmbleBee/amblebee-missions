@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-15
+released: 2026-12-15
 number: 12
 name: Audubon Park and Zoo
 mode: both
@@ -6,24 +7,26 @@ who: [solo, friends, family, kids]
 place:
   name: Audubon Park (St. Charles Ave entrance)
   area: Uptown, New Orleans
-  coords: [29.93460, -90.12260]  # APPROX: set at the St. Charles Ave entrance before publishing
+  coords: [29.93445, -90.12363]
   website: https://audubonnatureinstitute.org
-short: Audubon Park and Zoo in New Orleans. Ride the streetcar and walk under the giant live oaks.
+short: Ride the streetcar to Audubon Park, walk under giant live oaks, then visit the zoo.
 description: >
   Take the St. Charles streetcar Uptown and walk into Audubon Park under huge
   live oaks draped in Spanish moss. Loop the lagoon and look for the egrets
-  crowding Bird Island, then continue to the Audubon Zoo, with its Louisiana
-  swamp exhibit and white alligators. Each find the biggest oak and get a photo
-  of you under it. The park is free; the zoo is ticketed.
+  and herons on the island rookery, then continue to the Audubon Zoo, with its
+  Louisiana Swamp exhibit and white alligators. Each find the biggest oak and
+  get a photo of you under it.
 about: >
-  Audubon Park was designed by the Olmsted Brothers firm, the sons of the
-  designer of Central Park, and its land once hosted the 1884 World's Cotton
-  Centennial fair. The huge live oaks are centuries old, and one is called
-  the Tree of Life.
+  Audubon Park was designed by the Olmsted Brothers firm, led by the stepson
+  and son of Central Park's designer, and its land once hosted the 1884 World's
+  Cotton Centennial fair. The park is full of huge live oaks, and one is a
+  local landmark called the Tree of Life.
 
-  Bird Island, in the lagoon, is a rookery where egrets and herons nest by
-  the hundreds in spring. The zoo's Louisiana Swamp exhibit has rare white
-  alligators. The park is free; the zoo is ticketed.
+  The lagoon's island is a rookery where egrets and herons nest. The zoo's
+  Louisiana Swamp exhibit has rare white alligators. The park is free. The
+  zoo is ticketed and is at 6500 Magazine St, about {a 1 mi adj} walk through
+  the park from the St. Charles Avenue entrance. Zoo hours and holiday
+  closures vary, so check before you go.
 for_kids:
   short: Park and zoo! Find each thing.
   steps:
@@ -40,6 +43,9 @@ season: any
 time_of_day: daytime
 travel: local
 check_ahead: [hours, tickets]
-discounts: [military, senior]
-themes: [forests, wildlife, vehicles]
-tags: [audubon park, audubon zoo, st charles streetcar, live oaks, bird island, new-orleans]
+discounts: [senior]
+themes: [forests, wildlife, walks, lakes-rivers, vehicles]
+tags: [audubon park, audubon zoo, st charles streetcar, live oaks, bird island, new orleans]
+skip_check:
+  - check: no_address
+    reason: No address listed.

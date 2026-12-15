@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-15
+released: 2026-12-15
 number: 55
 name: Falling Waters
 mode: both
@@ -6,25 +7,27 @@ who: [solo, friends, family, kids]
 place:
   name: Falling Waters State Park
   area: Chipley
-  coords: [30.72500, -85.53000]  # APPROX: set at the park entrance before publishing
+  address: 1130 State Pk Rd, Chipley, FL 32428
+  coords: [30.72557, -85.52861]
   website: https://www.floridastateparks.org/parks-and-trails/falling-waters-state-park
-short: Falling Waters State Park in Chipley. See Florida's tallest waterfall drop into a sinkhole.
+short: See Florida's tallest waterfall plunge into a sinkhole at Falling Waters State Park.
 description: >
-  Walk the boardwalk through a forest of sinkholes to Florida's tallest
-  waterfall, {a 73 ft adj} ribbon of water plunging into a deep cylindrical
-  sinkhole, where it disappears into a cave and nobody knows exactly where
-  it goes. Look down into the other sinkholes along the trail, too. Each
-  guess where the water goes. Get a photo of you on the overlook. The falls
-  are strongest after rain; in dry spells they can slow to a trickle.
+  Walk the boardwalk through a forest of fern-covered sinkholes to Florida's
+  tallest waterfall, {a 73 ft adj} ribbon of water plunging into a deep
+  cylindrical sinkhole, where it disappears into a cave and nobody knows
+  exactly where it goes. Look down into the other sinkholes along the trail,
+  too. Each guess where the water goes. Get a photo of you on the boardwalk
+  by the falls.
 about: >
-  The waterfall drops about {73 ft} into a narrow sinkhole and disappears
-  into a cave below. Nobody knows exactly where the water ends up. The park
-  has some odd history too: in 1919, someone drilled one of Florida's first
-  oil wells here, and found nothing.
+  The waterfall drops about {73 ft} into Falling Waters Sink, a cylindrical
+  pit about {100 ft} deep and {20 ft} wide, and disappears into a cave below.
+  The park says the water's final destination is unknown. The park has some
+  odd history too: in 1919, someone drilled one of Florida's first oil wells
+  here, and it was capped in 1921 without producing oil.
 
-  The falls are strongest after rain; in dry spells they can slow to a
-  trickle, so check recent conditions. The boardwalk passes several other
-  sinkholes on the way.
+  The falls fluctuate with rainfall and can slow to a trickle in dry spells,
+  so check recent conditions; the park suggests calling ahead. The Sinkhole
+  Trail boardwalk passes other fern-covered sinkholes on the way.
 for_kids:
   short: Waterfall hunt! Find each thing.
   steps:
@@ -41,5 +44,5 @@ season: any
 time_of_day: daytime
 travel: day-trip
 check_ahead: [conditions]
-themes: [waterfalls, rocks-fossils, parks]
+themes: [waterfalls, walks, forests, caves, rocks-fossils, parks]
 tags: [falling waters state park, tallest waterfall in florida, sinkhole waterfall, chipley, boardwalk, panhandle]

@@ -1,4 +1,5 @@
-draft: true  # pin or address not verified yet; delete this line once it's checked
+checked: 2026-12-15
+released: 2026-12-15
 number: 11
 name: Comedy Cellar Show
 mode: both
@@ -7,24 +8,25 @@ place:
   name: Comedy Cellar
   area: MacDougal St, Greenwich Village
   address: 117 MacDougal St, New York, NY 10012
-  coords: [40.73020, -74.00060]  # APPROX: set at the entrance before publishing
+  coords: [40.73014, -74.00047]
   website: https://www.comedycellar.com
-short: Comedy Cellar in Greenwich Village. Catch a late show where big-name comics drop in unannounced.
+short: Catch a Greenwich Village late show where big-name comics drop in unannounced.
 description: >
   Squeeze into the tiny basement club in the Village where famous comics
-  regularly drop in unannounced to work on new material. Show up early, and
-  put your phones away for the whole show. Afterward, each pick your favorite
+  often drop in unannounced to work on new material. Show up early, and put
+  your phones away for the whole show. Afterward, each pick your favorite
   joke and try to retell it over a slice of pizza on MacDougal. The photo to
   get: your crew under the Comedy Cellar sign outside.
 about: >
-  The Comedy Cellar was started in the early 1980s by comedian Bill Grundfest
-  and became one of the most famous comedy clubs in the world, a tiny basement
-  room where comics like Robin Williams, Chris Rock, Sarah Silverman and Jon
-  Stewart have tested new jokes.
+  The Comedy Cellar opened in the early 1980s, when owner Manny Dworman
+  turned the basement of his Olive Tree Cafe into a comedy room with writer
+  Bill Grundfest. It became one of the most famous comedy clubs in the
+  world, a tiny basement room where comics like Robin Williams, Chris Rock,
+  Sarah Silverman and Jon Stewart have performed.
 
-  Upstairs, the Olive Tree Cafe shares a kitchen with the club, and comics
-  hang out there between sets. Reserve ahead and expect a cover plus a two-
-  drink minimum. The comedy is very adult.
+  Upstairs, the Olive Tree Cafe shares a kitchen and menu with the club, and
+  comics hang out there between sets. Reserve ahead and expect a cover plus a
+  two-item minimum. The comedy is very adult.
 duration: short
 effort: easy
 cost: $$
@@ -33,5 +35,5 @@ season: any
 time_of_day: night
 travel: local
 check_ahead: [reservation]
-themes: [drinks, shows, history, quirky]
+themes: [shows, drinks, food, history, quirky]
 tags: [comedy cellar, stand-up comedy nyc, greenwich village, macdougal street, late show, nyc]
