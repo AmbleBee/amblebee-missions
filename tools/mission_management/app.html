@@ -1643,7 +1643,20 @@ function renderTable(ms) {
   searchIdeasLine();
   const [key, dir] = state.msort.split(':');
   const val = m => key === 'pack' ? shortName(m.pack) + ' ' + String(m.number).padStart(4, '0') : key === 'themes' ? m.themes.join(',') : m[key];
+  // while searching, names first (search.py name_tier): the name is the search, has it all, has every word, has some;
+  // the column sort only orders missions within each of those
+  const tierOf = m => {
+    const h = found && found.get(`${m.pack}/${m.id}`);
+    if (h && h.tier != null) return [h.tier, -(h.nameWords || 0)];
+    const n = String(m.name || '').toLowerCase();             // before the search answers: a plain look at the name
+    return [n === ql ? 0 : n.includes(ql) ? 1 : 4, 0];
+  };
   list = [...list].sort((a, b) => {
+    if (q) {
+      const [ta, wa] = tierOf(a), [tb, wb] = tierOf(b);
+      if (ta !== tb) return ta - tb;
+      if (wa !== wb) return wa - wb;
+    }
     const x = val(a), y = val(b);
     if (x == null || x === '') return 1;           // blanks (never checked) always last
     if (y == null || y === '') return -1;

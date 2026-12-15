@@ -30,6 +30,27 @@ loose = search.match(search.parse("granville island market"), [("Name", "name", 
 fails += not loose
 print("PASS" if loose else "FAIL", "loose: two of three words are enough")
 
+# names first: a look-alike phrase in another mission's description never pushes a name down
+def mission(name, desc):
+    return [(lb, top, t, search.fold(t)) for lb, top, t in search.fields({"name": name, "description": desc})]
+
+
+ms = {"desc": mission("Sunset Picnic", "Walk up to the old fire lookout for the view, then picnic."),
+      "some": mission("The Lookout Café", "Pie with a view of the old fire road."),
+      "all": mission("Fire Lookout Hike", "An old lookout above the river."),
+      "has": mission("Old Fire Lookout Loop", "A loop past the old fire lookout."),
+      "same": mission("Old Fire Lookout", "Climb to the top.")}
+for q, want in (("old fire lookout", ["same", "has", "all", "some", "desc"]),
+                ("fire lookout", ["all", "has", "same", "some", "desc"])):
+    pats = search.parse(q)
+    hits = [(k, search.match(pats, p, q=q)) for k, p in ms.items()]
+    got = [k for k, h in sorted([x for x in hits if x[1]], key=lambda x: search.order({**x[1], "name": x[0]}))]
+    want = [k for k in want if k in dict(x for x in hits if x[1])]
+    ok = got[:3] == want[:3] and got[-1] == "desc"
+    fails += not ok
+    print(("PASS" if ok else "FAIL"), "names first:", repr(q), got)
+
+
 # "Is this already a mission?" (the Ideas page): ranked by rare words, so a common word alone never counts
 def prep(name, short=""):
     return [(lb, top, t, search.fold(t)) for lb, top, t in [("Name", "name", name), ("Short", "short", short)] if t]

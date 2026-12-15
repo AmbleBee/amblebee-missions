@@ -316,10 +316,10 @@ def search_all(q, loose=False):
             continue
         if isinstance(data, dict):
             key = f"{f.parent.name}/{f.stem}"
-            hit = search.match(pats, search.prepared(key, (st.st_mtime_ns, st.st_size), data), need)
+            hit = search.match(pats, search.prepared(key, (st.st_mtime_ns, st.st_size), data), need, q)
             if hit:
                 found.append({"key": key, "name": str(data.get("name") or f.stem), "draft": bool(data.get("draft")), **hit})
-    found.sort(key=lambda h: (-h["found"], h["rank"]))
+    found.sort(key=search.order)          # names first: see search.name_tier
     names = {}
     for h in found:                       # the pack's name, for AmbleBee Intake's Search page
         pack = h["key"].split("/")[0]
@@ -336,9 +336,10 @@ def search_all(q, loose=False):
         its = []
     for i, x in enumerate(its):
         prep = [(lb, top, t, search.fold(t)) for lb, top, t in search.fields({"text": x.get("text"), "notes": x.get("notes")})]
-        hit = search.match(pats, prep, need)
+        hit = search.match(pats, prep, need, q)
         if hit:
             ideas.append({"i": i, "name": x.get("text"), "pack": x.get("pack") or "", "done": bool(x.get("done")), **hit})
+    ideas.sort(key=search.order)
     return {"missions": found, "ideas": ideas}
 
 

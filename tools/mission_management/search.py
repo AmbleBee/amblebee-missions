@@ -129,14 +129,41 @@ def score(pats, prep):
     return n, first
 
 
-def match(pats, prep, need=None):
-    """None, or where it matched (see score). Every pattern must be found, or at least `need` of them."""
+NAMES = ("name", "text")     # a mission's name, an idea's text: what it's called
+
+
+def name_tier(q, pats, prep):
+    """How well the name matches, so names come first and a look-alike phrase in another mission's description can't
+    push them down: (tier, words): tier 0 the name is the search, 1 the whole search is in the name (in order),
+    2 every word is in the name, 3 some are, 4 none; words: how many of the search's words are in the name."""
+    names = [f for lb, top, t, f in prep if top in NAMES]
+    if not names:
+        return 4, 0
+    n = sum(1 for p in pats if any(p.search(f) for f in names))
+    whole = _phrase(re.findall(r"[\w*]+", fold(q or "")))
+    if whole:
+        for f in names:
+            m = whole.search(f)
+            if m:
+                return (0 if not re.search(r"\w", f[:m.start()] + f[m.end():]) else 1), n
+    return (2 if n == len(pats) else 3 if n else 4), n
+
+
+def match(pats, prep, need=None, q=None):
+    """None, or where it matched (see score), with how well the name matches (name_tier: "tier", "nameWords").
+    Every pattern must be found, or at least `need` of them."""
     if not pats:
         return None
     n, first = score(pats, prep)
     if n < (len(pats) if need is None else need):
         return None
-    return {**first, "found": n}
+    tier, words = name_tier(q, pats, prep)
+    return {**first, "found": n, "tier": tier, "nameWords": words}
+
+
+def order(h):
+    """The sort key for search results: the most words found, then names first (name_tier), then the best field."""
+    return (-h["found"], h.get("tier", 4), -h.get("nameWords", 0), h.get("rank", len(RANK)), str(h.get("name") or "").lower())
 
 
 # ---------- "Is this already a mission?" (the Ideas page, while typing a new idea) ----------
