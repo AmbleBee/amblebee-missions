@@ -21,6 +21,7 @@ Website features call a separately deployed public API. The private staff interf
 
 - `AmbleUtil.API` is the shared API entry point. It's the live Intake unless the page has `<meta name="amble-intake">`, which only local previews get (`build_pages.py --intake`: `off` keeps every call on the preview server, or a local Intake's address); `intake.js` handles idea/report/contact/status flows and checks service availability before showing forms.
 - `builder.js` fetches the schema from Intake so the interactive mission builder uses current catalog constraints. Keep the server responsible for acceptance checks.
+- In the builder, each row of choices (`choices()`) is a named group: `field()` gives the label an id and the group `aria-labelledby` (and `aria-describedby` for its error), since a `<label for>` can't name a group. Choices that redraw the step (Date or adventure, gear) put focus back on the box just changed.
 - Profiles, messages, votes, field notes and visit counting have their own API callers. Preserve request/response compatibility, authentication boundaries, retry IDs and user-visible failure states.
 - A status capability and profile credentials are private; do not expose these in generated public documents, external telemetry or shared links except as expressly intended.
 - Changes to the mission, roadmap or program content flow back through an authorized Intake publish operation and the static CI build; accepting a form is not a public deploy.

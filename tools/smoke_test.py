@@ -1350,8 +1350,15 @@ def t_builder_walks_through_and_sends(site, catalog):
     assert not page.locator(".builder-back").is_visible(), "no Back on the first step"
     page.click(".builder-next")                                        # nothing filled in: it says what's missing
     page.wait_for_selector(".builder-panel .err")
+    named = page.evaluate("""() => { const g = document.getElementById('b-mode'), l = document.getElementById(g.getAttribute('aria-labelledby'));
+      return [g.getAttribute('role'), l && l.textContent, g.getAttribute('aria-describedby')]; }""")
+    assert named == ["radiogroup", "Date or adventure?", "err-mode"], f"the choice group is named and points at its error: {named}"
     page.select_option("#b-pack", "oregon")
     page.fill("#b-name", "Tide Pools at Haystack Rock")
+    page.focus("#b-mode input[value=adventure]")
+    page.keyboard.press("Space")                                       # from the keyboard: Who else appears, focus stays put
+    page.wait_for_selector("#b-who")
+    assert page.evaluate("document.activeElement.matches('#b-mode input[value=adventure]')"), "focus stays on the choice just made"
     page.click("#b-mode label:has-text('Date or adventure')")
     page.click("#b-who label:has-text('kids')")
     page.click(".builder-next")
@@ -1372,7 +1379,10 @@ def t_builder_walks_through_and_sends(site, catalog):
     page.fill("#b-description", "Go at low tide and find three kinds of sea stars, then photograph the biggest one with the rock behind it.")
     page.click(".builder-next")
     page.wait_for_selector("#b-duration")
-    page.click("#b-gear-items label:has-text('headlamps')")
+    page.focus("#b-gear-items input[value=headlamps]")
+    page.keyboard.press("Space")
+    page.wait_for_selector(".gear-row select")
+    assert page.evaluate("document.activeElement.matches('#b-gear-items input[value=headlamps]:checked')"), "ticking gear keeps focus"
     page.select_option(".gear-row select", "on-site")
     page.click(".builder-next")
     page.wait_for_selector("#b-themes")
