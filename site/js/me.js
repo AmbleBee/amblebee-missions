@@ -10,6 +10,7 @@
   var P = window.AmbleProfile;   // site/js/profile.js
   var app = document.querySelector(".me-app");
   if (!app || !D) return;
+  var outUnsent = false, OUT_ANYWAY = "Sign out anyway and lose those changes";
   var VIEW = app.getAttribute("data-view") === "settings" ? "settings" : "profile";
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -219,12 +220,24 @@
       el("h2", { id: "me-profile-title", text: "Your profile" }));
     var busy = function (b, text) { b.disabled = true; b.dataset.was = b.textContent; b.textContent = text; };
     var free = function (b) { b.disabled = false; if (b.dataset.was) b.textContent = b.dataset.was; };
+    // signing out wipes this device's copy: if changes haven't reached the profile yet, say so, and only the next
+    // press signs out anyway (outUnsent lives outside this view, since a sync redraws it)
+    var signOutHere = function (b, after) {
+      busy(b, "Signing out…");
+      P.signOut(outUnsent).then(function (ok) {
+        if (ok) { outUnsent = false; after(); return; }
+        outUnsent = true;
+        draw(); refocus(b.id);
+        say("Some changes on this device haven't reached your profile yet, because we couldn't send them just now. " +
+            "Signing out would lose them. Try again once you're back online, or sign out anyway.", true);
+      });
+    };
     if (st.pinNeeded) {
       sec.append(el("p", {}, "This profile has a PIN. Enter it once to open the profile on this device."),
         pinOpenForm(function () { say("Your profile is open on this device."); draw(); refocus("me-profile-title"); }),
         lostForm(busy, free, "Forgot your PIN? Type your recovery email for a new link"),
-        el("p", {}, el("button", { type: "button", class: "linkish", text: "Not my profile? Sign out of this device", onclick: function () {
-          P.signOut(); draw(); refocus("me-profile-title"); } })));
+        el("p", {}, el("button", { type: "button", class: "linkish", id: "me-not-mine", text: outUnsent ? OUT_ANYWAY : "Not my profile? Sign out of this device", onclick: function () {
+          signOutHere(this, function () { draw(); refocus("me-profile-title"); }); } })));
       return sec;
     }
     if (st.has && st.locked) {
@@ -285,9 +298,10 @@
       }
       sec.append(mail);
 
-      var out = el("button", { type: "button", class: "btn small me-sign-out", text: "Sign out of this device", onclick: function () {
-        if (out.dataset.sure) {
-          P.signOut(); say("Signed out. Your profile is still there; open your link to come back."); draw(); refocus("me-profile-title"); return;
+      var out = el("button", { type: "button", class: "btn small me-sign-out", id: "me-sign-out", text: outUnsent ? OUT_ANYWAY : "Sign out of this device", onclick: function () {
+        if (out.dataset.sure || outUnsent) {
+          signOutHere(out, function () { say("Signed out. Your profile is still there; open your link to come back."); draw(); refocus("me-profile-title"); });
+          return;
         }
         out.dataset.sure = "1"; out.textContent = "Sign out? This device forgets your missions";
       } });
@@ -311,6 +325,9 @@
       if (!m) { say("That doesn't look like a profile link or recovery code. Check you copied all of it.", true); code.focus(); return; }
       say("Opening your profile…");
       P.open(m[1]).then(function (s2) {
+        // changes here haven't reached the current profile yet: switching would lose them, so ask first
+        return s2 && s2.unsent && window.confirm(s2.error + " Switch anyway?") ? P.open(m[1], true) : s2;
+      }).then(function (s2) {
         if (s2 && s2.gone) say("That link has stopped working. If you asked for a new one, use the link in your newest email.", true);
         else if (s2 && s2.error) say(s2.error, true);
         else say("Your profile is open on this device.");
