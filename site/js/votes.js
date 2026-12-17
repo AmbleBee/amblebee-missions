@@ -367,15 +367,20 @@
     }
     var pick = (v.you.voted && v.you.choice) ? v.you.choice.slice() : [];
     var list = el("ul", { class: "vote-options" });
-    function paint() {
+    // Tapping redraws the list: the option tapped keeps focus, and details someone opened stay open
+    function paint(focusAt) {
+      var open = [].map.call(list.querySelectorAll(".vote-option"), function (li) {
+        var x = li.querySelector(".vote-expand"); return !!(x && x.getAttribute("aria-expanded") === "true"); });
       list.replaceChildren.apply(list, opts.map(function (o, i) {
         var at = pick.indexOf(o.id);
         return optionCard(o, by, at, function () {
           if (ranked) { if (at >= 0) pick.splice(at, 1); else pick.push(o.id); }
           else pick = at >= 0 ? [] : [o.id];
-          paint();
+          paint(i);
         }, ranked, i);
       }));
+      open.forEach(function (was, i) { var x = list.children[i] && list.children[i].querySelector(".vote-expand"); if (was && x) x.click(); });
+      if (focusAt != null) refocusOption(list, focusAt);
     }
     paint();
     var shown = P && has() ? P.displayName() : "";
@@ -407,6 +412,10 @@
     return form;
   }
 
+  function refocusOption(list, i) {
+    var b = list.children[i] && list.children[i].querySelector(".vote-option-tap");
+    if (b) b.focus();
+  }
   // flat (AmbleBee polls): no arrow; the description shows as small text under the name, where people will read it
   function optionCard(o, by, at, onTap, ranked, i, flat) {
     var m = by[o.mission];
@@ -636,7 +645,7 @@
 
   window.AmbleVotes = { startButton: startButton, waiting: waiting, mine: mine,
     // shared with the Contribute page's AmbleBee polls (contribute.js)
-    kit: { countdown: countdown, shareCard: shareCard, el: el, api: api, problem: problem, optionCard: optionCard, honeycomb: honeycomb, missions: missions, has: has, prettyDay: prettyDay } };
+    kit: { countdown: countdown, shareCard: shareCard, el: el, api: api, problem: problem, optionCard: optionCard, refocusOption: refocusOption, honeycomb: honeycomb, missions: missions, has: has, prettyDay: prettyDay } };
 
   function mount() {
     var app = document.querySelector(".vote-app");

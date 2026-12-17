@@ -17,6 +17,7 @@ Friend votes help groups choose missions; official polls collect community input
 ## How it works and what to preserve
 
 - `votes.js` implements the friend-vote builder, vote page, voting interaction, result display, ownership actions and local UI list of votes.
+- Picking an option redraws the ballot. On both ballots (friends votes in `votes.js`, AmbleBee polls in `contribute.js`), the option just picked gets focus back (`refocusOption`), and on friends votes any details already opened stay open.
 - `contribute.js` implements public official-poll browsing and ballot interaction. Community outcomes inform AmbleBee; they do not automatically decide organizational policy.
 - The public poll API belongs to Intake. Voter codes and profile credentials serve different roles; do not put them into analytics URLs or third-party logs.
 - Planning can be linked to a winner. The displayed result, closing timing and selected mission must remain consistent with the server.

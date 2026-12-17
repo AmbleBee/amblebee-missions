@@ -2871,7 +2871,12 @@ def t_vote_then_the_results_become_a_plan(site, catalog):
     assert "You're invited to vote!" in head and "Saturday plans" in head and "Started by Max" in head, head
     assert friend.locator(".flip-clock .flip").count() == 3, "the flip-clock countdown"
     assert "0 people have voted" in friend.inner_text(".vote-count")
-    friend.click(".vote-option >> nth=1 >> .vote-option-tap")
+    friend.click(".vote-option >> nth=0 >> .vote-expand")
+    friend.focus(".vote-option >> nth=1 >> .vote-option-tap")
+    friend.keyboard.press("Space")                     # picking from the keyboard: focus stays on the option, details stay open
+    assert friend.evaluate("document.activeElement.matches('.vote-option:nth-child(2) .vote-option-tap[aria-pressed=true]')"), \
+        "the picked option keeps focus"
+    assert friend.locator(".vote-option >> nth=0 >> .vote-more").is_visible(), "details opened before picking stay open"
     friend.fill("#vote-name", "Sam")
     friend.click(".vote-cast")
     friend.wait_for_selector(".vote-in")
@@ -3176,7 +3181,10 @@ def t_contribute_page_polls(site, catalog):
     page.click(".poll-go")                                       # the whole voting process, from Contribute to a recorded vote
     page.wait_for_url("**/poll/?p=" + pub)
     page.wait_for_selector(".vote-cast")
-    page.locator(".vote-option", has_text="Montana").locator("button").first.click()
+    page.locator(".vote-option", has_text="Montana").locator("button").first.focus()
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.matches('.vote-option:nth-child(1) .vote-option-tap[aria-pressed=true]')"), \
+        "the picked option keeps focus"
     page.click(".vote-cast")
     for _ in range(50):
         if site.intake.votes[pub]["ballots"]: break
