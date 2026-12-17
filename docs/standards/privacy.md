@@ -18,7 +18,7 @@ The public privacy page and actual caller behavior must agree. This document is 
 
 - Most mission interaction and local history stays in the browser by default. Optional profile synchronization and intentionally submitted forms use Intake.
 - `count.js` sends first-party page/action counts. Place lookup counting uses state-level information; explicit search/no-match requests can contain selected text or place details when the visitor asks for help.
-- The snapshot also contains consent-gated Google Analytics code (`stats.js`) and loads it from generated page head definitions. Do not assume all third-party analytics are already removed. Verify the current deployment/consent path before making claims.
+- The repository also contains consent-gated Google Analytics code (`stats.js`) and loads it from generated page head definitions. Do not assume all third-party analytics are already removed. Verify the current deployment/consent path before making claims.
 - Profile links, recovery information and status links are private; avoid sending them in telemetry, logging or external referrers.
 - Do not add collection silently. Review payload, purpose, retention, opt-in/opt-out, downstream storage and public wording together. Future regional requirements are not implemented solely by adding a pack.
 
