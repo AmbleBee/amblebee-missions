@@ -125,8 +125,8 @@ PIN_NOTE = re.compile(r"#.*?\b(approx|verify|placeholder|confirm before)", re.I)
 # {12 sq mi}, {25 mph}, {5 lb}, {8 oz}, {2 gal} (or their metric twins), a range like {3-5 mi}, {10 F diff} for a temperature change
 # ("{10 F diff} colder up top"), and adj before a noun ("a {10 mi adj} hike" → a 10-mile hike). Any capitals.
 # A token keeps the unit it was typed in and is shown in the reader's units: today every build shows US units
-# (UNIT_SYSTEM); the reader's own choice comes with the locale work (uk-version-PLAN.md). Until UNITS_REQUIRED is on,
-# units written outside tokens are only a note. Spec: claude/unit-tokens.md in the project.
+# (UNIT_SYSTEM); the reader's own choice would come with future locale work. Until UNITS_REQUIRED is on,
+# units written outside tokens are only a note. Spec: missions/SCHEMA.md, Measurements (Unit Tokens).
 UNITS_REQUIRED = False   # flip to True once every mission's measurements are in tokens
 UNIT_SYSTEM = "us"       # what the website shows: "us" (°F, miles, feet…) or "metric" (°C, km, m…)
 
@@ -773,7 +773,7 @@ def places_rule(pack_id, pack):
     return "optional"
 
 
-# ---------- pack maturity (pack-maturity-PLAN.md): how far along a place's pack is, said kindly ----------
+# ---------- pack maturity (docs/systems/mission-packs.md): how far along a place's pack is, said kindly ----------
 # Publish as we verify, market as we mature. A tier is worked out from the pack's live missions every build (drafts and
 # Hidden packs never count), so it moves on its own when the count crosses a line, either way. Amble Anywhere has none.
 # The website reads this table from catalog.json ("tiers"): pack pages, All Missions and the mission map all use it.
@@ -832,7 +832,7 @@ def live_stats(packs, missions):
             "states_total": len(states)}
 
 
-# ---- Programs (programs-PLAN.md) ----
+# ---- Programs (docs/systems/programs.md) ----
 # A program is an AmbleBee-run collection with its own page, like "AmbleBee: After Dark" (the night sky). Packs say where a
 # mission belongs; programs say what bigger purpose it serves, so a mission stays in its pack and can join several
 # programs (`programs: [after-dark]`). Each program is one file, programs/<id>.md, next to missions/ (like icons/), never

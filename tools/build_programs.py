@@ -1,4 +1,4 @@
-"""Program pages (programs-PLAN.md): amblebee.com/programs/ and /programs/<id>/, from programs/<id>.md.
+"""Program pages (docs/systems/programs.md): amblebee.com/programs/ and /programs/<id>/, from programs/<id>.md.
 
 build_pages.py calls write_programs() on every deploy. AmbleBee Intake's Preview button calls program_main() too
 (from its approved copy of tools/), so the preview is drawn by exactly the code the site uses.

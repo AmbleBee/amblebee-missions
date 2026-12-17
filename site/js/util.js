@@ -90,7 +90,7 @@
   }
 
   // Well-known cities outside the US that also name US towns (London, OH / KY / AR…). Searching one of these with no
-  // state gives the US towns as usual, plus a note that AmbleBee covers the US only for now (todo: Adam's feedback).
+  // state gives the US towns as usual, plus a note that AmbleBee covers the US only for now.
   var FOREIGN = ("london paris dublin toronto berlin rome madrid barcelona lisbon amsterdam brussels vienna prague " +
     "moscow sydney melbourne auckland tokyo delhi cairo lima liverpool edinburgh " +
     "glasgow belfast cardiff florence venice milan naples geneva zurich warsaw budapest stockholm " +
@@ -225,7 +225,7 @@
     };
   }
 
-  // ---------- pack maturity (pack-maturity-PLAN.md) ----------
+  // ---------- pack maturity (docs/systems/mission-packs.md) ----------
   // The card that says how far along a place's pack is: its tier, the whole pack's live missions, a few kind words, and
   // for the smaller tiers a way to help. Same markup as tier_card() in tools/build_pages.py (the pack pages). pack and
   // tiers come from catalog.json; null for Amble Anywhere, or when there's no proper count (never a guessed "On the Horizon").

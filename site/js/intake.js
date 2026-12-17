@@ -35,7 +35,7 @@
   }
   function track(name) { if (window.ambleTrack) window.ambleTrack(name); }
 
-  // sent while signed in, these carry the profile (calendar-voting-PLAN.md, decision 45), so the message joins that
+  // sent while signed in, these carry the profile (docs/systems/profiles.md), so the message joins that
   // profile's conversations in Messages. The server never refuses a message over it.
   var LINKED = ["/contact", "/submit/idea", "/submit/mission", "/report"];
   function request(path, options, ms) {
@@ -293,7 +293,7 @@
     }
     if (emailInput && !emailInput.value && mine) filled(emailInput, mine);
     var nameInput = $('input[name="name"]', form);
-    // the display name (calendar-voting-PLAN.md, decision 39) fills in an empty name box, the same way
+    // the display name (docs/systems/profiles.md) fills in an empty name box, the same way
     var shown = window.AmbleProfile && window.AmbleProfile.has() ? window.AmbleProfile.displayName() : "";
     if (nameInput && !nameInput.value && shown) filled(nameInput, shown);
     if (nameInput) tidyName(nameInput);

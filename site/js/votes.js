@@ -1,4 +1,4 @@
-/* Votes with friends (calendar-voting-PLAN.md, branch 3, §3): the vote builder (/vote/new/), the vote page and its
+/* Votes with friends (docs/systems/voting.md): the vote builder (/vote/new/), the vote page and its
    results (/vote/#<id>) and Your votes (/me/votes/). The engine is amblebee-intake's app/polls.py; nothing about a
    vote is kept here except this browser's own list of the votes it started or voted in (for the dots and notices)
    and a random voter code, so one browser counts once without a profile.

@@ -214,7 +214,7 @@
           || (preview && !narrowing && r.c.hasAttribute("data-extra"));
         if (!r.c.hidden) shown++;
       });
-      // one place's pack picked: its maturity card leads that pack's list (pack-maturity-PLAN.md). The whole pack's tier,
+      // one place's pack picked: its maturity card leads that pack's list (docs/systems/mission-packs.md). The whole pack's tier,
       // whatever the other filters leave; it isn't a result, so it never counts as one
       if (tierBox) tierBox.remove();
       tierBox = null;

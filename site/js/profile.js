@@ -12,7 +12,7 @@
      if you add a recovery email, with a key made from that email (PBKDF2). After "I lost my link" the new link can't
      open the first lock, so the site asks for the recovery email once, opens the second, and locks it with the new
      link. Without a recovery email there's no "I lost my link" at all: the link is the only way back in.
-   - Branch 2 (calendar-voting-PLAN.md, decisions 44 to 47): every request also carries this device's token
+   - Every request also carries this device's token
      (X-Amble-Device; "new" asks the server for one). With a PIN on the profile, a device without a token gets only
      "PIN needed" until the PIN is given here once. The sync answer also says how many conversations in Messages have
      a reply not yet seen (the red dot). Starting a profile is three short steps, with an "I understand" check before

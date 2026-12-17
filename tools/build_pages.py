@@ -150,7 +150,7 @@ def nav_html(current=""):
     burger = ('<svg class="menu-burger" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
               'stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>')
     # Profile: your stamp book and missions (/me/) and their settings (/me/settings/), one tap away on every page.
-    # It becomes the way into a saved profile in Phase 3 (claude/profiles-and-stamps-PLAN.md).
+    # With a saved profile it's also the way in: a profile link opens /me/#<key> (docs/systems/profiles.md).
     mine = ' aria-current="page"' if current in ("me", "me-settings", "me-plans", "me-messages", "me-votes") else ""
     profile = (f'<a class="nav-profile" href="/me/" title="Profile"{mine}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" '
                'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
@@ -532,7 +532,7 @@ def suggest_nudge(pack_id, state, count):
 
 
 def tier_card(pack, count):
-    """How far along a place's pack is (pack-maturity-PLAN.md): its tier, how many missions the whole pack has, a few
+    """How far along a place's pack is (docs/systems/mission-packs.md): its tier, how many missions the whole pack has, a few
     kind words, and for the smaller tiers a way to help. site/js/util.js draws the same card (AmbleUtil.tierCard) for the
     map and All Missions, from catalog.json's "tiers". "" for Amble Anywhere or without a proper count."""
     place, tid = tier_place(pack), pack_tier(count)
@@ -909,7 +909,7 @@ def build_pages(out):
 
     # Every mission (/missions/): places first. Your home state on top (site/js/every.js: from your profile's settings,
     # or a way to set it), Amble Anywhere beside it, then every state as a card with its icon and how far along it is
-    # (pack-maturity-PLAN.md), biggest first; states with nothing yet fold into "On the horizon". Each card opens the
+    # (docs/systems/mission-packs.md), biggest first; states with nothing yet fold into "On the horizon". Each card opens the
     # pack's own page, which lists its missions. Search goes to the one-list page.
     live_count = {p["id"]: sum(1 for m in missions if m["pack"] == p["id"]) for p in packs}
     tiers = {t[2]: t for t in PACK_TIERS}

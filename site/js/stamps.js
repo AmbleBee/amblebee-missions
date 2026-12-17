@@ -1,6 +1,6 @@
 /* Stamps: worked out in this browser from the missions you've marked done (site/js/done.js).
    Nothing is stored about stamps themselves: they're rebuilt from the completions every time, so they can
-   never drift from your list. The rules follow the stamp book (claude/stamp-book.md in the project):
+   never drift from your list. The rules follow the stamp book (docs/systems/achievements.md):
      - each completion carries a snapshot of the mission as it was, so later edits to a mission never change a stamp
      - seasons come from the day you did it (spring Mar-May, summer Jun-Aug, fall Sep-Nov, winter Dec-Feb)
      - a date mission is mode "date", or a "both" mission done as a date
@@ -130,7 +130,7 @@
       if (isDate(c) && onAnniversary(t, settings.anniversary)) earn("our-anniversary");
       if (repeated >= OF_A_KIND) earn("old-favorites");
       if (planned(c, t)) earn("planned-ahead");
-      // Put It to a Vote (calendar-voting-PLAN.md, decision 38): marked done the winner of a friends vote you were
+      // Put It to a Vote (docs/systems/achievements.md): marked done the winner of a friends vote you were
       // part of, from your own plan for it. Earned by going, never by how many people voted.
       if (c.via === "vote") earn("put-it-to-a-vote");
       MILESTONES.forEach(function (n) { if (count >= n) earn("milestone-" + n); });
@@ -192,7 +192,7 @@
     compute(list.filter(function (c) { return c.rid !== rid; }), settings()).forEach(function (s) { after[s.key] = 1; });
     return compute(list, settings()).filter(function (s) { return !after[s.key]; });
   }
-  // Stamps that don't come from marking a mission done. Had My Say (calendar-voting-PLAN.md, decision 43): voting in an
+  // Stamps that don't come from marking a mission done. Had My Say (docs/systems/achievements.md): voting in an
   // AmbleBee poll while signed in; the server keeps only the day, never which poll or how you voted.
   function extras() {
     var P = window.AmbleProfile, st = P && P.state ? P.state() : {}, out = [];

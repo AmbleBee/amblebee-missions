@@ -1,4 +1,4 @@
-/* Messages (calendar-voting-PLAN.md, branch 2, decisions 46 and 48): this profile's conversations with AmbleBee.
+/* Messages (docs/systems/profiles.md): this profile's conversations with AmbleBee.
    Contact messages, suggestions and reports sent while signed in show up here, open ones first. Opening one shows
    the whole conversation and marks AmbleBee's replies read (the red dot). Closed ones are read-only and leave
    Messages 90 days after closing. Everything comes from amblebee-intake through site/js/profile.js; nothing about

@@ -21,7 +21,8 @@
 # The newest 20 done entries get cards; older ones fold into "Earlier on the trail" at the bottom
 # (change the 20 with TRAIL_DONE at the top of site/roadmap.js).
 # Done entries sort themselves by date; within later / next / doing, file order is kept.
-# Text can use **bold**, `code` and [links](https://example.com).
+# Text can use **bold**, `code` and [links](https://example.com). A summary keeps its line breaks ("Line one\nLine two",
+# or summary: | with the lines indented under it).
 # Tip: if a line starts with a quote mark, or has a ': ' in the middle, wrap the whole line in
 # single quotes:  - 'She said: "go"'   The build will tell you if you forget.
 
