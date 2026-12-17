@@ -101,7 +101,7 @@ function ticket(m, { titleId, heading = "h3" } = {}) {
           reportUrl(m) ? h("p", { class: "report" }, "Closed, moved or something off? ",
             h("a", { href: reportUrl(m) }, "Report a problem")) : null),
         h("div", { class: "foot-acts" },
-          window.AmbleDone && m.full_id ? window.AmbleDone.skipButton(m.full_id) : null,   // "Not for us" (site/js/done.js)
+          window.AmbleDone && m.full_id ? window.AmbleDone.marks(m.full_id, m.name) : null,   // Not for us and Want to do (site/js/done.js)
           m.id ? h("a", { class: "btn small full-page", href: `/missions/${encodeURIComponent(m.id)}/` },
             "See the full page", svg(ICON.arrow, 18)) : null))));
 }

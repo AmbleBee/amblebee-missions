@@ -88,6 +88,17 @@
 
 
 # ---------- Done ----------
+- title: Want to Do
+  status: done
+  date: 2026-12-17
+  tag: website
+  summary: Found something good midweek but not ready to plan it? Tap the **gold star** and it waits in My plans until you are.
+  items:
+    - "Every mission has a gold star for **Want to do** right beside the red X for **Not for us**, and each one tells you what it did when you tap it"
+    - "Mission cards show a star for missions you want to do and the day for ones you've planned, next to Done"
+    - "**My plans** lists your dated plans first, then your Want to do list. Pick a day whenever you're ready"
+    - "Someday plans are now part of Want to do"
+
 - title: "Housecleaning, Part 7: The Back Office"
   status: done
   date: 2026-12-17

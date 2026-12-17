@@ -18,7 +18,7 @@ The public privacy page and actual caller behavior must agree. This document is 
 ## How it works and what to preserve
 
 - Most mission interaction and local history stays in the browser by default. Optional profile synchronization and intentionally submitted forms use Intake.
-- `count.js` sends first-party page/action counts. Place lookup counting uses state-level information; explicit search/no-match requests can contain selected text or place details when the visitor asks for help.
+- `count.js` sends first-party page/action counts. The four mission marks (Want to do, planned for a day, done, Not for us) go as `want` / `dated` / `done` / `nope` with the mission slug only, as daily totals; taking a mark off isn't sent. The privacy page and FAQ say so. Place lookup counting uses state-level information; explicit search/no-match requests can contain selected text or place details when the visitor asks for help.
 - The repository also contains consent-gated Google Analytics code (`stats.js`) and loads it from generated page head definitions. Do not assume all third-party analytics are already removed. Verify the current deployment/consent path before making claims.
 - Photo cards ([photo-cards.md](../systems/photo-cards.md)) never send, store or sync the visitor's photo; it is drawn on a canvas in the browser and dropped when the dialog closes. The card has no address or coordinates, the optional line is never filled from the private note, and card use isn't counted.
 - Profile links, recovery information and status links are private; avoid sending them in telemetry, logging or external referrers.

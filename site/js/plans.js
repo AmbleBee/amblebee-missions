@@ -30,11 +30,12 @@
     x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    star: '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
     file: '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5M12 11.5v6M9.5 15l2.5 2.5 2.5-2.5"/>',
   };
   function icon(name, size) {
     var t = document.createElement("template");
-    t.innerHTML = '<svg aria-hidden="true" width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + "</svg>";
+    t.innerHTML = '<svg class="i-' + name + '" aria-hidden="true" width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + "</svg>";
     return t.content.firstChild;
   }
 
@@ -183,7 +184,7 @@
   // ---- the "Plan this mission" dialog -----------------------------------------------------------------------
   var dlg = null;
   function info(m) { return { mission: m.full_id, slug: m.id || String(m.full_id).split("/")[1], name: m.name }; }
-  // "Plan this mission": a day (or Someday, no day yet) saved to My plans, and then, optionally, to a calendar.
+  // "Plan this mission": a day (or no day yet, which is Want to do) saved to My plans, and then, optionally, to a calendar.
   // opts: { day, time, someday, vote_name, from }   (from: what to focus after closing)
   function open(m, opts) {
     opts = opts || {};
@@ -257,8 +258,10 @@
       if (p.day !== "" && (!realDay(p.day) || p.day < today())) return false;
       var made = D ? D.addPlan(info(m), p.day, p.time, opts.vote_name ? { source: "vote", vote_name: opts.vote_name, vote_id: opts.vote_id } : null) : null;
       track(via === "plan" ? "plan_added" : "calendar_added", { mission_id: info(m).slug, via: via, someday: p.day === "" });
+      // the counts Stats keeps apart (site/js/count.js): saved for later, or given a day
+      track(p.day === "" ? "mission_saved" : "plan_dated", { mission_id: info(m).slug });
       done.replaceChildren(icon("check", 18), el("span", {},
-        !made ? "Added. " : p.day === "" ? "Saved to My plans as Someday. Pick a day there whenever you're ready. "
+        !made ? "Added. " : p.day === "" ? "Saved to Want to do. Pick a day in My plans whenever you're ready. "
           : "Saved to My plans. We'll ask how it went after " + prettyDay(p.day) + ". ",
         made ? el("a", { href: "/me/plans/" }, "See My plans") : null));
       return true;
@@ -283,7 +286,7 @@
       el("p", { class: "gift-mission" }, icon("calendar", 18), opts.vote_name ? opts.vote_name + ": " + m.name : m.name),
       el("div", { class: "plan-grid" },
         el("div", { class: "done-field" }, el("label", { for: "plan-day", text: "Day" }), day,
-          el("label", { class: "check plan-someday" }, someday, "Someday (no day yet)")),
+          el("label", { class: "check plan-someday" }, someday, "No day yet: save it to Want to do")),
         whenRow, lengthRow, remindRow),
       season,
       el("div", { class: "plan-keep-row" }, keep),
@@ -315,7 +318,7 @@
       note.hidden = !next && !later;
       if (next) note.append(icon("check", 16), "Planned for " + prettyDay(next.day) + (next.time ? " at " + prettyTime(next.time) : "") + " · ",
                             el("a", { href: "/me/plans/" }, "My plans"));
-      else if (later) note.append(icon("check", 16), "In your plans for someday · ", el("a", { href: "/me/plans/" }, "My plans"));
+      else if (later) note.append(icon("star", 16), "In your Want to do list · ", el("a", { href: "/me/plans/" }, "My plans"));
     }
     paint();
     window.addEventListener("amble:done", function () { if (wrap.isConnected) paint(); });
@@ -363,14 +366,14 @@
   }
   function upcomingRow(p, by) {
     var m = by[p.mission], later = p.day === "";
-    // a Someday plan gets a day here; a dated one can go on a calendar (or change its day)
+    // a Want to do save gets a day here; a dated one can go on a calendar (or change its day)
     var again = el("button", { type: "button", class: "btn small plan-again" }, icon("calendar", 18), later ? "Pick a day" : "Add to calendar");
     again.disabled = !m;
     again.addEventListener("click", function () { if (m) open(m, { day: later ? null : p.day, time: p.time, vote_name: p.vote_name, from: again }); });
     var remove = el("button", { type: "button", class: "linkish plan-remove" }, "Remove");
     remove.addEventListener("click", function () { if (window.AmbleDone) window.AmbleDone.removePlan(p.id); });
     return el("li", { class: "plan-item", "data-plan": p.id },
-      later ? el("p", { class: "plan-when-big", text: "Someday" })
+      later ? el("p", { class: "plan-when-big plan-want" }, icon("star", 20), "Want to do")
         : el("p", { class: "plan-when-big" }, el("time", { datetime: p.day, text: prettyDay(p.day) }), p.time ? el("span", { text: " · " + prettyTime(p.time) }) : null),
       el("p", { class: "plan-name" }, el("a", { href: "/missions/" + encodeURIComponent(p.slug) + "/" }, p.name)),
       fromLine(p) ? el("p", { class: "plan-from", text: fromLine(p) }) : null,
@@ -396,10 +399,12 @@
           el("h2", { id: "plans-next", text: "Coming up" }),
           next.length ? el("ul", { class: "plan-list" }, next.map(function (p) { return upcomingRow(p, by); }))
             : el("p", { class: "plan-empty" }, "Nothing planned yet. Open any mission and tap ", el("b", { text: "Plan this mission" }), ", and it shows up here.")));
-        if (later.length) kids.push(el("section", { class: "plan-section", "aria-labelledby": "plans-later" },
-          el("h2", { id: "plans-later", text: "Someday" }),
-          el("p", { class: "hint", text: "No day yet, so no reminders. Pick a day when you're ready, then add it to your calendar." }),
-          el("ul", { class: "plan-list" }, later.map(function (p) { return upcomingRow(p, by); }))));
+        // Want to do: saved with the star (or "No day yet" here), newest first. Always shown, so people learn the star.
+        kids.push(el("section", { class: "plan-section", "aria-labelledby": "plans-later" },
+          el("h2", { id: "plans-later", text: "Want to do" }),
+          later.length ? el("p", { class: "hint", text: "No day yet, so no reminders. Pick a day when you're ready, then add it to your calendar." })
+            : el("p", { class: "plan-empty" }, "Nothing saved yet. Tap the star on any mission to save it here for later."),
+          later.length ? el("ul", { class: "plan-list" }, later.map(function (p) { return upcomingRow(p, by); })) : null));
         kids.push(window.AmbleUtil.savedLine("Saved to your profile, so they show on all your devices.",
           "Saved on this device only. Start a free profile in Settings to keep them on all your devices."), live);
         root.replaceChildren.apply(root, kids.filter(Boolean));
@@ -426,7 +431,7 @@
           return el("li", {}, el("time", { datetime: p.day, text: prettyDay(p.day) }), " · ",
             el("a", { href: "/missions/" + encodeURIComponent(p.slug) + "/" }, p.name));
         })) : null,
-        later.length ? el("p", { class: "plan-someday-line" }, later.length === 1 ? "Someday: " : later.length + " for someday, like ",
+        later.length ? el("p", { class: "plan-someday-line" }, icon("star", 16), later.length === 1 ? "Want to do: " : later.length + " you want to do, like ",
           el("a", { href: "/missions/" + encodeURIComponent(later[0].slug) + "/" }, later[0].name)) : null,
         el("p", {}, el("a", { class: "btn small", href: "/me/plans/" }, "See all my plans", icon("arrow", 18)))].filter(Boolean));
     }

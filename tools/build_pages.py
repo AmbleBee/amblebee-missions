@@ -411,7 +411,7 @@ def mission_html(m, pack, icons, today):
     <ul class="tags" aria-label="Details">{tag_html}</ul>
     {notes_html}{caution_html}{place_html}{extras}
     <div class="plan-slot" data-plan="{esc(plan_info(m))}"></div>
-    <div class="ticket-foot"><div>{checked_html(m)}{report_html}</div><div class="foot-acts"><span class="skip-slot" data-mission="{esc(m["full_id"])}"></span></div></div>
+    <div class="ticket-foot"><div>{checked_html(m)}{report_html}</div><div class="foot-acts"><span class="skip-slot" data-mission="{esc(m["full_id"])}" data-name="{esc(m["name"])}"></span></div></div>
   </div>
 </article>"""
 
