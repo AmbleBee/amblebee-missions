@@ -257,8 +257,12 @@
         el("a", { href: "/packs/anywhere/", text: "Explore Amble Anywhere" })) : null);
   }
 
+  // how a scripted scroll moves: "smooth", or "auto" (a jump) when the visitor asked for less motion. The stylesheet's
+  // reduced-motion rule can't reach a scroll a script asks for with behavior: "smooth", so every such scroll uses this.
+  function scrollHow() { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
+
   window.AmbleUtil = {
-    API: API, tierOf: tierOf, tierCard: tierCard,
+    API: API, tierOf: tierOf, tierCard: tierCard, scrollHow: scrollHow,
     add: add, el: el, pad: pad, ymd: ymd, today: today, load: load, save: save,
     placeState: placeState, foreignCity: foreignCity, US_ONLY: US_ONLY, trouble: trouble, savedLine: savedLine, noteHidden: noteHidden, hideNote: hideNote, noteTapped: noteTapped, noteFollowed: noteFollowed,
     notice: { ready: function () { return noticeReady; }, phase: function () { return noticePhase; }, blocking: blocking, message: noticeMessage, current: function () { return notice; } }

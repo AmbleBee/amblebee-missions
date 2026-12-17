@@ -322,7 +322,7 @@
     errors = {}; status.textContent = ""; status.className = "form-status";
     S.step = i; S.seen = Math.max(S.seen, i);
     render(true);
-    panel.scrollIntoView({ block: "start", behavior: "smooth" });
+    panel.scrollIntoView({ block: "start", behavior: (window.AmbleUtil ? AmbleUtil.scrollHow() : "auto") });
   }
 
   function showErrors(e) {

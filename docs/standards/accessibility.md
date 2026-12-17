@@ -15,7 +15,7 @@ Use the repository's visual and browser checks as guardrails; do not treat a pas
 ## How it works and what to preserve
 
 - Ensure interactive elements have accessible names, keyboard operation, focus indication and predictable focus movement for sheets/dialogs.
-- Maintain reduced-motion behavior in reveal animations and avoid relying on motion to communicate the result.
+- Maintain reduced-motion behavior in reveal animations and avoid relying on motion to communicate the result. The stylesheet's reduced-motion rule doesn't reach a scroll a script asks for, so a scripted smooth scroll uses `AmbleUtil.scrollHow()` (`site/js/util.js`), which jumps instead when less motion is asked for. The smoke test "scripted scrolls respect reduced motion" finds any that don't.
 - Preserve the static content fallback where features enhance pre-rendered pages (FAQ, program contents, list pages).
 - The token-based contrast checker and browser contrast audit cover different surfaces; add coverage when introducing new theme pairings.
 - Mission accessibility facts are destination-specific; verify them instead of assuming that a generally accessible website makes a destination accessible.
