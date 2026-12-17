@@ -1380,6 +1380,9 @@ def tailscale_links():
 
 def main():
     import argparse
+    # one line at a time even into a pipe or a log (Python holds back a pipe's output otherwise), so whatever started the
+    # manager sees the start-up link as soon as it's printed, not when the manager stops
+    sys.stdout.reconfigure(line_buffering=True)
     ap = argparse.ArgumentParser(description="AmbleBee Mission Management")
     ap.add_argument("--repo", help="the pack repo to work on (an empty folder starts a new one)")
     args = ap.parse_args()
