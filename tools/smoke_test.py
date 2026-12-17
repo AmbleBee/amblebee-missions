@@ -1782,6 +1782,62 @@ def t_not_for_us_button_on_a_mission(site, catalog):
     home.wait_for_selector("#reveal-title")
     assert home.locator(".reveal .skip-btn, #reveal-slot .skip-btn").count() == 1, "a picked mission has it too"
 
+def t_want_to_do_star_on_a_mission(site, catalog):
+    """The gold star beside Not for us saves a mission for later (a plan with no day), says so in a line under the row,
+    shows a Want to do chip on its card, and gives way to Not for us (and back)."""
+    mission = catalog["missions"][4]
+    page = site.open(f"/missions/{mission['id']}/")
+    x, star = page.locator(".ticket .skip-btn"), page.locator(".ticket .want-btn")
+    assert star.inner_text() == "Want to do" and star.get_attribute("aria-pressed") == "false"
+    assert star.get_attribute("title") and x.get_attribute("title"), "both have a hover hint"
+    xb, sb = x.bounding_box(), star.bounding_box()
+    assert xb["x"] < sb["x"] and abs(xb["y"] - sb["y"]) < 4, "the star sits just right of the X"
+    star.click()
+    assert star.get_attribute("aria-pressed") == "true"
+    assert "Saved to Want to do" in page.inner_text(".ticket .marks-say"), "it says what it did, on desktop too"
+    plans = page.evaluate("AmbleDone.plans()")
+    assert len(plans) == 1 and plans[0]["day"] == "" and plans[0]["name"] == mission["name"], plans
+    page.goto(site.base + f"/packs/{mission['pack']}/")
+    chip = page.locator(f'a.card[href="/missions/{mission["id"]}/"] .want-chip')
+    chip.wait_for()
+    assert "Want to do" in chip.inner_text()
+    page.goto(site.base + f"/missions/{mission['id']}/")
+    page.click(".ticket .skip-btn")
+    assert page.get_attribute(".ticket .want-btn", "aria-pressed") == "false", "Not for us takes it off Want to do"
+    assert page.evaluate("AmbleDone.plans().length") == 0
+    assert "Not for us" in page.inner_text(".ticket .marks-say")
+    page.click(".ticket .want-btn")
+    assert page.get_attribute(".ticket .skip-btn", "aria-pressed") == "false", "and saving it brings it back"
+    page.click(".ticket .want-btn")
+    assert page.evaluate("AmbleDone.plans().length") == 0 and "Taken off" in page.inner_text(".ticket .marks-say")
+    # phones: icons only, the words still read aloud
+    phone = site.open(f"/missions/{mission['id']}/", viewport=PHONE)
+    lbl = phone.locator(".ticket .want-btn .mark-lbl")
+    assert lbl.bounding_box()["width"] <= 1 and phone.locator(".ticket .want-btn").bounding_box()["width"] >= 44
+    phone.click(".ticket .want-btn")
+    assert phone.is_visible(".ticket .marks-say") and "Saved" in phone.inner_text(".ticket .marks-say")
+
+
+def t_planned_chip_on_cards_and_want_to_do_isnt_planned_ahead(site, catalog):
+    m = plan_mission(catalog)
+    page = site.open(f"/packs/{m['pack']}/")
+    put_plan(page, m, 2, 0)
+    page.reload()
+    chip = page.locator(f'a.card[href="/missions/{m["id"]}/"] .planned-chip')
+    chip.wait_for()
+    assert chip.inner_text().startswith("Planned ") and page.locator(f'a.card[href="/missions/{m["id"]}/"] .want-chip').count() == 0
+    # a mission saved to Want to do days ago, then done: the save clears, but it isn't Planned Ahead (that needs a day)
+    other = catalog["missions"][5]
+    page.goto(site.base + f"/missions/{other['id']}/")
+    page.click(".ticket .want-btn")
+    page.evaluate("""() => { const st = JSON.parse(localStorage.getItem('amble.done')); const t = new Date(); t.setDate(t.getDate() - 5);
+                             st.plans.forEach(p => { if (p.day === '') { p.added_at = t.toISOString(); p.updated_at = t.toISOString(); } });
+                             localStorage.setItem('amble.done', JSON.stringify(st)); }""")
+    c = page.evaluate("i => AmbleDone.add({ mission: i.full_id, slug: i.id, name: i.name })", other)
+    assert c["via"] is None and not page.evaluate("AmbleDone.wanted(%s)" % json.dumps(other["full_id"]))
+    assert not any(s["id"] == "planned-ahead" for s in page.evaluate("AmbleStamps.earned()"))
+
+
 # ---- free profiles (site/js/profile.js), against FakeIntake ----
 def done_list(page, ids):
     """This browser has done these missions (full ids), as if marked done."""
@@ -2552,15 +2608,16 @@ def t_add_to_plan_someday_then_pick_a_day(site, catalog):
     page.check("#plan-someday")
     assert page.is_disabled("#plan-day") and not page.is_visible(".plan-cal-part") and not page.is_visible("#plan-remind")
     page.click(".plan-keep")
-    assert "Someday" in page.inner_text(".plan-done")
+    assert "Want to do" in page.inner_text(".plan-done")
     plans = page.evaluate("AmbleDone.plans()")
     assert len(plans) == 1 and plans[0]["day"] == "" and plans[0]["time"] is None, plans
     page.keyboard.press("Escape")
-    assert "someday" in page.inner_text(".ticket .plan-note").lower()
+    assert "want to do" in page.inner_text(".ticket .plan-note").lower()
+    assert page.get_attribute(".ticket .want-btn", "aria-pressed") == "true", "the star shows it's saved"
     page.goto(site.base + "/me/plans/")
     page.wait_for_selector("#plans-later")
     item = page.inner_text(".plan-section:has(#plans-later) .plan-item")
-    assert "Someday" in item and m["name"] in item and "Did you go" not in page.inner_text(".plans-app")
+    assert "Want to do" in item and m["name"] in item and "Did you go" not in page.inner_text(".plans-app")
     page.click(".plan-section:has(#plans-later) .plan-again")
     page.wait_for_selector("#plan-dialog[open]")
     page.fill("#plan-day", "2027-08-14")
@@ -2570,7 +2627,10 @@ def t_add_to_plan_someday_then_pick_a_day(site, catalog):
     assert len(plans) == 1 and plans[0]["day"] == "2027-08-14", "the Someday plan got its day, not a second plan"
     page.keyboard.press("Escape")
     page.wait_for_selector("#plans-next ~ .plan-list .plan-item")
-    assert page.locator("#plans-later").count() == 0
+    assert page.locator(".plan-section:has(#plans-later) .plan-item").count() == 0
+    assert "Tap the star" in page.inner_text(".plan-section:has(#plans-later)"), "an empty Want to do says how to fill it"
+    secs = page.eval_on_selector_all(".plans-app h2", "hs => hs.map(h => h.id)")
+    assert secs.index("plans-next") < secs.index("plans-later"), "dated plans come first, then Want to do"
 
 
 def t_did_you_go_marks_it_done_and_planned_ahead(site, catalog):

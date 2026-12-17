@@ -174,10 +174,12 @@
     if (d.plans.length !== n && d.plans_removed.indexOf(id) < 0) d.plans_removed.push(id);
     return d.plans.length !== n;
   }
-  // Clears plans for a mission on or before a day (it's been done); returns the one with the most notice, for via
+  // Clears plans for a mission on or before a day (it's been done), Want to do saves included; returns the dated plan
+  // with the most notice, for via. A Want to do save (no day) never counts as planned ahead (Planned Ahead, stamps.js).
   function usePlans(d, mission, day) {
     var hit = d.plans.filter(function (x) { return x.mission === mission && x.day <= day; });
     hit.forEach(function (x) { dropPlan(d, x.id); });
+    hit = hit.filter(function (x) { return x.day !== ""; });
     hit.sort(function (a, b) { return a.added_at < b.added_at ? -1 : 1; });
     return hit[0] || null;
   }
@@ -284,6 +286,20 @@
       return d.plans.slice().sort(soonest);
     },
     plansFor: function (id) { return api.plans().filter(function (x) { return x.mission === id; }); },
+    // Want to do (the gold star): a plan with no day yet, so it lives, syncs and backs up with the other plans
+    wanted: function (id) { return read().plans.some(function (x) { return x.mission === id && x.day === ""; }); },
+    // info: { mission, slug, name }; yes=false takes it off the list
+    want: function (info, yes) {
+      if (yes) {
+        if (api.wanted(info.mission)) return true;
+        if (api.hidden().has(info.mission)) api.hide(info.mission, false);
+        return !!api.addPlan(info, "", null);
+      }
+      var d = read(), gone = false;
+      d.plans.filter(function (x) { return x.mission === info.mission && x.day === ""; }).forEach(function (x) { gone = dropPlan(d, x.id) || gone; });
+      if (gone) { write(d); changed(); }
+      return false;
+    },
     // info: { mission, slug, name }; one plan per mission and day (planning it again for that day updates its time)
     addPlan: function (info, day, time, extra) {
       var d = read();
@@ -346,10 +362,14 @@
       write(d); changed();
       return d.settings;
     },
+    // Not for us and Want to do don't go together: setting one takes the mission off the other
     hide: function (id, yes) {
       var d = read();
       d.hidden = d.hidden.filter(function (x) { return x !== id; });
-      if (yes) d.hidden.push(id);
+      if (yes) {
+        d.hidden.push(id);
+        d.plans.filter(function (x) { return x.mission === id && x.day === ""; }).forEach(function (x) { dropPlan(d, x.id); });
+      }
       prefsChanged(d);
       write(d); changed();
     },
@@ -411,7 +431,7 @@
       return { added: added, total: data.done.length };
     },
     box: box,
-    skipButton: skipButton,
+    marks: marks,
     // ---- for site/js/profile.js ----
     // what the profile doesn't have yet. all=true: everything (a profile just started, or opened on this device)
     pending: function (all) {
@@ -504,6 +524,8 @@
   var ICONS = {
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    star: '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     up: '<path d="M7 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1z"/><path d="M7 10.5l3.6-6.6a1.8 1.8 0 0 1 3.3 1.3L13 9.5h5.4a2 2 0 0 1 2 2.4l-1.4 6.4a2 2 0 0 1-2 1.7H7"/>',
     down: '<path d="M7 13.5V4H4.5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1z"/><path d="M7 13.5l3.6 6.6a1.8 1.8 0 0 0 3.3-1.3L13 14.5h5.4a2 2 0 0 0 2-2.4l-1.4-6.4a2 2 0 0 0-2-1.7H7"/>',
   };
@@ -614,6 +636,7 @@
       var hide = c.rating === "down" || hidden ? el("label", { class: "check" },
         el("input", { type: "checkbox", checked: hidden, onchange: function (e) {
           api.hide(info.mission, e.target.checked);
+          if (e.target.checked) track("mission_skipped", { mission_id: info.slug });
           say(e.target.checked ? "We won't pick this one for you again." : "It can be picked for you again.");
         } }), "Not for us: don't pick this one for me again") : null;
 
@@ -736,7 +759,30 @@
   }
 
   // ---- on mission cards, wherever cards show up (home, Every mission, packs, ideas): a "✓ Done" chip for missions
-  //      you've done, and missions marked "Not for us" faded, keeping their place ----
+  //      you've done, a gold-star "Want to do" or a "Planned Sat" chip for ones you've saved or given a day, and
+  //      missions marked "Not for us" faded, keeping their place ----
+  var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function shortDay(day) {   // within the coming week: the weekday; later: the month and day
+    var t = new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)), now = new Date();
+    var days = Math.round((t - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    return days === 0 ? "today" : days < 7 ? WEEKDAYS[t.getDay()] : MON[t.getMonth()] + " " + t.getDate();
+  }
+  // the one chip for what's coming (Planned wins over Want to do); kept as is when nothing changed
+  function markPlan(a, kind, day) {
+    var old = a.querySelector(".plan-chip"), key = kind ? kind + day : "";
+    if (old && old.dataset.k === key) return;
+    if (old) old.remove();
+    if (!kind) return;
+    var chip = kind === "want"
+      ? el("span", { class: "plan-chip want-chip", "data-k": key, title: "You saved this one: Want to do" },
+          icon("star", 14), el("span", { "aria-hidden": "true", text: "Want to do" }), el("span", { class: "sr", text: ", saved to Want to do" }))
+      : el("span", { class: "plan-chip planned-chip", "data-k": key, title: "In My plans for " + (window.AmblePlans ? window.AmblePlans.prettyDay(day) : day) },
+          icon("calendar", 14), el("span", { "aria-hidden": "true", text: "Planned " + shortDay(day) }),
+          el("span", { class: "sr", text: ", planned for " + (window.AmblePlans ? window.AmblePlans.prettyDay(day) : day) }));
+    var top = a.querySelector(".card-top");
+    if (top) top.insertBefore(chip, top.querySelector(".flags")); else a.prepend(chip);
+  }
   function cardSlug(a) {
     var m = /\/missions\/([a-z0-9-]+)\/?$/.exec(a.getAttribute("href") || "");
     return m ? m[1] : null;
@@ -744,9 +790,14 @@
   function markCards(scope) {
     var cards = (scope || document).querySelectorAll ? (scope || document).querySelectorAll("a.card") : [];
     if (!cards.length) return;
-    var d = read(), times = {}, skipped = {};
+    var d = read(), times = {}, skipped = {}, planned = {}, wanted = {}, t = today();
     d.done.forEach(function (c) { times[c.slug] = (times[c.slug] || 0) + 1; });
     d.hidden.forEach(function (id) { skipped[id.split("/")[1]] = 1; });
+    d.plans.forEach(function (x) {
+      var s = x.mission.split("/")[1];
+      if (x.day === "") wanted[s] = 1;
+      else if (x.day >= t && (!planned[s] || x.day < planned[s])) planned[s] = x.day;   // the soonest one still to come
+    });
     Array.prototype.forEach.call(cards, function (a) {
       var slug = cardSlug(a), n = slug ? times[slug] || 0 : 0;
       var skip = !!(slug && skipped[slug]);
@@ -760,6 +811,7 @@
           if (top) top.insertBefore(chipS, top.querySelector(".flags")); else a.prepend(chipS);
         }
       }
+      markPlan(a, slug && planned[slug] ? "planned" : slug && wanted[slug] ? "want" : null, slug && planned[slug] || "");
       var chip = a.querySelector(".done-chip");
       if (!n) { if (chip) chip.remove(); return; }
       var text = n > 1 ? "Done ×" + n : "Done";
@@ -785,28 +837,51 @@
     window.addEventListener("storage", function (e) { if (e.key === KEY) markCards(document); });
   }
 
-  // ---- "Not for us" at the bottom of a mission, beside Report a problem: for missions you don't even want to try.
-  //      The same list as the checkbox after "Not really"; it's never picked for you again on this device. ----
-  function skipButton(id) {
+  // ---- The two marks at the bottom of a mission, beside See the full page in the popup: a red X for Not for us and a
+  //      gold star for Want to do (saved for later with no day, in My plans). Each says what it did in a line under
+  //      them, on every screen size, since a tooltip alone never shows on touch. Wider screens show a small word
+  //      beside each icon; on phones the word is still there for screen readers. ----
+  function marks(id, name) {
     if (!ID_RE.test(id || "")) return null;
-    var b = el("button", { type: "button", class: "btn small skip-btn" });
-    function paint() {
-      var on = api.hidden().has(id);
-      b.replaceChildren(icon(on ? "check" : "x", 18), on ? "Not for us" : "Not for us");
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-      b.title = on ? "Marked Not for us: never picked for you. Tap to bring it back." : "Never pick this one for me";
+    var info = { mission: id, slug: id.split("/")[1], name: name || id.split("/")[1] };
+    var say = el("p", { class: "marks-say", role: "status" });
+    var timer = null;
+    function tell(text, link) {
+      clearTimeout(timer);
+      say.replaceChildren(text, link ? " " : "", link || "");
+      timer = setTimeout(function () { if (say.isConnected) say.replaceChildren(); }, 8000);
     }
-    b.addEventListener("click", function () {
+    var x = el("button", { type: "button", class: "btn small mark-btn skip-btn" });
+    var star = el("button", { type: "button", class: "btn small mark-btn want-btn" });
+    function paint() {
+      var no = api.hidden().has(id), want = api.wanted(id);
+      x.replaceChildren(icon("x", 20), el("span", { class: "mark-lbl", text: "Not for us" }));
+      x.classList.toggle("on", no);
+      x.setAttribute("aria-pressed", no ? "true" : "false");
+      x.title = no ? "Not for us: never picked for you. Tap to bring it back." : "Not for us: never pick this one for me";
+      star.replaceChildren(icon("star", 20), el("span", { class: "mark-lbl", text: "Want to do" }));
+      star.classList.toggle("on", want);
+      star.setAttribute("aria-pressed", want ? "true" : "false");
+      star.title = want ? "Saved to Want to do. Tap to take it off." : "Want to do: save for later";
+    }
+    x.addEventListener("click", function () {
       var on = !api.hidden().has(id);
       api.hide(id, on);
-      if (on) track("mission_skipped", { mission_id: id.split("/")[1] });
+      if (on) track("mission_skipped", { mission_id: info.slug });
       paint();
+      tell(on ? "Marked Not for us. It won't be picked for you again." : "Brought back. It can be picked for you again.");
+    });
+    star.addEventListener("click", function () {
+      var on = !api.wanted(id);
+      api.want(info, on);
+      if (on) track("mission_saved", { mission_id: info.slug });
+      paint();
+      tell(on ? "Saved to Want to do." : "Taken off Want to do.", on ? el("a", { href: "/me/plans/" }, "See My plans") : null);
     });
     paint();
-    window.addEventListener("amble:done", function () { if (b.isConnected) paint(); });
-    window.addEventListener("storage", function (e) { if (e.key === KEY && b.isConnected) paint(); });
-    return b;
+    window.addEventListener("amble:done", function () { if (x.isConnected) paint(); });
+    window.addEventListener("storage", function (e) { if (e.key === KEY && x.isConnected) paint(); });
+    return el("div", { class: "marks" }, el("div", { class: "marks-row" }, x, star), say);
   }
 
   // mission pages: <div class="done-slot" data-mission='{...}'></div>, filled in once the page is ready
@@ -820,7 +895,7 @@
       track("mission_opened", { mission_id: info.slug });
     });
     document.querySelectorAll(".skip-slot[data-mission]").forEach(function (slot) {
-      if (!slot.firstChild) { var b = skipButton(slot.getAttribute("data-mission")); if (b) slot.append(b); }
+      if (!slot.firstChild) { var b = marks(slot.getAttribute("data-mission"), slot.getAttribute("data-name")); if (b) slot.append(b); }
     });
   }
   function start() { mountSlots(); watchCards(); }
