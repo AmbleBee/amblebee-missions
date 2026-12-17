@@ -39,7 +39,7 @@ Packs can also be built around specific themes, locations, or interests.
 
 The goal isn't to visit every destination or complete every mission. It's to find experiences that fit your life, your interests, and your sense of adventure.
 
-## Help the Hive Grow
+## Help the Collection Grow
 
 Some of the best adventures are the places and experiences people share with one another.
 
