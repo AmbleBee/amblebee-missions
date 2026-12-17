@@ -75,7 +75,7 @@
   }
   window.addEventListener("resize", size);
   function side(kids) { var s = $("map-side"); $("map-main").classList.remove("area"); s.hidden = !kids; $("map-main").classList.toggle("two", !!kids); if (kids) s.replaceChildren.apply(s, kids); }
-  // ---------- pack maturity (pack-maturity-PLAN.md): each state is colored by its pack's tier, from catalog.json ----------
+  // ---------- pack maturity (docs/systems/mission-packs.md): each state is colored by its pack's tier, from catalog.json ----------
   var TIERS = null, PACKS = {};
   function range(t) { return t.max === null ? t.min + "+" : t.min === t.max ? String(t.min) : t.min + "–" + t.max; }
   function tierSteps() { return TIERS.map(function (t) { return [t.min, t.fill, t.edge, t.text, t.name + " (" + range(t) + ")"]; }); }

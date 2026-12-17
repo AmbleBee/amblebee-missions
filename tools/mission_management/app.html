@@ -1873,7 +1873,7 @@ const seg = (name, key, v) => `<div class="seg" role="radiogroup">${ORDERS[key].
   `<label><input type="radio" name="${name}" value="${x}" ${x === v ? 'checked' : ''}><span>${esc(opt(key, x))}</span></label>`).join('')}</div>`;
 const chips = (name, values, chosen, labels = {}) => `<div class="chips">${values.map(x =>
   `<label class="chipbox"><input type="checkbox" name="${name}" value="${esc(x)}" ${chosen.includes(x) ? 'checked' : ''}><span>${esc(labels[x] || x)}</span></label>`).join('')}</div>`;
-// Programs (programs-PLAN.md), only inside AmbleBee Intake (D.programs comes from it). A live program is saved in this
+// Programs (docs/systems/programs.md), only inside AmbleBee Intake (D.programs comes from it). A live program is saved in this
 // mission's file (`programs:`) with the rest of the form. One that isn't live yet keeps its missions on the intake, so
 // ticking it saves there at once and the file isn't touched until the program goes out on Publish.
 function programChips(m) {

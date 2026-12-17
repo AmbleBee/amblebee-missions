@@ -27,7 +27,7 @@ What it does
   - Saving writes the YAML file in missions/ directly. Fields you didn't touch keep their exact lines
     (comments included), so `git diff` shows only what you changed. Commit and push as usual.
 
-Safety (security-fixes-PLAN.md, Phase 2)
+Safety (docs/systems/mission-manager.md)
   - It listens on this computer only (127.0.0.1). To use it from another device, start it with
     AMBLE_BIND=0.0.0.0 on purpose; the Same Wi-Fi and Tailscale links are printed then.
   - Every run makes a random key, and every request must carry it. The start-up link has it (?key=...); the page
@@ -252,7 +252,7 @@ def regions_info():
 
 
 def programs_info():
-    """Programs (programs-PLAN.md), from .mission-edits/programs.json, which AmbleBee Intake writes into its copy of the
+    """Programs (docs/systems/programs.md), from .mission-edits/programs.json, which AmbleBee Intake writes into its copy of the
     repo: {"programs": [{id, name, live}], "members": {program id: [mission ids]}} for the ones not live yet. Run on
     your own computer there's no such file, so the editor has no Programs chips and `programs` lines are left as they are."""
     try:

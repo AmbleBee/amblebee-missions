@@ -17,7 +17,7 @@
    completion has updated_at, "dirty" lists the ones to send, "removed" the ones taken off, and prefs_at /
    prefs_dirty do the same for Not for us and the settings. Without a profile these just sit there.
 
-   Plans (claude/calendar-voting-PLAN.md, branch 1) live here too, so backups, the profile sync and moving into a new
+   Plans (docs/systems/planning.md) live here too, so backups, the profile sync and moving into a new
    profile carry them like everything else:
      { id, mission, slug, name, day: "2027-07-04", time: "09:30" | null, source: "calendar" | "vote",
        vote_id, vote_name, added_at, updated_at }
@@ -53,7 +53,7 @@
     if (x && typeof x === "object") {
       if (typeof x.home_state === "string" && x.home_state.length <= 30 && STATE_RE.test(x.home_state)) out.home_state = x.home_state;
       if (typeof x.anniversary === "string" && ANNIV_RE.test(x.anniversary)) out.anniversary = x.anniversary;
-      // the display name (calendar-voting-PLAN.md, decision 39): plain text, one line, 30 characters at most
+      // the display name (docs/systems/profiles.md): plain text, one line, 30 characters at most
       if (typeof x.display_name === "string") {
         var nm = x.display_name.replace(/[<>\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 30).trim();
         if (nm) out.display_name = nm;
@@ -513,7 +513,7 @@
     }
     var open = {};   // which chips are open, kept across redraws
 
-    // ---- Feedback for AmbleBee (claude/mission-feedback-PLAN.md): written TO the team, unlike the personal note ----
+    // ---- Feedback for AmbleBee (docs/systems/profiles.md): written TO the team, unlike the personal note ----
     // Optional, under the thumbs. Only if something was sent does it ask "Can AmbleBee use your feedback?", with
     // nothing pre-chosen. The personal note is never copied in or sent.
     var FB_API = U.API;
@@ -653,7 +653,7 @@
       return wrap;
     }
 
-    // "Did you go?" (calendar-voting-PLAN.md, decision 35): a plan for this mission whose day has passed. Mark it done
+    // "Did you go?" (docs/systems/planning.md): a plan for this mission whose day has passed. Mark it done
     // marks it on that day (changeable after); We didn't go just clears the plan. Asked here only, never as a pop-up.
     function askPlan() {
       var p = api.plansFor(info.mission).filter(function (x) { return x.day && x.day < today(); })[0];

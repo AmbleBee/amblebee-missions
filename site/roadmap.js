@@ -30,7 +30,7 @@
     });
   }
 
-  /* **bold**, `code`, [text](https://link). Everything else stays plain text. */
+  /* **bold**, `code`, [text](https://link) and line breaks. Everything else stays plain text. */
   function md(s) {
     return esc(s)
       .replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -38,7 +38,8 @@
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\.?\/?[\w\-./#=?&]+)\)/g, function (_, text, url) {
         var outside = /^https?:/.test(url) && url.indexOf("amblebee.com") === -1;
         return '<a href="' + url + '"' + (outside ? ' target="_blank" rel="noopener"' : "") + ">" + text + "</a>";
-      });
+      })
+      .replace(/\n/g, "<br>");   // a summary's line breaks (the intake's Roadmap editor keeps them)
   }
 
   function parts(iso) { var p = iso.split("-"); return { y: +p[0], m: +p[1] - 1, d: +p[2] }; }

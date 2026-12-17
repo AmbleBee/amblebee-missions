@@ -45,7 +45,7 @@ def build(folder):
                     if not m.get("draft")]
     # "about" (a pack page's long description) is for the website only, so the Hive never downloads it
     packs = {pid: {k: v for k, v in p.items() if k not in ("drafts", "about")} for pid, p in packs.items() if p["count"]}
-    # each place's pack gets its tier and the place it's about (pack-maturity-PLAN.md); Amble Anywhere gets none
+    # each place's pack gets its tier and the place it's about (docs/systems/mission-packs.md); Amble Anywhere gets none
     for p in packs.values():
         if tier_place(p):
             p["tier"], p["location"] = pack_tier(p["count"]), tier_place(p)

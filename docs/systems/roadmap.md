@@ -15,6 +15,7 @@ The public roadmap displays project entries from authored YAML. Site notices pro
 ## How it works and what to preserve
 
 - Edit `roadmap.yaml` rather than generated `roadmap.json`; `build_roadmap.py` validates and translates the data.
+- Entry text supports `**bold**`, `` `code` ``, `[links](url)` and, in `site/roadmap.js`, line breaks (`\n` becomes `<br>`). Intake's Roadmap editor writes a multi-line summary as one quoted line with `\n`, and its preview mirrors the same rendering.
 - The dedicated roadmap files render the public Bee Trail, distinct from an internal plan or the documentation index.
 - `site/notice.json` is a static public notice; shared helpers render it independently of a live backend. Intake also has a dedicated authorized notice publishing flow.
 - Do not expose private incident notes, internal identities, operational secrets or unapproved dates in public roadmap text.

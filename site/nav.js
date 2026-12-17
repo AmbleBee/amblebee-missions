@@ -69,7 +69,7 @@
   window.addEventListener("storage", function (e) { if (e.key === "amble.profile") paint(); });
 })();
 
-/* The profile menu (calendar-voting-PLAN.md, decision 46): the profile button opens a short menu instead of going
+/* The profile menu (docs/systems/profiles.md): the profile button opens a short menu instead of going
    straight to Your profile. Without JavaScript it's still a plain link to /me/. Messages joined in branch 2, with a red
    dot when AmbleBee has replied (the only red dots on the site); Votes joins later. */
 (function () {

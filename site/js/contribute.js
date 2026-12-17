@@ -1,4 +1,4 @@
-/* AmbleBee's own polls (calendar-voting-PLAN.md §2, decisions 24 to 32).
+/* AmbleBee's own polls (docs/systems/voting.md).
    /contribute/ lists open polls, ones being reviewed and recent results; each poll has its own page, /poll/?p=<id>.
    Polls help us decide; AmbleBee makes the final call, always with a reason. */
 // "Add it as a mission" on a state page links here with ?pack=<id>; pass it on to the mission builder so the state is picked

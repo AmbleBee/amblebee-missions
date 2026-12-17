@@ -1376,7 +1376,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .top nav a.nav-profile .nav-dot { position: absolute; top: 0; right: 0; }
 .top nav .profile-menu a .nav-dot { margin: auto 0 auto 10px; }
 
-/* ---- branch 2: start-a-profile steps, the PIN, devices, Messages (calendar-voting-PLAN.md, decisions 44 to 48) ---- */
+/* ---- start-a-profile steps, the PIN, devices, Messages (docs/systems/profiles.md) ---- */
 .nav-dot.is-reply { background: #C0392B; }                       /* red: only ever for replies from AmbleBee */
 .profile-caution, .me-security .caution { margin: 12px 0; }
 .profile-dlg [hidden], .signin-box [hidden] { display: none !important; }
@@ -1417,7 +1417,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .signin-box .backup-row { margin-top: 8px; }
 .signed-in-line { font-size: .92rem; }
 
-/* ---- votes with friends: the playful look (calendar-voting-PLAN.md, decision 34) ---- */
+/* ---- votes with friends: the playful look (docs/systems/voting.md) ---- */
 .plan-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .btn.vote-start { background: var(--paper); color: var(--sage-deep, #566B48); border: 2px solid var(--sage, #8FA078); box-shadow: 0 3px 0 var(--line-strong, #D9CDB6); }
 @media (max-width: 600px) { .plan-row .plan-btn, .plan-row .vote-start { flex: 1 1 100%; justify-content: center; } }
@@ -2271,7 +2271,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .site-notice b { font-weight: 800; color: var(--walnut); }
 .profile-bar .try-now[disabled] { opacity: .5; cursor: not-allowed; text-decoration: none; }
 
-/* ---------- pack maturity card (pack-maturity-PLAN.md): pack pages, All Missions with one pack picked, the map ---------- */
+/* ---------- pack maturity card (docs/systems/mission-packs.md): pack pages, All Missions with one pack picked, the map ---------- */
 .tier-card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; margin: 0 0 18px;
   box-shadow: var(--shadow); color: var(--ink); min-width: 0; }
 .tier-card p { margin: 0; line-height: 1.5; }

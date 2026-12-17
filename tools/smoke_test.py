@@ -2270,7 +2270,7 @@ def t_stamp_settings_are_kept_and_backed_up(site, catalog):
     assert other.locator(".book .stamp").count() == 0, "and the stamps with it"
 
 
-# ---- Plans: Add to calendar, My plans, "Did you go?" and Planned Ahead (site/js/plans.js; calendar-voting-PLAN.md branch 1) ----
+# ---- Plans: Add to calendar, My plans, "Did you go?" and Planned Ahead (site/js/plans.js; docs/systems/planning.md) ----
 def plan_mission(catalog):
     """A mission with a place, a short duration and no winter season, so every part of the dialog shows."""
     return next(m for m in catalog["missions"] if isinstance(m.get("season"), list) and "winter" not in m["season"]
@@ -2596,7 +2596,7 @@ def t_21_plus_badge_only_on_alcohol_missions(site, catalog):
 
 
 
-# ---------- branch 2: profiles and messages (calendar-voting-PLAN.md, decisions 39 and 44 to 49) ----------
+# ---------- profiles and messages (docs/systems/profiles.md) ----------
 
 def t_no_email_needs_i_understand(site, catalog):
     page = site.open(f"/missions/{catalog['missions'][3]['id']}/")
@@ -2754,7 +2754,7 @@ def t_forms_sign_in_box_and_link(site, catalog):
     sent = [h for p_, h in site.intake.headers if p_ == "/contact"][-1]
     assert sent.get("authorization") == "Profile " + key and sent.get("x-amble-device"), sent
 
-# ---------- branch 3: votes with friends (calendar-voting-PLAN.md §3) ----------
+# ---------- votes with friends (docs/systems/voting.md) ----------
 
 def t_start_a_vote_from_a_mission(site, catalog):
     m1, m2 = catalog["missions"][2], catalog["missions"][3]
@@ -3773,7 +3773,7 @@ def t_profile_retries_a_failed_sync_on_a_widening_schedule(site, catalog):
     assert tries() == n, "once it's saved, the retries stop"
     ctx.close()
 
-# ---------- pack maturity (pack-maturity-PLAN.md) ----------
+# ---------- pack maturity (docs/systems/mission-packs.md) ----------
 
 def tier_for(catalog, pack_id):
     """The tier catalog.json gives a pack, and its row in the tier table."""

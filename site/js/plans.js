@@ -1,4 +1,4 @@
-/* Plans (claude/calendar-voting-PLAN.md, branch 1): "Plan this mission" (with "Add to calendar" inside it) on every mission, My plans (/me/plans/) and the
+/* Plans (docs/systems/planning.md): "Plan this mission" (with "Add to calendar" inside it) on every mission, My plans (/me/plans/) and the
    Coming up preview on Your profile.
 
    One button covers every calendar: it opens "Plan this mission" (day, optional start time, length, reminder) with
@@ -305,7 +305,7 @@
     var wrap = el("div", { class: "plan-acts" });
     var b = el("button", { type: "button", class: "btn small plan-btn" }, icon("calendar", 20), "Plan this mission");
     b.addEventListener("click", function () { open(m, { from: b }); });
-    // Start a vote, the other "plan it" button (calendar-voting-PLAN.md §3), styled differently (site/js/votes.js)
+    // Start a vote, the other "plan it" button (docs/systems/planning.md), styled differently (site/js/votes.js)
     var vote = el("a", { class: "btn small vote-start", href: "/vote/new/#add=" + m.full_id }, "Start a vote");
     var note = el("p", { class: "plan-note" });
     function paint() {

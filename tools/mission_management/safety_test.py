@@ -1,4 +1,4 @@
-"""Mission Management's safety rules (claude/security-fixes-PLAN.md, Phase 2), checked against a running manager:
+"""Mission Management's safety rules (docs/systems/mission-manager.md), checked against a running manager:
 a key on every request, this computer only by default, no other host names, JSON-only changes, and a server's
 key never printed. Standard library only.
 

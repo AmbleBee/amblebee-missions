@@ -163,7 +163,7 @@ class CheckerTest(unittest.TestCase):
 
 
 class UnitTokenTest(unittest.TestCase):
-    """{30 F}, {5 mi} and friends (uk-version-PLAN.md → Unit tokens): written out in US units by every build, and units
+    """{30 F}, {5 mi} and friends (missions/SCHEMA.md): written out in US units by every build, and units
     outside tokens are a reminder (UNITS_REQUIRED) until they're switched on."""
 
     def test_us_units(self):
@@ -516,7 +516,7 @@ class ScaleTest(unittest.TestCase):
         self.assertEqual(lib.unit_issues({"id": "x", "description": "Pouring {35 million gal} a day."}), [])
 
 class PackTierTest(unittest.TestCase):
-    """Pack maturity (pack-maturity-PLAN.md): the right tier at every boundary, and no guess without a proper count."""
+    """Pack maturity (docs/systems/mission-packs.md): the right tier at every boundary, and no guess without a proper count."""
 
     def test_boundaries(self):
         want = {0: "planned", 1: "initial", 10: "initial", 11: "emerging", 25: "emerging", 26: "developing", 50: "developing",

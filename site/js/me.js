@@ -340,7 +340,7 @@
     return form;
   }
 
-  // ---- the PIN (calendar-voting-PLAN.md, decision 47) ----
+  // ---- the PIN (docs/systems/profiles.md) ----
   var EASY = ["0000", "1111", "2222", "3333", "4444", "5555", "6666", "7777", "8888", "9999", "1234", "4321", "1212", "2580", "0123",
               "000000", "111111", "123456", "654321", "123123", "121212", "112233", "999999", "12345", "54321", "11111", "00000"];
   function pinInput(id, label) {
@@ -368,7 +368,7 @@
     return form;
   }
 
-  // Mission feedback sent while signed in is linked to the profile, so it can be deleted any time (mission-feedback-PLAN.md)
+  // Mission feedback sent while signed in is linked to the profile, so it can be deleted any time (docs/systems/profiles.md)
   function feedbackSection() {
     var n = P.state().feedback || 0;
     var msg = el("p", { class: "form-status", role: "status" });

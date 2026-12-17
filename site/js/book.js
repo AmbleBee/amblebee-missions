@@ -1,6 +1,6 @@
 /* The stamp book, on top of the profile page (/me/): every stamp you've earned, in the order you earned it, like a
    passport filling up. After the book come the "Find a stamp" pages (Firsts, Places, ...) for looking one up; they
-   switch in place without touching the address, whose # is kept for the profile key in Phase 3.
+   switch in place without touching the address, whose # is kept for the profile key (a profile link opens /me/#<key>).
    Stamps are worked out by site/js/stamps.js from the missions marked done in this browser (site/js/done.js).
    Empty spots are plain dashed squares at the end of the book: no names, no "3 more to go". */
 (function () {
