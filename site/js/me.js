@@ -67,7 +67,7 @@
           el("a", { href: "/missions/" + encodeURIComponent(c.slug) + "/", text: c.name }),
           el("small", { text: bits.join(" · ") }),
           c.note ? el("p", { class: "me-note", text: c.note }) : null,
-          remove));
+          el("div", { class: "me-acts" }, window.AmblePhotoCard ? window.AmblePhotoCard.button(c, true) : null, remove)));
       });
       top.append(ul);
     }
