@@ -1217,7 +1217,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .me-remove-sure { margin-top: 10px; padding: 14px 16px; border-radius: 14px; background: var(--honey-tint); color: var(--ink); }
 .me-remove-sure p { margin: 0 0 10px; }
 .me-remove [hidden] { display: none !important; }   /* the buttons' own display would otherwise win over hidden */
-/* The marks at the bottom right of a mission, by Report a problem: a red X for Not for us, a gold star for Want to do,
+/* The marks at the bottom right of a mission, by Report a problem: a red X for Not for us, a gold star for Save for later,
    then See the full page in the popup. Outlined, filled once set. What a tap did shows in a line under the row. */
 .foot-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: .6rem; margin-left: auto; }
 .foot-acts .full-page { margin-top: 0; }

@@ -104,7 +104,7 @@
   if (own) watch(own[1]);
 
   // a few actions the site already names (site/js/stats.js's ambleTrack), counted here too
-  // and the four marks Stats keeps apart, by mission: Want to do, planned for a day, marked done, Not for us (amblebee-intake's
+  // and the four marks Stats keeps apart, by mission: Save for later, planned for a day, marked done, Not for us (amblebee-intake's
   // app/visits.py; an Intake that doesn't know one yet ignores it)
   var ACTIONS = { mission_open: "open", calendar_added: "plan", vote_started: "vote", fieldnote_read: "read",
                   mission_saved: "want", plan_dated: "dated", mission_done: "done", mission_skipped: "nope" };

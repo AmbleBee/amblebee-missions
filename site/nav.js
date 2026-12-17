@@ -146,6 +146,7 @@
     var items = [
       item("/me/", has() ? "My profile" : "My stamps and missions", path === "/me/"),
       item("/me/plans/", "My plans", path === "/me/plans/", waiting()),
+      item("/me/saved/", "Saved for later", path === "/me/saved/"),
     ];
     if (has()) items.push(item("/me/messages/", "Messages", path === "/me/messages/", unread(), true));
     items.push(item("/me/votes/", "Voting", path === "/me/votes/" || path === "/vote/", votesWaiting()));

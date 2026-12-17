@@ -100,6 +100,7 @@ INFO_PAGES = {   # pages/<name>.html holds the words; edit those, not this
     "me": ("Your profile", "Your AmbleBee stamp book and the missions you've marked done, kept on your own device."),
     "me-settings": ("Profile settings", "Your stamp details, missions set aside and a copy of your AmbleBee profile, kept on your own device."),
     "me-plans": ("My plans", "The missions you've added to your calendar, and whether you went."),
+    "me-saved": ("Saved for later", "The missions you've starred to do some day, waiting until you pick a day."),
     "me-messages": ("Messages", "Your conversations with AmbleBee, with our replies."),
     "me-votes": ("Voting", "The votes you've started with friends, and the ones you've joined."),
     "poll": ("AmbleBee poll", "Help AmbleBee decide what comes next. Cast your vote!"),
@@ -109,14 +110,14 @@ INFO_PAGES = {   # pages/<name>.html holds the words; edit those, not this
 }
 WIDE_PAGES = {"contribute": "page-wide contribute", **{n: "page-wide pg" for n in ("about", "contact", "faq", "privacy", "safety")},
               "fieldnotes": "page-wide pg fieldnotes", "map": "page-wide pg",
-              **{n: "page-wide pg me-page" for n in ("me", "me-plans", "me-messages", "me-votes", "me-settings")}}   # laid out across the full width, not as a column of text
-NOINDEX_PAGES = {"suggest", "report", "status", "me", "me-settings", "me-plans", "me-messages", "me-votes", "vote", "vote-new", "poll"}   # useful only through a link: kept out of search engines and the sitemap
-PAGE_PATHS = {"suggest-idea": "/suggest/idea/", "suggest-mission": "/suggest/mission/", "me-settings": "/me/settings/", "me-plans": "/me/plans/", "me-messages": "/me/messages/", "me-votes": "/me/votes/", "vote": "/vote/", "vote-new": "/vote/new/", "poll": "/poll/"}   # pages/<name>.html → this address
+              **{n: "page-wide pg me-page" for n in ("me", "me-plans", "me-saved", "me-messages", "me-votes", "me-settings")}}   # laid out across the full width, not as a column of text
+NOINDEX_PAGES = {"suggest", "report", "status", "me", "me-settings", "me-plans", "me-saved", "me-messages", "me-votes", "vote", "vote-new", "poll"}   # useful only through a link: kept out of search engines and the sitemap
+PAGE_PATHS = {"suggest-idea": "/suggest/idea/", "suggest-mission": "/suggest/mission/", "me-settings": "/me/settings/", "me-plans": "/me/plans/", "me-saved": "/me/saved/", "me-messages": "/me/messages/", "me-votes": "/me/votes/", "vote": "/vote/", "vote-new": "/vote/new/", "poll": "/poll/"}   # pages/<name>.html → this address
 
 # the small line above the title on each info page's share card
 CARD_EYEBROW = {"about": "Our story", "safety": "Before you go", "privacy": "Your info", "contact": "Say hello", "faq": "Quick answers",
                 "contribute": "Help shape AmbleBee", "fieldnotes": "The AmbleBee blog", "suggest": "Know a great spot?", "report": "Help keep it accurate", "status": "Your submission",
-                "suggest-idea": "Know a great spot?", "suggest-mission": "Know a great spot?", "me": "Your profile", "me-settings": "Your profile", "me-plans": "Your profile", "me-messages": "Your profile", "me-votes": "Your profile", "vote": "Votes with friends", "vote-new": "Votes with friends", "poll": "AmbleBee poll", "map": "Where the missions are"}
+                "suggest-idea": "Know a great spot?", "suggest-mission": "Know a great spot?", "me": "Your profile", "me-settings": "Your profile", "me-plans": "Your profile", "me-saved": "Your profile", "me-messages": "Your profile", "me-votes": "Your profile", "vote": "Votes with friends", "vote-new": "Votes with friends", "poll": "AmbleBee poll", "map": "Where the missions are"}
 
 # the same wording as the labels at the top of site/js/core.js
 MODE = {"date": "Date", "adventure": "Adventure", "both": "Date or adventure"}
@@ -168,7 +169,7 @@ def nav_html(current=""):
               'stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>')
     # Profile: your stamp book and missions (/me/) and their settings (/me/settings/), one tap away on every page.
     # With a saved profile it's also the way in: a profile link opens /me/#<key> (docs/systems/profiles.md).
-    mine = ' aria-current="page"' if current in ("me", "me-settings", "me-plans", "me-messages", "me-votes") else ""
+    mine = ' aria-current="page"' if current in ("me", "me-settings", "me-plans", "me-saved", "me-messages", "me-votes") else ""
     profile = (f'<a class="nav-profile" href="/me/" title="Profile"{mine}><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" '
                'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
                '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/></svg><span class="sr">Profile</span></a>')
@@ -278,11 +279,13 @@ def footer_html():
 </footer>"""
 
 
-# Your profile: one top for its five pages, with tabs between them (and metabs.js for the Plans count and the
-# Messages dot). Each page keeps its own title; the line under it comes from the page itself.
+# Your profile: one top for its six pages, with tabs between them (and metabs.js for the Plans and Saved for later
+# counts and the Messages dot). Each page keeps its own title; the line under it comes from the page itself.
 ME_TABS = [("me", "/me/", "Stamps", "Your profile",
             '<circle cx="12" cy="12" r="8"/><path d="M12 7l1.5 3.2 3.5.4-2.6 2.3.8 3.4L12 14.6 8.8 16.3l.8-3.4L7 10.6l3.5-.4z"/>'),
            ("me-plans", "/me/plans/", "Plans", "My plans", '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+           ("me-saved", "/me/saved/", "Saved for later", "Saved for later",
+            '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>'),
            ("me-messages", "/me/messages/", "Messages", "Messages", '<path d="M4 5h16v11H9l-5 4z"/>'),
            ("me-votes", "/me/votes/", "Votes", "Votes with friends", '<path d="M5 20v-6M12 20V5M19 20v-9"/>'),
            ("me-settings", "/me/settings/", "Settings", "Profile settings",
@@ -302,10 +305,10 @@ def profile_page(name, body):
         body = re.sub(r'<h1>.*?</h1>\s*<p>.*?</p>\s*', "", body, count=1, flags=re.S)
     title = next(t[3] for t in ME_TABS if t[0] == name)
     tabs = "".join(
-        f'<a class="me-tab{" me-settings-link" if n == "me-settings" else ""}" data-tab="{label.lower()}" href="{href}"'
+        f'<a class="me-tab{" me-settings-link" if n == "me-settings" else ""}" data-tab="{label.lower().split()[0]}" href="{href}"'
         f'{CURRENT if n == name else ""}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" '
         f'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{art}</svg>{label}'
-        + ('<span class="me-tab-n" hidden></span>' if label == "Plans" else "")
+        + ('<span class="me-tab-n" hidden></span>' if label in ("Plans", "Saved for later") else "")
         + ('<span class="me-tab-dot" hidden><span class="sr">New reply</span></span>' if label == "Messages" else "") + "</a>"
         for n, href, label, _, art in ME_TABS)
     return (f'<section class="pg-hero me-hero">\n  <p class="eyebrow">Your profile</p>\n  <h1>{title}</h1>\n'
