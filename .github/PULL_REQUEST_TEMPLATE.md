@@ -111,7 +111,7 @@ AmbleBee Intake (the private backend) calls this site's API code and reads this 
 
 - [ ] The change follows the project's existing conventions and visual style.
 - [ ] Existing mission files and permanent IDs remain compatible.
-- [ ] Relevant documentation has been updated.
+- [ ] Documentation is up to date (required before merge): the docs this change affects are updated, or here is why none needed to change: <!-- reason -->
 - [ ] New functionality has been tested where practical.
 - [ ] No unnecessary files, generated build outputs, or private information have been included.
 

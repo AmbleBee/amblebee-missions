@@ -21,6 +21,8 @@ Publishing is an approved change to authored inputs followed by a successful sit
 - The deployment is a generated site artifact; keep docs, credentials, working data and research notes out of the published output.
 - A commit or successful push is not proof the public site has deployed. Check the Actions outcome and relevant visitor-facing page.
 
+- A PR isn't ready to merge until the docs it affects (system notes, workflows, ADRs, README, CONTRIBUTING, `missions/SCHEMA.md`) are updated in the same PR, or the PR says why none needed to change. Since merging to `main` deploys the site, this is checked before merge, not after.
+
 ## When changing this system
 
 Do not automatically push or publish as part of an unrelated task. Run validations, inspect exactly what is being changed, confirm authorization and observe CI before declaring the site updated.
