@@ -19,11 +19,12 @@ from pathlib import Path
 
 import yaml
 
-CHECKER_VERSION = 11  # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
+CHECKER_VERSION = 12  # 2: packs choose whether missions need a place (pack.yaml `places`); 3: optional `suggestion`; 4: optional `min_age`;
                       # 5: optional `skip_check`, square-mile tokens, written-out measurements noted; 6: skip codes for Needs reminders;
                       # 8: optional `reminder` and `remind_date` (a private note to yourself, due on a date);
                       # 9: optional `programs` on missions, and program pages in programs/<id>.md;
                       # 10: a program's `about` paragraph, and room for a longer page; 11: a program's image_x (where phones look)
+                      # 12: a live mission for kids can't have a min_age
 
 # pack.yaml `places`: whether this pack's missions are about a real spot.
 #   required  every mission needs a place with coords (state packs: Near you and distances use them)
@@ -1098,6 +1099,10 @@ def _check_missions(root, packs, missions, mine, texts, problems, partial):
         if "kids" in (m.get("who") or []) and "drinks" in (m.get("themes") or []) and not m.get("draft"):
             problems.append(f"{where}: who includes kids, but themes has drinks; "
                             "drop kids, or drop drinks if the drinks here are for everyone (like fresh cider)")
+        # the same for age: a min_age (21+ for a brewery) means children can't come, so the Kids filter mustn't show it
+        if "kids" in (m.get("who") or []) and m.get("min_age") not in (None, "") and not m.get("draft"):
+            problems.append(f"{where}: who includes kids, but min_age is {m['min_age']}; "
+                            "drop kids, or drop min_age if everyone can come")
         if len(str(m.get("short", ""))) > SHORT_MAX and not skipped(m, "short_length"):
             problems.append(f"{where}: short is {len(m['short'])} characters; keep it to {SHORT_MAX} for the camera screen")
         if "kids" in m.get("who", []):
