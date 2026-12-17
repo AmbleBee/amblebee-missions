@@ -19,9 +19,12 @@ Website history is local-first. Optional profiles synchronize history and settin
 
 - `done.js` manages completions, current mission, plans, settings, local persistence and backup/import. Completions carry mission snapshots used by stamps. Avoid breaking persisted record compatibility.
 - `profile.js` handles creation/opening, optional recovery, device/PIN state and incremental sync. The browser keeps sensitive profile credentials and uses the API; personal notes are encrypted client-side before being sent.
+- What the notes lock promises (privacy page, FAQ, `me.js`): a copy of the database or a backup can't be read. It does not promise that AmbleBee couldn't read notes, because the profile key that derives the lock is also the sign-in credential sent to Intake on every sync, and the recovery-email lock (PBKDF2 of the address) is only as strong as the address is hard to guess. Keep visitor-facing copy within that; a stronger promise needs a separate secret that never reaches the server, and a design review.
 - `me.js` renders the profile and settings views, including backup, security and recovery controls. `current.js` shows the active mission and photo/activity progress.
 - `qr.js` makes a QR code from the profile link; treat that link as sensitive. Never paste real profile keys, links or personal notes into docs, logs or test fixtures.
 - The frontend must tolerate local-only users, API downtime and retries; sync must preserve intentional removals and not overwrite unrelated newer state.
+- If the browser refuses a save (storage full or switched off), `done.js` keeps the newest copy in memory for the rest of the tab, reads from it instead of the older stored copy, and shows a one-time warning bar. `done.js` runs once per page even when `current.js` loads it too, so there is only one in-memory copy.
+- Switching to another profile or signing out wipes this device's copy, so `profile.js` first tries to send anything waiting (`settle()`). If something still hasn't reached the profile (offline, a PIN not entered, locked notes), `open()` and `signOut()` change nothing and report it; the visitor has to confirm a second time (`open(key, true)` / `signOut(true)`) to go ahead and lose those changes.
 
 ## When changing this system
 

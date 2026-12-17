@@ -154,7 +154,7 @@
         otherOn = !otherOn;
         if (otherOn) pick = [];
         paint();
-        if (otherOn) other.focus();
+        if (otherOn) other.focus(); else K.refocusOption(ul, opts.length);   // the redraw took the button: focus its new copy
       } }, K.honeycomb(otherOn ? "✓" : "", otherOn ? "on" : "off"),
         el("span", { class: "vote-option-name" }, el("b", { text: "Other" }), el("small", { text: "We can't think of everything, and your opinion matters. Tell us what you'd pick!" })));
       return el("li", { class: "vote-option poll-other-card tilt-" + (opts.length % 2 ? "r" : "l") + (otherOn ? " is-picked" : "") }, tap, other);
@@ -166,6 +166,7 @@
           if (ranked) { if (at >= 0) pick.splice(at, 1); else pick.push(o.id); } else pick = at >= 0 ? [] : [o.id];
           if (pick.length) otherOn = false;
           paint();
+          K.refocusOption(ul, i);   // the redraw took the button that was tapped: focus its new copy
         }, ranked, i, true);
       });
       if (other) cards.push(otherCard());

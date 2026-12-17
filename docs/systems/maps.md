@@ -20,6 +20,7 @@ The map and distance filters use catalog coordinates plus committed lookup data.
 ## How it works and what to preserve
 
 - `map.js` renders country/state/mission detail views and coverage indicators; `site/usmap.json` contains the generated US honeycomb geometry.
+- Keyboard and screen readers: the US map's state links are in A to Z order (Amble Anywhere last), and the "Jump to a state" menu above the map shows on every screen size. In a state, Tab goes through areas with missions in reading order; empty land stays clickable but is out of the Tab order (`tabindex="-1"`). When a move starts from inside the map page, focus goes to the new heading (`#map-hand`) after the redraw. Smoke test: "map works from the keyboard".
 - `main.js` handles entered ZIPs/cities, distance preferences, geolocation and local place selection; `core.js` provides distance helpers.
 - ZIP and city files are lookup inputs, regenerated with their builders rather than edited casually. Map pin correctness is the mission-specific coordinate field, not the center of its state.
 - State-tier badges follow live mission totals. `check_pins.py` checks state consistency offline, but does not certify the visitor arrival point.

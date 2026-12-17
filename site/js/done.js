@@ -26,6 +26,9 @@
    stamp. Plans more than 60 days past without an answer are cleared quietly. */
 (function () {
   "use strict";
+  // once per page: current.js loads this file too when it doesn't see it yet, and a second copy would keep its own
+  // memory of what couldn't be saved
+  if (window.AmbleDone) return;
   var U = window.AmbleUtil, el = U.el, ymd = U.ymd, today = U.today;
 
   var KEY = "amble.done";
@@ -85,7 +88,11 @@
       steps: steps, got: got.sort(function (a, b) { return a - b; }), started_at: t.toISOString(),
     };
   }
+  // memAhead: the last save didn't take (storage full, or blocked), so what's in memory is newer than what's stored.
+  // Reads go by memory until a save works again; otherwise the mission just marked would vanish on the next read.
+  var memAhead = false, warned = false;
   function read() {
+    if (memAhead && mem) return JSON.parse(JSON.stringify(mem));
     var raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { /* private mode */ }
     if (raw == null) return mem ? JSON.parse(JSON.stringify(mem)) : empty();
@@ -93,7 +100,18 @@
   }
   function write(d) {
     mem = d;
-    try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; }
+    try { localStorage.setItem(KEY, JSON.stringify(d)); memAhead = false; return true; }
+    catch (e) { memAhead = true; storageWarning(); return false; }
+  }
+  // Said once per page, where everyone sees it: the change is real for now, but this browser won't keep it.
+  function storageWarning() {
+    if (warned || !document.body) return;
+    warned = true;
+    var bar = el("div", { class: "site-notice is-storage", role: "alert", "data-storage-warning": "" },
+      el("div", { class: "site-notice-in" }, el("b", { text: "This browser didn't save your change. " }),
+        "Its storage is full or switched off, so what you just did is kept only until you close this tab. " +
+        "A profile still gets it the next time it syncs, or save a backup code from My missions."));
+    document.body.insertBefore(bar, document.body.firstChild);
   }
   function changed() {
     try { window.dispatchEvent(new CustomEvent("amble:done")); } catch (e) { /* very old browser */ }
@@ -345,7 +363,7 @@
     exportJson: function () { return JSON.stringify(read(), null, 1); },
     // Remove account: everything on this device goes (missions, Not for us, stamp settings, which stamps were seen)
     removeAll: function () {
-      mem = null;
+      mem = null; memAhead = false;
       try { localStorage.removeItem(KEY); localStorage.removeItem("amble.stamps.seen"); } catch (e) { /* private mode */ }
       write(empty()); changed();
     },
@@ -621,7 +639,7 @@
             rate),
           c.rating ? feedbackBox(c) : null,
           hide, asDate,
-          el("div", { class: "done-field done-note" }, el("label", { for: noteId }, "Personal note: only you can read this ", el("span", { class: "opt", text: "(optional)" })), note,
+          el("div", { class: "done-field done-note" }, el("label", { for: noteId }, "Personal note: just for you, never shown to anyone else ", el("span", { class: "opt", text: "(optional)" })), note,
             el("p", { class: "done-note-hint", text: "Kept on your device, and locked if you have a profile. AmbleBee never sees it." })),
           removeBit(c)));
       d.addEventListener("toggle", function () { if (d.open) open[c.rid] = 1; else delete open[c.rid]; });

@@ -1968,6 +1968,68 @@ def t_start_a_profile_and_it_keeps_up(site, catalog):
     assert other.evaluate("localStorage.getItem('amble.profile')") is None
 
 
+def t_a_full_browser_storage_keeps_the_mission_and_says_so(site, catalog):
+    """When the browser won't save (its storage is full), what was just marked stays for this tab, and the page says so."""
+    mission = catalog["missions"][4]
+    page = site.open(f"/missions/{mission['id']}/")
+    page.evaluate("""() => { localStorage.setItem('amble.done', AmbleDone.exportJson());   // something already stored here
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (k === 'amble.done') throw new DOMException('full', 'QuotaExceededError');
+        return set.call(this, k, v);
+      }; }""")
+    mark(page)
+    page.wait_for_selector("[data-storage-warning]")
+    bar = page.locator("[data-storage-warning]")
+    assert "didn't save your change" in bar.inner_text() and bar.get_attribute("role") == "alert"
+    assert page.evaluate("JSON.parse(AmbleDone.exportJson()).done.length") == 1, "the mission is still there for this tab"
+    page.click('[data-rate="up"]')
+    assert page.evaluate("JSON.parse(AmbleDone.exportJson()).done[0].rating") == "up", "and later changes build on it"
+    assert bar.count() == 1, "said once, not on every change"
+
+
+def t_signing_out_or_switching_offline_keeps_unsent_changes(site, catalog):
+    """Switching profiles or signing out wipes this device's copy, so it waits until the profile has every change."""
+    mission = catalog["missions"][3]
+    page = site.open(f"/missions/{mission['id']}/")
+    key = give_profile(site, page)
+    site.intake.mode = "down"
+    mark(page)
+    page.goto(site.base + "/me/settings/")
+    page.click(".me-sign-out")
+    page.click(".me-sign-out")
+    page.wait_for_selector(".me-sign-out:has-text('Sign out anyway')")
+    assert "haven't reached your profile yet" in page.inner_text("body")
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.profile')).key") == key, "still signed in"
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.done')).done.length") == 1, "and the mission is still here"
+
+    # another profile's link opened here: it asks before switching, and saying no changes nothing
+    other = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(22))
+    site.intake.profiles[other] = {"done": {}, "removed": [], "prefs": None, "email": False, "vault": {"wk": None, "we": None, "salt": None}}
+    asked = []
+    def answer(d):
+        asked.append(d.message)
+        d.accept() if len(asked) == 1 else d.dismiss()   # yes, switch; then no, don't lose the changes
+    page.on("dialog", answer)
+    page.goto(site.base + "/me/#" + other)
+    for _ in range(150):
+        if len(asked) >= 2:
+            break
+        page.wait_for_timeout(100)
+    page.remove_listener("dialog", answer)
+    assert len(asked) == 2 and "haven't reached your profile yet" in asked[1], asked
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.profile')).key") == key, "still the first profile"
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.done')).done.length") == 1
+
+    site.intake.mode = "up"                      # back online: signing out sends what waited, then signs out
+    page.goto(site.base + "/me/settings/")
+    page.click(".me-sign-out")
+    page.click(".me-sign-out")
+    page.wait_for_selector(".me-start")
+    assert page.evaluate("localStorage.getItem('amble.profile')") is None
+    assert mission["full_id"] in [c["mission"] for c in site.intake.profiles[key]["done"].values()], "the profile got it first"
+
+
 def t_notes_are_locked_with_the_link(site, catalog):
     mission = catalog["missions"][9]
     page = site.open(f"/missions/{mission['id']}/")
@@ -2809,7 +2871,12 @@ def t_vote_then_the_results_become_a_plan(site, catalog):
     assert "You're invited to vote!" in head and "Saturday plans" in head and "Started by Max" in head, head
     assert friend.locator(".flip-clock .flip").count() == 3, "the flip-clock countdown"
     assert "0 people have voted" in friend.inner_text(".vote-count")
-    friend.click(".vote-option >> nth=1 >> .vote-option-tap")
+    friend.click(".vote-option >> nth=0 >> .vote-expand")
+    friend.focus(".vote-option >> nth=1 >> .vote-option-tap")
+    friend.keyboard.press("Space")                     # picking from the keyboard: focus stays on the option, details stay open
+    assert friend.evaluate("document.activeElement.matches('.vote-option:nth-child(2) .vote-option-tap[aria-pressed=true]')"), \
+        "the picked option keeps focus"
+    assert friend.locator(".vote-option >> nth=0 >> .vote-more").is_visible(), "details opened before picking stay open"
     friend.fill("#vote-name", "Sam")
     friend.click(".vote-cast")
     friend.wait_for_selector(".vote-in")
@@ -3114,7 +3181,10 @@ def t_contribute_page_polls(site, catalog):
     page.click(".poll-go")                                       # the whole voting process, from Contribute to a recorded vote
     page.wait_for_url("**/poll/?p=" + pub)
     page.wait_for_selector(".vote-cast")
-    page.locator(".vote-option", has_text="Montana").locator("button").first.click()
+    page.locator(".vote-option", has_text="Montana").locator("button").first.focus()
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.matches('.vote-option:nth-child(1) .vote-option-tap[aria-pressed=true]')"), \
+        "the picked option keeps focus"
     page.click(".vote-cast")
     for _ in range(50):
         if site.intake.votes[pub]["ballots"]: break
@@ -3286,7 +3356,7 @@ def t_feedback_after_thumbs(site, catalog):
     page.locator(".done-note textarea").blur()
     page.click('[data-rate="down"]')
     assert page.locator(".done-fb").count() == 1 and "the AmbleBee team reads this" in page.inner_text(".done-fb")
-    assert "only you can read this" in page.inner_text(".done-note"), "the note says it's private"
+    assert "just for you" in page.inner_text(".done-note"), "the note says it's private"
     assert page.input_value(".done-fb textarea") == "", "nothing copied from the note"
     assert page.is_disabled(".done-fb-send"), "Send only when something's typed"
     assert site.intake.feedback == [], "a thumbs alone sends no feedback and asks nothing"
@@ -3397,8 +3467,11 @@ def t_fieldnotes_list_pinned_search_and_topics(site, catalog):
     assert page.locator("#fn-more").is_hidden(), "no 'See more posts' when there aren't any"
     assert page.inner_text("#fn-count") == "3 posts", "everything's showing: just the count"
     assert page.locator(".fn-chip").all_inner_texts() == ["All", "Dates", "Hive", "Oregon", "Site updates"]
-    page.click('.fn-chip:has-text("Hive")')
+    page.focus('.fn-chip:has-text("Hive")')
+    page.keyboard.press("Enter")                       # from the keyboard: the posts change, focus stays on the topic
     page.wait_for_function("() => document.querySelectorAll('#fn-list .fn-card').length === 1")
+    assert page.evaluate("document.activeElement.matches('.fn-chip[aria-pressed=true]') && document.activeElement.textContent === 'Hive'"), \
+        "the topic just picked keeps focus"
     assert page.locator(".fn-feat").is_hidden() and "topic=Hive" in page.url
     assert page.inner_text("#fn-latest") == "Matching posts"
     page.click('.fn-chip:has-text("All")')
@@ -3529,6 +3602,18 @@ def t_fieldnotes_built_posts_open_without_the_intake(site, catalog):
     page.wait_for_function("() => /isn't here/.test(document.querySelector('.fn-post').innerText)")
 
 
+def t_fieldnotes_list_without_javascript(site, catalog):
+    """With scripts off, the built list is just posts: no button that does nothing, nothing left saying it's loading."""
+    ctx = site.browser.new_context(viewport=DESKTOP, java_script_enabled=False)
+    page = ctx.new_page()
+    page.goto(site.base + "/fieldnotes/")
+    assert page.locator("[aria-busy=true]").count() == 0, "nothing stays marked busy"
+    assert page.locator("#fn-order").is_hidden(), "the sort button needs the script, so it waits for it"
+    unnamed = page.evaluate("""[...document.querySelectorAll('button, a[href], input, select')].filter(e => e.offsetParent !== null
+      && !(e.getAttribute('aria-label') || e.textContent.trim() || (e.labels && e.labels.length) || e.title)).map(e => e.outerHTML.slice(0, 80))""")
+    assert not unnamed, f"every visible control has a name: {unnamed}"
+
+
 def t_fieldnotes_is_in_the_header_menu_and_footer(site, catalog):
     page = site.open("/about/")
     assert page.locator('.menu-panel a[href="/fieldnotes/"]').count() == 1
@@ -3608,6 +3693,32 @@ def t_scripted_scrolls_respect_reduced_motion(site, catalog):
     other = ctx.new_page()
     other.goto(site.base + "/")
     assert other.evaluate("AmbleUtil.scrollHow()") == "smooth"
+
+
+def t_map_works_from_the_keyboard(site, catalog):
+    """Without a mouse: the states come A to Z, the state menu is there on a computer too, opening a state keeps focus
+    on the page, and Tab skips the empty land in a state."""
+    page = site.open("/map/")
+    page.wait_for_selector("#map-svg a.us-st")
+    assert page.is_visible("#map-jump-sel"), "the state menu, on a computer too"
+    labels = page.eval_on_selector_all("#map-svg a.us-st", "as => as.map(a => a.classList.contains('any') ? '~' : a.getAttribute('aria-label'))")
+    assert labels[:-1] == sorted(labels[:-1], key=str.lower) if labels[-1] == "~" else labels == sorted(labels, key=str.lower), \
+        "Tab goes through the states A to Z, Amble Anywhere last"
+    page.focus("#map-svg a[href='#oregon']")
+    page.keyboard.press("Enter")
+    page.wait_for_function("() => location.hash === '#oregon' && document.querySelector('#map-crumbs b')")
+    page.wait_for_selector("#map-svg a[aria-label*='mission']")
+    assert page.evaluate("document.activeElement.id") == "map-hand", "focus lands on the new heading, not the top of the page"
+    empty = page.eval_on_selector_all("#map-svg a[aria-label$='no missions yet']", "as => as.map(a => a.getAttribute('tabindex'))")
+    full = page.eval_on_selector_all("#map-svg a[aria-label$='mission'], #map-svg a[aria-label$='missions']", "as => as.map(a => a.getAttribute('tabindex'))")
+    assert full and all(t is None for t in full), "areas with missions are in the Tab order"
+    assert all(t == "-1" for t in empty), "empty land isn't"
+    for _ in range(12):                     # past the crumbs and the state's card, into the map
+        page.keyboard.press("Tab")
+        if page.evaluate("document.activeElement.closest('#map-svg') !== null"):
+            break
+    assert page.evaluate("/missions?$/.test(document.activeElement.getAttribute('aria-label') || '')"), \
+        "Tab reaches the map, and its first stop is an area with missions"
 
 
 # ---------- error handling audit follow-ups (WEB-4: WEB-9, WEB-10, WEB-34, WEB-36) ----------

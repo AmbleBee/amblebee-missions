@@ -196,6 +196,7 @@
       orderBtn = el("button", { type: "button", class: "fn-order", id: "fn-order" });
       count.parentNode.append(orderBtn);
     }
+    orderBtn.hidden = false;   // the built page keeps it hidden: without this script it does nothing
     function drawOrder() {
       orderBtn.replaceChildren(svg(SORT), state.order === "old" ? "Oldest first" : "Newest first");
       orderBtn.setAttribute("aria-label", state.order === "old" ? "Showing oldest first. Show newest first" : "Showing newest first. Show oldest first");
@@ -230,11 +231,17 @@
     function drawChips(topics) {
       var all = [""].concat(topics);
       if (state.topic && all.indexOf(state.topic) < 0) all.push(state.topic);
+      // the chips are redrawn when the posts arrive: the one that had focus gets it back
+      var a = document.activeElement, had = a && chips.contains(a) ? a.getAttribute("data-topic") : null;
       chips.replaceChildren.apply(chips, all.map(function (t) {
-        return el("button", { type: "button", class: "fn-chip", "aria-pressed": String(t === state.topic), text: t || "All",
+        return el("button", { type: "button", class: "fn-chip", "aria-pressed": String(t === state.topic), text: t || "All", "data-topic": t,
           onclick: function () { state.topic = t; load(false); } });
       }));
       chips.hidden = topics.length === 0;
+      if (had != null) {
+        var back = [].filter.call(chips.children, function (b) { return b.getAttribute("data-topic") === had; })[0];
+        if (back) back.focus();
+      }
     }
     function remember() {
       var p = new URLSearchParams();
