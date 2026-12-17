@@ -47,9 +47,8 @@
 #map-page .map-side .empty{color:var(--walnut-soft);margin:0 0 6px}
 #map-page .map-side .ask{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--honey-tint);color:var(--ink);font-weight:700}
 #map-page .map-side .ask a{color:var(--sage-deep);font-weight:900}
-#map-page .map-jump{display:none;justify-content:center;margin:12px 0 0}
+#map-page .map-jump{display:flex;justify-content:center;margin:0 0 12px} #map-page .map-jump:empty{display:none}
 #map-page .map-jump select{font:inherit;font-weight:800;color:var(--ink);background:var(--paper);border:2px solid var(--line-strong);border-radius:999px;padding:10px 16px;min-height:44px;max-width:100%}
-@media (max-width:600px){#map-page .map-jump:not(:empty){display:flex}}
 #map-page .map-ask{text-align:center;margin:6px 0 0;font-weight:800;color:var(--ink)} #map-page .map-ask a{color:var(--sage-deep)}
 .map-pop{position:fixed;z-index:30;width:270px;max-height:300px;overflow:hidden;display:flex;flex-direction:column;background:var(--paper);border-radius:14px;padding:12px 6px 12px 14px;
 box-shadow:0 12px 36px -10px rgba(40,25,10,.45),0 0 0 1px var(--line-strong);font-size:.92rem}
@@ -62,8 +61,8 @@ box-shadow:0 12px 36px -10px rgba(40,25,10,.45),0 0 0 1px var(--line-strong);fon
 @media (max-width:860px){#map-page .map-main.two,#map-page .map-main.two.area{grid-template-columns:minmax(0,1fr)} #map-page .map-top.with-tier{grid-template-columns:minmax(0,1fr);gap:0} #map-page .map-tier .tier-card{margin:0 0 16px} #map-page .map-main.area .map-stage{max-height:340px} #map-page .map-side{max-height:none!important}}
 </style>
 <div class="map-main" id="map-main">
-  <div><div class="map-stage" id="map-svg" aria-live="polite"><p class="map-note">Loading the map…</p></div>
-    <div class="map-jump" id="map-jump"></div>
+  <div><div class="map-jump" id="map-jump"></div>
+    <div class="map-stage" id="map-svg" aria-live="polite"><p class="map-note">Loading the map…</p></div>
     <div class="map-key" id="map-key"></div><p class="map-note" id="map-foot"></p>
     <p class="map-ask" id="map-ask"></p></div>
   <aside class="map-side" id="map-side" hidden></aside>
