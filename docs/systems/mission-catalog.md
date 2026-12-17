@@ -19,6 +19,7 @@ The mission catalog is the authored source of experiences, organized as individu
 - Mission identity is tied to pack/file identifiers; renaming or moving a file can affect links, completed-history references and other consumers.
 - Draft visibility and verification metadata matter across build output, cards, routes, packs and program membership. A valid draft is not permission to publish.
 - The standalone manager carries a schema copy checked by `tools/check_copies.py`; schema changes require synchronized copies and checker tests.
+- The Hive (photo frame and camera dock, private `amblebee-hive` repository) is the intended downloader of `catalog.json`; the builder's content hash and "Hive never downloads it" exclusions exist for it. The Hive's current code still reads its own separate YAML catalog, so compatibility with this output is not yet tested. See the Hive's `docs/systems/mission-catalog.md` before changing the output shape.
 
 ## When changing this system
 
@@ -29,6 +30,7 @@ Read the actual schema and shared checker before editing fields or changing the 
 - [Pack model](mission-packs.md)
 - [Editing and validation](mission-manager.md)
 - [Checks](../workflows/validation.md)
+- Hive catalog consumer: the Hive repository's documentation index (`amblebee-hive`, `docs/INDEX.md`)
 
 ---
 Return to the [documentation index](../INDEX.md).

@@ -51,6 +51,7 @@ Documentation baseline: uploaded repository snapshot, main HEAD `99d1acd46b31035
 - [Contributing](../CONTRIBUTING.md) — contributions and mission review.
 - [Pages workflow](../.github/workflows/pages.yml) — actual CI and build/deploy behavior.
 - Cross-repository API/publishing: coordinate with Intake's documentation index where available. The public-facing caller is not the API authority.
+- Cross-repository device: the Hive (photo frame and camera dock) has its own documentation index in `amblebee-hive`. Coordinate catalog output changes with it.
 
 ## Maintenance
 
