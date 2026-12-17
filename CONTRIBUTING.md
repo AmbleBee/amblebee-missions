@@ -79,7 +79,7 @@ You can help by reporting:
 - Unclear descriptions or instructions.
 - Better ways to experience an existing mission.
 
-The easiest way to report a problem is to use the **Report a Problem** link on the mission's page at [amblebee.com](https://amblebee.com).
+The easiest way to report a problem is to use the **Report a problem** link on the mission's page at [amblebee.com](https://amblebee.com).
 
 You can also submit corrections through a GitHub pull request.
 
@@ -100,7 +100,7 @@ Each mission has a permanent ID based on its filename, along with information de
 1. Fork this repository and create a branch for your contribution.
 2. Copy `missions/_template.yaml` into the appropriate pack folder.
 3. Give the file a descriptive lowercase name using dashes, such as `blue-pool-hike.yaml`.
-4. Run `python tools/check_numbers.py` to find the next available mission number in that pack.
+4. Give it the next free number in that pack: one higher than the highest number any mission in the pack uses, drafts included. `python tools/check_numbers.py` lists packs with skipped or repeated numbers and their next free number; a pack it doesn't list has no gaps.
 5. Complete the mission fields using [SCHEMA.md](missions/SCHEMA.md) as your reference.
 6. Keep the mission marked `draft: true` until its information has been verified.
 7. Run the mission validator.
@@ -198,7 +198,7 @@ It provides tools for:
 
 The Mission Manager edits local files and does not require an AmbleBee account.
 
-To launch it, clone or download the repository, install the necessary Python dependencies, and run:
+To launch it, clone or download the repository, install Python 3 and PyYAML (`pip install pyyaml==6.0.1`), and run:
 
 ```bash
 python tools/mission_management
