@@ -49,7 +49,8 @@ COLLECTION_MIN = 8 # a collection page (collections.yaml) is built and linked on
 NEARBY_KM = 160    # about 100 miles; past that, a mission page shows more from its own pack instead
 OG_IMAGE = {"url": f"{BASE}/og-image.png?v=3",   # for pages without their own share card; the same as site/index.html
             "alt": "AmbleBee: date ideas and adventures near you. A sealed envelope with a honey wax seal, and a bee flying off to deliver it"}
-CSP = "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://amblebee-intake.tail58116.ts.net https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://amblebee-intake.tail58116.ts.net https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'"  # the Google hosts are for the optional stats in site/js/stats.js; amblebee-intake is the server behind the forms, profiles, votes and Field notes, whose photos it also serves (AmbleUtil.API in site/js/util.js)
+LIVE_INTAKE = "https://amblebee-intake.tail58116.ts.net"   # AmbleUtil.API in site/js/util.js
+CSP = f"default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: {LIVE_INTAKE} https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' {LIVE_INTAKE} https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; object-src 'none'; base-uri 'self'; form-action 'self'"  # the Google hosts are for the optional stats in site/js/stats.js; amblebee-intake is the server behind the forms, profiles, votes and Field notes, whose photos it also serves (AmbleUtil.API in site/js/util.js)
 # Every page's <head> starts with this: generated pages here, and site/index.html and site/roadmap.html at their
 # <!--shared-head--> line, so the security policy and the site-wide scripts are written once. util.js comes first:
 # the other scripts use its helpers.
@@ -59,6 +60,22 @@ SHARED_HEAD = (f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n'
                '<script src="/js/stats.js" defer></script>\n'
                '<script src="/js/count.js" defer></script>\n'
                '<script src="/js/current.js" defer></script>')   # the "On a mission" bar, on every page
+
+
+def use_intake(where):
+    """A local preview's pages talk to `where` instead of the live Intake: "off" (calls stay on the preview server, so
+    nothing leaves your computer) or a local Intake such as http://127.0.0.1:8000. Changes the security policy and adds
+    <meta name="amble-intake">, which site/js/util.js reads. GitHub's build never calls this."""
+    global CSP, SHARED_HEAD
+    where = (where or "").strip().rstrip("/")
+    if where != "off" and not re.fullmatch(r"https?://(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?", where):
+        raise SystemExit(f"--intake must be off or a local address like http://127.0.0.1:8000, not {where!r}")
+    # connect-src (forms, counts, profiles) loses the live Intake; img-src keeps it for published Field notes photos
+    head, connect = CSP.split("connect-src", 1)
+    CSP = head.replace("img-src 'self'", "img-src 'self'" + ("" if where == "off" else " " + where)) + "connect-src" + \
+        connect.replace(" " + LIVE_INTAKE, "" if where == "off" else " " + where, 1)
+    SHARED_HEAD = (f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n'
+                   f'<meta name="amble-intake" content="{where}">\n' + SHARED_HEAD.split("\n", 1)[1])
 
 # a pack page's filters and sorting (site/js/packfilter.js): the homepage's own rules from core.js and filters.js
 PACK_FILTER_SCRIPTS = ('<script src="/js/core.js" defer></script>\n'
@@ -1091,7 +1108,11 @@ def build_pages(out):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=str(ROOT / "_site"))
+    ap.add_argument("--intake", help="local previews only: off, or a local Intake like http://127.0.0.1:8000 "
+                                     "(left out, the pages use the live Intake, as on GitHub)")
     args = ap.parse_args()
+    if args.intake:
+        use_intake(args.intake)
     n, p, u = build_pages(args.out)
     print(f"Built {n} mission pages, {p} pack pages and a sitemap of {u} addresses -> {args.out}")
 

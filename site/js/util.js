@@ -130,7 +130,14 @@
     for (var i = 0; i < all.length; i++) all[i].textContent = savedText(all[i].dataset.saved, all[i].dataset.local);
   });
 
-  var API = "https://amblebee-intake.tail58116.ts.net";   // AmbleBee Intake; also in connect-src (CSP in tools/build_pages.py)
+  // AmbleBee Intake; also in connect-src (CSP in tools/build_pages.py). A local preview (tools/preview.sh) is built with
+  // <meta name="amble-intake">: a local Intake's address, or "off", which keeps every call on the preview server itself,
+  // so trying the site on your computer never sends a form, a count or a profile to the live Intake.
+  var API = (function () {
+    var m = document.querySelector('meta[name="amble-intake"]'), v = m && m.getAttribute("content");
+    if (!v) return "https://amblebee-intake.tail58116.ts.net";
+    return v === "off" ? location.origin + "/intake-off" : v.replace(/\/+$/, "");
+  })();
 
   // ---------- site notice: planned maintenance (INT-29) ----------
   // Before the intake goes offline on purpose (an update, a restart), it posts /notice.json straight to GitHub and waits
