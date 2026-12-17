@@ -89,7 +89,7 @@ python tools/mission_management
 
 The application starts a local web interface and prints the link to open in your browser. The link carries a key that changes every time you start it, so keep it to yourself. By default only your own computer can open it; to use it from a phone or laptop, start it with `AMBLE_BIND=0.0.0.0 python tools/mission_management` and open the printed Same Wi-Fi or Tailscale link there. `python tools/mission_management/safety_test.py` checks these rules.
 
-Python and the project's required dependencies must be installed.
+It needs Python 3 and PyYAML (`pip install pyyaml==6.0.1`).
 
 For the mission format and pack structure, see [SCHEMA.md](missions/SCHEMA.md).
 
@@ -103,16 +103,17 @@ For the mission format and pack structure, see [SCHEMA.md](missions/SCHEMA.md).
 | `site/` | Website interface, styles, and JavaScript |
 | `pages/` | About, Contact, Safety, Privacy, and other pages |
 | `icons/` | Pack icons and website graphics |
-| `data/` | City and ZIP code lookup data |
+| `data/` | City and ZIP code lookup data, and the Field Notes posts the site is built with |
 | `collections.yaml` | Curated mission collections and themed pages |
 | `roadmap.yaml` | Public project roadmap and updates |
 | `.github/workflows/` | Automated testing and GitHub Pages deployment |
+| `docs/` | Developer documentation: how each part of the site works (start at `docs/INDEX.md`) |
 
 Each mission is stored as an individual YAML file, making it possible to maintain, validate, and organize the collection without requiring a database.
 
 ### Privacy and Visit Counting
 
-Most of the site runs in the visitor's browser: ZIP codes, locations, and mission history stay there unless someone starts an optional profile. Visits are counted by AmbleBee's own server (`site/js/count.js`), with no cookies and no IP addresses kept, only daily totals. That includes whether a visitor acted like a person, whether an opened mission was actually looked at, and the state (never the ZIP code or city) of a place someone typed in. Two buttons send a little more, only when tapped: "Look into it" after a search that found nothing (the words), and after filters that left nothing (the ZIP code, distance and filters). `pages/privacy.html` explains all of it in plain language. If you change what the site counts, update that page in the same pull request.
+Most of the site runs in the visitor's browser: ZIP codes, locations, and mission history stay there unless someone starts an optional profile. Visits are counted by AmbleBee's own server (`site/js/count.js`), with no cookies. IP addresses are never stored as they are: only a scrambled form, deleted after two days, and what's kept for good is daily totals. Browsers that send Global Privacy Control or Do Not Track aren't counted at all. That includes whether a visitor acted like a person, whether an opened mission was actually looked at, and the state (never the ZIP code or city) of a place someone typed in. Two buttons send a little more, only when tapped: "Look into it" after a search that found nothing (the words, plus the ZIP code or city if one is set), and after filters that left nothing (the ZIP code, distance and filters). Google Analytics (`site/js/stats.js`) is optional and loads only after a visitor says yes on the site's banner. `pages/privacy.html` explains all of it in plain language. If you change what the site counts, update that page in the same pull request.
 
 ## Development
 
@@ -148,15 +149,35 @@ answering. To try them against an Intake running on your computer, run
 python tools/check_missions.py
 ```
 
+GitHub runs more checks on every push and pull request: the checker's own tests, Mission Management's tests, the
+roadmap, packs, map pins, mission numbers, icons, color contrast and Mission Management's copies. See
+[docs/workflows/validation.md](docs/workflows/validation.md) and [docs/workflows/testing.md](docs/workflows/testing.md).
+
 ### Browser Testing
 
 ```bash
 pip install playwright==1.64.1
 python -m playwright install chromium
+```
+
+The tests open the site in `_site/` the way GitHub builds it, with a stand-in for the Intake. A `_site/` left by
+`tools/preview.sh` has the Intake switched off, so the form, profile and vote tests fail there. Build it the way GitHub
+does first (the "Build site" step in `.github/workflows/pages.yml`, plus the share cards), then run the tests:
+
+```bash
+rm -rf _site && cp -r site _site
+python tools/build_catalog.py --out _site/catalog.json
+python tools/build_roadmap.py --out _site/roadmap.json
+python tools/build_icons.py --out _site/icons.json
+python tools/build_pages.py --out _site
+cp data/zips.json data/cities.json _site/
+python tools/build_cards.py --out _site
 python tools/smoke_test.py
 ```
 
-The GitHub Actions workflow also tests the website in Chromium, Firefox, and WebKit before deployment.
+The GitHub Actions workflow runs these tests in Chromium, Firefox, and WebKit on every pull request, and before a
+deployment whenever code or pages changed (pushes that only change missions, the roadmap, Field Notes or the site
+notice skip them).
 
 New missions remain drafts until their details have been checked.
 

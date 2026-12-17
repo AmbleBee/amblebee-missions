@@ -2,7 +2,7 @@
 # name it after the mission (lowercase-with-dashes.yaml, permanent), then delete the lines you don't need.
 # Field reference: SCHEMA.md.   Check before pushing:
 #   python tools/check_missions.py    (every rule)
-#   python tools/check_numbers.py     (shows the next free number in each pack)
+#   python tools/check_numbers.py     (lists packs with skipped or repeated numbers; next free = highest + 1)
 
 draft: true                    # hidden from the site until you've checked the pin and address; delete this line to publish
 # checked: 2026-11-02          # the day you last checked it (YYYY-MM-DD): place, hours and pin, or for Amble Anywhere
