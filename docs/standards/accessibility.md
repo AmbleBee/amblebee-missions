@@ -18,6 +18,7 @@ Use the repository's visual and browser checks as guardrails; do not treat a pas
 - Maintain reduced-motion behavior in reveal animations and avoid relying on motion to communicate the result.
 - Preserve the static content fallback where features enhance pre-rendered pages (FAQ, program contents, list pages).
 - The token-based contrast checker and browser contrast audit cover different surfaces; add coverage when introducing new theme pairings.
+- Keyboard focus rings use the `--focus` token (a deep honey in light mode, honey in dark), never plain `--honey`, which is under 3:1 on the light papers. `check_contrast.py` checks `--focus` at 3:1 on every paper and on `--line`.
 - Mission accessibility facts are destination-specific; verify them instead of assuming that a generally accessible website makes a destination accessible.
 
 ## When changing this system
