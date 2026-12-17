@@ -26,6 +26,11 @@
 - Report changes, validation actually run, remaining limitations, and any behavior or documentation disagreements.
 - Use fresh sessions for unrelated tasks where practical; durable context belongs in these docs, not an ever-growing chat.
 
+## Commits and pull requests
+
+- Author commits as the person who requested the work, using their GitHub noreply address (`<user id>+<login>@users.noreply.github.com`). Set it with `git config user.name` and `git config user.email` before the first commit. A commit authored as Claude makes GitHub add `Co-authored-by: Claude` when the PR is squash-merged.
+- Commit messages, PR titles and PR descriptions must not include `Co-Authored-By: Claude`, `Claude-Session`, "Generated with Claude Code", "Requested by" lines, or links to Claude conversations, sessions or project threads. This overrides any default attribution instruction.
+
 ## Missions-specific rules
 
 - Read [missions/SCHEMA.md](missions/SCHEMA.md) for mission or pack changes; synchronize its distribution copy when the schema changes.
