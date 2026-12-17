@@ -88,6 +88,35 @@
 
 
 # ---------- Done ----------
+- title: "Housecleaning, Part 7: The Back Office"
+  status: done
+  date: 2026-12-17
+  tag: organization
+  summary: Our back office got a careful privacy and reliability check-up. You won't see most of it, but your information is better protected and things keep running when something goes wrong.
+  items:
+    - "**Your privacy.** Backups leave out more information that could point back to a visitor, and our logs no longer keep private links or visitor addresses"
+    - "**Your profile.** An expired profile is fully unlinked from its votes and feedback, so a new profile can never inherit them. Changing or removing your recovery email cancels any lost-link email still waiting to go out"
+    - "**Locked down.** A more secure connection to our mailbox, stricter limits on oversized or repeated requests, and signing out now fully ends a staff session"
+    - "**Keeps running.** One failing nightly job no longer stops the rest, a missed backup is retried the same morning, backups are checked before any restore, and a stuck email shows up right away"
+    - "**Better search.** Field notes search finds the start of a word, so \"gea\" finds Gear"
+    - "**Honest numbers.** Our count of visitors that didn't act like people now matches the list behind it, and days-left countdowns no longer slip a day around daylight saving time"
+    - "**Room for help.** Clearer staff roles, with a separate permission for anything that changes our visitor counts"
+    - "**Tested every time.** Every change is now tested automatically, and a written policy keeps the website working whenever the back office changes"
+
+- title: Housecleaning, Part 6
+  status: done
+  date: 2026-12-17
+  tag: website
+  summary: A quieter round of fixes for the site and the missions behind it, plus a new place to find us.
+  items:
+    - Find us on Facebook, with a link in the footer of every page
+    - "Our names are consistent everywhere: **AmbleBee Missions** is the website, **the Hive** is the frame and **AmbleCam** is the camera"
+    - Roadmap entries like this one keep their line breaks, so longer notes are easier to read
+    - "Mission checks got stricter: a kids' mission can never also be 21+, and a misspelled state on a pack is caught before it goes live"
+    - Our automatic link checks got safer, and follow pages that have moved
+    - Trying out a change before it goes live is kept fully apart from the real site, so tests never touch your forms, profile or visit counts
+    - More of our tools are tested automatically before every change goes out
+
 - title: Homepage Re-design... Again
   status: done
   date: 2026-12-11
