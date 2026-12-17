@@ -64,7 +64,7 @@
     var btn = slot && slot.querySelector(".done-mark");
     if (!btn) return false;
     var box = slot.querySelector(".done-box") || slot;
-    box.scrollIntoView({ behavior: "smooth", block: "center" });
+    box.scrollIntoView({ behavior: (window.AmbleUtil ? AmbleUtil.scrollHow() : "auto"), block: "center" });
     box.classList.remove("is-called"); void box.offsetWidth; box.classList.add("is-called");
     btn.focus({ preventScroll: true });
     return true;
@@ -146,7 +146,7 @@
     b.addEventListener("click", function () {
       withDone(function (D) {
         var cur = D.current();
-        if (cur && cur.mission === m.full_id) { setOpen(true); drawBar(D); var bar = document.getElementById("on-mission"); if (bar) bar.scrollIntoView({ behavior: "smooth", block: "nearest" }); return; }
+        if (cur && cur.mission === m.full_id) { setOpen(true); drawBar(D); var bar = document.getElementById("on-mission"); if (bar) bar.scrollIntoView({ behavior: (window.AmbleUtil ? AmbleUtil.scrollHow() : "auto"), block: "nearest" }); return; }
         if (cur && !confirm("You're on \"" + cur.name + "\". Stop it and start this one instead?")) return;
         D.start(info(m));
         setOpen(true);   // the prompts show right away, so it's clear what to do next

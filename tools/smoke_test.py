@@ -3688,6 +3688,23 @@ def t_map_draws_real_shapes_and_works_on_a_phone(site, catalog):
 
 
 
+def t_scripted_scrolls_respect_reduced_motion(site, catalog):
+    """A script asking for a smooth scroll isn't covered by the stylesheet's reduced-motion rule, so every one goes
+    through AmbleUtil.scrollHow() (or checks the preference itself)."""
+    bad = []
+    for f in sorted((ROOT / "site").rglob("*.js")):
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if re.search(r"behavior:\s*['\"]smooth['\"]", line) and not re.search(r"REDUCED\(\)|scrollHow|reduced-motion", line):
+                bad.append(f"{f.relative_to(ROOT)}:{n}")
+    assert not bad, f"smooth scrolls that ignore reduced motion: {bad}"
+    page = site.open("/")
+    assert page.evaluate("AmbleUtil.scrollHow()") == "auto", "asked for less motion (these tests run that way): no smooth scrolling"
+    ctx = site.browser.new_context(viewport=DESKTOP, reduced_motion="no-preference")
+    other = ctx.new_page()
+    other.goto(site.base + "/")
+    assert other.evaluate("AmbleUtil.scrollHow()") == "smooth"
+
+
 def t_map_works_from_the_keyboard(site, catalog):
     """Without a mouse: the states come A to Z, the state menu is there on a computer too, opening a state keeps focus
     on the page, and Tab skips the empty land in a state."""

@@ -57,7 +57,7 @@
       if (!t) return;
       e.preventDefault();
       history.replaceState(null, "", a.getAttribute("href"));
-      t.scrollIntoView({ behavior: "smooth", block: "start" });
+      t.scrollIntoView({ behavior: (window.AmbleUtil ? AmbleUtil.scrollHow() : "auto"), block: "start" });
       var d = a.closest("details");
       if (d) d.open = false;
     });

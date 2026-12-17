@@ -15,7 +15,7 @@ Use the repository's visual and browser checks as guardrails; do not treat a pas
 ## How it works and what to preserve
 
 - Ensure interactive elements have accessible names, keyboard operation, focus indication and predictable focus movement for sheets/dialogs.
-- Maintain reduced-motion behavior in reveal animations and avoid relying on motion to communicate the result.
+- Maintain reduced-motion behavior in reveal animations and avoid relying on motion to communicate the result. The stylesheet's reduced-motion rule doesn't reach a scroll a script asks for, so a scripted smooth scroll uses `AmbleUtil.scrollHow()` (`site/js/util.js`), which jumps instead when less motion is asked for. The smoke test "scripted scrolls respect reduced motion" finds any that don't.
 - Preserve the static content fallback where features enhance pre-rendered pages (FAQ, program contents, list pages).
 - The token-based contrast checker and browser contrast audit cover different surfaces; add coverage when introducing new theme pairings.
 - Keyboard focus rings use the `--focus` token (a deep honey in light mode, honey in dark), never plain `--honey`, which is under 3:1 on the light papers. `check_contrast.py` checks `--focus` at 3:1 on every paper and on `--line`.
