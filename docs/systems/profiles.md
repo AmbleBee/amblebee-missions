@@ -13,6 +13,7 @@ Website history is local-first. Optional profiles synchronize history and settin
 - [tools/build_pages.py](../../tools/build_pages.py): `ME_TABS` builds the profile tabs (Stamps, Plans, Saved for later, Messages, Votes, Settings); each `me-*` page is also listed in `INFO_PAGES`, `WIDE_PAGES`, `NOINDEX_PAGES`, `PAGE_PATHS` and `CARD_EYEBROW`
 - [site/nav.js](../../site/nav.js): the profile menu (My plans, Saved for later, Messages, Voting, ...)
 - [site/js/home-notes.js](../../site/js/home-notes.js)
+- [site/js/photocard.js](../../site/js/photocard.js)
 - [pages/me.html](../../pages/me.html)
 - [pages/me-settings.html](../../pages/me-settings.html)
 - [pages/me-plans.html](../../pages/me-plans.html) and [pages/me-saved.html](../../pages/me-saved.html) (their lists are in `plans.js`, see [planning](planning.md))
@@ -23,6 +24,7 @@ Website history is local-first. Optional profiles synchronize history and settin
 - `done.js` manages completions, current mission, plans, settings, local persistence and backup/import. Completions carry mission snapshots used by stamps. Avoid breaking persisted record compatibility.
 - `profile.js` handles creation/opening, optional recovery, device/PIN state and incremental sync. The browser keeps sensitive profile credentials and uses the API; personal notes are encrypted client-side before being sent.
 - What the notes lock promises (privacy page, FAQ, `me.js`): a copy of the database or a backup can't be read. It does not promise that AmbleBee couldn't read notes, because the profile key that derives the lock is also the sign-in credential sent to Intake on every sync, and the recovery-email lock (PBKDF2 of the address) is only as strong as the address is hard to guess. Keep visitor-facing copy within that; a stronger promise needs a separate secret that never reaches the server, and a design review.
+- Each completion (in the Mark done box and in Your missions) has a **Make a photo card** button ([photo cards](photo-cards.md)). The photo is never stored or synced; the only record it can change is that completion's `done_at`, and only after the visitor answers Yes.
 - Not for us and Save for later (`marks()` in `done.js`): a red X and a gold star at the bottom of every mission and popup, each with a hover title, a small word beside it on screens wider than 600px (read aloud on phones), and a `role=status` line under the row saying what the tap did on every screen size. Save for later is a plan with no day (`day: ""`), so it syncs, backs up and imports with plans and needs no Intake change; it's listed on its own profile tab, Saved for later (`/me/saved/`), not in My plans. Keeping it a plan is a choice for now (Max, Dec 2026): it can become its own list when a companion's profile link is designed. The two exclude each other: setting one clears the other. Cards show a gold-star "Saved" chip, or a "Planned Sat" chip for the soonest dated plan to come (Planned wins), beside Done.
 - `me.js` renders the profile and settings views, including backup, security and recovery controls. `current.js` shows the active mission and photo/activity progress.
 - `qr.js` makes a QR code from the profile link; treat that link as sensitive. Never paste real profile keys, links or personal notes into docs, logs or test fixtures.
@@ -41,6 +43,7 @@ Adding or renaming a profile tab: update `ME_TABS` and the page lists in `build_
 - [Completions and stamps](achievements.md)
 - [Plan state](planning.md)
 - [API boundary](intake-integration.md)
+- [Photo cards](photo-cards.md)
 
 ---
 Return to the [documentation index](../INDEX.md).

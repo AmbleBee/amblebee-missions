@@ -717,7 +717,8 @@ def build_pages(out):
     done_script = ('<script src="/js/done.js" defer></script>\n'      # the "Mark done" box under each mission (site/js/done.js)
                    '<script src="/js/profile.js" defer></script>\n'   # and the free profile that keeps it safe (site/js/profile.js)
                    '<script src="/js/stamps.js" defer></script>\n'    # and the stamp that lands when one is earned (site/js/stamps.js)
-                   '<script src="/js/plans.js" defer></script>\n')    # Add to calendar and "Did you go?" (site/js/plans.js)
+                   '<script src="/js/plans.js" defer></script>\n'     # Add to calendar and "Did you go?" (site/js/plans.js)
+                   '<script src="/js/photocard.js" defer></script>\n')  # Make a photo card, on each time it was done (site/js/photocard.js)
 
     updated = (catalog.get("source") or {}).get("updated")
     try:

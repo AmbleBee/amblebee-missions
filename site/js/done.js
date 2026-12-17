@@ -665,6 +665,7 @@
           el("div", { class: "done-grid" },
             el("div", { class: "done-field" }, el("label", { for: dateId, text: "Day you did it" }), date),
             rate),
+          window.AmblePhotoCard ? el("div", { class: "done-photo" }, window.AmblePhotoCard.button(c, true)) : null,   // site/js/photocard.js
           c.rating ? feedbackBox(c) : null,
           hide, asDate,
           el("div", { class: "done-field done-note" }, el("label", { for: noteId }, "Personal note: just for you, never shown to anyone else ", el("span", { class: "opt", text: "(optional)" })), note,

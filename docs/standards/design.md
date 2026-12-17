@@ -18,6 +18,7 @@ Extend the existing AmbleBee site vocabulary rather than inventing a new look fo
 - Prefer reusable styling over repeated inline declarations. Consider both light/dark colors, mobile and desktop breakpoints, long names and narrow panels.
 - Preserve meaning without color alone; a status label and usable contrast matter more than ornamental treatment.
 - Do not add intrusive or gamified retention elements that conflict with the product principles. Keep clear action copy and useful empty/error states.
+- A feature being tested carries the `.beta-tag` pill (honey, small capitals) beside its title and button, first used by [photo cards](../systems/photo-cards.md). Drop the tag rather than restyle it when a feature graduates.
 - Compare static templates and dynamically created cards: updates to shared visual components should feel consistent across routes.
 
 ## When changing this system

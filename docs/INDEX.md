@@ -17,6 +17,7 @@ Source of truth: the code on `main`, together with authoritative schemas and app
 - [Mission Manager](systems/mission-manager.md) — Local editor, dashboard, YAML save, coverage, link check, drafts.
 - [Maps and location](systems/maps.md) — State map, pins, ZIP/city lookup, distance, tier display.
 - [Local history and optional profiles](systems/profiles.md) — Completions, local data, profile tabs, Not for us and Save for later marks, profile links, sync, recovery, preferences, devices, feedback.
+- [After the adventure photo cards (BETA)](systems/photo-cards.md) — Make a photo card from a done mission: crop, four shapes, stays on the device.
 - [Achievements and stamp book](systems/achievements.md) — Stamp computation, permanent milestones, planned ahead, gift stamps.
 - [Voting and polls](systems/voting.md) — Friends votes, official polls, outcomes, share links.
 - [Mission planning and calendars](systems/planning.md) — Current mission, date/time, My plans, Saved for later (plans with no day), calendar export, reminders, plan completion.
