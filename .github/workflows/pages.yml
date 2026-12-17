@@ -8,7 +8,7 @@
 #     WebKit at the same time. The site only goes live if all three pass.
 #   - Pull requests always get every test. Every Monday all the tests run anyway (nothing is deployed), to catch new
 #     content tripping over old code.
-name: Missions website
+name: Missions website   # mission-pr-files.yml starts on this name: rename both together
 
 on:
   push:
@@ -63,6 +63,8 @@ jobs:
         run: python tools/check_missions.py
       - name: Test the mission checker
         run: python tools/test_checker.py
+      - name: Test the contributor file check   # the rule behind mission-pr-files.yml (SEC-3)
+        run: python tools/test_pr_files.py
       - name: Test Mission Management   # its key and this-computer-only rules, edit history, search, link checker (~15 s)
         timeout-minutes: 3                # a manager that never says it started would otherwise hold the deploy for 15
         run: |

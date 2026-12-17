@@ -136,6 +136,14 @@ python tools/check_missions.py
 
 The same validation process runs automatically when you open a pull request.
 
+### What a Pull Request Can Change
+
+Pull requests from contributors can only add, change, or remove mission files: the `.yaml` files inside a pack folder, such as `missions/oregon/blue-pool-hike.yaml`.
+
+Changes to anything else, including a pack's `pack.yaml`, `SCHEMA.md`, the website, the tools, or the GitHub workflows, are made by the maintainers. A check called **Mission PR files** fails if a contributor's pull request touches any other file, and the pull request can't be merged until those changes are removed.
+
+If you've spotted a problem in the website or tools, or think a pack's settings need changing, please open a GitHub issue or [email us](mailto:staff@amblebee.com) instead. We're glad to hear about it.
+
 If the checker finds an issue, correct it before submitting whenever possible.
 
 ### Mission IDs and Numbers
@@ -387,7 +395,7 @@ You're welcome to reach out.
 
 **Suggest a mission:** [Submission Form](https://amblebee.com/suggest/)
 
-For technical changes, you can also open a GitHub issue or pull request.
+For technical changes to the website or tools, you can also open a GitHub issue. Pull requests from contributors are limited to mission files (see [What a Pull Request Can Change](#what-a-pull-request-can-change)).
 
 ---
 

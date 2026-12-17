@@ -88,6 +88,8 @@ Complete this checklist if your contribution involves a specific physical locati
 
 Complete this section if you're modifying the website, Mission Manager, scripts, icons, or documentation.
 
+Only maintainers can change these files. A contributor's pull request may only change mission files, and the **Mission PR files** check fails otherwise; see [What a Pull Request Can Change](../CONTRIBUTING.md#what-a-pull-request-can-change).
+
 **What changed?**
 
 <!-- Describe the affected feature or component. -->

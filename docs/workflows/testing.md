@@ -10,6 +10,7 @@ The repository uses Python validation scripts and Playwright browser smoke tests
 - [tools/fake_intake_routes.json](../../tools/fake_intake_routes.json)
 - [tools/contrast_audit.py](../../tools/contrast_audit.py)
 - [tools/test_checker.py](../../tools/test_checker.py)
+- [tools/test_pr_files.py](../../tools/test_pr_files.py) — the contributor file check behind *Mission PR files* (see [publishing](publishing.md)); runs in the build job.
 - [tools/mission_management/safety_test.py](../../tools/mission_management/safety_test.py)
 - [tools/mission_management/history_test.py](../../tools/mission_management/history_test.py)
 - [tools/mission_management/search_test.py](../../tools/mission_management/search_test.py)
