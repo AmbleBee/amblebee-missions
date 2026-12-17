@@ -1,7 +1,7 @@
 <section class="pg-hero">
   <p class="eyebrow">Privacy</p>
   <h1>Privacy</h1>
-  <p class="hand">Last updated November 29, 2026</p>
+  <p class="hand">Last updated December 17, 2026</p>
   <p class="pg-lede">At AmbleBee, we think you should know what happens to your information, why we collect it, and how long we keep it.</p>
 </section>
 
@@ -33,7 +33,7 @@
     <li>Most of what you do here stays in your own browser.</li>
     <li>We count visits on our own server, with no cookies. Your IP address is never saved as it is, only as a scrambled code that's deleted after two days.</li>
     <li>Google Analytics only runs if you say yes.</li>
-    <li>A profile is optional, and your personal notes are locked so even we can't read them.</li>
+    <li>A profile is optional, and your personal notes are locked on your device before they're sent, so we only store scrambled text.</li>
     <li>We never sell your information or use it for ads.</li>
     <li>AmbleBee is for adults, 18 and over.</li>
   </ul>
@@ -171,7 +171,7 @@
 <p><b>Display name (optional):</b> a first name or nickname you choose. It fills in your name when you vote with friends and labels the messages you send us. It isn't shown anywhere else.</p>
 <p><b>PIN (optional):</b> asked when your profile is opened on a new device. We keep only a scrambled copy, never the PIN itself. We also keep a list of the devices signed in: a random code for each (scrambled), a rough name like "Firefox on Linux," and when it was first and last seen. Signing out, or "Sign out other devices," removes them, and a device not seen for 90 days is removed on its own.</p>
 <p><b>Your messages:</b> anything you send through the contact or suggestion forms while signed in is linked to your profile, so we can see your earlier messages and you can read our replies under Messages. Anyone with your profile link can read them too, unless you've set a PIN and they're on a new device. Closed conversations leave Messages 90 days after closing. If you remove your profile, your messages are unlinked from it and handled like any other message (see <a href="#forms">Forms</a>, below).</p>
-<p><b>Your notes</b> are locked with your profile link before they leave your device, so our server only holds scrambled text we can't read. Your link, or your recovery email (below), unlocks them.</p>
+<p><b>Your notes</b> are locked with your profile link before they leave your device, so our database and backups only hold scrambled text. Your link, or your recovery email (below), unlocks them. We don't read notes, and nothing we run tries to. But we want to be exact about what the lock protects: it keeps your notes safe if a copy of our database or a backup ever got out. It isn't a promise that we couldn't read them. Your profile link is also how your browser signs in, so it reaches our server each time your profile syncs. And if you add a recovery email, someone with a copy of our database who guessed that address could open the second lock (see <a href="#recovery">Recovery email</a>).</p>
 
 <h3>What we can see</h3>
 <p>For each profile, under a random label that never says who you are, we can see:</p>
@@ -187,7 +187,7 @@
 <p>We never see which pages you look at, and never what your notes say. Your ratings aren't shown publicly, and nothing is shared or sold.</p>
 
 <h3 id="recovery">Recovery email (optional)</h3>
-<p>We use it once, to send your profile link and recovery code. After that our server keeps only a scrambled fingerprint of the address, never the address itself, so we can match it if you ask for a new link. The email itself is sent through Gmail, and Gmail keeps a copy of everything we send, so our server deletes Gmail's copy of that one email (your address and your profile link) for good within a few minutes of sending it. Opening a new link replaces the old one, which stops working. Your notes also get a second lock that only your recovery email opens: with a new link, you type the email once to unlock them.</p>
+<p>We use it once, to send your profile link and recovery code. After that our server keeps only a scrambled fingerprint of the address, never the address itself, so we can match it if you ask for a new link. The email itself is sent through Gmail, and Gmail keeps a copy of everything we send, so our server deletes Gmail's copy of that one email (your address and your profile link) for good within a few minutes of sending it. Opening a new link replaces the old one, which stops working. Your notes also get a second lock that your recovery email opens: with a new link, you type the email once to unlock them. That lock is only as hard to open as your email address is to guess, so if your notes are very private, you can skip the recovery email or keep them out of AmbleBee.</p>
 <p>We'll never email you for anything else. Without a recovery email, your profile link is the only way back in.</p>
 
 <h3>How long we keep it</h3>

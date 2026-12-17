@@ -621,7 +621,7 @@
             rate),
           c.rating ? feedbackBox(c) : null,
           hide, asDate,
-          el("div", { class: "done-field done-note" }, el("label", { for: noteId }, "Personal note: only you can read this ", el("span", { class: "opt", text: "(optional)" })), note,
+          el("div", { class: "done-field done-note" }, el("label", { for: noteId }, "Personal note: just for you, never shown to anyone else ", el("span", { class: "opt", text: "(optional)" })), note,
             el("p", { class: "done-note-hint", text: "Kept on your device, and locked if you have a profile. AmbleBee never sees it." })),
           removeBit(c)));
       d.addEventListener("toggle", function () { if (d.open) open[c.rid] = 1; else delete open[c.rid]; });

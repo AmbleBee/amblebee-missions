@@ -244,7 +244,7 @@
       sec.append(uForm);
     }
     if (st.has) {
-      sec.append(el("p", {}, "Your missions, stamps and settings are saved to your profile, so clearing this browser won't lose them. Your notes are locked with your link before they leave this device, so we can't read them."));
+      sec.append(el("p", {}, "Your missions, stamps and settings are saved to your profile, so clearing this browser won't lose them. Your notes are locked with your link before they leave this device, so we only store scrambled text."));
       var shown = el("div", { class: "me-link", hidden: true });
       var show = el("button", { type: "button", class: "btn small me-show-link", text: "Show my profile link and QR code", onclick: function () {
         var qr = null;
