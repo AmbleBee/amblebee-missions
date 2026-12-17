@@ -261,9 +261,29 @@
   // reduced-motion rule can't reach a scroll a script asks for with behavior: "smooth", so every such scroll uses this.
   function scrollHow() { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
 
+  // A request ID for each thing sent to Intake (WEB-35, WEB-39): sending the same words again, like a retry after a slow
+  // answer that looked like a failure, reuses it, so Intake keeps one copy; changing anything makes a new one. Kept for
+  // this tab, so a reload in between still counts as the same send. sent(kind) clears it once the send goes through.
+  function newId() {
+    var a = new Uint8Array(16);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function requestId(kind, data) {
+    var sig = JSON.stringify(data, function (k, v) { return k === "elapsed_ms" || k === "request_id" ? undefined : v; });
+    var key = "amble.rid." + kind, was = null;
+    try { was = JSON.parse(sessionStorage.getItem(key) || "null"); } catch (e) { /* private mode: this send only */ }
+    if (was && was.id && was.sig === sig) return was.id;
+    var id = newId();
+    try { sessionStorage.setItem(key, JSON.stringify({ id: id, sig: sig })); } catch (e) { /* as above */ }
+    return id;
+  }
+  function sent(kind) { try { sessionStorage.removeItem("amble.rid." + kind); } catch (e) { /* nothing kept */ } }
+
   window.AmbleUtil = {
     API: API, tierOf: tierOf, tierCard: tierCard, scrollHow: scrollHow,
-    add: add, el: el, pad: pad, ymd: ymd, today: today, load: load, save: save,
+    add: add, el: el, pad: pad, requestId: requestId, sent: sent, ymd: ymd, today: today, load: load, save: save,
     placeState: placeState, foreignCity: foreignCity, US_ONLY: US_ONLY, trouble: trouble, savedLine: savedLine, noteHidden: noteHidden, hideNote: hideNote, noteTapped: noteTapped, noteFollowed: noteFollowed,
     notice: { ready: function () { return noticeReady; }, phase: function () { return noticePhase; }, blocking: blocking, message: noticeMessage, current: function () { return notice; } }
   };

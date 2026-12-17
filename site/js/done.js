@@ -567,8 +567,12 @@
       var send = el("button", { type: "button", class: "btn small primary done-fb-send", text: "Send to AmbleBee", onclick: function () {
         send.disabled = true;
         var info2 = { mission: c.mission, name: c.name, thumb: c.rating, text: st.text.trim() };
+        var kind = "feedback:" + c.rid;
+        info2.request_id = U.requestId(kind, info2);   // a retry of the same words is kept once (WEB-39)
         fbPost("/feedback", info2).then(function (r) {
-          if (r.status === 201 && r.body.ref) { st.ref = r.body.ref; st.step = "ask"; st.text = ""; st.error = ""; redraw(); return; }
+          if (r.status === 201 && r.body.ref) { U.sent(kind); st.ref = r.body.ref; st.step = "ask"; st.text = ""; st.error = ""; redraw(); return; }
+          // it had already reached us, too long ago to ask about it again: just the thanks
+          if (r.status === 201 && r.body.repeat) { U.sent(kind); st.step = "thanks"; st.text = ""; st.error = ""; redraw(); return; }
           st.error = r.status === 0 ? "We couldn't reach AmbleBee. Try again in a bit." : ((r.body.errors && Object.values(r.body.errors)[0]) || r.body.error || window.AmbleUtil.trouble(r.status, "Something went wrong.", "Your feedback is still here."));
           redraw("#" + id);
         });

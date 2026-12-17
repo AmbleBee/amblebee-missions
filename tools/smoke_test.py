@@ -79,7 +79,7 @@ class FakeIntake:
         self.mode, self.posts, self.answered = "up", [], False
         self.unknown = []          # requests for a route FAKE_ROUTES doesn't list: the test fails, they're never "expected"
         self.hits = []             # what count.js sent to /hit
-        self.kept = set()          # (path, request ID) of forms kept, so a repeat is answered "got it" (mode "lost")
+        self.kept = {}             # (path, request ID) kept -> what a repeat adds to "got it" (forms, feedback, replies; mode "lost")
         self.headers = []          # (path, request headers) for every POST: the forms carry the profile when signed in
         self.votes = {}
         self.feedback = []         # mission feedback, like amblebee-intake's app/feedback.py            # pub -> a vote, like amblebee-intake's app/polls.py (which has its own tests)
@@ -180,10 +180,17 @@ class FakeIntake:
             auth = req.headers.get("authorization", "")
             key = auth[8:] if auth.startswith("Profile ") else ""
             if path == "/feedback":
+                rid = data.get("request_id")
+                if rid and (path, rid) in self.kept:   # like app/repeats.py (WEB-39): the first one's ref back
+                    return reply(201, {"ok": True, "repeat": True, "linked": key in self.profiles, **self.kept[(path, rid)]})
                 if len((data.get("text") or "").strip()) < 2:
                     return reply(400, {"ok": False, "error": "Please check the highlighted fields.", "errors": {"text": "Write a few words first."}})
                 ref = "F" + secrets.token_hex(8)
                 self.feedback.append({**data, "ref": ref, "consent": None, "profile": key if key in self.profiles else None})
+                if rid:
+                    self.kept[(path, rid)] = {"ref": ref}
+                if self.mode == "lost":
+                    return route.abort()
                 return reply(201, {"ok": True, "ref": ref, "linked": key in self.profiles})
             ref = path.split("/")[2]
             for f in self.feedback:
@@ -196,7 +203,7 @@ class FakeIntake:
             return route.fulfill(status=204, headers=cors, body="")
         if path.startswith("/messages"):
             data = json.loads(req.post_data or "{}") if req.method == "POST" else {}
-            return self.messages(path, data, req.headers.get("authorization", ""), req.headers.get("x-amble-device"), reply)
+            return self.messages(path, data, req.headers.get("authorization", ""), req.headers.get("x-amble-device"), reply, route.abort)
         if req.method == "POST":
             data = json.loads(req.post_data or "{}")
             self.posts.append((path, data))
@@ -206,8 +213,12 @@ class FakeIntake:
                 if rid and (path, rid) in self.kept:
                     return reply(201, {"ok": True, "repeat": True})
                 if self.mode == "lost":          # it arrives and is kept, but the answer never gets back
-                    self.kept.add((path, rid))
+                    self.kept[(path, rid)] = {}
                     return route.abort()
+            if path.startswith("/status/") and path.endswith("/reply") and data.get("request_id"):   # WEB-39, the same
+                if (path, data["request_id"]) in self.kept:
+                    return reply(201, {"ok": True, "repeat": True})
+                self.kept[(path, data["request_id"])] = {}
             if path.startswith("/profile"):
                 return self.profile(path, data, req.headers.get("authorization", ""), reply, req.headers.get("x-amble-device"))
             if path == "/status/msg123/close":
@@ -216,7 +227,7 @@ class FakeIntake:
             if path == "/status/msg123/reply":
                 self.closed = False
                 self.thread.append({"who": "them", "at": "2026-11-14T16:00:00+00:00", "body": data.get("message", "")})
-                return reply(201, {"ok": True})
+                return route.abort() if self.mode == "lost" else reply(201, {"ok": True})
             if path == "/status/ask123/reply":
                 if not str(data.get("message", "")).strip():
                     return reply(400, {"ok": False, "error": "Please check your answer.", "errors": {"message": "Please fill in your answer."}})
@@ -358,8 +369,9 @@ class FakeIntake:
         v.update(status="finished", ended_at=datetime.now(timezone.utc).isoformat(),
                  result={"scores": scores, "voters": len(v["ballots"]), "winner": scores[0]["option"] if v["ballots"] else None})
 
-    def messages(self, path, data, auth, device, reply):
-        """GET /messages, GET /messages/<ref>, POST /messages/<ref>/reply, like amblebee-intake's app/messages.py."""
+    def messages(self, path, data, auth, device, reply, abort=None):
+        """GET /messages, GET /messages/<ref>, POST /messages/<ref>/reply, like amblebee-intake's app/messages.py
+        (a reply's request ID like app/repeats.py, WEB-39)."""
         prof, _ = self._gate(auth, device, reply)
         if prof is None:
             return
@@ -370,12 +382,22 @@ class FakeIntake:
         c = convos.get(ref)
         if c is None:
             return reply(404, {"ok": False, "error": "We couldn't find that conversation."})
+        repeat = False
         if path.endswith("/reply"):
-            if c["closed"]:
-                return reply(400, {"ok": False, "error": "Please check your reply.", "errors": {"message": "This conversation is closed. Need more help? Start a new message."}})
-            c["thread"].append({"who": "them", "at": datetime.now(timezone.utc).isoformat(), "body": data.get("message", "")})
+            rid = data.get("request_id")
+            repeat = bool(rid) and (path, rid) in self.kept
+            if not repeat:
+                if c["closed"]:
+                    return reply(400, {"ok": False, "error": "Please check your reply.", "errors": {"message": "This conversation is closed. Need more help? Start a new message."}})
+                c["thread"].append({"who": "them", "at": datetime.now(timezone.utc).isoformat(), "body": data.get("message", "")})
+                if rid:
+                    self.kept[(path, rid)] = {}
+                if self.mode == "lost" and abort:
+                    return abort()
         c["unread"] = False
         view = {**c, "ok": True, "can_reply": not c["closed"], "headline": c["status"], "text": "", "kind": c["kind"]}
+        if repeat:
+            view["repeat"] = True
         return reply(201 if path.endswith("/reply") else 200, view)
 
     def profile(self, path, data, auth, reply, device=None):
@@ -1554,7 +1576,8 @@ def t_status_page_shows_a_contact_conversation_and_takes_a_reply(site, catalog):
     page.fill("#status-answer", "Glacier, for sure.")
     page.click(".status-answer button[type=submit]")
     page.wait_for_selector(".status-thanks")
-    assert site.intake.posts[-1] == ("/status/msg123/reply", {"message": "Glacier, for sure."})
+    assert site.intake.posts[-1][0] == "/status/msg123/reply" and site.intake.posts[-1][1]["message"] == "Glacier, for sure."
+    assert re.fullmatch(r"[A-Za-z0-9_-]{16,64}", site.intake.posts[-1][1]["request_id"]), "a reply carries a request ID (WEB-39)"
     assert page.locator(".status-thread li").count() == 3 and "Glacier, for sure." in page.inner_text(".status-thread li:last-child")
     assert page.inner_text(".status-headline") == "Received"
     assert page.locator(".status-answer").count() == 1, "they can write again"
@@ -1605,7 +1628,7 @@ def t_status_page_asks_a_question_and_takes_the_answer(site, catalog):
     page.fill("#status-answer", "The red one on Mill Road.")
     page.click(".status-answer button[type=submit]")
     page.wait_for_selector(".status-thanks")
-    assert site.intake.posts[-1] == ("/status/ask123/reply", {"message": "The red one on Mill Road."})
+    assert site.intake.posts[-1][0] == "/status/ask123/reply" and site.intake.posts[-1][1]["message"] == "The red one on Mill Road."
     assert page.inner_text(".status-headline") == "Working on it", "it carries on from where it was"
     assert page.locator(".status-answer").count() == 0, "the question is gone once it's answered"
 
@@ -3911,6 +3934,67 @@ def t_a_retry_after_a_lost_answer_is_kept_once(site, catalog):
     page.wait_for_selector(".intake-done .link-box")
     assert site.intake.posts[-1][1]["request_id"] != first, "changed words get a new ID"
     assert page.locator(".intake-done .repeat-note").count() == 0
+
+
+def t_retried_feedback_and_replies_are_kept_once(site, catalog):
+    """WEB-39: like the forms (WEB-35), mission feedback, a status-page reply and a Messages reply that arrived but whose
+    answer was lost carry the same request ID when sent again, so Intake keeps one copy and the page goes on as if the
+    first answer had come back."""
+    # mission feedback: the repeat gets the first ref back, so the permission question still works
+    mission = catalog["missions"][2]
+    page = site.open(f"/missions/{mission['id']}/")
+    mark(page)
+    page.click('[data-rate="up"]')
+    page.fill(".done-fb textarea", "The view at sunset was perfect.")
+    before = len(site.intake.feedback)                     # (other tests send feedback too)
+    site.intake.mode = "lost"
+    page.click(".done-fb-send")
+    page.wait_for_selector(".done-fb .form-status.bad")
+    assert len(site.intake.feedback) == before + 1, "it arrived, only the answer was lost"
+    site.intake.mode = "up"
+    page.click(".done-fb-send")
+    page.wait_for_selector(".done-fb-yes")
+    assert len(site.intake.feedback) == before + 1, "the retry isn't a second copy"
+    page.click(".done-fb-yes")
+    page.wait_for_selector(".done-fb-thanks")
+    assert site.intake.feedback[-1]["consent"] == "yes", "the permission answer reaches the one copy"
+    assert not [k for k in page.evaluate("Object.keys(sessionStorage)") if k.startswith("amble.rid.feedback")], "the ID is let go"
+
+    # a reply on the status page
+    page = site.open("/status/#msg123")
+    page.wait_for_selector(".status-thread")
+    before = len(site.intake.thread)
+    page.fill("#status-answer", "See you there.")
+    site.intake.mode = "lost"
+    page.click(".status-answer button[type=submit]")
+    page.wait_for_selector(".status-answer .form-status.bad")
+    first = site.intake.posts[-1][1]["request_id"]
+    site.intake.mode = "up"
+    page.click(".status-answer button[type=submit]")
+    page.wait_for_selector(".status-thanks")
+    assert site.intake.posts[-1][1]["request_id"] == first, "the same reply keeps its ID"
+    assert len(site.intake.thread) == before + 1, "and is kept once"
+
+    # a reply in Messages
+    page = site.open("/me/")
+    key = give_profile(site, page)
+    now = datetime.now(timezone.utc).isoformat()
+    site.intake.profiles[key]["messages"] = {
+        "c9": {"ref": "c9", "kind": "contact", "label": "Message", "title": "Dogs?", "first_line": "Are dogs allowed?",
+               "status": "Waiting on you", "created_at": now, "last_at": now, "unread": False, "closed": False,
+               "closed_at": None, "leaves_at": None, "thread": [{"who": "them", "at": now, "body": "Are dogs allowed?"},
+                                                                {"who": "us", "at": now, "body": "On a leash, yes."}]}}
+    page.goto(site.base + "/me/messages/#c9")              # same browser, so the profile comes along
+    page.wait_for_selector("#msg-reply")
+    page.fill("#msg-reply", "Great, thank you!")
+    site.intake.mode = "lost"
+    page.click(".msg-reply button[type=submit]")
+    page.wait_for_function("() => !document.querySelector('.msg-reply button[type=submit]').disabled")
+    site.intake.mode = "up"
+    page.click(".msg-reply button[type=submit]")
+    page.wait_for_function("() => document.querySelectorAll('.msg-thread li').length >= 3")
+    bodies = [m["body"] for m in site.intake.profiles[key]["messages"]["c9"]["thread"]]
+    assert bodies.count("Great, thank you!") == 1, bodies
 
 
 def t_late_errors_are_announced(site, catalog):

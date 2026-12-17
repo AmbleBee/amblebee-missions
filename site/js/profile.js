@@ -462,7 +462,12 @@
       return b;
     });
   }
-  function reply(ref, text) { return call("/messages/" + encodeURIComponent(ref) + "/reply", { message: text }); }
+  function reply(ref, text) {
+    // a retry of the same reply is kept once (WEB-39, AmbleUtil.requestId)
+    var kind = "reply:" + ref, data = { message: text };
+    data.request_id = U.requestId(kind, data);
+    return call("/messages/" + encodeURIComponent(ref) + "/reply", data).then(function (b) { U.sent(kind); return b; });
+  }
   function displayName() { return (D.settings() || {}).display_name || ""; }
   function setDisplayName(v) { var s = D.setSettings({ display_name: v || "" }); if (state().has) schedule(); return s.display_name || ""; }
 

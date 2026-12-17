@@ -51,25 +51,8 @@
     }, function (err) { clearTimeout(timer); throw err; });
   }
 
-  // A request ID for each thing being sent (WEB-35): sending the same words again, like a retry after a slow answer
-  // that looked like a failure, reuses it, so the intake keeps one copy; changing anything makes a new one. Kept for
-  // this tab, so a reload in between still counts as the same send. Cleared once the send goes through.
-  function newId() {
-    var a = new Uint8Array(16);
-    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
-    else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
-    return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-  function requestId(kind, data) {
-    var sig = JSON.stringify(data, function (k, v) { return k === "elapsed_ms" || k === "request_id" ? undefined : v; });
-    var key = "amble.rid." + kind, was = null;
-    try { was = JSON.parse(sessionStorage.getItem(key) || "null"); } catch (e) { /* private mode: this send only */ }
-    if (was && was.id && was.sig === sig) return was.id;
-    var id = newId();
-    try { sessionStorage.setItem(key, JSON.stringify({ id: id, sig: sig })); } catch (e) { /* as above */ }
-    return id;
-  }
-  function sent(kind) { try { sessionStorage.removeItem("amble.rid." + kind); } catch (e) { /* nothing kept */ } }
+  // A request ID for each thing being sent (WEB-35): AmbleUtil's, so a retry of the same words is kept once
+  var requestId = U.requestId, sent = U.sent;
   // what a repeat says instead of a status link: the first send's link went to their email, if they gave one
   function repeatNote(email) {
     return el("p", { class: "hint repeat-note", text: "This had already reached us, so we kept just one copy." +
@@ -451,10 +434,12 @@
       send.disabled = true;
       note.className = "form-status";
       note.textContent = "Sending…";
+      var data = { message: text };
+      data.request_id = requestId("answer", data);   // a retry of the same answer is kept once (WEB-39)
       request("/status/" + encodeURIComponent(token) + "/reply",
-        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text }) })
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
         .then(function (r) {
-          if (r.status === 201 && r.body.ok) { track("answer_sent"); justAnswered = true; showStatus(); return; }
+          if (r.status === 201 && r.body.ok) { sent("answer"); track("answer_sent"); justAnswered = true; showStatus(); return; }
           bad((r.body.errors && r.body.errors.message) || r.body.error || U.trouble(r.status, "That didn't send. Please try again.", "Your answer is still here."));
         }, function () { bad("We couldn't reach AmbleBee just now. Your answer is still here, so please try again in a minute."); });
     });
