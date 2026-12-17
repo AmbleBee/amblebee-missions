@@ -17,6 +17,7 @@ import re
 import sys
 import threading
 from pathlib import Path
+from urllib.parse import urlsplit
 import os
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
@@ -55,6 +56,18 @@ def serve(folder):
 
 
 INTAKE = "https://amblebee-intake.tail58116.ts.net"   # API in site/js/intake.js; the tests stand in for it
+# The Intake routes FakeIntake answers. Intake's CI checks each against its real public API (tests/fake_api_test.py
+# there), so the fake can't drift onto a route or method the real one doesn't have. A route not listed fails the test.
+FAKE_ROUTES = json.loads((Path(__file__).resolve().parent / "fake_intake_routes.json").read_text(encoding="utf-8"))["routes"]
+
+
+def fake_route(method, path):
+    """The listed (method, pattern) this request matches, or None. {name} is one part of the path, {name:int} a number."""
+    for m, pattern in FAKE_ROUTES:
+        rx = re.sub(r"\{\w+:int\}", r"[0-9]+", re.sub(r"\{\w+\}", r"[^/]+", pattern))
+        if m == method and re.fullmatch(rx, path):
+            return m, pattern
+    return None
 
 
 class FakeIntake:
@@ -64,6 +77,8 @@ class FakeIntake:
 
     def __init__(self):
         self.mode, self.posts, self.answered = "up", [], False
+        self.unknown = []          # requests for a route FAKE_ROUTES doesn't list: the test fails, they're never "expected"
+        self.hits = []             # what count.js sent to /hit
         self.kept = set()          # (path, request ID) of forms kept, so a repeat is answered "got it" (mode "lost")
         self.headers = []          # (path, request headers) for every POST: the forms carry the profile when signed in
         self.votes = {}
@@ -140,6 +155,9 @@ class FakeIntake:
             return route.abort()
         if req.method == "OPTIONS":
             return route.fulfill(status=200, headers=cors, body="")
+        if not fake_route(req.method, path):   # the real Intake has no such route: the page asked for something that isn't there
+            self.unknown.append(f"{req.method} {path}")
+            return route.fulfill(status=404, headers=cors, body=json.dumps({"ok": False, "error": "not found"}))
 
         def reply(status, body):
             route.fulfill(status=status, headers=cors, body=json.dumps(body))
@@ -173,6 +191,9 @@ class FakeIntake:
                     f["consent"] = "yes" if data["use"] else "no"
                     return reply(200, {"ok": True})
             return reply(404, {"ok": False, "error": "We couldn't find that feedback."})
+        if path == "/hit":   # like app/visits.py: nothing comes back
+            self.hits.append(json.loads(req.post_data or "{}"))
+            return route.fulfill(status=204, headers=cors, body="")
         if path.startswith("/messages"):
             data = json.loads(req.post_data or "{}") if req.method == "POST" else {}
             return self.messages(path, data, req.headers.get("authorization", ""), req.headers.get("x-amble-device"), reply)
@@ -457,13 +478,24 @@ SCHEMA = {   # a small stand-in for AmbleBee Intake's GET /schema
 }
 
 
-def expected(message):
+def expected(message, missing=()):
     """The browser logs an API's 400 (a form with a mistake) or an outage as an error. Those are the forms
-    working as designed, so they don't fail a test; every other console error still does."""
+    working as designed, so they don't fail a test; every other console error still does. A request for an Intake
+    route the fake doesn't list never counts as designed: FakeIntake.unknown fails the test instead. `missing` lists
+    the addresses a test opens knowing they don't exist; any other 404 fails the test."""
     where = (message.location or {}).get("url", "")
-    if "404" in message.text and where.split("?")[0].endswith("/"):   # an address that isn't a file gets 404.html with a 404 status, as on
-        return True                                                    # GitHub Pages: that's how a Field notes post opens
+    page = where.split("?")[0].split("#")[0]
+    if "404" in message.text and re.search(r"/fieldnotes/[^/]+/$", page):   # a Field notes post that isn't built yet opens
+        return True                                                          # through 404.html with a 404 status, as on GitHub Pages
+    if "404" in message.text and urlsplit(page).path in missing:   # a test opening a missing address on purpose
+        return True
     return message.type == "error" and (INTAKE in where or INTAKE in message.text)   # Chromium and WebKit word it differently
+
+
+def said(message):
+    """A console error, with the address that failed when it's a failed load (the text alone doesn't say which)."""
+    where = (message.location or {}).get("url", "")
+    return f"{message.text} ({where})" if where and where not in message.text else message.text
 
 
 class Site:
@@ -471,9 +503,11 @@ class Site:
 
     def __init__(self, browser, base):
         self.browser, self.base, self.errors = browser, base, []
+        self.missing = set()   # addresses the current test opens knowing they're missing (their 404 is expected)
         self.intake = FakeIntake()
 
-    def open(self, path="/", viewport=DESKTOP, first_visit=False):
+    def open(self, path="/", viewport=DESKTOP, first_visit=False, watch=None):
+        """watch(page), if given, runs before the first page loads: to see every request, the first load's too."""
         ctx = self.browser.new_context(viewport=viewport, reduced_motion="reduce", accept_downloads=True)
         ctx.route(INTAKE + "/**", self.intake.handle)
         if not first_visit:   # the home page's first tap asks where you are once; most tests are past that
@@ -481,7 +515,9 @@ class Site:
         page = ctx.new_page()
         page.set_default_timeout(TIMEOUT_MS)
         page.on("pageerror", lambda e: self.errors.append(f"{path}: {e}"))
-        page.on("console", lambda m: self.errors.append(f"{path}: {m.text}") if m.type == "error" and not expected(m) else None)
+        page.on("console", lambda m: self.errors.append(f"{path}: {said(m)}") if m.type == "error" and not expected(m, self.missing) else None)
+        if watch:
+            watch(page)
         page.goto(self.base + path)
         return page
 
@@ -988,6 +1024,7 @@ def t_files_have_versions_and_404_is_branded(site, catalog):
 def t_404_page_has_no_canonical(site, catalog):
     """A missing address gets the branded 404 (real 404 status, noindex) with no canonical link; real pages keep theirs."""
     mission = catalog["missions"][0]
+    site.missing.add("/missions/not-a-mission/")
     page = site.open("/missions/not-a-mission/")
     status = page.request.get(site.base + "/missions/not-a-mission/").status
     assert status == 404, f"status {status}"
@@ -3426,15 +3463,37 @@ def t_local_preview_never_calls_the_live_intake(site, catalog):
 
 
 def t_count_js_stays_quiet_off_the_real_site(site, catalog):
-    """count.js loads on every page, but only counts on amblebee.com: test browsers and previews send nothing."""
-    page = site.open("/")
+    """count.js loads on every page, but only counts on amblebee.com: test browsers and previews send nothing, not even
+    for the first page a visit opens. The same pages served as amblebee.com do count, so the test can see a hit."""
     sent = []
-    page.on("request", lambda r: sent.append(r.url) if r.url.endswith("/hit") else None)
+    watch = lambda page: page.on("request", lambda r: sent.append(r.url) if r.url.startswith(INTAKE + "/hit") else None)
+    page = site.open("/", watch=watch)
+    page.wait_for_load_state("load")
     assert page.locator("script[src^='/js/count.js']").count() == 1
     page.goto(site.base + f"/missions/{catalog['missions'][0]['id']}/")
+    page.wait_for_load_state("load")
     page.wait_for_timeout(300)
     assert not sent, sent
+    assert not site.intake.hits, site.intake.hits
     assert page.evaluate("typeof window.ambleTrack") == "function", "the site's own actions still work"
+
+    # The control: the built pages at https://amblebee.com, in a browser that doesn't say it's automated. The first
+    # load sends one hit, so an empty list above means nothing was sent, not that the test wasn't looking.
+    ua = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
+    ctx = site.browser.new_context(viewport=DESKTOP, reduced_motion="reduce", user_agent=ua)
+    ctx.route(INTAKE + "/**", site.intake.handle)
+    ctx.route("https://amblebee.com/**", lambda r: r.fulfill(response=r.fetch(url=r.request.url.replace("https://amblebee.com", site.base, 1))))
+    ctx.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => false})")
+    real = ctx.new_page()
+    real.set_default_timeout(TIMEOUT_MS)
+    real.on("request", lambda r: sent.append(r.url) if r.url.startswith(INTAKE + "/hit") else None)
+    real.goto("https://amblebee.com/")
+    deadline = datetime.now() + timedelta(seconds=10)
+    while not sent and datetime.now() < deadline:
+        real.wait_for_timeout(100)
+    real.wait_for_timeout(300)
+    assert len(sent) == 1, f"the first page load on amblebee.com sent {len(sent)} hits, not 1"
+    assert all(h.get("p") == "/" for h in site.intake.hits), site.intake.hits
 
 
 def t_profile_pages_share_tabs(site, catalog):
@@ -3561,6 +3620,7 @@ def t_fieldnotes_draft_preview_and_missing_post(site, catalog):
     page = site.open("/fieldnotes/holiday-gifts/")
     page.wait_for_selector(".fn-post h1")
     assert page.inner_text(".fn-post h1") == "This post isn't here"
+    site.missing.add("/no-such-page/")
     page = site.open("/no-such-page/")
     page.wait_for_selector("#nf h1")
     assert "doesn't go anywhere" in page.inner_text("#nf h1") and page.locator(".fn-post").count() == 0
@@ -4036,7 +4096,7 @@ def notice_page(site, path, notice, viewport=DESKTOP):
     page = ctx.new_page()
     page.set_default_timeout(TIMEOUT_MS)
     page.on("pageerror", lambda e: site.errors.append(f"{path}: {e}"))
-    page.on("console", lambda m: site.errors.append(f"{path}: {m.text}") if m.type == "error" and not expected(m) else None)
+    page.on("console", lambda m: site.errors.append(f"{path}: {said(m)}") if m.type == "error" and not expected(m, site.missing) else None)
     page.intake_calls = []
     page.on("request", lambda r: page.intake_calls.append(r.url) if r.url.startswith(INTAKE) else None)
     page.notice_box = box
@@ -4140,8 +4200,12 @@ def main():
             label = re.sub(r"^t_", "", name).replace("_", " ")
             site.errors = []
             site.intake.mode = "up"   # a test that fails halfway can't leave the fake intake down for every test after it
+            site.intake.unknown = []
+            site.missing = set()
             try:
                 fn(site, catalog)
+                if site.intake.unknown:
+                    raise AssertionError("asked Intake for a route it doesn't have: " + "; ".join(sorted(set(site.intake.unknown))[:3]))
                 if site.errors:
                     raise AssertionError("browser errors: " + "; ".join(sorted(set(site.errors))[:3]))
                 print(f"  ok    {label}")
