@@ -237,7 +237,8 @@ def page(title, description, path, main, jsonld, brand, extra_script="", current
 # build_pages() fills in the live count and date once the catalog is built.
 FOOT = {"line": ""}
 SOCIAL = [("Pinterest", "https://www.pinterest.com/AmbleBeeHQ/"), ("Bluesky", "https://bsky.app/profile/amblebeehq.bsky.social"),
-          ("X", "https://x.com/AmbleBeeHQ"), ("GitHub", "https://github.com/AmbleBee/amblebee-missions")]
+          ("X", "https://x.com/AmbleBeeHQ"), ("Facebook", "https://www.facebook.com/AmbleBeeHQ/"),
+          ("GitHub", "https://github.com/AmbleBee/amblebee-missions")]
 
 
 def footer_html():

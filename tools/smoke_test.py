@@ -1180,8 +1180,9 @@ def t_footer_is_dark_on_short_pages_too(site, catalog):
         assert f"{len(catalog['missions'])} live missions" in page.inner_text(".foot-bottom"), f"{path}: the live count"
         assert page.locator(".foot a[href='/contribute/#suggest']").count() == 1 and page.locator(".foot a[href='/safety/']").count() == 1
         social = page.locator(".foot .foot-social a")
-        assert social.count() == 4, f"{path}: the footer should link Pinterest, Bluesky, X and GitHub"
-        for i in range(4):
+        assert social.all_inner_texts() == ["Pinterest", "Bluesky", "X", "Facebook", "GitHub"], f"{path}: the footer's Follow along links"
+        assert social.nth(3).get_attribute("href") == "https://www.facebook.com/AmbleBeeHQ/"
+        for i in range(5):
             link = social.nth(i)
             assert link.get_attribute("target") == "_blank" and "AmbleBee on" in (link.get_attribute("aria-label") or "")
 
