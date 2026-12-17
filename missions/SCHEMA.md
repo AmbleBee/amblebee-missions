@@ -237,7 +237,7 @@ about: >
 | Field | Description |
 |---|---|
 | `name` | Pack's display name |
-| `region` | Geographic area or region associated with the pack |
+| `region` | Geographic area or region associated with the pack. For a pack whose missions need a place, the US state's full name (like `Oregon`): the pin check uses it, and a region it doesn't recognize stops the deploy once the pack has a live mission |
 | `description` | Short description, usually one or two sentences |
 | `places` | Determines whether missions require real-world locations |
 | `icon` | SVG icon name from `icons/packs/`, without `.svg` |
@@ -1136,6 +1136,7 @@ The website shows a **21+** badge on the mission ticket, the mission's page and 
 Rules:
 
 - `min_age` is a whole number above 18 (the site's own minimum) and no higher than 25. Leave it out when 18+ is enough.
+- A live mission with `min_age` can't have `kids` in `who`: children can't come, so the Kids filter must not show it.
 - Use it when the drinking is the point of the mission, or when the venue itself is 21+.
 - Don't use it when a drink is just one option (a café patio, a movie with popcorn and a drink, a farmers market in an old brewery). Write "a drink" rather than naming wine or beer, so the mission works for everyone.
 - Never encourage drinking and driving. If a mission moves between wineries, breweries or bars, say to pick a designated driver, book a tour or walk.

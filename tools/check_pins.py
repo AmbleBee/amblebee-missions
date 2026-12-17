@@ -13,7 +13,9 @@ Two kinds of finding:
            Once you've checked a border spot on a map, add it to tools/border_spots.txt to quiet it.
 
 This can't tell whether a pin is on the right building or trailhead. That still takes a look on a map.
-Packs whose region isn't a state (Amble Anywhere) are skipped.
+Packs whose missions don't need a place (Amble Anywhere, pack.yaml `places: none` or `optional`) are skipped. A pack
+whose missions need one but whose region isn't a state name it knows (a typo like "Oregn") is an error once it has a
+live mission, because otherwise every pin in it would be skipped without a word.
 """
 import argparse
 import json
@@ -23,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from missions_lib import load_catalog  # noqa: E402
+from missions_lib import load_catalog, places_rule  # noqa: E402
 
 STATES = {
     "Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR", "California": "CA", "Colorado": "CO",
@@ -100,6 +102,13 @@ def check(folder, cities, checked_file):
     boxes, grid = load_places(cities)
     border_ok = load_checked(checked_file)
     errors, warnings, checked = [], [], 0
+    for pid, pack in sorted(packs.items()):
+        region = str((pack or {}).get("region") or "").strip()
+        if places_rule(pid, pack) == "required" and region not in STATES:
+            live = any(m["pack"] == pid and not m.get("draft") for m in missions)
+            (errors if live else warnings).append(
+                f"{pid}: region {region!r} isn't a US state name, so its pins can't be checked. "
+                "Spell the state out in pack.yaml (like Oregon), or set places: optional if it isn't one place.")
     for m in missions:
         st = STATES.get(str(packs.get(m["pack"], {}).get("region") or "").strip())
         c = (m.get("place") or {}).get("coords")
@@ -135,8 +144,8 @@ def main():
     for e in errors:
         print(f"Error: {e}")
     if errors:
-        raise SystemExit(f"\n{len(errors)} pin(s) outside their pack's state. Fix the coords or move the mission, "
-                         f"or mark it draft: true until it's checked.")
+        raise SystemExit(f"\n{len(errors)} pin problem(s): a pin outside its pack's state (fix the coords, move the mission, "
+                         f"or mark it draft: true until it's checked), or a pack region that isn't a state.")
     print(f"Pins OK: {checked} state-pack missions are in their state" + (f" ({len(warnings)} to look at)" if warnings else ""))
 
 

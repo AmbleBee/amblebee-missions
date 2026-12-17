@@ -128,6 +128,22 @@ class CheckerTest(unittest.TestCase):
         for bad in ("min_age: 21+\n", "min_age: 16\n", "min_age: 18\n", "min_age: 99\n", "min_age: true\n", "min_age: 21.5\n"):
             self.assertProblem(self.problems(extra=bad), "min_age should be")
 
+    def kids_problems(self, draft=False, extra=""):
+        text = MISSION.format(draft="draft: true\n" if draft else "checked: 2026-11-01\n", note="", extra=extra)
+        text = text.replace("who: [friends]", "who: [friends, kids]")
+        text += "for_kids:\n  short: Find the falls.\n  steps:\n    - A photo of the falls\n"
+        (self.root / "oregon" / "test-falls.yaml").write_text(text, encoding="utf-8")
+        return lib.check_catalog(self.root)
+
+    def test_kids_mission_passes(self):
+        self.assertEqual(self.kids_problems(), [])
+
+    def test_kids_and_min_age_fails(self):
+        self.assertProblem(self.kids_problems(extra="min_age: 21\n"), "who includes kids, but min_age is 21")
+
+    def test_kids_and_min_age_is_fine_on_a_draft(self):
+        self.assertFalse([p for p in self.kids_problems(draft=True, extra="min_age: 21\n") if "min_age" in p])
+
     def test_brewery_without_min_age_gets_a_reminder_but_passes(self):
         problems, flagged = self.reminders(desc="Split a flight at the brewery, then walk to the falls.")
         self.assertEqual(problems, [])
@@ -160,6 +176,39 @@ class CheckerTest(unittest.TestCase):
         _, flagged = self.reminders(desc="Split a flight at the brewery, then walk to the falls.")
         self.assertEqual(flagged, [])
 
+
+
+class PackRegionTest(unittest.TestCase):
+    """tools/check_pins.py: a pack that needs places but whose region isn't a state name would skip every pin check."""
+
+    def setUp(self):
+        import check_pins
+        self.check_pins = check_pins
+        self.tmp = Path(tempfile.mkdtemp())
+        self.root = self.tmp / "missions"
+        (self.root / "oregon").mkdir(parents=True)
+        shutil.copy(ROOT / "missions" / "catalog.yaml", self.root / "catalog.yaml")
+        self.pack = (ROOT / "missions" / "oregon" / "pack.yaml").read_text(encoding="utf-8")
+        self.addCleanup(shutil.rmtree, self.tmp)
+
+    def run_pins(self, region, draft=False):
+        (self.root / "oregon" / "pack.yaml").write_text(self.pack.replace("region: Oregon", f"region: {region}"), encoding="utf-8")
+        text = MISSION.format(draft="draft: true\n" if draft else "checked: 2026-11-01\n", note="", extra="")
+        (self.root / "oregon" / "test-falls.yaml").write_text(text, encoding="utf-8")
+        return self.check_pins.check(self.root, ROOT / "data" / "cities.json", self.tmp / "none.txt")
+
+    def test_a_state_region_is_checked(self):
+        checked, errors, _ = self.run_pins("Oregon")
+        self.assertEqual((checked, errors), (1, []))
+
+    def test_a_misspelled_region_is_an_error(self):
+        _, errors, _ = self.run_pins("Oregn")
+        self.assertTrue(any("region 'Oregn' isn't a US state name" in e for e in errors), errors)
+
+    def test_only_a_warning_while_every_mission_is_a_draft(self):
+        _, errors, warnings = self.run_pins("Oregn", draft=True)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("Oregn" in w for w in warnings), warnings)
 
 
 class UnitTokenTest(unittest.TestCase):

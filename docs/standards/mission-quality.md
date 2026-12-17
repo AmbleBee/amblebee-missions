@@ -17,7 +17,7 @@ Catalog quality requires editorial verification as well as schema validity. The 
 
 - A mission's description covers what a visitor does and experiences; its about field explains the place's distinctive history, features or reason to visit. Do not use either for internal QA notes.
 - Keep drafts marked as such until independently verified. Founder drafting convention: `draft: true` with no inline comment; draft coordinates retain `# APPROX: set at the entrance before publishing`. Research notes stay outside public mission prose.
-- Verify practical arrival coordinates, access, appropriate season, location rules, safety restrictions, destination identity and source links. The offline pin checker cannot prove real-world access.
+- Verify practical arrival coordinates, access, appropriate season, location rules, safety restrictions, destination identity and source links. The offline pin checker cannot prove real-world access. It also refuses a place-based pack whose `region` isn't a US state name (it would otherwise skip that pack's pins), and the mission checker refuses a live mission with both `kids` and `min_age`.
 - Use schema cost tiers and check-ahead cues instead of hard-coded volatile prices/hours in prose; verify conditions at visit time. Keep research source details in an accompanying note.
 - Permanent mission identifiers matter. Use the number tool, preserve existing stable IDs, validate kid-specific requirements where applicable and do not suppress a check just to make a draft pass.
 
