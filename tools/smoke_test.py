@@ -1968,6 +1968,68 @@ def t_start_a_profile_and_it_keeps_up(site, catalog):
     assert other.evaluate("localStorage.getItem('amble.profile')") is None
 
 
+def t_a_full_browser_storage_keeps_the_mission_and_says_so(site, catalog):
+    """When the browser won't save (its storage is full), what was just marked stays for this tab, and the page says so."""
+    mission = catalog["missions"][4]
+    page = site.open(f"/missions/{mission['id']}/")
+    page.evaluate("""() => { localStorage.setItem('amble.done', AmbleDone.exportJson());   // something already stored here
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        if (k === 'amble.done') throw new DOMException('full', 'QuotaExceededError');
+        return set.call(this, k, v);
+      }; }""")
+    mark(page)
+    page.wait_for_selector("[data-storage-warning]")
+    bar = page.locator("[data-storage-warning]")
+    assert "didn't save your change" in bar.inner_text() and bar.get_attribute("role") == "alert"
+    assert page.evaluate("JSON.parse(AmbleDone.exportJson()).done.length") == 1, "the mission is still there for this tab"
+    page.click('[data-rate="up"]')
+    assert page.evaluate("JSON.parse(AmbleDone.exportJson()).done[0].rating") == "up", "and later changes build on it"
+    assert bar.count() == 1, "said once, not on every change"
+
+
+def t_signing_out_or_switching_offline_keeps_unsent_changes(site, catalog):
+    """Switching profiles or signing out wipes this device's copy, so it waits until the profile has every change."""
+    mission = catalog["missions"][3]
+    page = site.open(f"/missions/{mission['id']}/")
+    key = give_profile(site, page)
+    site.intake.mode = "down"
+    mark(page)
+    page.goto(site.base + "/me/settings/")
+    page.click(".me-sign-out")
+    page.click(".me-sign-out")
+    page.wait_for_selector(".me-sign-out:has-text('Sign out anyway')")
+    assert "haven't reached your profile yet" in page.inner_text("body")
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.profile')).key") == key, "still signed in"
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.done')).done.length") == 1, "and the mission is still here"
+
+    # another profile's link opened here: it asks before switching, and saying no changes nothing
+    other = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(22))
+    site.intake.profiles[other] = {"done": {}, "removed": [], "prefs": None, "email": False, "vault": {"wk": None, "we": None, "salt": None}}
+    asked = []
+    def answer(d):
+        asked.append(d.message)
+        d.accept() if len(asked) == 1 else d.dismiss()   # yes, switch; then no, don't lose the changes
+    page.on("dialog", answer)
+    page.goto(site.base + "/me/#" + other)
+    for _ in range(150):
+        if len(asked) >= 2:
+            break
+        page.wait_for_timeout(100)
+    page.remove_listener("dialog", answer)
+    assert len(asked) == 2 and "haven't reached your profile yet" in asked[1], asked
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.profile')).key") == key, "still the first profile"
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.done')).done.length") == 1
+
+    site.intake.mode = "up"                      # back online: signing out sends what waited, then signs out
+    page.goto(site.base + "/me/settings/")
+    page.click(".me-sign-out")
+    page.click(".me-sign-out")
+    page.wait_for_selector(".me-start")
+    assert page.evaluate("localStorage.getItem('amble.profile')") is None
+    assert mission["full_id"] in [c["mission"] for c in site.intake.profiles[key]["done"].values()], "the profile got it first"
+
+
 def t_notes_are_locked_with_the_link(site, catalog):
     mission = catalog["missions"][9]
     page = site.open(f"/missions/{mission['id']}/")

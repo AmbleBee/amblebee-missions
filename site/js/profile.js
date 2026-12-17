@@ -329,12 +329,24 @@
       throw new Error("We couldn't reach our server just now, so your profile wasn't started. Your missions are still on this device. Please try again in a little while.");
     });
   }
-  function open(key) {
+  // Switching profiles or signing out wipes this device's copy, which is only safe once the profile has every change.
+  // Try to send what's waiting first; resolves true if something still hasn't gone (offline, a PIN, locked notes).
+  var UNSENT = "Some changes on this device haven't reached your profile yet, because we couldn't send them just now. " +
+               "Switching or signing out here would lose them.";
+  function settle() {
+    if (!waiting(load() || {})) return Promise.resolve(false);
+    return sync(true).then(function () { return waiting(load() || {}); }, function () { return waiting(load() || {}); });
+  }
+  function open(key, force) {
     // a profile link opened here: this device joins that profile, and what's already here is added to it
     var st = load();
-    if (st && st.key && st.key !== key && !st.gone) D.removeAll();       // switching profiles: this device starts over from the link's
-    save({ key: key, since: null, email: false, last: 0 });
-    return sync(true);
+    var switching = !!(st && st.key && st.key !== key && !st.gone);
+    return (switching && !force ? settle() : Promise.resolve(false)).then(function (left) {
+      if (left) return Object.assign(state(), { error: UNSENT, unsent: true });   // nothing changed; force=true switches anyway
+      if (switching) D.removeAll();       // switching profiles: this device starts over from the link's
+      save({ key: key, since: null, email: false, last: 0 });
+      return sync(true);
+    });
   }
   function setEmail(email) {
     var st = load();
@@ -384,10 +396,15 @@
       save(null); keepEmail("");
     }, function () { throw new Error("We couldn't reach our server, so nothing was removed. Please try again in a little while."); });
   }
-  function signOut() {
-    var st = load();
-    if (st && st.key && st.device && !st.gone) post("/profile/devices", { sign_out: "this" }, st.key).then(null, function () { /* offline: it's dropped after 90 days unseen */ });
-    save(null); keepEmail(""); D.removeAll();
+  // resolves true once signed out, or false (nothing changed) while changes still wait to be sent; force=true signs out anyway
+  function signOut(force) {
+    return (force ? Promise.resolve(false) : settle()).then(function (left) {
+      if (left) return false;
+      var st = load();
+      if (st && st.key && st.device && !st.gone) post("/profile/devices", { sign_out: "this" }, st.key).then(null, function () { /* offline: it's dropped after 90 days unseen */ });
+      save(null); keepEmail(""); D.removeAll();
+      return true;
+    });
   }
 
   // ---- the PIN and signed-in devices (decision 47) ----
@@ -584,7 +601,14 @@
     var other = st && st.key && !st.gone;
     if (other && !window.confirm("This device already has a different profile. Switch to the one in this link? " +
                                  "The missions here stay in the other profile, so you can switch back with its link.")) return;
-    open(h).then(function () {
+    open(h).then(function (s2) {
+      if (s2 && s2.unsent) {
+        if (!window.confirm(UNSENT + " Switch anyway?")) return null;
+        return open(h, true);
+      }
+      return s2;
+    }).then(function (s2) {
+      if (!s2) return;
       try { window.dispatchEvent(new CustomEvent("amble:profile-opened")); } catch (e) { /* old browser */ }
       goNext();
     });

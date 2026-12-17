@@ -260,7 +260,11 @@
         var m = /([A-Za-z0-9_-]{22})\s*$/.exec(code.value.trim());
         if (!m) { err.textContent = "That doesn't look like a profile link or recovery code. Check you copied all of it."; code.focus(); return; }
         err.textContent = "";
-        P.open(m[1]).then(function (s2) { if (s2 && s2.gone) err.textContent = "That link has stopped working. If you asked for a new one, use the link in your newest email."; else paint(); });
+        P.open(m[1]).then(function (s2) {
+          return s2 && s2.unsent && window.confirm(s2.error + " Switch anyway?") ? P.open(m[1], true) : s2;
+        }).then(function (s2) {
+          if (s2 && s2.unsent) { err.textContent = s2.error; return; }
+          if (s2 && s2.gone) err.textContent = "That link has stopped working. If you asked for a new one, use the link in your newest email."; else paint(); });
       });
       btnNew.addEventListener("click", function () { P.offer(false, { done: function () { setTimeout(paint, 0); } }); });
       btnSkip.addEventListener("click", function () { form.dataset.without = "1"; paint(); var f = form.querySelector("input, textarea"); if (f) f.focus(); });
