@@ -11,6 +11,7 @@ Website history is local-first. Optional profiles synchronize history and settin
 - [site/js/qr.js](../../site/js/qr.js)
 - [site/js/metabs.js](../../site/js/metabs.js)
 - [site/js/home-notes.js](../../site/js/home-notes.js)
+- [site/js/photocard.js](../../site/js/photocard.js)
 - [pages/me.html](../../pages/me.html)
 - [pages/me-settings.html](../../pages/me-settings.html)
 - [tools/smoke_test.py](../../tools/smoke_test.py)
@@ -20,6 +21,7 @@ Website history is local-first. Optional profiles synchronize history and settin
 - `done.js` manages completions, current mission, plans, settings, local persistence and backup/import. Completions carry mission snapshots used by stamps. Avoid breaking persisted record compatibility.
 - `profile.js` handles creation/opening, optional recovery, device/PIN state and incremental sync. The browser keeps sensitive profile credentials and uses the API; personal notes are encrypted client-side before being sent.
 - What the notes lock promises (privacy page, FAQ, `me.js`): a copy of the database or a backup can't be read. It does not promise that AmbleBee couldn't read notes, because the profile key that derives the lock is also the sign-in credential sent to Intake on every sync, and the recovery-email lock (PBKDF2 of the address) is only as strong as the address is hard to guess. Keep visitor-facing copy within that; a stronger promise needs a separate secret that never reaches the server, and a design review.
+- Each completion (in the Mark done box and in Your missions) has a **Make a photo card** button ([photo cards](photo-cards.md)). The photo is never stored or synced; the only record it can change is that completion's `done_at`, and only after the visitor answers Yes.
 - `me.js` renders the profile and settings views, including backup, security and recovery controls. `current.js` shows the active mission and photo/activity progress.
 - `qr.js` makes a QR code from the profile link; treat that link as sensitive. Never paste real profile keys, links or personal notes into docs, logs or test fixtures.
 - The frontend must tolerate local-only users, API downtime and retries; sync must preserve intentional removals and not overwrite unrelated newer state.
@@ -35,6 +37,7 @@ For record shape changes inspect `done.js`, `profile.js` and the Intake profiles
 - [Completions and stamps](achievements.md)
 - [Plan state](planning.md)
 - [API boundary](intake-integration.md)
+- [Photo cards](photo-cards.md)
 
 ---
 Return to the [documentation index](../INDEX.md).
