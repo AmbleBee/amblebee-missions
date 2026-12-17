@@ -3494,8 +3494,12 @@ def t_count_js_stays_quiet_off_the_real_site(site, catalog):
     while not posts() and datetime.now() < deadline:
         real.wait_for_timeout(100)
     real.wait_for_timeout(300)
-    assert len(posts()) == 1, f"the first page load on amblebee.com sent {len(posts())} hits, not 1: {asked}"
-    assert all(h.get("p") == "/" for h in site.intake.hits if h), site.intake.hits   # WebKit doesn't show a beacon's body
+    assert posts(), f"the first page load on amblebee.com sent no hit: {asked}"
+    # The page view is the hit with a page (p); the home page can also count what it does, like the mission it opens.
+    # WebKit doesn't show a beacon's body, so there the hits are counted but not read.
+    if any(site.intake.hits):
+        views = [h for h in site.intake.hits if "p" in h]
+        assert len(views) == 1 and views[0]["p"] == "/", site.intake.hits
 
 
 def t_profile_pages_share_tabs(site, catalog):
