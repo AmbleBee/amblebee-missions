@@ -162,9 +162,9 @@ AmbleBee started with a simple problem: wanting to go on more dates and adventur
 
 The missions are the first part of a larger idea.
 
-The long-term vision brings together discovering adventures, capturing photographs, and keeping those memories through an AmbleBee camera and its companion Hive photo frame.
+The long-term vision brings together discovering adventures, capturing photographs, and keeping those memories through AmbleCam, a little camera, and the Hive, its companion photo frame.
 
-The camera and Hive are still in development. The missions are available to explore today.
+AmbleCam and the Hive are still in development. The missions are available to explore today.
 
 You can follow the project's progress on the [Bee Trail](https://amblebee.com/roadmap.html).
 
