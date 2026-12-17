@@ -17,6 +17,7 @@ Field Notes are authored in Intake and exported to the static website. Generated
 
 - Intake exports published post text and selected media to `data/fieldnotes/`; `build_fieldnotes.py` writes real pages via the main build. This keeps page routes readable by search engines and supports a static reading experience.
 - `fieldnotes.js` renders list and post UI, tags, series context, media and dynamic interactions. A fallback route helps handle links before the new deploy finishes.
+- Accessibility: picking a topic redraws the chips when the posts arrive, and the chip that had focus gets it back. Without JavaScript the built list page has no busy marker and no dead controls: the sort button is `hidden` until `fieldnotes.js` shows it (smoke test "fieldnotes list without javascript").
 - The live API supplies current enhancements such as feedback; don't assume all article information is continuously fetched only from the backend.
 - Drafts and private editorial data must not enter the published export. Preserve canonical paths, public-only metadata and graceful fallback.
 

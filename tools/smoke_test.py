@@ -3397,8 +3397,11 @@ def t_fieldnotes_list_pinned_search_and_topics(site, catalog):
     assert page.locator("#fn-more").is_hidden(), "no 'See more posts' when there aren't any"
     assert page.inner_text("#fn-count") == "3 posts", "everything's showing: just the count"
     assert page.locator(".fn-chip").all_inner_texts() == ["All", "Dates", "Hive", "Oregon", "Site updates"]
-    page.click('.fn-chip:has-text("Hive")')
+    page.focus('.fn-chip:has-text("Hive")')
+    page.keyboard.press("Enter")                       # from the keyboard: the posts change, focus stays on the topic
     page.wait_for_function("() => document.querySelectorAll('#fn-list .fn-card').length === 1")
+    assert page.evaluate("document.activeElement.matches('.fn-chip[aria-pressed=true]') && document.activeElement.textContent === 'Hive'"), \
+        "the topic just picked keeps focus"
     assert page.locator(".fn-feat").is_hidden() and "topic=Hive" in page.url
     assert page.inner_text("#fn-latest") == "Matching posts"
     page.click('.fn-chip:has-text("All")')
@@ -3527,6 +3530,18 @@ def t_fieldnotes_built_posts_open_without_the_intake(site, catalog):
         site.intake.mode = "up"
     page = site.open(f"/fieldnotes/{posts[0]}/")   # the intake says that post doesn't exist (its fake has other posts)
     page.wait_for_function("() => /isn't here/.test(document.querySelector('.fn-post').innerText)")
+
+
+def t_fieldnotes_list_without_javascript(site, catalog):
+    """With scripts off, the built list is just posts: no button that does nothing, nothing left saying it's loading."""
+    ctx = site.browser.new_context(viewport=DESKTOP, java_script_enabled=False)
+    page = ctx.new_page()
+    page.goto(site.base + "/fieldnotes/")
+    assert page.locator("[aria-busy=true]").count() == 0, "nothing stays marked busy"
+    assert page.locator("#fn-order").is_hidden(), "the sort button needs the script, so it waits for it"
+    unnamed = page.evaluate("""[...document.querySelectorAll('button, a[href], input, select')].filter(e => e.offsetParent !== null
+      && !(e.getAttribute('aria-label') || e.textContent.trim() || (e.labels && e.labels.length) || e.title)).map(e => e.outerHTML.slice(0, 80))""")
+    assert not unnamed, f"every visible control has a name: {unnamed}"
 
 
 def t_fieldnotes_is_in_the_header_menu_and_footer(site, catalog):
