@@ -63,12 +63,13 @@ jobs:
         run: python tools/check_missions.py
       - name: Test the mission checker
         run: python tools/test_checker.py
-      - name: Test Mission Management   # its key and this-computer-only rules, edit history, and search (~15 s)
+      - name: Test Mission Management   # its key and this-computer-only rules, edit history, search, link checker (~15 s)
         timeout-minutes: 3                # a manager that never says it started would otherwise hold the deploy for 15
         run: |
           python tools/mission_management/safety_test.py
           python tools/mission_management/history_test.py
           python tools/mission_management/search_test.py
+          python tools/mission_management/linkcheck_test.py
       - name: Check roadmap
         run: python tools/build_roadmap.py
       - name: Check packs

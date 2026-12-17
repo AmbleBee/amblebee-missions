@@ -8,9 +8,16 @@
 Results are kept in memory for this run of the manager (and an hour per link), never written to the repo.
 Sites that block automated checkers (403, 429, bot walls) count as "unknown", not broken, so a dead link
 is a real one. Nothing about you is sent: requests carry a plain browser-like name and nothing else.
+
+Only public websites are checked. A link (or a redirect) to localhost, a private network (192.168.x.x, 10.x.x.x, the
+NAS's own neighbours), a Tailscale address or any other non-public address is refused before anything is sent, so a
+mission link can't be used to poke at machines next to the manager. A name is looked up first and every address it
+gives must be public. (A site that changes its DNS answer between that look-up and the request could still slip by;
+that needs control of a public domain, and the checker only ever reports a status code.)
 """
 import concurrent.futures
 import datetime
+import ipaddress
 import socket
 import ssl
 import threading
@@ -37,12 +44,50 @@ def _same_place(a, b):
     return key(a) == key(b)
 
 
+class NotPublic(Exception):
+    """The address isn't a public website: localhost, a private or Tailscale network, link-local, and so on."""
+
+
+def _public_host(url):
+    """Raises NotPublic unless `url` is http(s) and every address its host name gives is a public one."""
+    p = urllib.parse.urlsplit(url)
+    host = (p.hostname or "").rstrip(".").lower()
+    if p.scheme not in ("http", "https") or not host or host == "localhost" or host.endswith((".localhost", ".local", ".internal", ".lan", ".home.arpa")):
+        raise NotPublic(host or url)
+    try:
+        addrs = [ipaddress.ip_address(host)]
+    except ValueError:
+        try:
+            port = p.port or (443 if p.scheme == "https" else 80)
+        except ValueError:
+            raise NotPublic(host) from None
+        try:
+            found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        except socket.gaierror as e:
+            raise urllib.error.URLError(e) from None      # reported as before: the address doesn't exist any more
+        addrs = [ipaddress.ip_address(a[4][0].split("%")[0]) for a in found]
+    for a in addrs:
+        if getattr(a, "ipv4_mapped", None):
+            a = a.ipv4_mapped
+        if not a.is_global or a.is_multicast or a in ipaddress.ip_network("100.64.0.0/10"):   # 100.64/10: Tailscale
+            raise NotPublic(host)
+
+
+class _PublicRedirects(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only to another public website (see _public_host)."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _public_host(urllib.parse.urljoin(req.full_url, newurl))
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _open(url, method):
+    _public_host(url)
     req = urllib.request.Request(url, method=method, headers={
         "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.8"})
     if method == "GET":
         req.add_header("Range", "bytes=0-2047")      # just enough to know the page is there
-    return urllib.request.urlopen(req, timeout=TIMEOUT, context=ssl.create_default_context())
+    opener = urllib.request.build_opener(_PublicRedirects, urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+    return opener.open(req, timeout=TIMEOUT)
 
 
 def check_url(url, force=False):
@@ -55,7 +100,15 @@ def check_url(url, force=False):
     if not isinstance(url, str) or not url.startswith(("http://", "https://")):
         res.update(status="broken", note="not a web address")
     else:
-        for method in ("HEAD", "GET"):            # some sites refuse HEAD; GET settles it
+        try:
+            _public_host(url)
+            methods = ("HEAD", "GET")              # some sites refuse HEAD; GET settles it
+        except NotPublic:
+            res.update(status="broken", note="not checked: it isn't a public website address")
+            methods = ()
+        except urllib.error.URLError:
+            methods = ("HEAD", "GET")              # the request below reports the missing address
+        for method in methods:
             try:
                 with _open(url, method) as r:
                     res["code"] = r.status
@@ -64,6 +117,9 @@ def check_url(url, force=False):
                         res.update(status="moved", final=final, note=f"now goes to {final}")
                     else:
                         res.update(status="ok", note="works")
+                break
+            except NotPublic:                      # only a redirect can get here
+                res.update(status="unknown", note="not checked: it redirects to an address that isn't a public website")
                 break
             except urllib.error.HTTPError as e:
                 res["code"] = e.code
