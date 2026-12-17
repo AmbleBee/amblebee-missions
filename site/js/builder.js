@@ -38,8 +38,16 @@
 
   function field(key, labelText, control, opts) {
     opts = opts || {};
+    // a row of choices isn't one control, so a <label for> can't name it: the group is named by the label's text
+    // instead (aria-labelledby), and points at its error like a text box does
+    var group = !/^(INPUT|SELECT|TEXTAREA)$/.test(control.tagName);
+    if (group) {
+      if (!control.getAttribute("role")) control.setAttribute("role", "group");
+      control.setAttribute("aria-labelledby", "lbl-" + key);
+      if (errors[key]) control.setAttribute("aria-describedby", "err-" + key);
+    }
     var f = el("div", { class: "field", "data-field": key }, [
-      el("label", { for: "b-" + key }, [document.createTextNode(labelText), opts.optional ? el("span", { class: "opt", text: " (optional)" }) : null]),
+      el("label", { for: group ? null : "b-" + key, id: "lbl-" + key }, [document.createTextNode(labelText), opts.optional ? el("span", { class: "opt", text: " (optional)" }) : null]),
       control, opts.counter || null, tip(opts.tip || key)
     ]);
     if (errors[key]) f.append(el("p", { class: "err", id: "err-" + key, text: errors[key] }));
@@ -94,7 +102,9 @@
       sel.addEventListener("change", function () { S.m.pack = sel.value; persist(); });
       var name = text("name", S.m.name, SC.limits.name, function (v) { S.m.name = v; }, { placeholder: "Sunset at Pittock Mansion" });
       var out = [field("pack", "Pack", sel), field("name", "Mission name", name.input, { counter: name.counter }),
-        field("mode", "Date or adventure?", choices("mode", SC.allowed.mode, "mode", S.m.mode, false, function (v) { S.m.mode = v; render(); }))];
+        field("mode", "Date or adventure?", choices("mode", SC.allowed.mode, "mode", S.m.mode, false, function (v) {
+          S.m.mode = v; render();   // Who else appears or goes: the step redraws, and focus goes back to the choice just made
+          var r = $("#b-mode input:checked", panel); if (r) r.focus(); }))];
       if (S.m.mode && S.m.mode !== "date") {
         out.push(field("who", "Who else can come?", choices("who", SC.allowed.who, "who", S.m.who || [], true, function (v) { S.m.who = v; }), { optional: true }));
       }
@@ -180,7 +190,11 @@
           var picked = {};
           (S.m.gear || []).forEach(function (g) { picked[g.item] = g; });
           var chips = choices("gear-items", SC.gear, "gear", Object.keys(picked), true, function (items) {
-            S.m.gear = items.map(function (i) { return picked[i] || { item: i, rent: "no" }; }); drawGear();
+            S.m.gear = items.map(function (i) { return picked[i] || { item: i, rent: "no" }; });
+            var was = document.activeElement && document.activeElement.value;
+            drawGear();
+            var back = was && $$("input", gear).filter(function (x) { return x.value === was; })[0];   // the redraw took the box just ticked
+            if (back) back.focus();
           });
           $$("span", chips).forEach(function (sp) { sp.textContent = sp.textContent.replace(/-/g, " "); });
           gear.append(chips);
