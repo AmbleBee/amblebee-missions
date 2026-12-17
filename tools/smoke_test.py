@@ -3317,6 +3317,34 @@ def t_every_page_may_reach_intake(site, catalog):
         assert page.evaluate("typeof window.AmbleUtil.el") == "function", path
 
 
+def t_local_preview_never_calls_the_live_intake(site, catalog):
+    """tools/preview.sh builds with --intake off: the page's calls stay on the preview server, and the security policy
+    doesn't allow the live Intake at all, so trying forms on your computer sends nothing to it (Field notes photos,
+    which are only fetched, still show)."""
+    import importlib
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_pages as bp
+    live_head = bp.SHARED_HEAD.split("\n", 1)[0]
+    bp.use_intake("off")
+    off_head = bp.SHARED_HEAD.split("\n", 2)
+    importlib.reload(bp)   # back to the live settings for anything else in this process
+    html_ = (site.folder / "contribute" / "index.html").read_text(encoding="utf-8")
+    assert live_head in html_
+    html_ = html_.replace(live_head, off_head[0] + "\n" + off_head[1])
+    ctx = site.browser.new_context(viewport=DESKTOP, reduced_motion="reduce")
+    ctx.route(site.base + "/contribute/", lambda r: r.fulfill(status=200, content_type="text/html", body=html_))
+    page = ctx.new_page()
+    seen = []
+    page.on("request", lambda r: seen.append(r.url))
+    page.goto(site.base + "/contribute/")
+    page.wait_for_timeout(1500)
+    assert page.evaluate("window.AmbleUtil.API") == site.base + "/intake-off"
+    assert not [u for u in seen if u.startswith(INTAKE)], [u for u in seen if u.startswith(INTAKE)]
+    assert [u for u in seen if "/intake-off/" in u], "the page still tries the intake, on the preview server"
+    csp = page.get_attribute("meta[http-equiv='Content-Security-Policy']", "content")
+    assert INTAKE not in csp.split("connect-src", 1)[1].split(";", 1)[0] and INTAKE in csp.split("img-src", 1)[1].split(";", 1)[0]
+
+
 def t_count_js_stays_quiet_off_the_real_site(site, catalog):
     """count.js loads on every page, but only counts on amblebee.com: test browsers and previews send nothing."""
     page = site.open("/")

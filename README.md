@@ -138,6 +138,10 @@ This checks the mission collection, builds the website, and starts a local previ
 
 `http://localhost:8811`
 
+The preview never sends anything to the live AmbleBee Intake: forms, profiles and votes show that the intake isn't
+answering. To try them against an Intake running on your computer, run
+`INTAKE=http://127.0.0.1:8000 bash tools/preview.sh` (start that Intake with `ALLOWED_ORIGINS=http://localhost:8811`).
+
 ### Validate Missions
 
 ```bash
