@@ -100,6 +100,13 @@ Complete this section if you're modifying the website, Mission Manager, scripts,
 
 <!-- Provide steps to reproduce the original issue or verify the new behavior. -->
 
+### Intake Compatibility
+
+AmbleBee Intake (the private backend) calls this site's API code and reads this repository: mission files and `SCHEMA.md`, the checkers in `tools/`, Mission Management, the roadmap, Field Notes, programs and the site notice. Intake's tests run against Missions every Monday.
+
+- [ ] Nothing Intake calls or reads has changed.
+- [ ] Changed. The matching Intake pull request is: <!-- link, or "not needed" and why --> Merge first: <!-- which one -->
+
 ### Additional Checklist
 
 - [ ] The change follows the project's existing conventions and visual style.
