@@ -2,7 +2,7 @@
 
 Read this index to select knowledge for a task, **not to expand every link into context**. Start with one or two relevant notes, then inspect their named source files and tests. Follow additional dependencies only when the change crosses them. All source paths refer to the repository this index lives in unless explicitly identified as cross-repository.
 
-Documentation baseline: uploaded repository snapshot, main HEAD `99d1acd46b310355818897e94aa1f832e2cf4505`. Working-tree files in the archive may differ from that commit. This set summarizes the supplied snapshot; source and current approved specifications remain authoritative.
+Source of truth: the code on `main`, together with authoritative schemas and approved specifications. These notes summarize it; when they disagree, the source wins and the note should be updated.
 
 ## Orientation
 

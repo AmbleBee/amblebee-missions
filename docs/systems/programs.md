@@ -15,7 +15,7 @@ A program is an editorial collection with a public page and selected missions. T
 - `build_programs.py` makes program pages from published program documents when present. The builder is called by the site build and may also be used as a preview by Intake.
 - The shared checker parses and verifies program metadata and references; mission membership and eligibility must use the actual catalog rules.
 - `program.js` handles program, missions and read-more tabs and follows section anchors. Keep meaningful content usable with JavaScript unavailable.
-- The source snapshot includes the program engine; the existence of a planned program does not itself mean its page or every mission is published.
+- The source includes the program engine; the existence of a planned program does not itself mean its page or every mission is published.
 - Do not publish unapproved collaborator attribution or destinations merely because a program draft exists.
 
 ## When changing this system
