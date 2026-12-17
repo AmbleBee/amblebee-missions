@@ -64,6 +64,7 @@ jobs:
       - name: Test the mission checker
         run: python tools/test_checker.py
       - name: Test Mission Management   # its key and this-computer-only rules, edit history, and search (~15 s)
+        timeout-minutes: 3                # a manager that never says it started would otherwise hold the deploy for 15
         run: |
           python tools/mission_management/safety_test.py
           python tools/mission_management/history_test.py
