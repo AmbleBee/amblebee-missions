@@ -19,6 +19,8 @@ Plans let visitors schedule an experience and optionally add it to an external c
 - Planning metadata can influence Planned Ahead and completion history. Preserve date semantics and original completion context.
 - Local day, start time, duration and timezone conversion require attention. A day-only plan must not become an unintended timed event.
 - Plan removal and completion should reconcile cleanly between devices and views.
+- A plan with no day is **Want to do** (it was called Someday): saved with the star (`AmbleDone.want`) or "No day yet" in Plan this mission. It never expires, gets no calendar, reminder or "Did you go?", and My plans lists it in its own Want to do section after the dated plans. Picking a day moves it rather than adding a second plan. Marking the mission done clears it, but only a dated plan makes the completion `via: "plan"` (Planned Ahead).
+- Counts (`count.js`): `mission_saved` for a Want to do save and `plan_dated` for a plan given a day, kept apart from `calendar_added`. A vote's automatic plan isn't counted.
 
 ## When changing this system
 
