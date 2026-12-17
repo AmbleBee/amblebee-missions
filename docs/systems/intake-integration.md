@@ -6,6 +6,7 @@ Website features call a separately deployed public API. The private staff interf
 
 - [site/js/util.js](../../site/js/util.js)
 - [tools/smoke_test.py](../../tools/smoke_test.py) (fake Intake API for browser tests)
+- [tools/fake_intake_routes.json](../../tools/fake_intake_routes.json) (the routes that fake answers, checked by Intake's CI)
 - [site/js/intake.js](../../site/js/intake.js)
 - [site/js/builder.js](../../site/js/builder.js)
 - [site/js/profile.js](../../site/js/profile.js)
@@ -37,7 +38,7 @@ Intake owns the API contract. Its change policy (ADR-0002 in `amblebee-intake`, 
 - **Merging here is going live.** If a change needs a new Intake route or field, Intake is deployed first, not just merged. This PR merges after that.
 - **Cope with an older Intake.** A new feature treats a `404` or a missing response field as "not available yet" and hides itself or shows the usual trouble message. Then a late Intake deploy or an Intake rollback can't break a page.
 - **Old code keeps running.** Open tabs keep the scripts they loaded, so Intake keeps an old route or field for at least 30 days after this site stops using it. Status (`/status/#…`) and vote (`/vote/#…`) pages keep working for as long as their links can be valid.
-- **Keep the fake in step.** `tools/smoke_test.py` stands in for Intake with a hand-written fake. Update it in the same PR so it answers like the new Intake, and test the "not available" path too. Nothing checks the fake against the real API automatically, so the reviewer compares the two PRs.
+- **Keep the fake in step.** `tools/smoke_test.py` stands in for Intake with a hand-written fake. Update it in the same PR so it answers like the new Intake, and test the "not available" path too. The fake answers only the routes listed in `tools/fake_intake_routes.json`; Intake's CI checks every listed route and method against its real public API (its `tests/fake_api_test.py`), so a route the fake has and Intake doesn't fails there. That check covers routes and methods, not answer shapes: the reviewer still compares what each route returns.
 
 ## Related knowledge
 
