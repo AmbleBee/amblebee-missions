@@ -14,7 +14,6 @@ Files starting with "_" (like _template.yaml) are ignored.
 import copy
 import datetime
 import json
-import random
 import re
 from pathlib import Path
 

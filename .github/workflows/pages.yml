@@ -63,6 +63,11 @@ jobs:
         run: python tools/check_missions.py
       - name: Test the mission checker
         run: python tools/test_checker.py
+      - name: Test Mission Management   # its key and this-computer-only rules, edit history, and search (~15 s)
+        run: |
+          python tools/mission_management/safety_test.py
+          python tools/mission_management/history_test.py
+          python tools/mission_management/search_test.py
       - name: Check roadmap
         run: python tools/build_roadmap.py
       - name: Check packs
