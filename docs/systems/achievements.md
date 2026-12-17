@@ -1,0 +1,34 @@
+# Achievements and stamp book
+
+The stamp book is rendered from mission completions, profile settings and optional server-granted stamps.
+
+## Source map
+
+- [site/js/stamps.js](../../site/js/stamps.js)
+- [site/js/book.js](../../site/js/book.js)
+- [site/js/done.js](../../site/js/done.js)
+- [site/js/me.js](../../site/js/me.js)
+- [site/js/home-notes.js](../../site/js/home-notes.js)
+- [site/js/profile.js](../../site/js/profile.js)
+- [tools/smoke_test.py](../../tools/smoke_test.py)
+
+## How it works and what to preserve
+
+- `stamps.js` calculates earned stamps; `book.js` orders and renders them, and `home-notes.js` handles newly arrived notices.
+- Mission snapshots on completion records are deliberate: later mission catalog edits should not rewrite the historical facts used by a milestone.
+- Some stamps depend on settings (for example home state and anniversary), plans or explicit grants. Use the real computation rather than reconstructing the criteria from SVG names.
+- Current behavior is derived, not a separate immutable ledger: `wouldLose` and the deletion flow in `done.js` warn when a removed completion would affect stamps. Changing that behavior requires a deliberate product decision.
+- Founder principle: no engagement streaks or manufactured loss. A historical completion correction is not the same as a punishment for inactivity.
+
+## When changing this system
+
+Check `compute`, `earned`, `wouldLose` and the rendered book before updating stamp criteria. Test boundary counts, date/calendar edge cases, history correction, mission edits, sync and gifts. If implementing permanent awards independent of edited or deleted history, specify storage/migration and privacy behavior first.
+
+## Related knowledge
+
+- [Product intent](../principles.md)
+- [Completion source](profiles.md)
+- [Plans](planning.md)
+
+---
+Return to the [documentation index](../INDEX.md).

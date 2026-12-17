@@ -1,0 +1,34 @@
+# Mission catalog
+
+The mission catalog is the authored source of experiences, organized as individual YAML files in packs. The generated catalog is a public consumer format.
+
+## Source map
+
+- [missions/SCHEMA.md](../../missions/SCHEMA.md)
+- [tools/missions_lib.py](../../tools/missions_lib.py)
+- [tools/mission_management/amble_checks.py](../../tools/mission_management/amble_checks.py)
+- [tools/build_catalog.py](../../tools/build_catalog.py)
+- [tools/check_missions.py](../../tools/check_missions.py)
+- [tools/test_checker.py](../../tools/test_checker.py)
+
+## How it works and what to preserve
+
+- Use `missions/SCHEMA.md` for field requirements, enumerations, size limits, pack structure and ID conventions. Do not copy the schema into an AI instruction file.
+- The checker implementation is in Mission Management's `amble_checks.py`; `missions_lib.py` is a compatibility shim used by the build tools. Keep both editor and build on the shared rules.
+- `build_catalog.py` loads the authored files and writes a generated catalog. Never treat generated JSON as the editable source.
+- Mission identity is tied to pack/file identifiers; renaming or moving a file can affect links, completed-history references and other consumers.
+- Draft visibility and verification metadata matter across build output, cards, routes, packs and program membership. A valid draft is not permission to publish.
+- The standalone manager carries a schema copy checked by `tools/check_copies.py`; schema changes require synchronized copies and checker tests.
+
+## When changing this system
+
+Read the actual schema and shared checker before editing fields or changing the output contract. Run `python tools/check_missions.py`, `python tools/test_checker.py`, `python tools/check_copies.py` and relevant pack/pin checks. Test website consumers and Intake's builder API if the shape changes.
+
+## Related knowledge
+
+- [Pack model](mission-packs.md)
+- [Editing and validation](mission-manager.md)
+- [Checks](../workflows/validation.md)
+
+---
+Return to the [documentation index](../INDEX.md).

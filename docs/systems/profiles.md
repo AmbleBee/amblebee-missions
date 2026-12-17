@@ -1,0 +1,37 @@
+# Local history and optional profiles
+
+Website history is local-first. Optional profiles synchronize history and settings with Intake; profile behavior is distinct from staff administration.
+
+## Source map
+
+- [site/js/done.js](../../site/js/done.js)
+- [site/js/profile.js](../../site/js/profile.js)
+- [site/js/me.js](../../site/js/me.js)
+- [site/js/current.js](../../site/js/current.js)
+- [site/js/qr.js](../../site/js/qr.js)
+- [site/js/metabs.js](../../site/js/metabs.js)
+- [site/js/home-notes.js](../../site/js/home-notes.js)
+- [pages/me.html](../../pages/me.html)
+- [pages/me-settings.html](../../pages/me-settings.html)
+- [tools/smoke_test.py](../../tools/smoke_test.py)
+
+## How it works and what to preserve
+
+- `done.js` manages completions, current mission, plans, settings, local persistence and backup/import. Completions carry mission snapshots used by stamps. Avoid breaking persisted record compatibility.
+- `profile.js` handles creation/opening, optional recovery, device/PIN state and incremental sync. The browser keeps sensitive profile credentials and uses the API; personal notes are encrypted client-side before being sent.
+- `me.js` renders the profile and settings views, including backup, security and recovery controls. `current.js` shows the active mission and photo/activity progress.
+- `qr.js` makes a QR code from the profile link; treat that link as sensitive. Never paste real profile keys, links or personal notes into docs, logs or test fixtures.
+- The frontend must tolerate local-only users, API downtime and retries; sync must preserve intentional removals and not overwrite unrelated newer state.
+
+## When changing this system
+
+For record shape changes inspect `done.js`, `profile.js` and the Intake profiles implementation and tests. Test offline use, export/import, multiple devices, recovery, deletion, and note handling with synthetic data. Don't call a live API to test a real visitor account.
+
+## Related knowledge
+
+- [Completions and stamps](achievements.md)
+- [Plan state](planning.md)
+- [API boundary](intake-integration.md)
+
+---
+Return to the [documentation index](../INDEX.md).

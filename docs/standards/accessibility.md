@@ -1,0 +1,33 @@
+# Accessibility and inclusive browsing
+
+Use the repository's visual and browser checks as guardrails; do not treat a passing checker as full accessibility certification.
+
+## Source map
+
+- [tools/check_contrast.py](../../tools/check_contrast.py)
+- [tools/contrast_audit.py](../../tools/contrast_audit.py)
+- [tools/smoke_test.py](../../tools/smoke_test.py)
+- [site/js/reveal.js](../../site/js/reveal.js)
+- [site/js/faq.js](../../site/js/faq.js)
+- [site/js/program.js](../../site/js/program.js)
+- [site/style.css](../../site/style.css)
+
+## How it works and what to preserve
+
+- Ensure interactive elements have accessible names, keyboard operation, focus indication and predictable focus movement for sheets/dialogs.
+- Maintain reduced-motion behavior in reveal animations and avoid relying on motion to communicate the result.
+- Preserve the static content fallback where features enhance pre-rendered pages (FAQ, program contents, list pages).
+- The token-based contrast checker and browser contrast audit cover different surfaces; add coverage when introducing new theme pairings.
+- Mission accessibility facts are destination-specific; verify them instead of assuming that a generally accessible website makes a destination accessible.
+
+## When changing this system
+
+Use keyboard-only and mobile checks, reduced motion, light/dark contrast, and representative browser tests. Test actual dialog focus and labels rather than only visual appearance.
+
+## Related knowledge
+
+- [Design conventions](design.md)
+- [Testing](../workflows/testing.md)
+
+---
+Return to the [documentation index](../INDEX.md).

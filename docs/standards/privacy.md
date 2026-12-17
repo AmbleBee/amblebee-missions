@@ -1,0 +1,35 @@
+# Website data and privacy
+
+The public privacy page and actual caller behavior must agree. This document is a routing aid, not a legal determination.
+
+## Source map
+
+- [pages/privacy.html](../../pages/privacy.html)
+- [site/js/count.js](../../site/js/count.js)
+- [site/js/stats.js](../../site/js/stats.js)
+- [site/js/main.js](../../site/js/main.js)
+- [site/js/profile.js](../../site/js/profile.js)
+- [site/js/done.js](../../site/js/done.js)
+- [site/js/intake.js](../../site/js/intake.js)
+- [site/js/packfilter.js](../../site/js/packfilter.js)
+- [tools/build_pages.py](../../tools/build_pages.py)
+
+## How it works and what to preserve
+
+- Most mission interaction and local history stays in the browser by default. Optional profile synchronization and intentionally submitted forms use Intake.
+- `count.js` sends first-party page/action counts. Place lookup counting uses state-level information; explicit search/no-match requests can contain selected text or place details when the visitor asks for help.
+- The snapshot also contains consent-gated Google Analytics code (`stats.js`) and loads it from generated page head definitions. Do not assume all third-party analytics are already removed. Verify the current deployment/consent path before making claims.
+- Profile links, recovery information and status links are private; avoid sending them in telemetry, logging or external referrers.
+- Do not add collection silently. Review payload, purpose, retention, opt-in/opt-out, downstream storage and public wording together. Future regional requirements are not implemented solely by adding a pack.
+
+## When changing this system
+
+Check both browser network requests and Intake handlers with local synthetic input. Update the public privacy explanation when behavior actually changes, check GPC/consent behavior, and ask for explicit approval before introducing new tracking or data destinations.
+
+## Related knowledge
+
+- [API boundary](../systems/intake-integration.md)
+- [Product principles](../principles.md)
+
+---
+Return to the [documentation index](../INDEX.md).
