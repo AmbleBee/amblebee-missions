@@ -49,11 +49,11 @@
   tag: hive
   summary: The same icon pack the website uses, turned into crisp pictures for the Hive's screen.
  
-- title: The AmbleCam
+- title: AmbleCam
   status: later
   tag: camera
   when: After the Hive
-  summary: For anyone who'd like to build one, a little camera made for missions. Its e-ink screen shows your mission, and it drops your photos off at the Hive when it docks. Totally optional; your phone works great.
+  summary: For anyone who'd like to build one, AmbleCam is a little camera made for missions. Its e-ink screen shows your mission, and it drops your photos off at the Hive when it docks. Totally optional; your phone works great.
  
 - title: The AmbleBee Hive, Version 1
   status: later
@@ -505,6 +505,12 @@
     - Find AmbleBee on Pinterest, Bluesky and X, linked at the bottom of every page
     - Five missions went back to drafts until their map pins are double-checked, and a new check makes sure no mission goes live with an unchecked pin
 
+- title: AmbleBee Becomes the Whole Project
+  status: done
+  date: 2026-11-03
+  tag: camera
+  summary: AmbleBee is now the name for all of it. AmbleBee Missions is the website, the Hive is the frame, and the camera got its own name, AmbleCam.
+ 
 - title: The Big Website Tune-Up, Part 3
   status: done
   date: 2026-11-02
@@ -705,4 +711,4 @@
   status: done
   date: 2026-10-12
   tag: camera
-  summary: The camera became AmbleBee and the frame she docks into became the Hive, with a scrapbook look of oat paper, sage and honey.
+  summary: The camera became AmbleBee and the frame she docks into became the Hive, with a scrapbook look of oat paper, sage and honey. (Since November 3, the camera is AmbleCam and AmbleBee is the whole project.)

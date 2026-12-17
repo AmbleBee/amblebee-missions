@@ -250,7 +250,7 @@ def footer_html():
   <div class="foot-top">
     <div class="foot-brand"><a class="foot-logo" href="/" aria-label="AmbleBee, home"><img src="/logo.webp" alt="" width="540" height="179" loading="lazy"></a>
       <p class="foot-tag">A little nudge to get out the door together.</p></div>
-    {col("Missions", [("Give me a mission", "/", ""), ("Every mission", "/missions/", ""), ("All in one list", "/missions/all/", ""),
+    {col("AmbleBee Missions", [("Give me a mission", "/", ""), ("Every mission", "/missions/", ""), ("All in one list", "/missions/all/", ""),
                       ("Browse by vibe", "/#browse", ""), ("Mission map", "/map/", ""), ("Suggest a mission →", "/contribute/#suggest", ' class="foot-suggest"')])}
     {col("AmbleBee", [("About", "/about/", ""), ("Contribute", "/contribute/", ""), ("Field notes", "/fieldnotes/", ""), ("Bee trail", "/roadmap.html", ""), ("FAQ", "/faq/", ""), ("Contact", "/contact/", "")])}
     <nav class="foot-col foot-social" aria-label="Follow along"><h2>Follow along</h2>{social}</nav>

@@ -23,19 +23,19 @@ mode: date                     # date | adventure | both
 #     - label: Bike rentals              # button text, 25 characters max
 #       url: https://example.com/rentals
 
-short: One line for the camera screen, under 100 characters.
+short: One line for AmbleCam's screen, under 100 characters.
 description: >
   The mission itself, in a few sentences: what to do, a small challenge, and the photo to take.
   This is what the Hive's mission card and the top of the ticket show (aim for about 400 characters, 800 max).
 
 # about: >                     # optional, website only: the background that makes the place interesting
 #   History, numbers and practical tips (parking, permits, best season). Shown on the mission's
-#   own web page under "About this place", where Google reads it; never sent to the camera or
+#   own web page under "About this place", where Google reads it; never sent to AmbleCam or
 #   the Hive. A blank line starts a new paragraph. 1500 characters max.
 #   Link to another mission with its file name in double brackets: [[wallowa-lake-tramway]]
 #   shows as "Wallowa Lake Tramway" and links to its page (plain text while it's a draft).
 
-# steps:                       # photo prompts, one camera screen each
+# steps:                       # photo prompts, one AmbleCam screen each
 #   - First photo prompt
 #   - Second photo prompt
 
@@ -66,7 +66,7 @@ travel: local                  # home | local | drive | day-trip
 # discounts: [senior, military]  # discounts the place offers (card says "Ask about discounts"); any of:
 #   senior, military, first-responder, healthcare, educator, student, government, local, birthday
 # min_age: 21                  # alcohol missions (bar, brewery, winery, distillery, cocktails): shows a 21+ badge
-# caution: "This location has no cell service."  # website only (never the camera); one short sentence
+# caution: "This location has no cell service."  # website only (never AmbleCam); one short sentence
 #                              # in quotes (so a colon inside it is fine),
 #                              # aim for under 120 characters (200 max). Shows in a yellow box on the ticket.
 # caution_until: 2026-12-01    # optional: hide the caution after this date (YYYY-MM-DD). Use it for anything

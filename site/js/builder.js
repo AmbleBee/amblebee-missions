@@ -133,7 +133,7 @@
       var sh = text("short", S.m.short, SC.limits.short, function (v) { S.m.short = v; }, { placeholder: "Find three kinds of sea stars at low tide." });
       var d = text("description", S.m.description, SC.limits.description, function (v) { S.m.description = v; }, { area: true, rows: 6, aim: 400 });
       var st = text("steps", lines(S.m.steps), 0, function (v) { S.m.steps = toLines(v); }, { area: true, rows: 4, placeholder: "A selfie with the rock behind you" });
-      var out = [field("short", "One line for the camera screen", sh.input, { counter: sh.counter }),
+      var out = [field("short", "One line for AmbleCam's screen", sh.input, { counter: sh.counter }),
         field("description", "The mission", d.input, { counter: d.counter }),
         field("steps", "Photo prompts", st.input, { optional: true })];
       if (hasKids()) {
@@ -147,7 +147,7 @@
       return out;
     }, check: function () {
       var e = {}, desc = String(S.m.description || "");
-      if (!String(S.m.short || "").trim()) e.short = "Write one line for the camera screen.";
+      if (!String(S.m.short || "").trim()) e.short = "Write one line for AmbleCam's screen.";
       else if (S.m.short.length > SC.limits.short) e.short = "Keep it to " + SC.limits.short + " characters.";
       if (desc.trim().length < 40) e.description = "Write a few sentences: what to do, and the photo to take.";
       else if (desc.length > SC.limits.description) e.description = "Keep it to " + SC.limits.description + " characters.";
@@ -274,7 +274,7 @@
         var rows = [];
         if (st.id === "basics") rows = [row("Pack", m.pack ? packInfo().name : "Not sure"), row("Name", m.name), row("Type", label("mode", m.mode)), row("Who else", list("who", m.who))];
         if (st.id === "place") rows = [row("Place", (m.place || {}).name), row("Area", (m.place || {}).area), row("Address", (m.place || {}).address), row("Map pin", (m.place || {}).coords), row("Website", (m.place || {}).website)];
-        if (st.id === "mission") rows = [row("Camera line", m.short), row("Mission", m.description), row("Photo prompts", (m.steps || []).join(" · ")),
+        if (st.id === "mission") rows = [row("AmbleCam line", m.short), row("Mission", m.description), row("Photo prompts", (m.steps || []).join(" · ")),
           hasKids() ? row("For kids", ((m.for_kids || {}).short || "") + " " + ((m.for_kids || {}).steps || []).join(" · ")) : null];
         if (st.id === "details") rows = [row("How long", label("duration", m.duration)), row("Effort", label("effort", m.effort)), row("Cost", label("cost", m.cost)),
           row("Setting", label("setting", m.setting)), row("Seasons", (m.season || []).length ? list("season", m.season) : "Any time of year"),

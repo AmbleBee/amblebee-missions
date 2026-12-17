@@ -12,7 +12,7 @@ The icon system is designed to be:
 - **Lightweight:** Small SVG files without unnecessary complexity.
 - **Adaptable:** Icons inherit their color from the interface.
 - **Accessible:** Clear shapes that remain recognizable without relying on color alone.
-- **Future-ready:** Designed with the AmbleBee camera and Hive's black-and-white e-ink displays in mind.
+- **Future-ready:** Designed with the black-and-white e-ink displays of AmbleCam and the Hive in mind.
 
 Icons are intentionally minimal. They should support the experience without distracting from it.
 
@@ -323,7 +323,7 @@ Avoid making one icon significantly heavier or more elaborate than its neighbors
 
 Icons should remain understandable in monochrome.
 
-This supports accessibility and the long-term goal of using the same visual language with AmbleBee's camera and Hive hardware.
+This supports accessibility and the long-term goal of using the same visual language with AmbleCam and the Hive.
 
 Do not use color as the only way to distinguish an icon's meaning.
 

@@ -315,7 +315,7 @@ Required fields define the experience. Optional fields provide additional detail
 | `number` | Permanent mission number within its pack | Available number |
 | `name` | Mission title | Text |
 | `mode` | Type of experience | `date`, `adventure`, `both` |
-| `short` | Short description for the camera's e-ink display | Text, maximum 100 characters |
+| `short` | Short description for AmbleCam's e-ink display | Text, maximum 100 characters |
 | `description` | Main mission instructions | Text, maximum 800 characters |
 | `duration` | Approximate time required | `short`, `half-day`, `all-day` |
 | `effort` | Physical effort or difficulty | `easy`, `moderate`, `hard` |
@@ -532,7 +532,7 @@ AmbleBee separates mission instructions from background information.
 
 ### Short Description
 
-The `short` field is shown on the camera's e-ink display.
+The `short` field is shown on AmbleCam's e-ink display.
 
 Maximum length: **100 characters**.
 
@@ -592,7 +592,7 @@ about: >
 
 The `about` content appears on the mission's website page under **About this place**.
 
-It is not included in the compact mission catalog downloaded by the camera or Hive.
+It is not included in the compact mission catalog downloaded by AmbleCam or the Hive.
 
 ### Linking to Other Missions
 
@@ -698,7 +698,7 @@ steps:
   - Take a picture that captures the atmosphere.
 ```
 
-Each step can appear as a separate prompt on the camera.
+Each step can appear as a separate prompt on AmbleCam.
 
 ### Who Can Participate
 
@@ -1062,7 +1062,7 @@ caution: "This location has no cell service. Download offline maps first."
 
 Warnings appear in a highlighted box on the website ticket.
 
-They are not sent to the camera or Hive.
+They are not sent to AmbleCam or the Hive.
 
 Guidelines:
 
@@ -1112,7 +1112,7 @@ remind_date: 2027-03-01
 
 How it works:
 
-- A reminder is a note to yourself. It is **never published**: not on the website, the Hive, the camera or
+- A reminder is a note to yourself. It is **never published**: not on the website, the Hive, AmbleCam or
   `catalog.json`.
 - From its `remind_date` onward, the mission shows up in Mission Management under **Needs → Reminder due**, with
   your note. `check_missions.py` also prints due reminders. A due reminder never fails the build.
@@ -1171,7 +1171,7 @@ Draft missions remain in the repository but are excluded from:
 
 - The public website's mission pages.
 - The published mission catalog.
-- The missions available to the camera and Hive.
+- The missions available to AmbleCam and the Hive.
 
 Drafts are still checked by the validator, and their assigned numbers remain reserved.
 
