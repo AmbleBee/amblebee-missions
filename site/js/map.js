@@ -317,6 +317,11 @@
       g.append(a); boxes.push([right + w, y]); mark(a, t.edge);
       hoverList(a, stateWords(t.code), missions.filter(function (m) { return m.st === t.code; }).slice(0, 60), "Click to see where they are.", pill);
     });
+    // Tab goes through the states A to Z (the coast tags among them, Amble Anywhere last), not in the map file's
+    // order. Shapes never overlap, so moving the links around changes nothing you see.
+    Array.prototype.slice.call(g.querySelectorAll("a.us-st")).sort(function (a, b) {
+      return (a.classList.contains("any") - b.classList.contains("any")) || a.getAttribute("aria-label").localeCompare(b.getAttribute("aria-label"));
+    }).forEach(function (a) { fills.append(a); });
     stage(svgFor(fit(boxes, R + 4), TIERS ? "Every state by how far along its pack is" : "Mission count by state", g));
     crumbs([]); tierBox(null); side(null); key(TIERS ? tierSteps() : US_STEPS); ask(""); jump(true); size();
     $("map-hand").textContent = TIERS ? "Every state, by how far along its pack is" : "Every state, by how many missions it has";
@@ -478,9 +483,10 @@
       if (G.hits[kk]) return;
       var where = G.nameOf(kk).replace(/^An open area$/, "Open area"), t = el("title");
       t.textContent = where + ": no missions yet. Tap to send us a spot here.";
-      one(kk, LAND[0], where + ": no missions yet", [t]);
+      one(kk, LAND[0], where + ": no missions yet", [t]).a.setAttribute("tabindex", "-1");   // a mouse can still open it; Tab skips the empty land
     });
-    Object.keys(G.hits).forEach(function (kk) {
+    // areas with missions, top to bottom and left to right, as you'd read them
+    Object.keys(G.hits).sort(function (a, b) { var p = G.center(a), q = G.center(b); return (p[1] - q[1]) || (p[0] - q[0]); }).forEach(function (kk) {
       var list = G.hits[kk], s = step(CELL_STEPS, list.length);
       var cell = one(kk, s[1], G.nameOf(kk) + ": " + plural(list.length, "mission"));
       labels.append(label(cell.c[0], cell.c[1] + R * 0.3, String(list.length), R * 0.85, s[3]));
@@ -575,7 +581,18 @@
     window.scrollTo({ top: 0 });
   }
 
+  // Opening a state or area from the keyboard redraws the map, and the link that had focus goes with it: focus moves
+  // to the new heading instead of falling back to the top of the page.
   function route() {
+    var a = document.activeElement, fromMap = !!(a && a !== document.body && $("map-page").contains(a));
+    route2();
+    var to = $("map-hand");
+    if (fromMap && to && !$("map-page").contains(document.activeElement)) {
+      to.setAttribute("tabindex", "-1");
+      to.focus({ preventScroll: true });
+    }
+  }
+  function route2() {
     hidePop(); jump(false);
     $("map-main").classList.remove("area");   // the close-up's smaller map: only the close-up turns it back on
     var parts = location.hash.slice(1).split("/"), code = bySlug[parts[0]];

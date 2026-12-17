@@ -3655,6 +3655,32 @@ def t_map_draws_real_shapes_and_works_on_a_phone(site, catalog):
 
 
 
+def t_map_works_from_the_keyboard(site, catalog):
+    """Without a mouse: the states come A to Z, the state menu is there on a computer too, opening a state keeps focus
+    on the page, and Tab skips the empty land in a state."""
+    page = site.open("/map/")
+    page.wait_for_selector("#map-svg a.us-st")
+    assert page.is_visible("#map-jump-sel"), "the state menu, on a computer too"
+    labels = page.eval_on_selector_all("#map-svg a.us-st", "as => as.map(a => a.classList.contains('any') ? '~' : a.getAttribute('aria-label'))")
+    assert labels[:-1] == sorted(labels[:-1], key=str.lower) if labels[-1] == "~" else labels == sorted(labels, key=str.lower), \
+        "Tab goes through the states A to Z, Amble Anywhere last"
+    page.focus("#map-svg a[href='#oregon']")
+    page.keyboard.press("Enter")
+    page.wait_for_function("() => location.hash === '#oregon' && document.querySelector('#map-crumbs b')")
+    page.wait_for_selector("#map-svg a[aria-label*='mission']")
+    assert page.evaluate("document.activeElement.id") == "map-hand", "focus lands on the new heading, not the top of the page"
+    empty = page.eval_on_selector_all("#map-svg a[aria-label$='no missions yet']", "as => as.map(a => a.getAttribute('tabindex'))")
+    full = page.eval_on_selector_all("#map-svg a[aria-label$='mission'], #map-svg a[aria-label$='missions']", "as => as.map(a => a.getAttribute('tabindex'))")
+    assert full and all(t is None for t in full), "areas with missions are in the Tab order"
+    assert all(t == "-1" for t in empty), "empty land isn't"
+    for _ in range(12):                     # past the crumbs and the state's card, into the map
+        page.keyboard.press("Tab")
+        if page.evaluate("document.activeElement.closest('#map-svg') !== null"):
+            break
+    assert page.evaluate("/missions?$/.test(document.activeElement.getAttribute('aria-label') || '')"), \
+        "Tab reaches the map, and its first stop is an area with missions"
+
+
 # ---------- error handling audit follow-ups (WEB-4: WEB-9, WEB-10, WEB-34, WEB-36) ----------
 
 def t_zip_box_says_us_and_foreign_cities_say_us_only(site, catalog):
