@@ -5,6 +5,7 @@ Website features call a separately deployed public API. The private staff interf
 ## Source map
 
 - [site/js/util.js](../../site/js/util.js)
+- [tools/smoke_test.py](../../tools/smoke_test.py) (fake Intake API for browser tests)
 - [site/js/intake.js](../../site/js/intake.js)
 - [site/js/builder.js](../../site/js/builder.js)
 - [site/js/profile.js](../../site/js/profile.js)
@@ -27,6 +28,15 @@ Website features call a separately deployed public API. The private staff interf
 ## When changing this system
 
 Find the exact route in Intake's public router before altering a payload. Test both caller and handler, including errors, unavailable service, duplicate sends, no credentials and private vs public fields. Use local fixtures and a disposable development configuration.
+
+## Changing an API call
+
+Intake owns the API contract. Its proposed change policy (ADR-0002 in `amblebee-intake`, not yet accepted) comes down to this for the website:
+
+- **Merging here is going live.** If a change needs a new Intake route or field, Intake is deployed first, not just merged. This PR merges after that.
+- **Cope with an older Intake.** A new feature treats a `404` or a missing response field as "not available yet" and hides itself or shows the usual trouble message. Then a late Intake deploy or an Intake rollback can't break a page.
+- **Old code keeps running.** Open tabs keep the scripts they loaded, so Intake keeps an old route or field for at least 30 days after this site stops using it. Status (`/status/#…`) and vote (`/vote/#…`) pages keep working for as long as their links can be valid.
+- **Keep the fake in step.** `tools/smoke_test.py` stands in for Intake with a hand-written fake. Update it in the same PR so it answers like the new Intake, and test the "not available" path too. Nothing checks the fake against the real API automatically, so the reviewer compares the two PRs.
 
 ## Related knowledge
 
