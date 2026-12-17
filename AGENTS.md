@@ -19,6 +19,7 @@
 
 ## Documentation and handoff
 
+- A change is not done, and its PR is not ready to merge, until every affected doc (system notes, workflows, ADRs, README, CONTRIBUTING, `missions/SCHEMA.md`) is updated. If no doc needed a change, the PR says why.
 - Update the relevant system note when behavior, interfaces or constraints change.
 - Keep the index an entry point, not a long consolidated manual. Avoid duplicating authoritative schemas.
 - Record significant architectural decisions as proposed until explicitly approved.
