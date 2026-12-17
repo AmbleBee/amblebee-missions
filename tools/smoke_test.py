@@ -3286,7 +3286,7 @@ def t_feedback_after_thumbs(site, catalog):
     page.locator(".done-note textarea").blur()
     page.click('[data-rate="down"]')
     assert page.locator(".done-fb").count() == 1 and "the AmbleBee team reads this" in page.inner_text(".done-fb")
-    assert "only you can read this" in page.inner_text(".done-note"), "the note says it's private"
+    assert "just for you" in page.inner_text(".done-note"), "the note says it's private"
     assert page.input_value(".done-fb textarea") == "", "nothing copied from the note"
     assert page.is_disabled(".done-fb-send"), "Send only when something's typed"
     assert site.intake.feedback == [], "a thumbs alone sends no feedback and asks nothing"
