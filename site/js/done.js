@@ -174,8 +174,8 @@
     if (d.plans.length !== n && d.plans_removed.indexOf(id) < 0) d.plans_removed.push(id);
     return d.plans.length !== n;
   }
-  // Clears plans for a mission on or before a day (it's been done), Want to do saves included; returns the dated plan
-  // with the most notice, for via. A Want to do save (no day) never counts as planned ahead (Planned Ahead, stamps.js).
+  // Clears plans for a mission on or before a day (it's been done), Saved for later included; returns the dated plan
+  // with the most notice, for via. A Saved for later mission (no day) never counts as planned ahead (Planned Ahead, stamps.js).
   function usePlans(d, mission, day) {
     var hit = d.plans.filter(function (x) { return x.mission === mission && x.day <= day; });
     hit.forEach(function (x) { dropPlan(d, x.id); });
@@ -286,7 +286,8 @@
       return d.plans.slice().sort(soonest);
     },
     plansFor: function (id) { return api.plans().filter(function (x) { return x.mission === id; }); },
-    // Want to do (the gold star): a plan with no day yet, so it lives, syncs and backs up with the other plans
+    // Save for later (the gold star): a plan with no day yet, so it lives, syncs and backs up with the other plans.
+    // Listed on its own profile tab, Saved for later (/me/saved/), not in My plans.
     wanted: function (id) { return read().plans.some(function (x) { return x.mission === id && x.day === ""; }); },
     // info: { mission, slug, name }; yes=false takes it off the list
     want: function (info, yes) {
@@ -362,7 +363,7 @@
       write(d); changed();
       return d.settings;
     },
-    // Not for us and Want to do don't go together: setting one takes the mission off the other
+    // Not for us and Save for later don't go together: setting one takes the mission off the other
     hide: function (id, yes) {
       var d = read();
       d.hidden = d.hidden.filter(function (x) { return x !== id; });
@@ -760,7 +761,7 @@
   }
 
   // ---- on mission cards, wherever cards show up (home, Every mission, packs, ideas): a "✓ Done" chip for missions
-  //      you've done, a gold-star "Want to do" or a "Planned Sat" chip for ones you've saved or given a day, and
+  //      you've done, a gold-star "Saved" or a "Planned Sat" chip for ones you've saved or given a day, and
   //      missions marked "Not for us" faded, keeping their place ----
   var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -769,15 +770,15 @@
     var days = Math.round((t - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
     return days === 0 ? "today" : days < 7 ? WEEKDAYS[t.getDay()] : MON[t.getMonth()] + " " + t.getDate();
   }
-  // the one chip for what's coming (Planned wins over Want to do); kept as is when nothing changed
+  // the one chip for what's coming (Planned wins over Saved); kept as is when nothing changed
   function markPlan(a, kind, day) {
     var old = a.querySelector(".plan-chip"), key = kind ? kind + day : "";
     if (old && old.dataset.k === key) return;
     if (old) old.remove();
     if (!kind) return;
     var chip = kind === "want"
-      ? el("span", { class: "plan-chip want-chip", "data-k": key, title: "You saved this one: Want to do" },
-          icon("star", 14), el("span", { "aria-hidden": "true", text: "Want to do" }), el("span", { class: "sr", text: ", saved to Want to do" }))
+      ? el("span", { class: "plan-chip want-chip", "data-k": key, title: "You saved this one for later" },
+          icon("star", 14), el("span", { "aria-hidden": "true", text: "Saved" }), el("span", { class: "sr", text: ", saved for later" }))
       : el("span", { class: "plan-chip planned-chip", "data-k": key, title: "In My plans for " + (window.AmblePlans ? window.AmblePlans.prettyDay(day) : day) },
           icon("calendar", 14), el("span", { "aria-hidden": "true", text: "Planned " + shortDay(day) }),
           el("span", { class: "sr", text: ", planned for " + (window.AmblePlans ? window.AmblePlans.prettyDay(day) : day) }));
@@ -839,7 +840,7 @@
   }
 
   // ---- The two marks at the bottom of a mission, beside See the full page in the popup: a red X for Not for us and a
-  //      gold star for Want to do (saved for later with no day, in My plans). Each says what it did in a line under
+  //      gold star for Save for later (no day yet, on the Saved for later tab). Each says what it did in a line under
   //      them, on every screen size, since a tooltip alone never shows on touch. Wider screens show a small word
   //      beside each icon; on phones the word is still there for screen readers. ----
   function marks(id, name) {
@@ -860,10 +861,10 @@
       x.classList.toggle("on", no);
       x.setAttribute("aria-pressed", no ? "true" : "false");
       x.title = no ? "Not for us: never picked for you. Tap to bring it back." : "Not for us: never pick this one for me";
-      star.replaceChildren(icon("star", 20), el("span", { class: "mark-lbl", text: "Want to do" }));
+      star.replaceChildren(icon("star", 20), el("span", { class: "mark-lbl", text: "Save for later" }));
       star.classList.toggle("on", want);
       star.setAttribute("aria-pressed", want ? "true" : "false");
-      star.title = want ? "Saved to Want to do. Tap to take it off." : "Want to do: save for later";
+      star.title = want ? "Saved for later. Tap to take it off." : "Save for later";
     }
     x.addEventListener("click", function () {
       var on = !api.hidden().has(id);
@@ -877,7 +878,7 @@
       api.want(info, on);
       if (on) track("mission_saved", { mission_id: info.slug });
       paint();
-      tell(on ? "Saved to Want to do." : "Taken off Want to do.", on ? el("a", { href: "/me/plans/" }, "See My plans") : null);
+      tell(on ? "Saved for later." : "Taken off Saved for later.", on ? el("a", { href: "/me/saved/" }, "See Saved for later") : null);
     });
     paint();
     window.addEventListener("amble:done", function () { if (x.isConnected) paint(); });

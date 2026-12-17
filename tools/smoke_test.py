@@ -1782,28 +1782,29 @@ def t_not_for_us_button_on_a_mission(site, catalog):
     home.wait_for_selector("#reveal-title")
     assert home.locator(".reveal .skip-btn, #reveal-slot .skip-btn").count() == 1, "a picked mission has it too"
 
-def t_want_to_do_star_on_a_mission(site, catalog):
+def t_save_for_later_star_on_a_mission(site, catalog):
     """The gold star beside Not for us saves a mission for later (a plan with no day), says so in a line under the row,
-    shows a Want to do chip on its card, and gives way to Not for us (and back)."""
+    shows a Saved chip on its card, and gives way to Not for us (and back)."""
     mission = catalog["missions"][4]
     page = site.open(f"/missions/{mission['id']}/")
     x, star = page.locator(".ticket .skip-btn"), page.locator(".ticket .want-btn")
-    assert star.inner_text() == "Want to do" and star.get_attribute("aria-pressed") == "false"
+    assert star.inner_text() == "Save for later" and star.get_attribute("aria-pressed") == "false"
     assert star.get_attribute("title") and x.get_attribute("title"), "both have a hover hint"
     xb, sb = x.bounding_box(), star.bounding_box()
     assert xb["x"] < sb["x"] and abs(xb["y"] - sb["y"]) < 4, "the star sits just right of the X"
     star.click()
     assert star.get_attribute("aria-pressed") == "true"
-    assert "Saved to Want to do" in page.inner_text(".ticket .marks-say"), "it says what it did, on desktop too"
+    assert "Saved for later" in page.inner_text(".ticket .marks-say"), "it says what it did, on desktop too"
+    assert page.get_attribute(".ticket .marks-say a", "href") == "/me/saved/"
     plans = page.evaluate("AmbleDone.plans()")
     assert len(plans) == 1 and plans[0]["day"] == "" and plans[0]["name"] == mission["name"], plans
     page.goto(site.base + f"/packs/{mission['pack']}/")
     chip = page.locator(f'a.card[href="/missions/{mission["id"]}/"] .want-chip')
     chip.wait_for()
-    assert "Want to do" in chip.inner_text()
+    assert "Saved" in chip.inner_text()
     page.goto(site.base + f"/missions/{mission['id']}/")
     page.click(".ticket .skip-btn")
-    assert page.get_attribute(".ticket .want-btn", "aria-pressed") == "false", "Not for us takes it off Want to do"
+    assert page.get_attribute(".ticket .want-btn", "aria-pressed") == "false", "Not for us takes it off Saved for later"
     assert page.evaluate("AmbleDone.plans().length") == 0
     assert "Not for us" in page.inner_text(".ticket .marks-say")
     page.click(".ticket .want-btn")
@@ -1818,7 +1819,7 @@ def t_want_to_do_star_on_a_mission(site, catalog):
     assert phone.is_visible(".ticket .marks-say") and "Saved" in phone.inner_text(".ticket .marks-say")
 
 
-def t_planned_chip_on_cards_and_want_to_do_isnt_planned_ahead(site, catalog):
+def t_planned_chip_on_cards_and_saved_for_later_isnt_planned_ahead(site, catalog):
     m = plan_mission(catalog)
     page = site.open(f"/packs/{m['pack']}/")
     put_plan(page, m, 2, 0)
@@ -1826,7 +1827,7 @@ def t_planned_chip_on_cards_and_want_to_do_isnt_planned_ahead(site, catalog):
     chip = page.locator(f'a.card[href="/missions/{m["id"]}/"] .planned-chip')
     chip.wait_for()
     assert chip.inner_text().startswith("Planned ") and page.locator(f'a.card[href="/missions/{m["id"]}/"] .want-chip').count() == 0
-    # a mission saved to Want to do days ago, then done: the save clears, but it isn't Planned Ahead (that needs a day)
+    # a mission saved for later days ago, then done: the save clears, but it isn't Planned Ahead (that needs a day)
     other = catalog["missions"][5]
     page.goto(site.base + f"/missions/{other['id']}/")
     page.click(".ticket .want-btn")
@@ -2684,8 +2685,8 @@ def t_my_plans_and_coming_up(site, catalog):
 
 
 def t_add_to_plan_someday_then_pick_a_day(site, catalog):
-    """Plan this mission saves straight to My plans; Someday saves it with no day (no calendar, no "Did you go?"), and
-    picking a day later moves that same plan rather than adding a second one."""
+    """Plan this mission saves straight to My plans; No day yet saves it for later (no calendar, no "Did you go?") on the
+    Saved for later tab, and picking a day there moves that same plan to My plans rather than adding a second one."""
     m = plan_mission(catalog)
     page = site.open(f"/missions/{m['id']}/")
     assert page.inner_text(".ticket .plan-btn").strip() == "Plan this mission"
@@ -2695,17 +2696,21 @@ def t_add_to_plan_someday_then_pick_a_day(site, catalog):
     page.check("#plan-someday")
     assert page.is_disabled("#plan-day") and not page.is_visible(".plan-cal-part") and not page.is_visible("#plan-remind")
     page.click(".plan-keep")
-    assert "Want to do" in page.inner_text(".plan-done")
+    assert "Saved for later" in page.inner_text(".plan-done")
     plans = page.evaluate("AmbleDone.plans()")
     assert len(plans) == 1 and plans[0]["day"] == "" and plans[0]["time"] is None, plans
     page.keyboard.press("Escape")
-    assert "want to do" in page.inner_text(".ticket .plan-note").lower()
+    assert "saved for later" in page.inner_text(".ticket .plan-note").lower()
     assert page.get_attribute(".ticket .want-btn", "aria-pressed") == "true", "the star shows it's saved"
     page.goto(site.base + "/me/plans/")
-    page.wait_for_selector("#plans-later")
-    item = page.inner_text(".plan-section:has(#plans-later) .plan-item")
-    assert "Want to do" in item and m["name"] in item and "Did you go" not in page.inner_text(".plans-app")
-    page.click(".plan-section:has(#plans-later) .plan-again")
+    page.wait_for_selector(".plans-app .plan-empty")
+    assert page.locator(".plans-app .plan-item").count() == 0, "My plans keeps only dated plans"
+    page.click(".plans-app a[href='/me/saved/']")
+    page.wait_for_url("**/me/saved/")
+    page.wait_for_selector(".saved-app .plan-item")
+    item = page.inner_text(".saved-app .plan-item")
+    assert "No day yet" in item and m["name"] in item and "Did you go" not in page.inner_text(".saved-app")
+    page.click(".saved-app .plan-again")
     page.wait_for_selector("#plan-dialog[open]")
     page.fill("#plan-day", "2027-08-14")
     page.click(".plan-keep")
@@ -2713,11 +2718,11 @@ def t_add_to_plan_someday_then_pick_a_day(site, catalog):
     plans = page.evaluate("AmbleDone.plans()")
     assert len(plans) == 1 and plans[0]["day"] == "2027-08-14", "the Someday plan got its day, not a second plan"
     page.keyboard.press("Escape")
+    page.wait_for_selector(".saved-app .plan-empty")
+    assert "Tap the star" in page.inner_text(".saved-app"), "an empty Saved for later says how to fill it"
+    page.goto(site.base + "/me/plans/")
     page.wait_for_selector("#plans-next ~ .plan-list .plan-item")
-    assert page.locator(".plan-section:has(#plans-later) .plan-item").count() == 0
-    assert "Tap the star" in page.inner_text(".plan-section:has(#plans-later)"), "an empty Want to do says how to fill it"
-    secs = page.eval_on_selector_all(".plans-app h2", "hs => hs.map(h => h.id)")
-    assert secs.index("plans-next") < secs.index("plans-later"), "dated plans come first, then Want to do"
+    assert "saved for later" not in page.inner_text(".plans-app"), "nothing saved: no pointer line"
 
 
 def t_did_you_go_marks_it_done_and_planned_ahead(site, catalog):
@@ -2804,7 +2809,7 @@ def t_profile_menu(site, catalog):
     page.wait_for_selector("#profile-menu:not([hidden])")
     assert btn.get_attribute("aria-expanded") == "true"
     labels = page.locator("#profile-menu a").all_inner_texts()
-    assert labels == ["My stamps and missions", "My plans", "Voting", "Support", "Start a free profile"], labels
+    assert labels == ["My stamps and missions", "My plans", "Saved for later", "Voting", "Support", "Start a free profile"], labels
     assert page.evaluate("document.activeElement.textContent") == "My stamps and missions", "the keyboard lands on the first item"
     page.keyboard.press("ArrowDown")
     assert page.evaluate("document.activeElement.textContent") == "My plans"
@@ -3673,15 +3678,22 @@ def t_count_js_stays_quiet_off_the_real_site(site, catalog):
 
 
 def t_profile_pages_share_tabs(site, catalog):
-    """Your profile's five pages share one top with tabs, and Plans counts what's coming up."""
+    """Your profile's six pages share one top with tabs; Plans counts dated plans to come, Saved for later what's saved."""
     page = site.open("/me/plans/")
     tabs = page.locator(".me-tabs .me-tab")
-    assert tabs.all_inner_texts() == ["Stamps", "Plans", "Messages", "Votes", "Settings"], tabs.all_inner_texts()
+    assert tabs.all_inner_texts() == ["Stamps", "Plans", "Saved for later", "Messages", "Votes", "Settings"], tabs.all_inner_texts()
     assert page.inner_text('.me-tab[aria-current="page"]').startswith("Plans") and page.inner_text("h1") == "My plans"
-    assert page.is_hidden(".me-tab-n"), "no plans yet: no count"
+    assert page.locator(".me-tab-n:visible").count() == 0, "no plans yet: no count"
     m = catalog["missions"][0]
     page.evaluate("m => window.AmbleDone.addPlan({mission: m.full_id, slug: m.id, name: m.name}, '', '')", m)
-    page.wait_for_function("() => document.querySelector('.me-tab-n').textContent === '1'")
+    page.wait_for_function("""() => document.querySelector('[data-tab="saved"] .me-tab-n').textContent === '1'
+                                    && document.querySelector('[data-tab="plans"] .me-tab-n').hidden""")
+    assert "1 mission saved for later" in page.inner_text(".plans-app"), "My plans points to Saved for later"
+    page.click('.me-tab[data-tab="saved"]')
+    page.wait_for_url("**/me/saved/")
+    assert page.inner_text('.me-tab[aria-current="page"]').startswith("Saved for later") and page.inner_text("h1") == "Saved for later"
+    page.wait_for_selector(".saved-app .plan-item")
+    assert m["name"] in page.inner_text(".saved-app .plan-item")
     page.click('.me-tab[data-tab="settings"]')
     page.wait_for_url("**/me/settings/")
     assert page.inner_text('.me-tab[aria-current="page"]') == "Settings"

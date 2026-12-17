@@ -184,7 +184,7 @@
   // ---- the "Plan this mission" dialog -----------------------------------------------------------------------
   var dlg = null;
   function info(m) { return { mission: m.full_id, slug: m.id || String(m.full_id).split("/")[1], name: m.name }; }
-  // "Plan this mission": a day (or no day yet, which is Want to do) saved to My plans, and then, optionally, to a calendar.
+  // "Plan this mission": a day saved to My plans (or no day yet, saved to Saved for later), and then, optionally, to a calendar.
   // opts: { day, time, someday, vote_name, from }   (from: what to focus after closing)
   function open(m, opts) {
     opts = opts || {};
@@ -261,9 +261,9 @@
       // the counts Stats keeps apart (site/js/count.js): saved for later, or given a day
       track(p.day === "" ? "mission_saved" : "plan_dated", { mission_id: info(m).slug });
       done.replaceChildren(icon("check", 18), el("span", {},
-        !made ? "Added. " : p.day === "" ? "Saved to Want to do. Pick a day in My plans whenever you're ready. "
+        !made ? "Added. " : p.day === "" ? "Saved for later. Pick a day whenever you're ready. "
           : "Saved to My plans. We'll ask how it went after " + prettyDay(p.day) + ". ",
-        made ? el("a", { href: "/me/plans/" }, "See My plans") : null));
+        made ? p.day === "" ? el("a", { href: "/me/saved/" }, "See Saved for later") : el("a", { href: "/me/plans/" }, "See My plans") : null));
       return true;
     }
     keep.addEventListener("click", function () { save("plan"); });
@@ -286,7 +286,7 @@
       el("p", { class: "gift-mission" }, icon("calendar", 18), opts.vote_name ? opts.vote_name + ": " + m.name : m.name),
       el("div", { class: "plan-grid" },
         el("div", { class: "done-field" }, el("label", { for: "plan-day", text: "Day" }), day,
-          el("label", { class: "check plan-someday" }, someday, "No day yet: save it to Want to do")),
+          el("label", { class: "check plan-someday" }, someday, "No day yet: save it for later")),
         whenRow, lengthRow, remindRow),
       season,
       el("div", { class: "plan-keep-row" }, keep),
@@ -318,7 +318,7 @@
       note.hidden = !next && !later;
       if (next) note.append(icon("check", 16), "Planned for " + prettyDay(next.day) + (next.time ? " at " + prettyTime(next.time) : "") + " · ",
                             el("a", { href: "/me/plans/" }, "My plans"));
-      else if (later) note.append(icon("star", 16), "In your Want to do list · ", el("a", { href: "/me/plans/" }, "My plans"));
+      else if (later) note.append(icon("star", 16), "Saved for later · ", el("a", { href: "/me/saved/" }, "See your saved missions"));
     }
     paint();
     window.addEventListener("amble:done", function () { if (wrap.isConnected) paint(); });
@@ -327,7 +327,7 @@
     return wrap;
   }
 
-  // ---- My plans (/me/plans/) and Coming up (/me/) ------------------------------------------------------------
+  // ---- My plans (/me/plans/), Saved for later (/me/saved/) and Coming up (/me/) ------------------------------------------------------------
   var catalog = null;
   function loadCatalog() {
     if (!catalog) catalog = fetch("/catalog.json", { cache: "force-cache" }).then(function (r) { return r.json(); })
@@ -366,14 +366,14 @@
   }
   function upcomingRow(p, by) {
     var m = by[p.mission], later = p.day === "";
-    // a Want to do save gets a day here; a dated one can go on a calendar (or change its day)
+    // a mission saved for later gets a day here; a dated one can go on a calendar (or change its day)
     var again = el("button", { type: "button", class: "btn small plan-again" }, icon("calendar", 18), later ? "Pick a day" : "Add to calendar");
     again.disabled = !m;
     again.addEventListener("click", function () { if (m) open(m, { day: later ? null : p.day, time: p.time, vote_name: p.vote_name, from: again }); });
     var remove = el("button", { type: "button", class: "linkish plan-remove" }, "Remove");
     remove.addEventListener("click", function () { if (window.AmbleDone) window.AmbleDone.removePlan(p.id); });
     return el("li", { class: "plan-item", "data-plan": p.id },
-      later ? el("p", { class: "plan-when-big plan-want" }, icon("star", 20), "Want to do")
+      later ? el("p", { class: "plan-when-big plan-want" }, icon("star", 20), "No day yet")
         : el("p", { class: "plan-when-big" }, el("time", { datetime: p.day, text: prettyDay(p.day) }), p.time ? el("span", { text: " · " + prettyTime(p.time) }) : null),
       el("p", { class: "plan-name" }, el("a", { href: "/missions/" + encodeURIComponent(p.slug) + "/" }, p.name)),
       fromLine(p) ? el("p", { class: "plan-from", text: fromLine(p) }) : null,
@@ -389,7 +389,7 @@
       loadCatalog().then(function (by) {
         var all = D.plans(), t = today();
         var past = all.filter(function (p) { return p.day && p.day < t; }), next = all.filter(function (p) { return p.day >= t; });
-        var later = all.filter(function (p) { return p.day === ""; }).sort(function (a, b) { return a.added_at < b.added_at ? 1 : -1; });
+        var later = all.filter(function (p) { return p.day === ""; }).length;
         var kids = [];
         if (lastSaid) kids.push(el("p", { class: "plan-said", role: "status" }, icon("check", 18), lastSaid), landed);
         if (past.length) kids.push(el("section", { class: "plan-section", "aria-labelledby": "plans-ask" },
@@ -399,15 +399,34 @@
           el("h2", { id: "plans-next", text: "Coming up" }),
           next.length ? el("ul", { class: "plan-list" }, next.map(function (p) { return upcomingRow(p, by); }))
             : el("p", { class: "plan-empty" }, "Nothing planned yet. Open any mission and tap ", el("b", { text: "Plan this mission" }), ", and it shows up here.")));
-        // Want to do: saved with the star (or "No day yet" here), newest first. Always shown, so people learn the star.
-        kids.push(el("section", { class: "plan-section", "aria-labelledby": "plans-later" },
-          el("h2", { id: "plans-later", text: "Want to do" }),
-          later.length ? el("p", { class: "hint", text: "No day yet, so no reminders. Pick a day when you're ready, then add it to your calendar." })
-            : el("p", { class: "plan-empty" }, "Nothing saved yet. Tap the star on any mission to save it here for later."),
-          later.length ? el("ul", { class: "plan-list" }, later.map(function (p) { return upcomingRow(p, by); })) : null));
+        // missions saved for later (no day yet) have their own tab; a line points there, since they used to live here
+        if (later) kids.push(el("p", { class: "plan-someday-line" }, icon("star", 16),
+          later === 1 ? "1 mission saved for later, with no day yet · " : later + " missions saved for later, with no day yet · ",
+          el("a", { href: "/me/saved/" }, "Saved for later")));
         kids.push(window.AmbleUtil.savedLine("Saved to your profile, so they show on all your devices.",
           "Saved on this device only. Start a free profile in Settings to keep them on all your devices."), live);
         root.replaceChildren.apply(root, kids.filter(Boolean));
+      });
+    }
+    draw();
+    window.addEventListener("amble:done", draw);
+  }
+  // Saved for later: missions saved with the star (or "No day yet" in Plan this mission), newest first. They're plans
+  // with no day (AmbleDone.want), so they sync and back up with My plans; picking a day moves one over there.
+  function mountSavedPage(root) {
+    function draw() {
+      var D = window.AmbleDone;
+      if (!D) return;
+      loadCatalog().then(function (by) {
+        var later = D.plans().filter(function (p) { return p.day === ""; }).sort(function (a, b) { return a.added_at < b.added_at ? 1 : -1; });
+        root.replaceChildren.apply(root, [
+          el("section", { class: "plan-section", "aria-labelledby": "saved-title" },
+            el("h2", { id: "saved-title", class: "sr", text: "Your saved missions" }),
+            later.length ? el("p", { class: "hint", text: "No day yet, so no reminders. Pick a day when you're ready and it moves to My plans." })
+              : el("p", { class: "plan-empty" }, "Nothing saved yet. Tap the star on any mission to save it here for later."),
+            later.length ? el("ul", { class: "plan-list" }, later.map(function (p) { return upcomingRow(p, by); })) : null),
+          window.AmbleUtil.savedLine("Saved to your profile, so they show on all your devices.",
+            "Saved on this device only. Start a free profile in Settings to keep them on all your devices.")].filter(Boolean));
       });
     }
     draw();
@@ -431,8 +450,8 @@
           return el("li", {}, el("time", { datetime: p.day, text: prettyDay(p.day) }), " · ",
             el("a", { href: "/missions/" + encodeURIComponent(p.slug) + "/" }, p.name));
         })) : null,
-        later.length ? el("p", { class: "plan-someday-line" }, icon("star", 16), later.length === 1 ? "Want to do: " : later.length + " you want to do, like ",
-          el("a", { href: "/missions/" + encodeURIComponent(later[0].slug) + "/" }, later[0].name)) : null,
+        later.length ? el("p", { class: "plan-someday-line" }, icon("star", 16),
+          el("a", { href: "/me/saved/" }, later.length === 1 ? "1 mission saved for later" : later.length + " missions saved for later")) : null,
         el("p", {}, el("a", { class: "btn small", href: "/me/plans/" }, "See all my plans", icon("arrow", 18)))].filter(Boolean));
     }
     draw();
@@ -450,6 +469,8 @@
     });
     var p = document.querySelector(".plans-app");
     if (p) mountPlansPage(p);
+    var s = document.querySelector(".saved-app");
+    if (s) mountSavedPage(s);
     var c = document.querySelector(".coming-up");
     if (c) mountComingUp(c);
   }

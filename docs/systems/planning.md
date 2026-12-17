@@ -8,7 +8,7 @@ Plans let visitors schedule an experience and optionally add it to an external c
 - [site/js/current.js](../../site/js/current.js)
 - [site/js/done.js](../../site/js/done.js)
 - [site/js/profile.js](../../site/js/profile.js)
-- [pages/me-plans.html](../../pages/me-plans.html)
+- [pages/me-plans.html](../../pages/me-plans.html) and [pages/me-saved.html](../../pages/me-saved.html)
 - [site/js/stamps.js](../../site/js/stamps.js)
 - [tools/smoke_test.py](../../tools/smoke_test.py)
 
@@ -19,17 +19,18 @@ Plans let visitors schedule an experience and optionally add it to an external c
 - Planning metadata can influence Planned Ahead and completion history. Preserve date semantics and original completion context.
 - Local day, start time, duration and timezone conversion require attention. A day-only plan must not become an unintended timed event.
 - Plan removal and completion should reconcile cleanly between devices and views.
-- A plan with no day is **Want to do** (it was called Someday): saved with the star (`AmbleDone.want`) or "No day yet" in Plan this mission. It never expires, gets no calendar, reminder or "Did you go?", and My plans lists it in its own Want to do section after the dated plans. Picking a day moves it rather than adding a second plan. Marking the mission done clears it, but only a dated plan makes the completion `via: "plan"` (Planned Ahead).
-- Counts (`count.js`): `mission_saved` for a Want to do save and `plan_dated` for a plan given a day, kept apart from `calendar_added`. A vote's automatic plan isn't counted.
+- A plan with no day is **Saved for later** (it was called Someday, then Want to do): saved with the star (`AmbleDone.want`) or "No day yet" in Plan this mission. It never expires, gets no calendar, reminder or "Did you go?", and is listed on the Saved for later profile tab (`/me/saved/`, `mountSavedPage` in `plans.js`). My plans only has dated plans, with a line pointing to Saved for later when something's there. Picking a day moves it rather than adding a second plan. Marking the mission done clears it, but only a dated plan makes the completion `via: "plan"` (Planned Ahead).
+- Counts (`count.js`): `mission_saved` for a Save for later and `plan_dated` for a plan given a day, kept apart from `calendar_added`. A vote's automatic plan isn't counted.
 
 ## When changing this system
 
-Test day-only and timed plans, all calendar formats, local time and daylight saving boundaries, editing/removing plans, completion and sync. Do not send actual events to a user's calendar during tests.
+Test day-only and timed plans, all calendar formats, local time and daylight saving boundaries, editing/removing plans, completion and sync. Test that a mission saved for later shows only on Saved for later, and moves to My plans (not copied) when it gets a day; the tab counts in `metabs.js` follow the same split. Do not send actual events to a user's calendar during tests.
 
 ## Related knowledge
 
 - [Local and synced state](profiles.md)
 - [Planned stamps](achievements.md)
+- [Mission marks counted for Stats](../standards/privacy.md)
 
 ---
 Return to the [documentation index](../INDEX.md).

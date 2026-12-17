@@ -16,7 +16,7 @@ The stamp book is rendered from mission completions, profile settings and option
 
 - `stamps.js` calculates earned stamps; `book.js` orders and renders them, and `home-notes.js` handles newly arrived notices.
 - Mission snapshots on completion records are deliberate: later mission catalog edits should not rewrite the historical facts used by a milestone.
-- Planned Ahead needs a plan with a day, made at least a day before the mission was done. A Want to do save (no day) doesn't count (Max, Dec 2026); completions already marked keep what they earned.
+- Planned Ahead needs a plan with a day, made at least a day before the mission was done. A mission saved for later (no day) doesn't count (Max, Dec 2026); completions already marked keep what they earned.
 - Some stamps depend on settings (for example home state and anniversary), plans or explicit grants. Use the real computation rather than reconstructing the criteria from SVG names.
 - Current behavior is derived, not a separate immutable ledger: `wouldLose` and the deletion flow in `done.js` warn when a removed completion would affect stamps. Changing that behavior requires a deliberate product decision.
 - Founder principle: no engagement streaks or manufactured loss. A historical completion correction is not the same as a punishment for inactivity.

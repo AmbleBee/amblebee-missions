@@ -88,16 +88,16 @@
 
 
 # ---------- Done ----------
-- title: Want to Do
+- title: Save for Later
   status: done
   date: 2026-12-17
   tag: website
-  summary: Found something good midweek but not ready to plan it? Tap the **gold star** and it waits in My plans until you are.
+  summary: Found something good midweek but not ready to plan it? Tap the **gold star** and it waits in **Saved for later** on your profile until you are.
   items:
-    - "Every mission has a gold star for **Want to do** right beside the red X for **Not for us**, and each one tells you what it did when you tap it"
-    - "Mission cards show a star for missions you want to do and the day for ones you've planned, next to Done"
-    - "**My plans** lists your dated plans first, then your Want to do list. Pick a day whenever you're ready"
-    - "Someday plans are now part of Want to do"
+    - "Every mission has a gold star for **Save for later** right beside the red X for **Not for us**, and each one tells you what it did when you tap it"
+    - "Mission cards show a star for missions you've saved and the day for ones you've planned, next to Done"
+    - "Your profile has a new **Saved for later** tab, next to Plans. Pick a day whenever you're ready and it moves to My plans"
+    - "Someday plans are now part of Saved for later"
 
 - title: "Housecleaning, Part 7: The Back Office"
   status: done

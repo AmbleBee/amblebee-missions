@@ -16,11 +16,11 @@ Source of truth: the code on `main`, together with authoritative schemas and app
 - [Mission packs and collections](systems/mission-packs.md) — State packs, regions, pack counts, pack tiers, collections, Amble Anywhere.
 - [Mission Manager](systems/mission-manager.md) — Local editor, dashboard, YAML save, coverage, link check, drafts.
 - [Maps and location](systems/maps.md) — State map, pins, ZIP/city lookup, distance, tier display.
-- [Local history and optional profiles](systems/profiles.md) — Completions, local data, profile links, sync, recovery, preferences, devices, feedback.
+- [Local history and optional profiles](systems/profiles.md) — Completions, local data, profile tabs, Not for us and Save for later marks, profile links, sync, recovery, preferences, devices, feedback.
 - [After the adventure photo cards (BETA)](systems/photo-cards.md) — Make a photo card from a done mission: crop, four shapes, stays on the device.
 - [Achievements and stamp book](systems/achievements.md) — Stamp computation, permanent milestones, planned ahead, gift stamps.
 - [Voting and polls](systems/voting.md) — Friends votes, official polls, outcomes, share links.
-- [Mission planning and calendars](systems/planning.md) — Current mission, date/time, calendar export, reminders, plan completion.
+- [Mission planning and calendars](systems/planning.md) — Current mission, date/time, My plans, Saved for later (plans with no day), calendar export, reminders, plan completion.
 - [Field Notes website](systems/fieldnotes.md) — Blog rendering, published posts, tags, photos, static pages.
 - [AmbleBee programs](systems/programs.md) — After Dark, program pages, membership, program tabs.
 - [Intake integration boundary](systems/intake-integration.md) — Forms, public API, status, profile messages, optional service, shared contracts.
