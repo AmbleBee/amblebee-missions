@@ -31,7 +31,7 @@ Find the exact route in Intake's public router before altering a payload. Test b
 
 ## Changing an API call
 
-Intake owns the API contract. Its proposed change policy (ADR-0002 in `amblebee-intake`, not yet accepted) comes down to this for the website:
+Intake owns the API contract. Its change policy (ADR-0002 in `amblebee-intake`, accepted) comes down to this for the website:
 
 - **Merging here is going live.** If a change needs a new Intake route or field, Intake is deployed first, not just merged. This PR merges after that.
 - **Cope with an older Intake.** A new feature treats a `404` or a missing response field as "not available yet" and hides itself or shows the usual trouble message. Then a late Intake deploy or an Intake rollback can't break a page.
