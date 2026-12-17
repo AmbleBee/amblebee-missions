@@ -1,0 +1,34 @@
+# Frontend and mission tests
+
+The repository uses Python validation scripts and Playwright browser smoke tests, with multiple engines in CI.
+
+## Source map
+
+- [README.md](../../README.md)
+- [.github/workflows/pages.yml](../../.github/workflows/pages.yml)
+- [tools/smoke_test.py](../../tools/smoke_test.py)
+- [tools/contrast_audit.py](../../tools/contrast_audit.py)
+- [tools/test_checker.py](../../tools/test_checker.py)
+- [tools/mission_management/safety_test.py](../../tools/mission_management/safety_test.py)
+- [tools/mission_management/history_test.py](../../tools/mission_management/history_test.py)
+- [tools/mission_management/search_test.py](../../tools/mission_management/search_test.py)
+
+## How it works and what to preserve
+
+- For catalog rules, run the validation and checker tests first. For UI changes generate a current local site before testing; otherwise tests may exercise stale `_site/`.
+- README documents `pip install playwright==1.64.1`, browser installation and `python tools/smoke_test.py`. The workflow runs Chromium, Firefox and WebKit for full-test cases.
+- Use `tools/contrast_audit.py` for rendered contrast, and manager safety/history/search tests for corresponding editor changes.
+- Add a regression assertion for changed behavior, not just a screenshot or a pass message. Prefer fixtures and local state; avoid modifying production or contacting real accounts.
+- CI distinguishes content-only pushes from full-test changes. Root docs edits currently fall into the full-test category; no CI rule is changed by the documentation package.
+
+## When changing this system
+
+Choose tests using the source map of the affected feature. Report actual commands/outcomes, not assumed coverage. A failing unrelated test still needs disclosure; don't disable it to complete a change.
+
+## Related knowledge
+
+- [Build a fresh site](build.md)
+- [Catalog checks](validation.md)
+
+---
+Return to the [documentation index](../INDEX.md).

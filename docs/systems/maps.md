@@ -1,0 +1,39 @@
+# Maps and location
+
+The map and distance filters use catalog coordinates plus committed lookup data. Current location choices are primarily processed in the browser.
+
+## Source map
+
+- [pages/map.html](../../pages/map.html)
+- [site/js/map.js](../../site/js/map.js)
+- [site/js/main.js](../../site/js/main.js)
+- [site/js/core.js](../../site/js/core.js)
+- [site/js/util.js](../../site/js/util.js)
+- [site/usmap.json](../../site/usmap.json)
+- [tools/build_usmap.py](../../tools/build_usmap.py)
+- [tools/build_cities.py](../../tools/build_cities.py)
+- [tools/build_zips.py](../../tools/build_zips.py)
+- [tools/check_pins.py](../../tools/check_pins.py)
+- [data/zips.json](../../data/zips.json)
+- [data/cities.json](../../data/cities.json)
+
+## How it works and what to preserve
+
+- `map.js` renders country/state/mission detail views and coverage indicators; `site/usmap.json` contains the generated US honeycomb geometry.
+- `main.js` handles entered ZIPs/cities, distance preferences, geolocation and local place selection; `core.js` provides distance helpers.
+- ZIP and city files are lookup inputs, regenerated with their builders rather than edited casually. Map pin correctness is the mission-specific coordinate field, not the center of its state.
+- State-tier badges follow live mission totals. `check_pins.py` checks state consistency offline, but does not certify the visitor arrival point.
+- Preserve privacy: counting a selected place by state is different from sending an exact ZIP/city with an explicitly requested no-match report.
+
+## When changing this system
+
+Test map navigation, sparse/no coverage, unit conversions, known coordinates, no place selection, and nearby filter consistency. Run `python tools/check_pins.py` and validate affected mission YAML. For coordinate edits, verify the actual practical arrival point from authoritative sources.
+
+## Related knowledge
+
+- [Coverage](mission-packs.md)
+- [Distance filtering](mission-discovery.md)
+- [Location handling](../standards/privacy.md)
+
+---
+Return to the [documentation index](../INDEX.md).
