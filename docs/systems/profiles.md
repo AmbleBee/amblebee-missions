@@ -9,10 +9,13 @@ Website history is local-first. Optional profiles synchronize history and settin
 - [site/js/me.js](../../site/js/me.js)
 - [site/js/current.js](../../site/js/current.js)
 - [site/js/qr.js](../../site/js/qr.js)
-- [site/js/metabs.js](../../site/js/metabs.js): the profile tabs (Stamps, Plans, Saved for later, Messages, Votes, Settings; built by `ME_TABS` in `tools/build_pages.py`), with counts on Plans (dated plans to come) and Saved for later
+- [site/js/metabs.js](../../site/js/metabs.js): the profile tabs' counts (Plans: dated plans to come; Saved for later) and Messages dot, and on phones scrolling the current tab into view
+- [tools/build_pages.py](../../tools/build_pages.py): `ME_TABS` builds the profile tabs (Stamps, Plans, Saved for later, Messages, Votes, Settings); each `me-*` page is also listed in `INFO_PAGES`, `WIDE_PAGES`, `NOINDEX_PAGES`, `PAGE_PATHS` and `CARD_EYEBROW`
+- [site/nav.js](../../site/nav.js): the profile menu (My plans, Saved for later, Messages, Voting, ...)
 - [site/js/home-notes.js](../../site/js/home-notes.js)
 - [pages/me.html](../../pages/me.html)
 - [pages/me-settings.html](../../pages/me-settings.html)
+- [pages/me-plans.html](../../pages/me-plans.html) and [pages/me-saved.html](../../pages/me-saved.html) (their lists are in `plans.js`, see [planning](planning.md))
 - [tools/smoke_test.py](../../tools/smoke_test.py)
 
 ## How it works and what to preserve
@@ -30,6 +33,8 @@ Website history is local-first. Optional profiles synchronize history and settin
 ## When changing this system
 
 For record shape changes inspect `done.js`, `profile.js` and the Intake profiles implementation and tests. Test offline use, export/import, multiple devices, recovery, deletion, and note handling with synthetic data. Don't call a live API to test a real visitor account.
+
+Adding or renaming a profile tab: update `ME_TABS` and the page lists in `build_pages.py`, the profile menu in `nav.js`, `metabs.js` if the tab shows a count (it finds tabs by `data-tab`, the first word of the label), and the smoke tests `t_profile_pages_share_tabs` and `t_profile_menu`.
 
 ## Related knowledge
 

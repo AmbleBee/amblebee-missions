@@ -24,12 +24,13 @@ Plans let visitors schedule an experience and optionally add it to an external c
 
 ## When changing this system
 
-Test day-only and timed plans, all calendar formats, local time and daylight saving boundaries, editing/removing plans, completion and sync. Do not send actual events to a user's calendar during tests.
+Test day-only and timed plans, all calendar formats, local time and daylight saving boundaries, editing/removing plans, completion and sync. Test that a mission saved for later shows only on Saved for later, and moves to My plans (not copied) when it gets a day; the tab counts in `metabs.js` follow the same split. Do not send actual events to a user's calendar during tests.
 
 ## Related knowledge
 
 - [Local and synced state](profiles.md)
 - [Planned stamps](achievements.md)
+- [Mission marks counted for Stats](../standards/privacy.md)
 
 ---
 Return to the [documentation index](../INDEX.md).
