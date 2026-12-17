@@ -3486,14 +3486,16 @@ def t_count_js_stays_quiet_off_the_real_site(site, catalog):
     ctx.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => false})")
     real = ctx.new_page()
     real.set_default_timeout(TIMEOUT_MS)
-    real.on("request", lambda r: sent.append(r.url) if r.url.startswith(INTAKE + "/hit") else None)
+    asked = []   # every request to /hit, with its method: a CORS check (OPTIONS) may come before the hit itself
+    real.on("request", lambda r: asked.append(f"{r.method} {r.resource_type}") if r.url.startswith(INTAKE + "/hit") else None)
     real.goto("https://amblebee.com/")
     deadline = datetime.now() + timedelta(seconds=10)
-    while not sent and datetime.now() < deadline:
+    posts = lambda: [a for a in asked if a.startswith("POST")]
+    while not posts() and datetime.now() < deadline:
         real.wait_for_timeout(100)
     real.wait_for_timeout(300)
-    assert len(sent) == 1, f"the first page load on amblebee.com sent {len(sent)} hits, not 1"
-    assert all(h.get("p") == "/" for h in site.intake.hits), site.intake.hits
+    assert len(posts()) == 1, f"the first page load on amblebee.com sent {len(posts())} hits, not 1: {asked}"
+    assert all(h.get("p") == "/" for h in site.intake.hits if h), site.intake.hits   # WebKit doesn't show a beacon's body
 
 
 def t_profile_pages_share_tabs(site, catalog):
