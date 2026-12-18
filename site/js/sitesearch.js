@@ -115,7 +115,7 @@
   }
 
   function draw() {
-    const scope = box.dataset.scope || "missions";
+    const scope = box.dataset.scope || "all";
     words = searchWords(query());
     const typed = words.length > 0;
     const results = scope === "fieldnotes" || (scope === "all" && typed);

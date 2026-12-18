@@ -1957,12 +1957,12 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .pf-bar .pf-modes { position: relative; flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 4px;
   border-radius: 24px; background: var(--linen); }
 .pf-bar .pf-modes label { position: relative; z-index: 1; }
-.pf-bar .pf-modes span { width: 100%; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 20px; background: transparent; box-shadow: none;
+.pf-bar .pf-modes label > span { width: 100%; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 20px; background: transparent; box-shadow: none;
   color: var(--walnut); white-space: nowrap; transition: color .22s ease; }
 .pf-bar .pf-modes input:checked + span { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
-.pf-bar .pf-modes .seg-thumb { border-radius: 20px; background: var(--sage-tint); box-shadow: inset 0 0 0 2px var(--sage); }   /* not the spans' transparent */
+.pf-bar .pf-modes .seg-thumb { border-radius: 20px; background: var(--sage-tint); box-shadow: inset 0 0 0 2px var(--sage); }
 .pf-bar .pf-modes.seg-live input:checked + span { background: transparent; box-shadow: none; }
-@media (prefers-reduced-motion: reduce) { .pf-bar .pf-modes span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pf-bar .pf-modes label > span { transition: none; } }
 .pf-bar2 { margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--linen); }
 .pf-from-pill { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 14px; color: var(--walnut-soft); }
 .pf-from { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
@@ -2059,7 +2059,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
   .pf-bar { flex-wrap: wrap; }
   .pf-search-row { flex-basis: 100%; }
   .pf-bar .pf-modes { flex: 1 1 100%; }
-  .pf-bar .pf-modes span { min-height: 44px; padding: 0 8px; font-size: .95rem; }
+  .pf-bar .pf-modes label > span { min-height: 44px; padding: 0 8px; font-size: .95rem; }
   .pf-bar2 { row-gap: 4px; }
   .pf-from-pill { flex: 1 1 100%; padding-left: 12px; }
   .pf-from { flex: 1; }
@@ -2625,6 +2625,9 @@ h1[tabindex="-1"]:focus { outline: none; }
 .search-list-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-bottom: 14px; }
 .search-list-head h2 { margin: 0; }
 .every-page .badge { flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--honey-tint); color: var(--walnut); display: flex; align-items: center; justify-content: center; }
+/* the three place cards are the same height in a row: the home slot is the grid item, so its card fills it */
+.home-slot { display: flex; flex-direction: column; min-width: 0; }
+.home-slot > * { flex: 1; }
 .home-card, .any-card, .home-ask { display: flex; gap: 18px; align-items: flex-start; padding: 22px 24px; border-radius: 20px; text-decoration: none; }
 .home-card .badge, .any-card .badge, .home-ask .badge { width: 56px; height: 56px; border-radius: 14px; }
 .home-card { background: var(--fill); color: #FFFDF8; box-shadow: 0 5px 0 var(--fill-shadow); }
@@ -2632,23 +2635,24 @@ h1[tabindex="-1"]:focus { outline: none; }
 .home-card .badge { background: #FFFDF8; color: var(--sage-deep); }
 .home-card small { font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #E3EAD6; }
 .home-card .home-change { text-decoration: underline; }
-.home-card .home-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-.home-card .home-name b { font: 600 1.9rem var(--display); }
+.home-card .home-name { font: 600 1.9rem/1.15 var(--display); }
+.home-card .home-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.home-card .tier-pill { align-self: auto; background: transparent; color: #FFFDF8; box-shadow: inset 0 0 0 1.5px rgba(255, 253, 248, .6); }   /* a ring: the text stays on the card sage */
 .home-card .state-n { color: #E3EAD6; }
 .home-card .home-desc { color: #E3EAD6; }
 .any-card { background: var(--paper); color: var(--walnut); box-shadow: 0 2px 0 var(--line); }
 .any-card small { font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--honey-deep); }
-.any-card b { font: 600 1.6rem var(--display); color: var(--ink); }
+.any-card b { font: 600 1.6rem/1.15 var(--display); color: var(--ink); }
 .home-ask { border: 3px dashed var(--line-strong); background: var(--linen); }
 .home-ask .badge { color: var(--honey-deep); }
-.home-ask h2 { font-size: 1.6rem; margin: 0 0 6px; }
+.home-ask h2 { font-size: 1.6rem; line-height: 1.15; margin: 0 0 6px; }
 .home-ask p { margin: 0 0 10px; }
 .home-ask-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .every-page .state-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .tier-pill { align-self: flex-start; border-radius: 999px; padding: 2px 10px; font-size: .75rem; font-weight: 800; }
 .state-n { font-size: .85rem; color: var(--walnut-soft); }
 /* the Every state card: six state chips that follow Distance from, then All N states… and Map */
-.st-card { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; border-radius: 20px; background: var(--paper); color: var(--walnut);
+.st-card { display: flex; flex-direction: column; gap: 8px; padding: 22px 24px; border-radius: 20px; background: var(--paper); color: var(--walnut);
   box-shadow: 0 2px 0 var(--line); }
 .st-card > small { font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--sage-deep); }
 .st-card h3 { margin: 0; font: 600 1.45rem var(--display); color: var(--ink); }
@@ -2677,19 +2681,20 @@ h1[tabindex="-1"]:focus { outline: none; }
 .st-all-list span { color: var(--walnut-soft); font-weight: 600; }
 .st-horizon { margin: 8px 6px 0; font-size: .9rem; }
 .st-map { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--sage-deep); white-space: nowrap; }
-/* the scope pill beside the search: All | Missions | Field notes. Like the moods, but its pill is solid walnut so it
-   reads as the top level (light text on it). In dark mode it is the shared sage ring (see the block after it) */
+/* the scope pill beside the search: All | Missions | Field notes. Like the moods, but its pill is solid sage (like the
+   homepage moods and mi / km) so it reads as the top level over the sage-tint moods. In dark mode it is the shared
+   sage ring (see the block after it) */
 .pf-bar .pf-scope { position: relative; flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 4px;
   border-radius: 24px; background: var(--linen); box-shadow: inset 0 0 0 2px var(--line); }
 .pf-scope label { position: relative; z-index: 1; }
 .pf-scope input { position: absolute; opacity: 0; pointer-events: none; }
-.pf-scope span { display: flex; width: 100%; justify-content: center; align-items: center; min-height: 40px; padding: 0 22px; border-radius: 20px;
+.pf-scope label > span { display: flex; width: 100%; justify-content: center; align-items: center; min-height: 40px; padding: 0 22px; border-radius: 20px;
   background: transparent; box-shadow: none; font-weight: 800; color: var(--walnut); white-space: nowrap; cursor: pointer; transition: color .22s ease; }
-.pf-scope input:checked + span { background: var(--walnut); color: var(--paper); }
+.pf-scope input:checked + span { background: var(--fill); color: #FFFDF8; }
 .pf-scope input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
-.pf-scope .seg-thumb { border-radius: 20px; background: var(--walnut); box-shadow: none; }
+.pf-scope .seg-thumb { border-radius: 20px; background: var(--fill); box-shadow: none; }
 .pf-scope.seg-live input:checked + span { background: transparent; }
-@media (prefers-reduced-motion: reduce) { .pf-scope span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pf-scope label > span { transition: none; } }
 /* dark mode: every sliding pill is the same ring, a sage ring on dark sage with light sage text, so no solid light or
    solid sage patch glares on the dark page (Max, Dec 2026). The scope pill, the homepage moods and mi / km join the
    toolbar moods and the Filters tabs, which already looked like this. Light mode keeps each toggle's own pill. */
@@ -2705,7 +2710,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .search-page .pf-place { width: 8.5rem; }
 @media (min-width: 761px) { .search-page .pf-bar2 .pf-pack { max-width: 10.5rem; } }
 .search-page .pf-bar2 .pf-modes { grid-template-columns: repeat(3, auto); }
-.search-page .pf-bar2 .pf-modes span { padding: 0 16px; }
+.search-page .pf-bar2 .pf-modes label > span { padding: 0 16px; }
 .search-page .pf-bar2 .pf-right { padding-left: 8px; }
 /* the context row in All and Field notes */
 .pf-ctx { flex-wrap: wrap; min-height: 52px; padding-left: 14px; }
@@ -2748,12 +2753,17 @@ h1[tabindex="-1"]:focus { outline: none; }
 .sr-none p { margin: 0; }
 @media (max-width: 760px) {
   .pf-bar .pf-scope { flex: 1 1 100%; }
-  .pf-scope span { min-height: 44px; padding: 0 8px; }
+  .pf-scope label > span { min-height: 44px; padding: 0 8px; }
   .search-page .pf-place { flex: 1; width: auto; }
   .pf-ctx { padding-left: 6px; }
   .ctx-jumps { margin-left: 0; }
   .ctx-order { margin-left: 0; }
   .st-chips { grid-template-columns: 1fr 1fr; }
+}
+/* small phones: two state chips a row leave no room for a badge and "Washington 62", so the badge goes, not the name */
+@media (max-width: 440px) {
+  .st-chip { padding-left: 14px; }
+  .every-page .st-chip .badge { display: none; }
 }
 
 /* ---- Programs (tools/build_programs.py, site/js/program.js): /programs/<id>/, laid out like Privacy (.pg) ---- */

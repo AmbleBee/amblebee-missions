@@ -54,14 +54,16 @@
   // Search and the vibe pages: a search box over the same words the old home page list searched
   const search = searchable ? h("input", { type: "search", id: "pf-q", class: "pf-search", placeholder: "Search: waterfall, Seattle, oysters, rainy day…",
     autocomplete: "off", enterkeyhint: "search", "aria-label": everything ? "Search these missions" : "Search this pack" }) : null;
-  // Search's scope pill: what the box searches. Missions (the default, no ?in=) is this file's list with every tool;
-  // All and Field notes (?in=all, ?in=fieldnotes) swap row 2 for a context row that site/js/sitesearch.js fills.
+  // Search's scope pill: what the box searches. All (the default, no ?in=) and Field notes (?in=fieldnotes) swap row 2
+  // for a context row that site/js/sitesearch.js fills; Missions (?in=missions) is this file's list with every tool.
+  // A link to one state (?pack=, e.g. an old All missions link) opens in Missions, where the state menu is.
   // The place set in Distance from never goes in the address.
   const SCOPES = { all: ["All", "Search AmbleBee: waterfall, stamps, with kids…", "Search missions, Field notes and the FAQ"],
     missions: ["Missions", "Search missions: waterfall, Seattle, oysters, rainy day…", "Search missions"],
     fieldnotes: ["Field notes", "Search posts: waterfalls, camera, Portland…", "Search Field notes"] };
-  const wantScope = new URLSearchParams(location.search).get("in");
-  let scope = scoped && SCOPES[wantScope] ? wantScope : "missions";
+  const asked = new URLSearchParams(location.search);
+  const wantScope = asked.get("in") || (asked.get("pack") ? "missions" : "all");
+  let scope = scoped && SCOPES[wantScope] ? wantScope : scoped ? "all" : "missions";
   const scopes = scoped && search ? h("div", { class: "pf-scope", role: "radiogroup", "aria-label": "Search in" },
     Object.keys(SCOPES).map((v) => chip("pf-in", v, SCOPES[v][0], "radio"))) : null;
   if (scopes) scopes.querySelector(`input[value="${scope}"]`).checked = true;
@@ -91,7 +93,7 @@
     ctx.hidden = v === "missions";
     under.hidden = v !== "missions";
     const u = new URL(location.href);
-    if (v === "missions") u.searchParams.delete("in"); else u.searchParams.set("in", v);
+    if (v === "all") u.searchParams.delete("in"); else u.searchParams.set("in", v);
     history.replaceState(history.state, "", u);
     box.dispatchEvent(new CustomEvent("pf:scope", { detail: { scope: v } }));
     if (applyNow) applyNow();
