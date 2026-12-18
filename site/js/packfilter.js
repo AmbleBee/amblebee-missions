@@ -117,11 +117,16 @@
         h("p", { class: "pf-ask-note" }, label ? `Sends these words and ${label} (your Distance from) to AmbleBee, nothing else.`
           : "Only these words are sent, with nothing about you. Set Distance from first and we'll know where to look."));
     }
-    // line 1: search (where there is one) with the moods beside it; line 2: Distance from, then the pack menu, sort
-    // and Filters on the right
-    box.replaceChildren(h("div", { class: "pf-bar" }, search ? h("div", { class: "pf-search-row", role: "search" }, search) : "", moods),
-      h("div", { class: "pf-bar pf-bar2" }, placeForm, h("div", { class: "pf-right" }, packSel, sort, more)),
-      placeMsg, panel, count);
+    // a "tidy tray", like the site header: line 1 is the search (where there is one) with the moods beside it; line 2
+    // is Distance from, then the pack menu, sort and Filters on the right. Under the tray: the count and the place note.
+    // A pack page has no search, so its moods share line 1 with sort and Filters, and Distance from has line 2.
+    const right = h("div", { class: "pf-right" }, packSel, packSel ? h("span", { class: "pf-sep", "aria-hidden": "true" }) : "", sort, more);
+    const fromPill = h("div", { class: "pf-from-pill" }, svg(ICON.pin, 18), placeForm);
+    box.replaceChildren(h("div", { class: "pf-tray" },
+      search ? h("div", { class: "pf-bar" }, h("div", { class: "pf-search-row", role: "search" }, svg(ICON.search, 20), search), moods)
+        : h("div", { class: "pf-bar" }, moods, right),
+      h("div", { class: "pf-bar pf-bar2" }, fromPill, search ? right : "")),
+      panel, h("div", { class: "pf-under" }, count, placeMsg));
     grid.after(empty);
 
     function toggle(on) {
