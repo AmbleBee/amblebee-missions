@@ -1277,6 +1277,9 @@ def t_faq_questions_open_and_search_filters_them(site, catalog):
     assert total >= 10 and page.locator(".faq-item[open]").count() == 0, "every question starts closed"
     page.click("#cost summary")
     assert page.locator("#cost[open]").count() == 1 and page.is_visible("#cost .faq-a"), "clicking a question opens its answer"
+    page.hover("#cost summary")   # a tapped question stays hovered on phones; its background once covered the ring's top edge
+    ring = page.eval_on_selector("#cost", "e => { const c = getComputedStyle(e); return [c.borderTopWidth, c.borderTopColor, c.borderBottomColor] }")
+    assert ring[0] != "0px" and ring[1] == ring[2] and ring[1] not in ("rgba(0, 0, 0, 0)", "transparent"), f"an open question has a ring all the way round: {ring}"
     page.fill("#faq-q", "credit")
     assert page.locator(".faq-item:not([hidden])").count() == 1 and page.locator("#credit[open]").count() == 1
     assert "1 answer matches" in page.inner_text(".faq-count")
