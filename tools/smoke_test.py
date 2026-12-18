@@ -2433,6 +2433,41 @@ def t_a_new_stamp_lands_after_mark_done(site, catalog):
     assert calm.evaluate("getComputedStyle(document.querySelector('.stamp-landing .stamp-img')).animationName") == "none"
 
 
+def t_mark_done_lands_only_the_stamps_it_earned(site, catalog):
+    """Marking a mission done once showed First Steps, Lovebirds, Had My Say, Valuable Feedback and more as new stamps,
+    though they'd been earned weeks before: stamps that came in with a profile sync had never been "seen" in this browser.
+    Mark done (and Did you go? on Plans) lands only the stamps that completion itself added."""
+    page = site.open("/")
+    key = give_profile(site, page)
+    site.intake.profiles[key]["had_my_say"] = "2026-11-02"
+    site.intake.profiles[key]["gifts"] = {"valuable-feedback": "2026-11-19"}
+    page.evaluate("() => { const p = JSON.parse(localStorage.getItem('amble.profile')); p.last = 1; localStorage.setItem('amble.profile', JSON.stringify(p)); }")
+    date = next(m for m in catalog["missions"] if m["mode"] == "date")
+    other = next(m for m in catalog["missions"] if m["id"] != date["id"])
+    page.goto(site.base + f"/missions/{other['id']}/")
+    page.wait_for_function("() => { const p = JSON.parse(localStorage.getItem('amble.profile') || 'null'); return p && p.gifts && p.gifts['valuable-feedback'] && p.hadMySay; }")
+    # a date mission done last year, and a "seen" list from before any of it reached this browser (as after a sync)
+    page.evaluate("""m => {
+        localStorage.setItem('amble.done', JSON.stringify({v: 1, hidden: [], done: [{mission: m, done_at: '2025-10-04T18:00:00Z',
+            snapshot: {pack: 'anywhere', mode: 'date', setting: 'any', time_of_day: 'any', themes: []}}]}));
+        localStorage.setItem('amble.stamps.seen', '[]');
+    }""", date["full_id"])
+    page.reload()
+    page.wait_for_selector(".done-mark")
+    held = page.evaluate("AmbleStamps.held()")
+    assert {"first-steps", "lovebirds", "had-my-say", "valuable-feedback"} <= set(held), held
+    mark(page)
+    page.wait_for_selector(".stamp-landing")
+    text = page.inner_text(".stamp-landing")
+    year = page.evaluate("new Date().getFullYear()")
+    assert f"Our Year of Adventures: {year}" in text, text
+    for old in ("First Steps", "Lovebirds", "Had My Say", "Valuable Feedback"):
+        assert old not in text, f"{old} was already yours, so it isn't new: {text}"
+    assert page.locator(".stamp-landing .stamp-img").count() == 1, "only the one stamp this time earned"
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.stamps.seen'))") == [f"our-year-{year}"], \
+        "what landed counts as seen; nothing else is marked seen behind your back"
+
+
 def t_stamp_book_in_order_with_find_pages(site, catalog):
     page = site.open("/me/")
     page.wait_for_selector(".book")

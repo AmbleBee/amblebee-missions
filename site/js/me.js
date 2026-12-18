@@ -16,9 +16,12 @@
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  function stampNews() {   // stamps that something done on this page just earned, as words for the status line
+  // stamps that something done on this page just earned, as words for the status line: take stampsNow() right
+  // before the change and pass it in, so stamps you already had never show as new
+  function stampsNow() { return ST ? ST.held() : []; }
+  function stampNews(before) {
     if (!ST) return "";
-    var news = ST.fresh();
+    var news = ST.gained(before);
     if (!news.length) return "";
     return " That earned " + (news.length === 1 ? "a new stamp: " : news.length + " new stamps: ") + news.map(function (x) { return x.name; }).join(", ") + ".";
   }
@@ -131,11 +134,11 @@
       r.readAsText(f);
     });
     function bring(text) {
-      var res = D.importText(text);
+      var before = stampsNow(), res = D.importText(text);
       if (!res) { say("That doesn't look like an AmbleBee backup. Check you copied all of it.", true); return; }
       paste.value = "";
       say((res.added ? "Added " + res.added + (res.added === 1 ? " mission." : " missions.") + (res.total > res.added ? " The rest were already here." : "")
-        : "Everything in that backup was already here.") + stampNews());
+        : "Everything in that backup was already here.") + stampNews(before));
     }
     app.append(el("section", { class: "me-backup", id: "keep", "aria-labelledby": "me-backup-title" },
       el("h2", { id: "me-backup-title", text: "Keep a copy" }),
@@ -157,7 +160,8 @@
 
     // home state, for Home Sweet Home
     var state = el("select", { id: "me-home", onchange: function () {
-      D.setSettings({ home_state: state.value }); say((state.value ? "Home state saved." : "Home state cleared.") + stampNews()); refocus("me-home");
+      var before = stampsNow();
+      D.setSettings({ home_state: state.value }); say((state.value ? "Home state saved." : "Home state cleared.") + stampNews(before)); refocus("me-home");
     } }, el("option", { value: "", text: "Not set" }));
     Object.keys(ST.states).forEach(function (id) { state.append(el("option", { value: id, text: ST.states[id], selected: set.home_state === id })); });
 
@@ -172,9 +176,9 @@
         if (!month.value && !day.value && set.anniversary) { D.setSettings({ anniversary: null }); say("Anniversary cleared."); refocus(which); }
         return;
       }
-      var dd = Math.min(+day.value, DAYS_IN[+month.value - 1]);
+      var dd = Math.min(+day.value, DAYS_IN[+month.value - 1]), before = stampsNow();
       D.setSettings({ anniversary: month.value + "-" + ("0" + dd).slice(-2) });
-      say("Anniversary saved." + stampNews()); refocus(which);
+      say("Anniversary saved." + stampNews(before)); refocus(which);
     }
     month.addEventListener("change", function () { saveAnn("me-ann-month"); });
     day.addEventListener("change", function () { saveAnn("me-ann-day"); });

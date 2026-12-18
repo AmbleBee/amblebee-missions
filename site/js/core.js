@@ -125,6 +125,7 @@ function svg(markup, size = 22) {
 }
 const ICON = {   // interface artwork only (never mission data). Pack icons come from icons/packs/ via icons.json
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>',
   pin: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
   checkmark: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   arrow: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',

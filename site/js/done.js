@@ -551,9 +551,10 @@
     function say(text) { live.textContent = ""; setTimeout(function () { live.textContent = text; }, 50); }
     // stamps earned by what was just done here land under the heading (site/js/stamps.js), and stay until the box goes
     var landed = [], landNow = false;
-    function stampCheck() {
+    function stampsNow() { return window.AmbleStamps ? window.AmbleStamps.held() : []; }   // take right before api.add
+    function stampCheck(before) {
       if (!window.AmbleStamps) return "";
-      var news = window.AmbleStamps.fresh();
+      var news = window.AmbleStamps.gained(before);   // only what this time done added, never stamps you already had
       if (!news.length) return "";
       landed = news; landNow = true;
       return " " + (news.length === 1 ? "New stamp: " : "New stamps: ") + news.map(function (s) { return s.name; }).join(", ") + ".";
@@ -728,9 +729,9 @@
         el("p", {}, "You planned this for " + (window.AmblePlans ? window.AmblePlans.prettyDay(p.day) : pretty(when.toISOString())) + ". ", el("b", { text: "Did you go?" })),
         el("div", { class: "plan-row-acts" },
           el("button", { type: "button", class: "btn small primary plan-yes", onclick: function () {
-            var c = api.add(info, when); if (!c) return;
+            var before = stampsNow(), c = api.add(info, when); if (!c) return;
             open = {}; open[c.rid] = 1;
-            var got = stampCheck(); draw("new");
+            var got = stampCheck(before); draw("new");
             say("Marked done for " + pretty(c.done_at) + "." + got + " How was it?");
           } }, icon("check", 18), "Mark it done"),
           el("button", { type: "button", class: "btn small plan-no", onclick: function () {
@@ -746,9 +747,9 @@
       var ask = askPlan();
       if (ask) root.append(ask);
       var mark = el("button", { type: "button", class: "btn primary done-mark", onclick: function () {
-        var c = api.add(info); if (!c) return;
+        var before = stampsNow(), c = api.add(info); if (!c) return;
         open = {}; open[c.rid] = 1;   // the new one opens, ready for how it went
-        var got = stampCheck(); draw("new");
+        var got = stampCheck(before); draw("new");
         say((mine.length ? "Marked done again." : "Marked done.") + got + " How was it?");
         if (window.AmbleProfile && !window.AmbleProfile.has()) window.AmbleProfile.offer(true);   // "Start a free profile?" (site/js/profile.js)
       } }, icon("check", 20), mine.length ? "Mark done again" : "Mark done");
