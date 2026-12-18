@@ -10,6 +10,7 @@ Packs organize mission files and contain metadata; curated collections are a sep
 - [tools/mission_management/amble_checks.py](../../tools/mission_management/amble_checks.py)
 - [tools/build_pages.py](../../tools/build_pages.py)
 - [site/js/every.js](../../site/js/every.js)
+- [tools/state_borders.py](../../tools/state_borders.py)
 - [site/js/packfilter.js](../../site/js/packfilter.js)
 - [site/js/map.js](../../site/js/map.js)
 
@@ -18,7 +19,7 @@ Packs organize mission files and contain metadata; curated collections are a sep
 - Pack definitions and mission membership come from files in the catalog. Use the schema for metadata and hierarchy.
 - `collections.yaml` groups missions into curated experiences; the page builder generates navigable views.
 - Shared checker helpers `pack_tier`, `tier_table` and `live_stats` summarize live catalog coverage; the visible map and listing status depend on counts rather than a guess about readiness.
-- `every.js` handles home-state placement and sorting on Every mission, reading profile settings where available. Amble Anywhere differs from a regional pack and must remain useful without a location.
+- `every.js` draws Search's "Start with a place" (the home state card, reading profile settings where available, and the Every state card that follows Distance from; see [discovery](mission-discovery.md)). The old Every mission page (`/missions/`) with a card per state is gone: it redirects to Search, and states are reached from the Every state card, its All states list, the map and the toolbar's state menu. Amble Anywhere differs from a regional pack and must remain useful without a location.
 - Intake's own regional/hidden state governs what is eligible for publishing; public pack files alone cannot represent unpublished Intake work.
 
 ## When changing this system

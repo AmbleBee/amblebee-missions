@@ -1,10 +1,16 @@
-/* Every mission (/missions/): your home state on top, or a way to set one, and the state cards' Sort.
+/* Search (/search/), "Start with a place": your home state on top, or a way to set one, and the Every state card.
    The home state is the one in your profile's settings (done.js: settings().home_state, also used by the Home Sweet
-   Home stamp), so it's the same on every device your profile is on. Without JavaScript the page is the plain list. */
+   Home stamp), so it's the same on every device your profile is on.
+   The Every state card (docs/systems/mission-discovery.md) follows the tray's Distance from (site/js/packfilter.js
+   says so with an "amble:place" event; nothing leaves the page): your state first, then the states that border it,
+   then the closest others, up to six, each with how far its nearest mission is. With no place set but a home state,
+   it's that state and its neighbors; with neither, the six biggest states, as built. The borders table is
+   tools/state_borders.py, put on the card by tools/build_pages.py. Without JavaScript the page is the plain list. */
 (function () {
   "use strict";
-  var slot = document.getElementById("home-slot"), grid = document.getElementById("state-grid");
-  if (!slot || !grid) return;
+  var slot = document.getElementById("home-slot"), card = document.getElementById("st-card");
+  var bank = document.getElementById("st-all-chips");
+  if (!slot || !card || !bank) return;
 
   function el(tag, attrs) {
     var n = document.createElement(tag);
@@ -13,16 +19,30 @@
     return n;
   }
   var SETTINGS = "/me/settings/#for-stamps";
+  var SHOWN = 6;
+  var borders = {};
+  try { borders = JSON.parse(card.getAttribute("data-borders") || "{}"); } catch (e) { borders = {}; }
+  // every state with missions, biggest first (as built): its chip, code and where its missions are
+  var states = Array.prototype.map.call(bank.content.querySelectorAll(".st-chip"), function (a) {
+    return { a: a, pack: a.dataset.pack, st: a.dataset.st, name: a.dataset.name, count: a.dataset.count, desc: a.dataset.desc,
+      pts: (a.dataset.pts || "").split(";").filter(Boolean).map(function (p) { return p.split(",").map(Number); }) };
+  });
+  var byPack = {};
+  states.forEach(function (s) { byPack[s.pack] = s; });
+  var chips = document.getElementById("st-chips"), title = document.getElementById("st-title"), sub = document.getElementById("st-sub");
+  var place = null;   // the tray's Distance from: { lat, lon, label, state }
 
-  function homeCard(card) {
-    var a = el("a", { class: "home-card", href: card.getAttribute("href") });
-    var badge = card.querySelector(".badge").cloneNode(true);
-    var pill = card.querySelector(".tier-pill");
-    var head = el("span", { class: "home-name" }, el("b", { text: card.dataset.name }), pill ? pill.cloneNode(true) : null,
-      el("span", { class: "state-n", text: card.dataset.count + (card.dataset.count === "1" ? " mission" : " missions") }));
+  function homeCard(s) {
+    var a = el("a", { class: "home-card", href: "/packs/" + s.pack + "/" });
+    var pill = s.a.querySelector("template").content.querySelector(".tier-pill");
+    var head = el("span", { class: "home-name" }, el("b", { text: s.name }), pill ? pill.cloneNode(true) : null,
+      el("span", { class: "state-n", text: s.count + (s.count === "1" ? " mission" : " missions") }));
+    var badge = s.a.querySelector(".badge").cloneNode(true);
+    badge.querySelector("svg").setAttribute("width", "32");
+    badge.querySelector("svg").setAttribute("height", "32");
     a.append(badge, el("span", { class: "state-text" },
       el("small", {}, "Your home state · ", el("span", { class: "home-change", text: "change" })), head,
-      card.dataset.desc ? el("span", { class: "home-desc", text: card.dataset.desc }) : null));
+      s.desc ? el("span", { class: "home-desc", text: s.desc }) : null));
     // "change" goes to the setting, the rest of the card to the pack
     a.querySelector(".home-change").addEventListener("click", function (e) { e.preventDefault(); location.href = SETTINGS; });
     return a;
@@ -44,25 +64,82 @@
     return box;
   }
 
+  // as the bee flies, in meters (the same sum as core.js meters())
+  function meters(a, b) {
+    var R = 6371000, r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLon = (b[1] - a[1]) * r;
+    var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  function nearest(s, from) {
+    var best = Infinity;
+    s.pts.forEach(function (p) { best = Math.min(best, meters(from, p)); });
+    return best;
+  }
+  function middle(s) {   // a state with no ZIP set: measure from the middle of its missions
+    if (!s.pts.length) return null;
+    var lat = 0, lon = 0;
+    s.pts.forEach(function (p) { lat += p[0]; lon += p[1]; });
+    return [lat / s.pts.length, lon / s.pts.length];
+  }
+  function far(m) {
+    if (typeof fmtDist === "function") return fmtDist(m);   // core.js: mi or km, as picked on the homepage
+    return Math.round(m / 1609.344) + " mi";
+  }
+
+  // your state, its neighbors closest first, then the closest others, up to six
+  function nearList(code, from) {
+    var near = (borders[code] || "").split(" ").filter(Boolean);
+    var d = {};
+    states.forEach(function (s) { d[s.pack] = from ? nearest(s, from) : Infinity; });
+    var by = function (a, b) { return d[a.pack] - d[b.pack] || +b.count - +a.count; };
+    var mine = states.filter(function (s) { return s.st === code; });
+    var next = states.filter(function (s) { return near.indexOf(s.st) >= 0; }).sort(by);
+    var rest = states.filter(function (s) { return s.st !== code && near.indexOf(s.st) < 0; }).sort(by);
+    return { list: mine.concat(next, rest).slice(0, SHOWN), d: d };
+  }
+
+  function drawStates(home) {
+    var list, d = {}, mine = "", miles = false;
+    if (place && place.lat != null) {
+      var code = place.state || "";
+      var r = nearList(code, [place.lat, place.lon]);
+      list = r.list; d = r.d; mine = code; miles = true;
+      title.textContent = "States near " + place.label;
+      sub.textContent = byCode(code) ? "Your state, then its neighbors, closest first." : "The closest states, closest first.";
+    } else if (home) {
+      var r2 = nearList(home.st, middle(home));
+      list = r2.list; mine = home.st;
+      title.textContent = "Near your home state";
+      sub.textContent = home.name + " and its neighbors. Set a ZIP to see what's near you.";
+    } else {
+      list = states.slice(0, SHOWN);
+      title.textContent = "The biggest states";
+      sub.textContent = "The six with the most missions. Set a ZIP or your home state to see what's near you.";
+    }
+    chips.replaceChildren.apply(chips, list.map(function (s) {
+      var a = s.a.cloneNode(true);
+      a.querySelector("template").remove();
+      var here = s.st && s.st === mine;
+      a.classList.toggle("is-here", !!here);
+      if (here) a.setAttribute("aria-label", s.name + ", " + s.count + " missions, your state");
+      if (miles && !here && isFinite(d[s.pack])) a.querySelector(".st-mi").textContent = " · " + far(d[s.pack]);
+      return a;
+    }));
+  }
+  function byCode(code) {
+    for (var i = 0; i < states.length; i++) if (states[i].st === code) return states[i];
+    return null;
+  }
+
   function draw() {
     var D = window.AmbleDone, P = window.AmbleProfile;
-    var home = D && D.settings ? (D.settings() || {}).home_state : "";
-    var card = home ? grid.querySelector('.state-card[data-pack="' + home.replace(/[^a-z-]/g, "") + '"]') : null;
-    slot.replaceChildren(card ? homeCard(card) : ask(!!(P && P.has && P.has())));
+    var id = D && D.settings ? (D.settings() || {}).home_state : "";
+    var home = id ? byPack[String(id).replace(/[^a-z-]/g, "")] : null;
+    slot.replaceChildren(home ? homeCard(home) : ask(!!(P && P.has && P.has())));
+    drawStates(home);
   }
 
-  // Sort: biggest first (as built), or A to Z
-  var sel = document.getElementById("every-sort");
-  if (sel) {
-    sel.closest(".every-sort").hidden = false;
-    var cards = Array.prototype.slice.call(grid.children);
-    sel.addEventListener("change", function () {
-      var list = cards.slice();
-      if (sel.value === "az") list.sort(function (a, b) { return a.dataset.name.localeCompare(b.dataset.name); });
-      grid.replaceChildren.apply(grid, list);
-    });
-  }
-
+  document.addEventListener("amble:place", function (e) { place = e.detail; draw(); });
   draw();
   window.addEventListener("amble:done", draw);          // the profile synced, or a setting changed
   window.addEventListener("amble:profile", draw);       // a profile was started or opened on this device

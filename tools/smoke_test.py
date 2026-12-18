@@ -578,11 +578,11 @@ def done(page):
 
 
 def shown_cards(page):
-    """The names on the All missions page's cards that aren't hidden by search or filters, in order."""
+    """The names on the Search page's (or a vibe page's) cards that aren't hidden by search or filters, in order."""
     return page.eval_on_selector_all(".pack-cards a.card:not([hidden]) h2", "hs => hs.map(h => h.textContent)")
 
 
-def all_missions(site, path="/missions/all/", viewport=DESKTOP):
+def all_missions(site, path="/search/", viewport=DESKTOP):
     page = site.open(path, viewport)
     page.wait_for_selector(".pf-search")
     return page
@@ -590,10 +590,10 @@ def all_missions(site, path="/missions/all/", viewport=DESKTOP):
 
 def t_home_leads_with_one_button_and_browses_by_place(site, catalog):
     """Home A (2026-12-11): one big button; where you are and the filters on one line under it, opening the same sheet;
-    the envelope has no Open button of its own and points at the big one; Rather browse? has Every mission (with a
+    the envelope has no Open button of its own and points at the big one; Rather browse? has Every mission (Search, with a
     few packs, picked fresh on each visit) and the map."""
     page = site.home()
-    assert page.locator("#packs").count() == 0, "the list moved to /missions/ and /missions/all/"
+    assert page.locator("#packs").count() == 0, "the list moved to /search/"
     assert page.is_visible("#roll-btn") and page.is_visible("#near-toggle")
     assert page.locator("#near-toggle #filters-toggle").count() == 1, "the filters are on the same line, not a second button"
     assert page.inner_text("#filters-label") == "no filters"
@@ -605,7 +605,7 @@ def t_home_leads_with_one_button_and_browses_by_place(site, catalog):
     vibes = page.locator(".browse-vibes a")
     assert vibes.count() >= 1 and all(h.startswith("/") and h.endswith("/") for h in vibes.evaluate_all("as => as.map(a => a.getAttribute('href'))"))
     live = str(len(catalog["missions"]))
-    assert live in page.inner_text(".every-card") and page.get_attribute(".every-card", "href") == "/missions/"
+    assert live in page.inner_text(".every-card") and page.get_attribute(".every-card", "href") == "/search/"
     assert page.get_attribute(".map-card", "href") == "/map/" and page.locator(".map-card img.map-mini").count() == 1
     tiers = [t["name"] for t in catalog["tiers"]]
     pills = page.locator("#pack-pills .pack-pill").all_inner_texts()
@@ -615,37 +615,116 @@ def t_home_leads_with_one_button_and_browses_by_place(site, catalog):
     assert page.is_visible("#pick-sheet") and page.get_attribute("#near-toggle", "aria-expanded") == "true"
 
 
-def t_every_mission_is_places_first(site, catalog):
-    """Every mission (/missions/): your home state (or how to set one), Amble Anywhere, then every state with its icon and
-    tier, biggest first; each opens the pack's own page. Search goes to the one-list page."""
-    places = [p for p in catalog["packs"] if p["count"] and p["id"] != "anywhere"]
-    page = site.open("/missions/")
-    cards = page.locator("#state-grid .state-card")
-    assert cards.count() == len(places)
-    counts = [int(c) for c in cards.evaluate_all("els => els.map(e => e.dataset.count)")]
-    assert counts == sorted(counts, reverse=True), "biggest first"
-    first = places and max(places, key=lambda p: p["count"])
-    if first:
-        card = page.locator(f'#state-grid .state-card[data-pack="{first["id"]}"]')
-        assert card.get_attribute("href") == f'/packs/{first["id"]}/' and card.locator(".badge svg").count() == 1
-        tier = next(t["name"] for t in catalog["tiers"] if first["count"] >= t["min"] and (t["max"] is None or first["count"] <= t["max"]))
-        assert card.locator(".tier-pill").inner_text() == tier
+def t_search_starts_with_a_place(site, catalog):
+    """Search (/search/), Start with a place: your home state (or how to set one), Amble Anywhere, and the Every state
+    card. With nothing set it's the six biggest states; with a home state, that state and its neighbors; with a ZIP in
+    Distance from, your state, its neighbors and the closest others, with miles. The ZIP never goes in the address."""
+    places = sorted((p for p in catalog["packs"] if p["count"] and p["id"] != "anywhere"), key=lambda p: -p["count"])
+    page = site.open("/search/")
+    chips = page.locator("#st-chips .st-chip")
+    assert chips.count() == min(6, len(places))
+    counts = [int(c) for c in chips.evaluate_all("els => els.map(e => e.dataset.count)")]
+    assert counts == sorted(counts, reverse=True) and counts[0] == places[0]["count"], "nothing set: the biggest states"
+    first = page.locator("#st-chips .st-chip").first
+    assert first.get_attribute("href") == f'/packs/{places[0]["id"]}/' and first.locator(".badge svg").count() == 1
+    assert page.locator(".st-all-list a").count() == len(places), "All N states… lists every state with missions"
     if any(p["id"] == "anywhere" and p["count"] for p in catalog["packs"]):
         assert page.get_attribute(".any-card", "href") == "/packs/anywhere/"
     page.wait_for_selector("#home-slot .home-ask")
     assert "Sign up" in page.inner_text("#home-slot") and page.locator('#home-slot a[href="/me/#me-open"]').count() == 1, \
         "no profile: sign up or sign in to set your home state"
-    if first:
-        page.evaluate(f"AmbleDone.setSettings({{ home_state: '{first['id']}' }})")
+    oregon = next((p for p in places if p["id"] == "oregon"), None)
+    if oregon:
+        page.evaluate("AmbleDone.setSettings({ home_state: 'oregon' })")
         page.wait_for_selector("#home-slot .home-card")
-        assert page.get_attribute("#home-slot .home-card", "href") == f'/packs/{first["id"]}/'
+        assert page.get_attribute("#home-slot .home-card", "href") == "/packs/oregon/"
         assert "your home state" in page.inner_text("#home-slot").lower()
-    page.select_option("#every-sort", "az")
-    names = cards.evaluate_all("els => els.map(e => e.dataset.name)")
-    assert names == sorted(names, key=str.lower) or names == sorted(names), names
-    page.fill("#every-q", "waterfall")
-    page.press("#every-q", "Enter")
-    page.wait_for_url("**/missions/all/?q=waterfall")
+        tier = next(t["name"] for t in catalog["tiers"] if oregon["count"] >= t["min"] and (t["max"] is None or oregon["count"] <= t["max"]))
+        assert page.locator("#home-slot .tier-pill").inner_text() == tier
+        page.wait_for_function("() => document.querySelector('#st-title').textContent === 'Near your home state'")
+        names = chips.evaluate_all("els => els.map(e => e.dataset.name)")
+        assert names[0] == "Oregon" and page.locator("#st-chips .st-chip.is-here").count() == 1, names
+        near = {"Washington", "Idaho", "California", "Nevada"}
+        has = [n for n in names[1:] if n in near]
+        assert names[1:1 + len(has)] == has, f"the neighbors come right after it: {names}"
+    missouri = next((p for p in places if p["id"] == "missouri"), None)
+    if missouri:
+        page.fill(".pf-place", "63101")
+        page.click(".pf-from button")
+        page.wait_for_function("() => document.querySelector('#st-title').textContent === 'States near 63101'")
+        names = chips.evaluate_all("els => els.map(e => e.dataset.name)")
+        assert names[0] == "Missouri", "a ZIP's own state first, even with another home state"
+        near = {"Illinois", "Iowa", "Kentucky", "Tennessee", "Arkansas", "Oklahoma", "Kansas", "Nebraska"}
+        has = [n for n in names[1:] if n in near]
+        assert has and names[1:1 + len(has)] == has, f"then its neighbors: {names}"
+        assert page.locator("#st-chips .st-chip:nth-child(2) .st-mi").inner_text().endswith(" mi"), "with how far"
+        assert "63101" not in page.url, "the ZIP stays out of the address"
+
+
+def t_old_mission_list_addresses_move_to_search(site, catalog):
+    """Every mission (/missions/) and All missions (/missions/all/) became Search: they send you on, with ?q=, ?pack=
+    and #search kept, and the sitemap lists only /search/."""
+    page = site.browser.new_page()
+    page.goto(site.base + "/missions/")
+    page.wait_for_url("**/search/")
+    pack = next(p for p in catalog["packs"] if p["count"] and p["id"] != "anywhere")
+    page.goto(site.base + f"/missions/all/?q=waterfall&pack={pack['id']}#search")
+    page.wait_for_url(f"**/search/?q=waterfall&pack={pack['id']}#search")
+    page.wait_for_selector(".pf-panel", state="attached")
+    assert page.input_value(".pf-search") == "waterfall" and page.input_value(".pf-pack") == pack["id"]
+    page.close()
+    sitemap = (Path(site.folder) / "sitemap.xml").read_text(encoding="utf-8")
+    assert "/search/</loc>" in sitemap and "/missions/</loc>" not in sitemap and "/missions/all/" not in sitemap
+    page = site.open("/missions/" + catalog["missions"][0]["id"] + "/")
+    assert page.get_attribute(".crumbs a", "href") == "/search/", "breadcrumbs start at Search"
+
+
+def t_search_scopes_all_and_field_notes(site, catalog):
+    """The scope pill: All searches missions, Field notes and the FAQ from what's built into the page (nothing typed is
+    sent), with jump chips and See all; Field notes has topics and the post cards; Missions is the full toolbar.
+    The scope is in the address (?in=), the default has none."""
+    sent = []
+    page = site.open("/search/")
+    page.on("request", lambda r: sent.append(r.url))   # what typing sends: nothing to the Intake
+    page.wait_for_selector(".pf-panel", state="attached")
+    assert page.is_checked('.pf-scope input[value="missions"]') and page.is_visible(".pf-bar2 .pf-modes") and page.is_visible(".pf-more")
+    page.click('.pf-scope label:has-text("All")')
+    page.wait_for_url("**/search/?in=all")
+    assert not page.is_visible(".pf-more") and "Searching missions, Field notes and the FAQ" in page.inner_text(".pf-ctx")
+    tray = page.evaluate("document.querySelector('.pf-tray').getBoundingClientRect().top")
+    page.fill(".pf-search", "kids")
+    page.wait_for_selector("#sr-missions")
+    assert page.evaluate("document.querySelector('.pf-tray').getBoundingClientRect().top") == tray, "nothing above the tray moves"
+    assert page.is_hidden(".search-places") and page.is_hidden(".search-list"), "places and the list fold away once you type"
+    assert 1 <= page.locator(".search-results .sr-group .cards a.card").count() <= 4
+    assert page.locator('.pf-ctx a.ctx-jump[href="#sr-missions"]').count() == 1
+    faq = page.locator(".sr-answer a")
+    assert faq.count() >= 1 and faq.first.get_attribute("href").startswith("/faq/#"), "the FAQ's kids answer"
+    page.fill(".pf-search", "zzqxv nothing like this")
+    page.wait_for_selector(".sr-none")
+    page.fill(".pf-search", "kids")
+    page.wait_for_selector("#sr-missions")
+    page.locator(".sr-go", has_text="See all").click()
+    page.wait_for_url("**/search/")
+    assert page.is_checked('.pf-scope input[value="missions"]') and page.is_visible(".search-list")
+    assert "missions match" in page.inner_text(".pf-count")
+    posts = json.loads(page.inner_text("#search-index"))["posts"]
+    page.fill(".pf-search", "")
+    page.click('.pf-scope label:has-text("Field notes")')
+    page.wait_for_url("**/search/?in=fieldnotes")
+    assert page.locator(".sr-posts a.fn-card").count() == len(posts) or (not posts and page.is_visible(".sr-none"))
+    if posts:
+        page.fill(".pf-search", posts[0]["title"])
+        page.wait_for_function("() => document.querySelectorAll('.sr-posts a.fn-card').length >= 1")
+        assert page.locator(".sr-posts a.fn-card").first.get_attribute("href") == f"/fieldnotes/{posts[0]['slug']}/"
+        page.fill(".pf-search", "")
+        topic = posts[0]["topics"][0]
+        page.locator(".ctx-topics label", has_text=topic).first.click()
+        n = sum(1 for p in posts if topic in p["topics"])
+        page.wait_for_function("n => document.querySelectorAll('.sr-posts a.fn-card').length === n", arg=n)
+    assert not [u for u in sent if INTAKE in u and ("kids" in u or "q=" in u)], "nothing typed was sent to the Intake"
+    page = site.open("/search/?in=all")
+    assert page.is_checked('.pf-scope input[value="all"]'), "a link can pick the scope"
 
 
 def t_picker_comes_before_the_story(site, catalog):
@@ -713,7 +792,7 @@ def t_search_matches_words_and_typos(site, catalog):
 
 
 def t_every_mission_and_vibe_pages_search_and_pick_a_pack(site, catalog):
-    """All missions and the vibe pages get search, filters and a pack menu (Every mission picks a place instead)."""
+    """Search and the vibe pages get search, filters and a pack menu."""
     kids = [m for m in catalog["missions"] if "kids" in (m.get("who") or [])]
     page = site.open("/kid-friendly-adventures/")
     page.wait_for_selector(".pf-pack")
@@ -721,7 +800,7 @@ def t_every_mission_and_vibe_pages_search_and_pick_a_pack(site, catalog):
     page.select_option(".pf-pack", some["id"])
     assert page.locator("a.card:not([hidden])").count() == sum(1 for m in kids if m["pack"] == some["id"])
     assert page.locator("section.pack:not([hidden])").count() == 1, "other packs' sections hide"
-    page = all_missions(site, f"/missions/all/?pack={some['id']}")
+    page = all_missions(site, f"/search/?pack={some['id']}")
     assert page.input_value(".pf-pack") == some["id"], "a link can pick the pack"
 
 
@@ -1275,7 +1354,7 @@ def t_phone_menu_reaches_everything_from_any_page(site, catalog):
     for path in ("/", "/roadmap.html", f"/missions/{mission['id']}/", "/contact/"):
         page = site.open(path, PHONE)
         page.click(".top .menu summary")
-        for text in ("Every mission", "Search", "About", "Bee trail", "Contribute", "Safety", "Privacy", "Contact"):
+        for text in ("Search", "About", "Bee trail", "Contribute", "Safety", "Privacy", "Contact"):
             assert page.locator(".menu-panel a", has_text=text).first.is_visible(), f"{text} missing on {path}"
         page.keyboard.press("Escape")
         assert not page.is_visible(".menu-panel")
@@ -1295,7 +1374,7 @@ def t_computer_menu_and_search_link(site, catalog):
     assert not page.is_visible('.menu-panel a:has-text("Bee trail")')
     page.mouse.click(5, 400)
     assert not page.is_visible(".menu-panel")
-    page.click('.top nav > a[href="/missions/all/#search"]')
+    page.click('.top nav > a[href="/search/#search"]')
     page.wait_for_function("() => document.activeElement && document.activeElement.id === 'pf-q'")
     page.wait_for_load_state("load")
     assert page.evaluate("scrollY") == 0 and page.is_visible(".top .brand"), \
@@ -1323,22 +1402,22 @@ def t_old_list_links_find_their_new_home(site, catalog):
     # downloads, which Firefox reports as errors, so the redirects are checked without collecting page errors
     page = site.browser.new_page()
     page.goto(site.base + "/#search")
-    page.wait_for_url("**/missions/all/#search")
+    page.wait_for_url("**/search/#search")
     page.wait_for_function("() => document.activeElement && document.activeElement.id === 'pf-q'")
     page.wait_for_load_state("load")
     assert page.evaluate("scrollY") == 0, "the old link opens at the top too"
     page.goto(site.base + "/?q=waterfall")
-    page.wait_for_url("**/missions/all/?q=waterfall#search")
+    page.wait_for_url("**/search/?q=waterfall#search")
     page.wait_for_function("() => document.querySelector('.pf-count').textContent.includes('waterfall')")
     pack = next(p for p in catalog["packs"] if p["count"] and p["id"] != "anywhere")
     page.goto(site.base + f"/?list={pack['id']}")
     page.wait_for_url(f"**/packs/{pack['id']}/")
     page.close()
-    page = site.home("/?cost=free")              # filters in the address still work, and Every mission is a page
+    page = site.home("/?cost=free")              # filters in the address still work, and Search is a page
     page.click("#roll-btn")
     page.wait_for_selector("#reveal-title")
-    page.click('.top nav > a[href="/missions/"]')
-    page.wait_for_url("**/missions/")
+    page.click('.top nav > a[href="/search/#search"]')
+    page.wait_for_url("**/search/#search")
 
 
 def t_footer_is_dark_on_short_pages_too(site, catalog):
@@ -1387,7 +1466,7 @@ def t_idea_pages_gather_missions_and_link_both_ways(site, catalog):
     assert page.locator(".ideas-more a[href='/kid-friendly-adventures/']").count() == 0, "no link to itself"
     page = site.open(f"/missions/{kids[0]['id']}/")                                 # and back from the mission
     assert page.locator(".also-in a[href='/kid-friendly-adventures/']").count() == 1
-    page = site.open("/missions/")
+    page = site.open("/search/")
     assert page.locator(".ideas a").count() >= 4
     page = site.home()
     page.click("#roll-btn")                                                        # leaving a mission restores the title
@@ -1431,7 +1510,7 @@ def t_faq_questions_open_and_search_filters_them(site, catalog):
 
 def t_built_pages_load(site, catalog):
     mission = catalog["missions"][-1]
-    for path in ("/roadmap.html", "/missions/", f"/packs/{mission['pack']}/", f"/missions/{mission['id']}/",
+    for path in ("/roadmap.html", "/search/", f"/packs/{mission['pack']}/", f"/missions/{mission['id']}/",
                  "/about/", "/safety/", "/privacy/", "/faq/", "/contact/", "/rainy-day-date-ideas/", "/at-home-date-ideas/",
                  "/free-date-ideas/", "/kid-friendly-adventures/"):
         page = site.open(path)
@@ -2799,7 +2878,7 @@ def t_add_to_calendar_builds_each_calendar(site, catalog):
 
 
 def t_calendar_files_follow_the_standard(site, catalog):
-    page = site.open("/missions/")
+    page = site.open("/search/")
     page.goto(site.base + f"/missions/{plan_mission(catalog)['id']}/")
     run = lambda plan, extra="": page.evaluate("""([plan, extra]) => {
         const m = { full_id: 'amblebee/x', id: 'x', name: 'Café, "fun"; ok' + extra, short: 'Line one\\nline two \\\\ done', duration: 'all-day', season: 'any' };
@@ -3498,8 +3577,8 @@ def t_all_missions_toolbar_is_there_before_the_catalog(site, catalog):
         held.clear()
         page = ctx.new_page()
         page.set_default_timeout(TIMEOUT_MS)
-        page.on("pageerror", lambda e: site.errors.append(f"/missions/all/: {e}"))
-        page.goto(site.base + "/missions/all/")
+        page.on("pageerror", lambda e: site.errors.append(f"/search/: {e}"))
+        page.goto(site.base + "/search/")
         page.wait_for_selector(".pf-tray .pf-search")
         assert held and not page.locator(".pf-panel").count(), "the toolbar is there while the catalog is still on its way"
         return page
@@ -3523,7 +3602,7 @@ def t_all_missions_toolbar_is_there_before_the_catalog(site, catalog):
     assert page.is_disabled(".pf-sort:not(.pf-pack) option[value=near]"), "no place yet: no distance sorts"
     page.fill(".pf-place", "97201")
     page.click(".pf-from button")
-    assert page.url == site.base + "/missions/all/", "the form doesn't send the page away"
+    assert page.url == site.base + "/search/", "the form doesn't send the page away"
     held[0].continue_()
     page.wait_for_selector(".pack-cards .pf-dist")
     assert "97201" in page.inner_text(".pf-place-msg") and page.input_value(".pf-sort:not(.pf-pack)") == "near", "the early Set counts"
@@ -3533,7 +3612,7 @@ def t_all_missions_toolbar_is_there_before_the_catalog(site, catalog):
     ctx.route("**/catalog.json*", lambda route: route.fulfill(status=500, body=""))
     page = ctx.new_page()
     page.set_default_timeout(TIMEOUT_MS)
-    page.goto(site.base + "/missions/all/")
+    page.goto(site.base + "/search/")
     page.wait_for_function("() => !document.querySelector('.pack-filters').children.length")
     assert page.locator(".pack-cards a.card:visible").count() > 2, "no catalog: no toolbar, the full list"
     ctx.close()
@@ -4500,7 +4579,7 @@ def t_all_missions_picks_a_pack_and_shows_its_tier_first(site, catalog):
     it isn't a result. Every state, or Amble Anywhere: no card."""
     pack = a_place_pack(catalog)
     p, t = tier_for(catalog, pack["id"])
-    page = site.open("/missions/all/")
+    page = site.open("/search/")
     page.wait_for_selector(".pf-pack")
     assert page.locator(".tier-card").count() == 0, "no card for every state"
     page.select_option(".pf-pack", p["id"])

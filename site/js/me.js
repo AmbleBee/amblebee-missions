@@ -103,7 +103,7 @@
             D.hide(id, false); say("It can be picked for you again.");
           } })));
       });
-      hiddenBox.append(el("p", { class: "hint", text: "These are never picked for you on this device. They still show in Every mission and search." }), hul);
+      hiddenBox.append(el("p", { class: "hint", text: "These are never picked for you on this device. They still show in Search and on state pages." }), hul);
     }
 
     // ---- backup ----
