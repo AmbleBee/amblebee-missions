@@ -176,7 +176,7 @@ function readQuery() {
 function movedList() {
   const q = new URLSearchParams(location.search);
   if (location.hash === "#search" || q.get("q")) {
-    location.replace(`${HOME}missions/all/${q.get("q") ? `?q=${encodeURIComponent(q.get("q").slice(0, 80))}` : ""}#search`);
+    location.replace(`${HOME}search/${q.get("q") ? `?q=${encodeURIComponent(q.get("q").slice(0, 80))}` : ""}#search`);
     return true;
   }
   if (S.packById[q.get("list")]) { location.replace(`${HOME}packs/${encodeURIComponent(q.get("list"))}/`); return true; }

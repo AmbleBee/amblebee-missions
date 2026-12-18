@@ -1,7 +1,8 @@
 /* Filters and sorting on the cards tools/build_pages.py already put on a page: a pack page (/packs/<id>/), and with
-   search (site/js/search.js) and a pack menu, Every mission (/missions/), All missions (/missions/all/) and each
-   vibe page (/<collection>/). On pages with a section per pack, a section with nothing left in it hides, and on
-   Every mission (data-preview) the rest of each pack only shows once something is searched, picked or filtered.
+   search (site/js/search.js) and a pack menu, Search (/search/) and each vibe page (/<collection>/). On pages with a
+   section per pack, a section with nothing left in it hides, and on a page marked data-preview the rest of each pack
+   only shows once something is searched, picked or filtered. On Search (data-scopes) the tray also has the
+   All | Missions | Field notes pill; this file only switches it, and site/js/sitesearch.js draws All and Field notes.
    The rules are the homepage's own: passes() from site/js/filters.js, labels from site/js/core.js. Without JavaScript
    (or before catalog.json loads) the page is just the full list, as search engines see it. */
 "use strict";
@@ -24,6 +25,7 @@
     ["time", "Time of day", [["morning", "Morning"], ["daytime", "Daytime"], ["evening", "Evening"], ["night", "Night"]]],
   ];
   const everything = box.dataset.pack === "all";
+  const scoped = box.hasAttribute("data-scopes");
   const searchable = box.hasAttribute("data-search") && typeof searchScore === "function";
   const SORTS = [["pack", everything ? "By state" : box.dataset.pack === "program" ? "A to Z" : "Pack order"], ["near", "Closest first"], ["far", "Farthest first"], ["new", "Newest first"], ["az", "A to Z"]]
     .filter(([v]) => !(box.dataset.pack === "program" && v === "az"));   // a program page is A to Z already
@@ -39,9 +41,9 @@
   const moodSlide = window.AmbleUtil.slidePill(moods, () => moods.querySelector("input:checked + span"));   // the pill glides
   const sort = h("select", { class: "pf-sort", "aria-label": "Sort" }, SORTS.map(([v, l]) => h("option", { value: v, disabled: v === "near" || v === "far" }, l)));
   // the pack menu, on pages with missions from more than one pack (filled in once the catalog says which)
-  let packSel = everything ? h("select", { class: "pf-sort pf-pack", "aria-label": "Show missions from" }, h("option", { value: "all" }, "Every state")) : null;
+  let packSel = everything ? h("select", { class: "pf-sort pf-pack", "aria-label": "Show missions from" }, h("option", { value: "all" }, "All states")) : null;
   // "Distance from": a ZIP (or "City, ST"), the same lookup files as the homepage; remembered ZIPs fill it in
-  const placeIn = h("input", { class: "pf-place", placeholder: "ZIP or city (US)", autocomplete: "postal-code", "aria-label": "Distance from: ZIP code or city" });
+  const placeIn = h("input", { class: "pf-place", placeholder: scoped ? "ZIP or city" : "ZIP or city (US)", autocomplete: "postal-code", "aria-label": "Distance from: ZIP code or city" });
   const placeMsg = h("p", { class: "pf-place-msg", role: "status" });
   const placeForm = h("form", { class: "pf-from", novalidate: true },
     h("label", { class: "pf-from-lbl" }, "Distance from"), placeIn, h("button", { type: "submit", class: "btn small" }, "Set"));
@@ -49,21 +51,56 @@
   placeForm.addEventListener("submit", (e) => { if (early) { e.preventDefault(); setEarly = true; } });
   const more = h("button", { type: "button", class: "btn small pf-more", "aria-expanded": "false", "aria-controls": "pf-panel" }, "Filters");
   const count = h("p", { class: "pf-count", "aria-live": "polite" });
-  // All missions: a search box over the same words the old home page list searched
+  // Search and the vibe pages: a search box over the same words the old home page list searched
   const search = searchable ? h("input", { type: "search", id: "pf-q", class: "pf-search", placeholder: "Search: waterfall, Seattle, oysters, rainy day…",
     autocomplete: "off", enterkeyhint: "search", "aria-label": everything ? "Search these missions" : "Search this pack" }) : null;
+  // Search's scope pill: what the box searches. Missions (the default, no ?in=) is this file's list with every tool;
+  // All and Field notes (?in=all, ?in=fieldnotes) swap row 2 for a context row that site/js/sitesearch.js fills.
+  // The place set in Distance from never goes in the address.
+  const SCOPES = { all: ["All", "Search AmbleBee: waterfall, stamps, with kids…", "Search missions, Field notes and the FAQ"],
+    missions: ["Missions", "Search missions: waterfall, Seattle, oysters, rainy day…", "Search missions"],
+    fieldnotes: ["Field notes", "Search posts: waterfalls, camera, Portland…", "Search Field notes"] };
+  const wantScope = new URLSearchParams(location.search).get("in");
+  let scope = scoped && SCOPES[wantScope] ? wantScope : "missions";
+  const scopes = scoped && search ? h("div", { class: "pf-scope", role: "radiogroup", "aria-label": "Search in" },
+    Object.keys(SCOPES).map((v) => chip("pf-in", v, SCOPES[v][0], "radio"))) : null;
+  if (scopes) scopes.querySelector(`input[value="${scope}"]`).checked = true;
   // a "tidy tray", like the site header: line 1 is the search (where there is one) with the moods beside it; line 2
   // is Distance from, then the pack menu, sort and Filters on the right. Under the tray: the count and the place note.
   // A pack page has no search, so its moods share line 1 with sort and Filters, and Distance from has line 2.
   const packSep = packSel ? h("span", { class: "pf-sep", "aria-hidden": "true" }) : null;
   const right = h("div", { class: "pf-right" }, packSel, packSep, sort, more);
   const fromPill = h("div", { class: "pf-from-pill" }, svg(ICON.pin, 18), placeForm);
+  // On Search the scope pill takes the moods' place beside the box, and the moods lead row 2 (the context row
+  // replaces row 2 in All and Field notes)
+  const bar2 = h("div", { class: "pf-bar pf-bar2" }, scopes ? moods : "", fromPill, search ? right : "");
+  const ctx = scopes ? h("div", { class: "pf-bar pf-bar2 pf-ctx", hidden: true }) : null;
   const tray = h("div", { class: "pf-tray" },
-    search ? h("div", { class: "pf-bar" }, h("div", { class: "pf-search-row", role: "search" }, svg(ICON.search, 20), search), moods)
+    search ? h("div", { class: "pf-bar" }, h("div", { class: "pf-search-row", role: "search" }, svg(ICON.search, 20), search), scopes || moods)
       : h("div", { class: "pf-bar" }, moods, right),
-    h("div", { class: "pf-bar pf-bar2" }, fromPill, search ? right : ""));
+    bar2, ctx);
   const under = h("div", { class: "pf-under" }, count, placeMsg);
   box.replaceChildren(tray, under);
+  let applyNow = null;   // apply(), once the catalog is here
+  function setScope(v) {
+    scope = v;
+    box.dataset.scope = v;
+    search.placeholder = SCOPES[v][1];
+    search.setAttribute("aria-label", SCOPES[v][2]);
+    bar2.hidden = v !== "missions";
+    ctx.hidden = v === "missions";
+    under.hidden = v !== "missions";
+    const u = new URL(location.href);
+    if (v === "missions") u.searchParams.delete("in"); else u.searchParams.set("in", v);
+    history.replaceState(history.state, "", u);
+    box.dispatchEvent(new CustomEvent("pf:scope", { detail: { scope: v } }));
+    if (applyNow) applyNow();
+  }
+  if (scopes) {
+    window.AmbleUtil.slidePill(scopes, () => scopes.querySelector("input:checked + span"));
+    scopes.addEventListener("change", (e) => setScope(e.target.value));
+    setScope(scope);
+  }
 
   fetch("/catalog.json", { cache: "force-cache" }).then((r) => r.json()).then(init, () => { box.replaceChildren(); });   // no filters, the full list stays
 
@@ -90,7 +127,7 @@
     const packIds = Object.keys(onPage).sort((a, b) => (b === "anywhere") - (a === "anywhere")
       || ((S.packById[a] || {}).name || a).localeCompare((S.packById[b] || {}).name || b));
     if (packSel && packIds.length > 1) {
-      packSel.replaceChildren(h("option", { value: "all" }, `Every state (${rows.length})`),
+      packSel.replaceChildren(h("option", { value: "all" }, `All states (${rows.length})`),
         ...packIds.map((id) => h("option", { value: id }, `${(S.packById[id] || {}).name || id} (${onPage[id]})`)));
       const wanted = new URLSearchParams(location.search).get("pack");   // e.g. from a link to one state
       if (onPage[wanted]) packSel.value = wanted;
@@ -203,7 +240,7 @@
     }
     async function setPlace(text, quiet) {
       text = String(text || "").trim();
-      if (!text) { S.here = null; placeMsg.textContent = ""; distances(); return; }
+      if (!text) { S.here = null; placeMsg.textContent = ""; distances(); told(null); return; }
       placeMsg.textContent = "Looking it up…";
       let p = null;
       try { p = await findPlace(text); } catch (e) { placeMsg.textContent = "Distance lookup isn't available right now."; return; }
@@ -216,7 +253,10 @@
       placeMsg.textContent = `From ${p.label}, as the bee flies.${usOnly}`;
       if (!quiet && sort.value !== "far") sort.value = "near";
       distances();
+      told({ lat: p.lat, lon: p.lon, label: p.label, state: window.AmbleUtil.placeState(p.label) });
     }
+    // the Search page's Every state card follows Distance from (site/js/every.js). It stays in the page: nothing is sent.
+    function told(place) { document.dispatchEvent(new CustomEvent("amble:place", { detail: place })); }
     placeForm.addEventListener("submit", (e) => { e.preventDefault(); setPlace(placeIn.value); });
     // each card shows how far it is once there's a place (missions you can do anywhere have no pin, so no distance)
     function distances() {
@@ -234,7 +274,11 @@
     const dist = (m) => { const d = S.here ? distM(m) : null; return d == null ? null : d; };
     let tierBox = null;
     function apply() {
-      const f = read(), n = activeFilters(f);
+      // All searches every mission: the moods, Filters and state menu are out of sight there, so they don't count
+      const all = scope === "all";
+      const f = all ? { ...read(), mode: "any", who: [], duration: [], effort: [], cost: [], setting: [], time: [], themes: [], inSeason: false, hideDone: false }
+        : read();
+      const n = activeFilters(f);
       doneField.hidden = !f.doneIds.size && !f.hideDone;
       let shown = 0;
       // search: every word has to match (search.js). Nothing exact? Then short word starts and small typos count
@@ -244,7 +288,7 @@
         rows.forEach((r) => score.set(r, searchScore(r.m, words, false)));
         if (![...score.values()].some(Boolean)) rows.forEach((r) => score.set(r, searchScore(r.m, words, true)));
       }
-      const pack = packSel ? packSel.value : "all";
+      const pack = packSel && !all ? packSel.value : "all";
       // Every mission: a taste of each pack until something narrows it, then every match
       const narrowing = n > 0 || f.mode !== "any" || words.length > 0 || pack !== "all" || f.hideDone || f.inSeason;
       rows.forEach((r) => {
@@ -298,20 +342,23 @@
       order.forEach((r) => r.c.parentElement.append(r.c));   // each card stays in its own pack's list
       if (tierBox) tierBox.parentElement.prepend(tierBox);   // the maturity card stays first
       more.replaceChildren("Filters", n ? h("span", { class: "pf-n" }, String(n)) : "");
-      const all = preview ? rows.filter((r) => !r.c.hasAttribute("data-extra")).length : rows.length;
-      count.textContent = !narrowing && shown === all ? "" : words.length ? `${shown} ${shown === 1 ? "mission matches" : "missions match"} "${search.value.trim()}"`
+      const total = preview ? rows.filter((r) => !r.c.hasAttribute("data-extra")).length : rows.length;
+      count.textContent = !narrowing && shown === total ? "" : words.length ? `${shown} ${shown === 1 ? "mission matches" : "missions match"} "${search.value.trim()}"`
         : `Showing ${shown} of ${rows.length}`;
       empty.hidden = shown > 0;
       // a search that found nothing: offer to look into it, and count it (the count has no words in it)
-      const q = search && words.length && shown === 0 && !n ? search.value.trim().slice(0, 80) : "";
+      const q = search && words.length && shown === 0 && !n && scope === "missions" ? search.value.trim().slice(0, 80) : "";
       drawAsk(q);
       clearTimeout(noneTimer);
       if (q && q.toLowerCase() !== noneCounted) noneTimer = setTimeout(() => {
         noneCounted = q.toLowerCase();
         if (window.ambleTrack) window.ambleTrack("search_none", {});
       }, 1500);
+      // for site/js/sitesearch.js: All shows the first few of these cards and the count
+      box.dispatchEvent(new CustomEvent("pf:applied", { detail: { shown, words } }));
     }
-    box.addEventListener("change", (e) => { if (e.target !== placeIn && e.target !== search && e.target !== find) apply(); });
+    applyNow = apply;
+    box.addEventListener("change", (e) => { if (e.target !== placeIn && e.target !== search && e.target !== find && e.target.name !== "pf-in") apply(); });
     if (search) {
       let timer = null;
       search.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(apply, 120); });

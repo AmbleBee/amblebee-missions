@@ -12,7 +12,7 @@ Source of truth: the code on `main`, together with authoritative schemas and app
 ## Systems
 
 - [Mission catalog](systems/mission-catalog.md) — YAML schema, mission IDs, catalog.json, draft behavior.
-- [Discovery, filtering and mission reveal](systems/mission-discovery.md) — Search, filter chips, roll, browsing, zero results, sort, distance.
+- [Discovery, filtering and mission reveal](systems/mission-discovery.md) — Search page (/search/, All, Missions, Field notes scopes, local index), Every state card, filter chips, roll, browsing, zero results, sort, distance.
 - [Mission packs and collections](systems/mission-packs.md) — State packs, regions, pack counts, pack tiers, collections, Amble Anywhere.
 - [Mission Manager](systems/mission-manager.md) — Local editor, dashboard, YAML save, coverage, link check, drafts.
 - [Maps and location](systems/maps.md) — State map, pins, ZIP/city lookup, distance, tier display.

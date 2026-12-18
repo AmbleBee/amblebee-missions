@@ -93,6 +93,7 @@ h1, h2, h3 { font-family: var(--display); font-variation-settings: "SOFT" 100; f
 @media (prefers-color-scheme: dark) {
   .top nav a.nav-share, .top nav a.nav-share:hover { background: var(--honey-tint); box-shadow: inset 0 0 0 2px var(--honey); color: var(--ink); }
 }
+.top nav a.nav-search { gap: 6px; }   /* Search: a magnifier and the word (tools/build_pages.py nav_html) */
 .top nav a.nav-profile { justify-content: center; width: 40px; padding: 0; margin-left: 2px; color: var(--sage-deep); }
 .top nav a.nav-profile:hover { background: var(--linen); }
 .top nav a.nav-profile[aria-current="page"] { background: var(--sage-tint); color: var(--sage-ink); }
@@ -1785,7 +1786,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .card .meta .pf-dist { background: var(--sage-tint); color: var(--sage-ink, var(--ink)); }
 
 /* ---- home page, simplified (November 2026): one big button, Near you + Filters in a sheet, then how it works,
-   browse by vibe, the story and suggestions. The list and search live on /missions/ and /missions/all/ now. ---- */
+   browse by vibe, the story and suggestions. The list and search live on /search/ now. ---- */
 .roll { align-items: center; padding: 34px 0 56px; }
 .eyebrow { margin: 0 0 .7rem; font: 800 .85rem var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--sage-deep); }
 .roll .lede { margin: 1rem 0 1.4rem; font-size: 1.12rem; max-width: 30rem; }
@@ -1959,7 +1960,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .pf-bar .pf-modes span { width: 100%; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 20px; background: transparent; box-shadow: none;
   color: var(--walnut); white-space: nowrap; transition: color .22s ease; }
 .pf-bar .pf-modes input:checked + span { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
-.pf-bar .pf-modes .seg-thumb { border-radius: 20px; }
+.pf-bar .pf-modes .seg-thumb { border-radius: 20px; background: var(--sage-tint); box-shadow: inset 0 0 0 2px var(--sage); }   /* not the spans' transparent */
 .pf-bar .pf-modes.seg-live input:checked + span { background: transparent; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .pf-bar .pf-modes span { transition: none; } }
 .pf-bar2 { margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--linen); }
@@ -2613,11 +2614,16 @@ h1[tabindex="-1"]:focus { outline: none; }
 .vibe-card .ideas { margin: 0; }
 .roll ~ .share.share-card { margin-top: 40px; padding: 24px 28px 26px; border-radius: 18px; background: var(--paper); box-shadow: 0 2px 0 var(--line); }
 
-/* ---- Every mission (/missions/): places first ---- */
-.every-search { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; }
-.every-search input { flex: 1 1 320px; font: 600 1rem var(--body); padding: 12px 18px; border-radius: 999px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); }
+/* ---- Search (/search/, tools/build_pages.py; docs/standards/design.md): "Start with a place" (site/js/every.js), the list,
+   and the All and Field notes results (site/js/sitesearch.js) ---- */
 .every-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 34px; }
-@media (max-width: 760px) { .every-top { grid-template-columns: 1fr; } }
+.search-page .every-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); align-items: stretch; }
+@media (max-width: 1060px) { .search-page .every-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .search-page .st-card { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .every-top, .search-page .every-top { grid-template-columns: 1fr; } }
+.search-page [hidden] { display: none !important; }
+.search-places h2, .search-list-head h2 { margin: 0 0 14px; }
+.search-list-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-bottom: 14px; }
+.search-list-head h2 { margin: 0; }
 .every-page .badge { flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--honey-tint); color: var(--walnut); display: flex; align-items: center; justify-content: center; }
 .home-card, .any-card, .home-ask { display: flex; gap: 18px; align-items: flex-start; padding: 22px 24px; border-radius: 20px; text-decoration: none; }
 .home-card .badge, .any-card .badge, .home-ask .badge { width: 56px; height: 56px; border-radius: 14px; }
@@ -2639,26 +2645,116 @@ h1[tabindex="-1"]:focus { outline: none; }
 .home-ask p { margin: 0 0 10px; }
 .home-ask-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .every-page .state-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.every-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 20px; margin-bottom: 14px; }
-.every-head h2 { margin: 0; margin-right: auto; }
-.every-sort { font-weight: 700; display: inline-flex; gap: 8px; align-items: center; }
-.state-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.state-card { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; border-radius: 16px; background: var(--paper); color: var(--walnut);
-  text-decoration: none; box-shadow: 0 2px 0 var(--line); }
-.state-top { display: flex; gap: 14px; align-items: stretch; }
-.state-card .badge { width: auto; height: auto; min-width: 58px; aspect-ratio: 1; }
-.state-card .state-text { justify-content: center; }
-.state-count { display: flex; align-items: baseline; gap: 8px; font-weight: 700; font-size: 1.05rem; color: var(--walnut-soft);
-  padding-top: 10px; border-top: 2px dashed var(--line); }
-.state-card .state-count b { font: 600 2.6rem/1 var(--display); color: var(--ink); }
-.state-card:hover { box-shadow: inset 0 0 0 2px var(--sage), 0 2px 0 var(--line); color: var(--walnut); }
-.state-card b { font: 600 1.25rem var(--display); color: var(--ink); }
 .tier-pill { align-self: flex-start; border-radius: 999px; padding: 2px 10px; font-size: .75rem; font-weight: 800; }
 .state-n { font-size: .85rem; color: var(--walnut-soft); }
-.horizon { margin: 26px 0 0; padding: 14px 20px; border-radius: 16px; background: var(--linen); }
-.horizon summary { cursor: pointer; }
-.horizon p { margin: 10px 0 0; }
-.every-all { margin: 24px 0; text-align: center; }
+/* the Every state card: six state chips that follow Distance from, then All N states… and Map */
+.st-card { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px; border-radius: 20px; background: var(--paper); color: var(--walnut);
+  box-shadow: 0 2px 0 var(--line); }
+.st-card > small { font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--sage-deep); }
+.st-card h3 { margin: 0; font: 600 1.45rem var(--display); color: var(--ink); }
+.st-sub { margin: 0; font-size: .92rem; color: var(--walnut-soft); }
+.st-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0 4px; }
+.st-chip { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 5px; border-radius: 22px; background: var(--linen);
+  color: var(--walnut); text-decoration: none; font-weight: 700; min-width: 0; }
+.st-chip:hover { box-shadow: inset 0 0 0 2px var(--sage); color: var(--walnut); }
+.every-page .st-chip .badge { width: 32px; height: 32px; border-radius: 16px; }
+.st-chip b { font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-chip .st-n { color: var(--walnut-soft); }
+.st-chip .st-mi { margin-left: -4px; font-size: .85rem; color: var(--walnut-soft); white-space: nowrap; }
+.st-chip.is-here { background: var(--fill); color: #FFFDF8; box-shadow: 0 2px 0 var(--fill-shadow); }
+.st-chip.is-here b, .st-chip.is-here .st-n { color: #FFFDF8; }
+.every-page .st-chip.is-here .badge { background: #FFFDF8; color: var(--sage-deep); }
+.st-foot { display: flex; align-items: flex-start; gap: 14px; margin-top: auto; }
+.st-all { flex: 1; min-width: 0; }
+.st-all summary { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; cursor: pointer; font-weight: 700;
+  background: var(--linen); box-shadow: inset 0 0 0 2px var(--line-strong); list-style: none; }
+.st-all summary::-webkit-details-marker { display: none; }
+.st-all summary:focus-visible, .st-map:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.st-all-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 12px; padding: 12px 6px 4px; }
+.st-all-list a { display: flex; justify-content: space-between; gap: 8px; min-height: 36px; align-items: center; padding: 0 8px; border-radius: 10px;
+  color: var(--walnut); font-weight: 700; text-decoration: none; }
+.st-all-list a:hover { background: var(--linen); }
+.st-all-list span { color: var(--walnut-soft); font-weight: 600; }
+.st-horizon { margin: 8px 6px 0; font-size: .9rem; }
+.st-map { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--sage-deep); white-space: nowrap; }
+/* the scope pill beside the search: All | Missions | Field notes. Like the moods, but its pill is solid walnut so it
+   reads as the top level (light text on it). In dark mode it is the shared sage ring (see the block after it) */
+.pf-bar .pf-scope { position: relative; flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 4px;
+  border-radius: 24px; background: var(--linen); box-shadow: inset 0 0 0 2px var(--line); }
+.pf-scope label { position: relative; z-index: 1; }
+.pf-scope input { position: absolute; opacity: 0; pointer-events: none; }
+.pf-scope span { display: flex; width: 100%; justify-content: center; align-items: center; min-height: 40px; padding: 0 22px; border-radius: 20px;
+  background: transparent; box-shadow: none; font-weight: 800; color: var(--walnut); white-space: nowrap; cursor: pointer; transition: color .22s ease; }
+.pf-scope input:checked + span { background: var(--walnut); color: var(--paper); }
+.pf-scope input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pf-scope .seg-thumb { border-radius: 20px; background: var(--walnut); box-shadow: none; }
+.pf-scope.seg-live input:checked + span { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .pf-scope span { transition: none; } }
+/* dark mode: every sliding pill is the same ring, a sage ring on dark sage with light sage text, so no solid light or
+   solid sage patch glares on the dark page (Max, Dec 2026). The scope pill, the homepage moods and mi / km join the
+   toolbar moods and the Filters tabs, which already looked like this. Light mode keeps each toggle's own pill. */
+@media (prefers-color-scheme: dark) {
+  .seg-live > .seg-thumb, .mood-track .seg-thumb, .units .seg-thumb, .pf-bar .pf-modes .seg-thumb, .pf-scope .seg-thumb {
+    background: var(--sage-tint); box-shadow: inset 0 0 0 2px var(--sage); }
+  .mood-track input:checked + span, .units button[aria-pressed="true"], .pf-scope input:checked + span {
+    background: var(--sage-tint); box-shadow: inset 0 0 0 2px var(--sage); color: var(--sage-ink); }
+  .mood-track.seg-live input:checked + span, .units.seg-live button[aria-pressed="true"], .pf-scope.seg-live input:checked + span {
+    background: transparent; box-shadow: none; }
+}
+.search-page .pf-bar2 .pf-from-pill { padding-left: 6px; }
+.search-page .pf-place { width: 8.5rem; }
+@media (min-width: 761px) { .search-page .pf-bar2 .pf-pack { max-width: 10.5rem; } }
+.search-page .pf-bar2 .pf-modes { grid-template-columns: repeat(3, auto); }
+.search-page .pf-bar2 .pf-modes span { padding: 0 16px; }
+.search-page .pf-bar2 .pf-right { padding-left: 8px; }
+/* the context row in All and Field notes */
+.pf-ctx { flex-wrap: wrap; min-height: 52px; padding-left: 14px; }
+.ctx-note { margin: 0; color: var(--walnut-soft); }
+.ctx-note b { color: var(--walnut); }
+.ctx-hint { color: var(--walnut-soft); }
+.ctx-jumps { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 8px; }
+.ctx-jump { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--linen);
+  color: var(--walnut); font-weight: 800; text-decoration: none; }
+.ctx-jump b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--sage-tint);
+  color: var(--sage-ink); font-size: .82rem; }
+.ctx-jump:hover { box-shadow: inset 0 0 0 2px var(--sage); }
+.ctx-topics { display: flex; flex-wrap: wrap; gap: 6px; }
+.ctx-topics input { position: absolute; opacity: 0; pointer-events: none; }
+.ctx-topics span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 20px; cursor: pointer; font-weight: 700;
+  color: var(--walnut); box-shadow: inset 0 0 0 2px var(--line-strong); }
+.ctx-topics input:checked + span { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
+.ctx-topics input:focus-visible + span, .ctx-order:focus-visible, .ctx-jump:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ctx-order { appearance: none; border: 0; background: transparent; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+  border-radius: 22px; margin-left: auto; font: 800 .95rem var(--body); color: var(--walnut); cursor: pointer; }
+.ctx-order:hover { background: var(--linen); }
+/* the results */
+.search-results { margin-bottom: 34px; }
+.sr-group + .sr-group { margin-top: 34px; }
+.sr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 14px; }
+.sr-head h2 { margin: 0; margin-right: auto; }
+.sr-n { font: 800 1.05rem var(--body); color: var(--sage-deep); }
+.sr-go { font-size: 1rem; font-weight: 800; color: var(--sage-deep); }
+.sr-rows { display: grid; gap: 14px; }
+.fn-card.fn-row { flex-direction: row; }
+.fn-card.fn-row .fn-pic { flex: 0 0 min(36%, 360px); height: auto; min-height: 160px; }
+.fn-card.fn-row .fn-body { flex: 1; min-width: 0; }
+@media (max-width: 760px) { .fn-card.fn-row { flex-direction: column; } .fn-card.fn-row .fn-pic { flex: none; } }
+.sr-faq { display: grid; gap: 14px; }
+.sr-answer { padding: 20px 24px; border-radius: 20px; background: var(--paper); box-shadow: 0 2px 0 var(--line); }
+.sr-answer h3 { margin: 0 0 6px; font: 600 1.25rem var(--display); color: var(--ink); }
+.sr-answer p { margin: 0 0 10px; }
+.sr-answer a { font-weight: 800; color: var(--sage-deep); }
+.sr-none { padding: 28px; border-radius: 20px; background: var(--linen); font-weight: 700; color: var(--walnut-soft); text-align: center; }
+.sr-none p { margin: 0; }
+@media (max-width: 760px) {
+  .pf-bar .pf-scope { flex: 1 1 100%; }
+  .pf-scope span { min-height: 44px; padding: 0 8px; }
+  .search-page .pf-place { flex: 1; width: auto; }
+  .pf-ctx { padding-left: 6px; }
+  .ctx-jumps { margin-left: 0; }
+  .ctx-order { margin-left: 0; }
+  .st-chips { grid-template-columns: 1fr 1fr; }
+}
 
 /* ---- Programs (tools/build_programs.py, site/js/program.js): /programs/<id>/, laid out like Privacy (.pg) ---- */
 .prog-hero { padding-bottom: 0; }

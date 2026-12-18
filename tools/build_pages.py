@@ -3,7 +3,9 @@
     python tools/build_pages.py --out _site
 
 Writes, inside the built site:
-    missions/index.html          every place as a card (home state first, Amble Anywhere, then each state with its tier)
+    search/index.html            Search: start with a place, every live mission in one list, and the posts and FAQ
+                                 answers its All and Field notes scopes search (built in, so nothing typed is sent)
+    missions/, missions/all/     the old Every mission and All missions addresses: small pages that send you to Search
     <collection>/index.html      missions gathered by idea ("Rainy Day Date Ideas"), from collections.yaml
     packs/<pack>/index.html      one pack's missions, under its icon, description and long "about" text
     missions/<id>/index.html     one mission, with its own title, preview, structured data and nearby missions
@@ -39,6 +41,7 @@ from build_catalog import build  # noqa: E402
 from build_icons import load as load_icons  # noqa: E402
 import build_fieldnotes as fieldnotes  # noqa: E402
 import build_programs  # noqa: E402
+import state_borders  # noqa: E402
 from missions_lib import MISSION_LINK, PACK_TIERS, TIER_INVITE, load_catalog, load_programs, pack_tier, tier_place  # noqa: E402
 
 BASE = "https://amblebee.com"
@@ -152,24 +155,26 @@ def icon(markup, size):
 def nav_html(current=""):
     """The one site menu, on every page: links on computers with a More menu, one Menu button on phones."""
     # About and Field notes side by side: both are "more about AmbleBee"
-    main = [("/about/", "About"), ("/fieldnotes/", "Field notes"), ("/missions/", "Every mission"), ("/missions/all/#search", "Search"),
-            ("/roadmap.html", "Bee trail"), ("/contribute/", "Contribute")]
+    main = [("/about/", "About"), ("/fieldnotes/", "Field notes"), ("/roadmap.html", "Bee trail"), ("/search/#search", "Search"),
+            ("/contribute/", "Contribute")]
     extra = [("/map/", "Mission map"), ("/safety/", "Safety"), ("/privacy/", "Privacy"), ("/faq/", "FAQ"), ("/contact/", "Contact")]
 
     # When the links don't fit beside the logo, site/nav.js folds them into More, highest number first; 0 never folds
-    FOLD = {"Bee trail": 6, "Field notes": 5, "About": 4, "Search": 3, "Every mission": 2}
+    FOLD = {"Bee trail": 6, "Field notes": 5, "About": 4, "Search": 2}
     # The page each link opens, as page() names it in current=, so that link shows as "you are here" (aria-current).
-    # Search opens the All missions list, so it lights up there.
-    HERE = {"/about/": "about", "/fieldnotes/": "fieldnotes", "/missions/": "missions", "/missions/all/#search": "all",
+    # Search (a magnifier and the word) opens the Search page with the cursor in its box (site/js/packfilter.js).
+    HERE = {"/about/": "about", "/fieldnotes/": "fieldnotes", "/search/#search": "search",
             "/roadmap.html": "roadmap", "/contribute/": "contribute", "/map/": "map", "/safety/": "safety",
             "/privacy/": "privacy", "/faq/": "faq", "/contact/": "contact"}
 
     def link(href, text, cls=""):
         cls = " nav-share" if cls != "phone-only" and text == "Contribute" else cls
         here = ' aria-current="page"' if HERE.get(href) == current else ""
-        attr = f' class="{cls.strip()}"' if cls else ""
         fold = f' data-fold="{FOLD[text]}"' if text in FOLD else ""
-        return f'<a href="{href}"{attr}{fold}{here}>{text}</a>'
+        label = f'{icon(UI_ICON["search"], 18)}<span>{text}</span>' if text == "Search" else text
+        cls = (cls + " nav-search").strip() if text == "Search" else cls
+        attr = f' class="{cls.strip()}"' if cls else ""
+        return f'<a href="{href}"{attr}{fold}{here}>{label}</a>'
     burger = ('<svg class="menu-burger" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
               'stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>')
     # Profile: your stamp book and missions (/me/) and their settings (/me/settings/), one tap away on every page.
@@ -283,7 +288,7 @@ def footer_html():
   <div class="foot-top">
     <div class="foot-brand"><a class="foot-bee" href="/" aria-label="AmbleBee, home"><img src="/favicon.svg" alt="" width="46" height="46" loading="lazy"></a>
       <p class="foot-tag">A little nudge to get out the door together.</p></div>
-    {col("AmbleBee Missions", [("Give me a mission", "/", ""), ("Every mission", "/missions/", ""), ("All in one list", "/missions/all/", ""),
+    {col("AmbleBee Missions", [("Give me a mission", "/", ""), ("Search", "/search/", ""),
                       ("Browse by vibe", "/#browse", ""), ("Mission map", "/map/", ""), ("Suggest a mission →", "/contribute/#suggest", ' class="foot-suggest"')])}
     {col("AmbleBee", [("About", "/about/", ""), ("Contribute", "/contribute/", ""), ("Field notes", "/fieldnotes/", ""), ("Bee trail", "/roadmap.html", ""), ("FAQ", "/faq/", ""), ("Contact", "/contact/", "")])}
     <nav class="foot-col foot-social" aria-label="Follow along"><h2>Follow along</h2><div class="foot-hexes">{social}</div></nav>
@@ -455,6 +460,7 @@ UI_ICON = {   # the same artwork as ICON in site/js/core.js
     "share": '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
     "download": '<path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
     "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    "search": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>',
     "book": '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5z"/><path d="M12 6.5v13"/>',
 }
 
@@ -497,7 +503,7 @@ def welcome_html(pack, pack_path, live, collections):
     """A short "New to AmbleBee?" box on every mission page, for people who land there straight from Google
     or a shared link and have never seen the rest of the site."""
     more = (f'<a class="btn" href="{esc(pack_path)}">More in {esc(pack.get("name"))}</a>' if pack["id"] != "anywhere"
-            else '<a class="btn" href="/missions/">Every mission</a>')
+            else '<a class="btn" href="/search/">Every mission</a>')
     return f"""<section class="welcome" aria-labelledby="welcome-title">
   <h2 id="welcome-title">New to AmbleBee?</h2>
   <p>AmbleBee hands you date and adventure ideas, one mission at a time: a real place or a fun plan, a little
@@ -690,7 +696,7 @@ def vibes_html(collections):
             f'{arrow("next", "More vibes", "M9 5l7 7-7 7")}</div>')
 
 
-# the All missions page (/missions/all/): a pack page's filters and sorting, plus search (site/js/search.js)
+# the Search page (/search/) and the vibe pages: a pack page's filters and sorting, plus search (site/js/search.js)
 ALL_SCRIPTS = PACK_FILTER_SCRIPTS.replace('<script src="/js/packfilter.js"', '<script src="/js/search.js" defer></script>\n<script src="/js/packfilter.js"')
 
 
@@ -703,7 +709,7 @@ def ideas_html(collections, cls="ideas"):
 
 
 def vibe_card(collections):
-    """The home page's third way to browse, a short wide card under Every mission and the map: Or by vibe, with a
+    """The home page's third way to browse, a short wide card under Every mission (the Search page) and the map: Or by vibe, with a
     chip for each collection page."""
     if not collections:
         return ""
@@ -750,7 +756,7 @@ def build_pages(out):
     for c in collections:
         for m in c["missions"]:
             in_collections.setdefault(m["id"], []).append(c)
-    urls = ["/", "/roadmap.html", "/missions/"]
+    urls = ["/", "/roadmap.html"]
     to_draw = []   # what each share card says, for tools/build_cards.py
     look = look_version()
 
@@ -788,7 +794,7 @@ def build_pages(out):
         ld = {"@context": "https://schema.org", "@graph": [
             {"@type": "WebPage", "@id": BASE + path, "url": BASE + path, "name": m["name"], "description": m["short"],
              "isPartOf": {"@type": "WebSite", "name": SITE_NAME, "url": BASE + "/"}, **about},
-            crumbs_ld([("Every mission", "/missions/"), (pack.get("name"), pack_path), (m["name"], path)])]}
+            crumbs_ld([("Search", "/search/"), (pack.get("name"), pack_path), (m["name"], path)])]}
         app_link = "/#mission=" + quote(m["full_id"], safe="") + "&from=page"
         others, others_title = nearby_missions(m, missions)
         nearby_html = (f'<section class="nearby" aria-labelledby="nearby-title"><h2 id="nearby-title">{others_title}</h2>'
@@ -798,7 +804,7 @@ def build_pages(out):
         also_links = " · ".join(f'<a href="{c["path"]}">{esc(c["title"])}</a>' for c in also)
         also_html = f'<p class="also-in">Also in: {also_links}</p>' if also else ""
         main = f"""<div class="page">
-<p class="crumbs"><a href="/missions/">Every mission</a> › <a href="{esc(pack_path)}">{esc(pack.get("name"))}</a></p>
+<p class="crumbs"><a href="/search/">Search</a> › <a href="{esc(pack_path)}">{esc(pack.get("name"))}</a></p>
 {NEAR_NOTE if pack["id"] == "anywhere" else ""}
 {mission_html(m, pack, icons, today)}
 {build_programs.badge_html(m, programs)}
@@ -846,7 +852,7 @@ def build_pages(out):
         count_line = (f"{len(rows)} date and adventure {'idea' if len(rows) == 1 else 'ideas'} in {state}" if state
                       else f"{len(rows)} date and adventure {'idea' if len(rows) == 1 else 'ideas'} you can do anywhere")
         main = f"""<div class="page page-wide">
-<p class="crumbs"><a href="/missions/">Every mission</a></p>
+<p class="crumbs"><a href="/search/">Search</a></p>
 <div class="pack-head"><span class="badge badge-lg">{icon(icons["packs"].get(p.get("icon"), ""), 34)}</span>
 <div><h1>{esc(p.get("name"))}</h1><p>{esc(desc)}</p></div></div>
 {f'<div class="pack-about">{long_html}</div>' if long_html else ""}
@@ -857,7 +863,7 @@ def build_pages(out):
 </div>"""
         ld = {"@context": "https://schema.org", "@graph": [
             {"@type": "CollectionPage", "@id": BASE + path, "url": BASE + path, "name": p.get("name"), "description": desc},
-            crumbs_ld([("Every mission", "/missions/"), (p.get("name"), path)])]}
+            crumbs_ld([("Search", "/search/"), (p.get("name"), path)])]}
         meta = next((d for d in (f"{desc} {count_line}, picked and checked by AmbleBee.", f"{desc} {count_line}.")
                      if len(d) <= META_MAX), desc)
         image = share_card(f"pack-{p['id']}", f"{p.get('name')}: {desc}", badge=icons["packs"].get(p.get("icon"), ""),
@@ -917,7 +923,7 @@ def build_pages(out):
             (" and anywhere" if any(m["pack"] == "anywhere" for m in rows) and states else "")
         others = [o for o in collections if o is not c]
         main = f"""<div class="page page-wide">
-<p class="crumbs"><a href="/missions/">Every mission</a></p>
+<p class="crumbs"><a href="/search/">Search</a></p>
 <div class="page-intro"><h1>{esc(c["title"])}</h1></div>
 <div class="pack-about">{intro_html}</div>
 <p class="hand ideas-count">{esc(count_line)}</p>
@@ -931,7 +937,7 @@ def build_pages(out):
             meta = f"{meta} {count_line}."
         ld = {"@context": "https://schema.org", "@graph": [
             {"@type": "CollectionPage", "@id": BASE + c["path"], "url": BASE + c["path"], "name": c["title"], "description": meta},
-            crumbs_ld([("Every mission", "/missions/"), (c["title"], c["path"])])]}
+            crumbs_ld([("Search", "/search/"), (c["title"], c["path"])])]}
         image = share_card(f"idea-{c['id']}", f"{c['title']}: {' '.join(str(c['description']).split())}", badge="hive",
                            eyebrow="Ideas from AmbleBee", title=c["title"], text=" ".join(str(c["description"]).split()),
                            note=count_line)
@@ -942,84 +948,6 @@ def build_pages(out):
             days.append(dates["collections.yaml"])
         if days:
             lastmod[c["path"]] = max(days)
-
-    # Every mission (/missions/): places first. Your home state on top (site/js/every.js: from your profile's settings,
-    # or a way to set it), Amble Anywhere beside it, then every state as a card with its icon and how far along it is
-    # (docs/systems/mission-packs.md), biggest first; states with nothing yet fold into "On the horizon". Each card opens the
-    # pack's own page, which lists its missions. Search goes to the one-list page.
-    live_count = {p["id"]: sum(1 for m in missions if m["pack"] == p["id"]) for p in packs}
-    tiers = {t[2]: t for t in PACK_TIERS}
-
-    def state_card(p):
-        n, tid = live_count[p["id"]], pack_tier(live_count[p["id"]])
-        t = tiers.get(tid)
-        pill = (f'<span class="tier-pill" style="background:{t[4]};color:{t[6]}">{esc(t[3])}</span>' if t else "")
-        return (f'<a class="state-card" href="/packs/{p["id"]}/" data-pack="{esc(p["id"])}" data-count="{n}" data-name="{esc(p.get("name") or "")}" '
-                f'data-desc="{esc(p.get("description") or "")}" data-tier="{esc(tid or "")}">'
-                f'<span class="state-top"><span class="badge">{icon(icons["packs"].get(p.get("icon"), ""), 32)}</span>'
-                f'<span class="state-text"><b>{esc(state_of(p) or p.get("name") or "")}</b>{pill}</span></span>'
-                f'<span class="state-count"><b>{n}</b> mission{"" if n == 1 else "s"}</span></a>')
-    places = sorted((p for p in packs if p["id"] != "anywhere" and live_count[p["id"]]),
-                    key=lambda p: (-live_count[p["id"]], (state_of(p) or p.get("name") or "").lower()))
-    horizon = sorted((p for p in packs if p["id"] != "anywhere" and not live_count[p["id"]]), key=lambda p: (state_of(p) or p.get("name") or "").lower())
-    anywhere = next((p for p in packs if p["id"] == "anywhere"), None)
-    any_card = ""
-    if anywhere and live_count["anywhere"]:
-        any_card = (f'<a class="any-card" href="/packs/anywhere/"><span class="badge">{icon(icons["packs"].get(anywhere.get("icon"), ""), 28)}</span>'
-                    f'<span class="state-text"><small>Wherever you are</small><b>{esc(anywhere.get("name") or "Amble Anywhere")}</b>'
-                    f'<span class="state-n">{live_count["anywhere"]} missions</span><span>{esc(anywhere.get("description") or "")}</span></span></a>')
-    horizon_html = (f'<details class="horizon"><summary><b>On the horizon:</b> {len(horizon)} '
-                    f'{"place" if len(horizon) == 1 else "places"} with no missions yet</summary>'
-                    f'<p>{", ".join(esc(state_of(p) or p.get("name") or "") for p in horizon)}.</p>'
-                    '<p><a href="/contribute/#suggest">Know a spot in one of them? Send it in.</a></p></details>') if horizon else ""
-    n_states = len(places)
-    intro = (f"{stats['live']} live missions in {n_states} {'state' if n_states == 1 else 'states'} and anywhere. "
-             "Pick a place to start: each one says how far along it is, so you know what to expect.")
-    main = f"""<div class="page page-wide every-page">
-<div class="page-intro"><h1>Every mission</h1><p>{esc(intro)}</p></div>
-<form class="every-search" action="/missions/all/" method="get" role="search">
-<label class="sr" for="every-q">Search every mission</label>
-<input type="search" id="every-q" name="q" maxlength="80" placeholder="Search every mission: waterfall, Seattle, oysters…">
-<button type="submit" class="btn small">Search</button>
-</form>
-<div class="every-top"><div class="home-slot" id="home-slot" aria-live="polite"></div>{any_card}</div>
-<section class="every-states" aria-labelledby="states-title">
-<div class="every-head"><h2 id="states-title">Every state</h2>
-<label class="every-sort" hidden>Sort <select id="every-sort"><option value="most">Most missions</option><option value="az">A to Z</option></select></label>
-<a href="/map/">See them on the map →</a></div>
-<div class="state-grid" id="state-grid">{"".join(state_card(p) for p in places)}</div>
-</section>
-{horizon_html}
-<p class="every-all">Rather scroll everything at once? <a href="/missions/all/">All {stats['live']} missions in one list</a></p>
-{ideas_html(collections)}
-</div>"""
-    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "url": f"{BASE}/missions/", "name": "Every mission", "description": intro}
-    (Path(out) / "missions").mkdir(parents=True, exist_ok=True)
-    (Path(out) / "missions" / "index.html").write_text(
-        page(f"Every mission · {SITE_NAME}", intro, "/missions/", main, ld, brand,
-             current="missions", extra_script='<script src="/js/done.js" defer></script>\n<script src="/js/profile.js" defer></script>\n'
-                          '<script src="/js/every.js" defer></script>\n',
-             image=share_card("page-missions", f"Every mission: {intro}", badge="hive", eyebrow="Date & adventure ideas",
-                              title="Every mission", text=intro, note="amblebee.com/missions")), encoding="utf-8")
-
-    # All missions: every live mission in one list (Amble Anywhere, then each state A to Z), with search, filters,
-    # sorting and "Distance from" from site/js/packfilter.js. Without JavaScript it's the plain list.
-    in_order = [m for p in packs for m in sorted((m for m in missions if m["pack"] == p["id"]), key=lambda m: m["number"])]
-    states = len({state_of(p) for p in packs if state_of(p) and live_count[p["id"]]})
-    all_intro = f"All {len(in_order)} live missions, from every state and the ones you can do anywhere, in one list."
-    main = f"""<div class="page page-wide">
-<p class="crumbs"><a href="/missions/">Every mission</a></p>
-<div class="page-intro"><h1>All missions</h1><p>{esc(all_intro)} Want them by state instead? <a href="/missions/">Browse by state</a>.</p></div>
-<p class="hand">{len(in_order)} missions in {states} states and anywhere</p>
-<div class="pack-filters" data-pack="all" data-search></div>
-<div class="cards pack-cards">{"".join(mission_card(m, with_pack=True) for m in in_order)}</div>
-</div>"""
-    ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "CollectionPage", "@id": f"{BASE}/missions/all/", "url": f"{BASE}/missions/all/", "name": "All missions", "description": all_intro},
-        crumbs_ld([("Every mission", "/missions/"), ("All missions", "/missions/all/")])]}
-    write("/missions/all/", page(f"All missions · {SITE_NAME}", all_intro, "/missions/all/", main, ld, brand, extra_script=ALL_SCRIPTS, current="all",
-                                 image=share_card("page-missions-all", f"All missions: {all_intro}", badge="hive", eyebrow="Date & adventure ideas",
-                                                  title="All missions", text=all_intro, note="amblebee.com/missions/all")))
 
     # Field notes posts, as the intake last sent them (tools/build_fieldnotes.py): each its own page, and cards on /fieldnotes/
     fn_posts, fn_default = fieldnotes.load(ROOT)
@@ -1041,6 +969,115 @@ def build_pages(out):
         day = fieldnotes.ymd(post.get("edited_at") or post.get("posted_at"))
         if day:
             lastmod[path] = day
+
+    # Search (/search/), the one page for finding things (docs/systems/mission-discovery.md): the tray (site/js/packfilter.js)
+    # with All | Missions | Field notes, then "Start with a place" (site/js/every.js: your home state or a way to set one,
+    # Amble Anywhere, and the Every state card that follows the tray's Distance from), then every live mission in one list
+    # (Amble Anywhere, then each state A to Z). All and Field notes search the posts and FAQ answers built into this page
+    # (site/js/sitesearch.js), so nothing typed leaves the page. Without JavaScript it's the place cards and the plain list.
+    if state_borders.problems():
+        raise SystemExit("Not building Search, fix tools/state_borders.py:\n  - " + "\n  - ".join(state_borders.problems()))
+    live_count = {p["id"]: sum(1 for m in missions if m["pack"] == p["id"]) for p in packs}
+    tiers = {t[2]: t for t in PACK_TIERS}
+    places = sorted((p for p in packs if p["id"] != "anywhere" and live_count[p["id"]]),
+                    key=lambda p: (-live_count[p["id"]], (state_of(p) or p.get("name") or "").lower()))
+    horizon = sorted((p for p in packs if p["id"] != "anywhere" and not live_count[p["id"]]), key=lambda p: (state_of(p) or p.get("name") or "").lower())
+    anywhere = next((p for p in packs if p["id"] == "anywhere"), None)
+    any_card = ""
+    if anywhere and live_count["anywhere"]:
+        any_card = (f'<a class="any-card" href="/packs/anywhere/"><span class="badge">{icon(icons["packs"].get(anywhere.get("icon"), ""), 28)}</span>'
+                    f'<span class="state-text"><small>Wherever you are</small><b>{esc(anywhere.get("name") or "Amble Anywhere")}</b>'
+                    f'<span class="state-n">{live_count["anywhere"]} missions</span><span>{esc(anywhere.get("description") or "")}</span></span></a>')
+
+    def state_chip(p):
+        """One state on the Every state card. The data is what site/js/every.js needs to order the chips (the state's code,
+        its neighbors, where its missions are) and to draw the home state card (name, count, tier, description)."""
+        n, tid = live_count[p["id"]], pack_tier(live_count[p["id"]])
+        t = tiers.get(tid)
+        name = state_of(p) or p.get("name") or ""
+        code = state_borders.CODES.get(name, "")
+        pts = ";".join(f"{c[0]:.2f},{c[1]:.2f}" for m in missions if m["pack"] == p["id"]
+                       for c in [(m.get("place") or {}).get("coords")] if isinstance(c, list) and len(c) == 2)
+        pill = (f'<span class="tier-pill" style="background:{t[4]};color:{t[6]}">{esc(t[3])}</span>' if t else "")
+        return (f'<a class="st-chip" href="/packs/{p["id"]}/" data-pack="{esc(p["id"])}" data-st="{code}" data-count="{n}" data-name="{esc(name)}" '
+                f'data-desc="{esc(p.get("description") or "")}" data-pts="{pts}">'
+                f'<span class="badge">{icon(icons["packs"].get(p.get("icon"), ""), 20)}</span><b>{esc(name)}</b> '
+                f'<span class="st-n">{n}</span><span class="st-mi"></span><template>{pill}</template></a>')
+    chips = {p["id"]: state_chip(p) for p in places}
+    a_to_z = sorted(places, key=lambda p: (state_of(p) or p.get("name") or "").lower())
+    horizon_line = (f'<p class="st-horizon"><b>No missions yet:</b> {", ".join(esc(state_of(p) or p.get("name") or "") for p in horizon)}. '
+                    '<a href="/contribute/#suggest">Know a spot? Send it in.</a></p>') if horizon else ""
+    borders = esc(json.dumps({k: " ".join(v) for k, v in state_borders.BORDERS.items()}, separators=(",", ":")))
+    every_state = f"""<section class="st-card" id="st-card" aria-labelledby="st-title" data-borders="{borders}">
+<small>Every state</small>
+<h3 id="st-title">The biggest states</h3>
+<p class="st-sub" id="st-sub">The six with the most missions. Set a ZIP or your home state to see what's near you.</p>
+<div class="st-chips" id="st-chips">{"".join(chips[p["id"]] for p in places[:6])}</div>
+<div class="st-foot"><details class="st-all"><summary>All {len(places)} states…</summary>
+<div class="st-all-list">{"".join(f'<a href="/packs/{p["id"]}/">{esc(state_of(p) or p.get("name") or "")} <span>{live_count[p["id"]]}</span></a>' for p in a_to_z)}</div>
+{horizon_line}</details><a class="st-map" href="/map/">Map →</a></div>
+<template id="st-all-chips">{"".join(chips.values())}</template>
+</section>"""
+    in_order = [m for p in packs for m in sorted((m for m in missions if m["pack"] == p["id"]), key=lambda m: m["number"])]
+    n_states = len({state_of(p) for p in packs if state_of(p) and live_count[p["id"]]})
+    count_line = f"{len(in_order)} missions in {n_states} states and anywhere"
+    intro = (f"{len(in_order)} missions in {n_states} states and anywhere, plus Field notes and the FAQ. "
+             "Start with a place, or search for anything.")
+    # what All and Field notes search: each post's title, summary, topics and series, and each FAQ answer, as text
+    faq_body = (ROOT / "pages" / "faq.html").read_text(encoding="utf-8")
+    plain = lambda t: re.sub(r"\s+([.,:;!?])", r"\1", " ".join(html.unescape(re.sub(r"<[^>]+>", " ", t)).split()))  # noqa: E731
+    faq = [{"id": fid, "q": plain(q), "a": plain(a), "also": also}
+           for fid, also, q, a in re.findall(r'<details class="faq-item" id="([^"]+)"(?: data-also="([^"]*)")?[^>]*>\s*<summary>(.*?)</summary>\s*'
+                                             r'<div class="faq-a">(.*?)</div>\s*</details>', faq_body, re.S)]
+    posts = [{"slug": p["slug"], "title": p.get("title") or "", "summary": p.get("summary") or "", "topics": p.get("topics") or [],
+              "series": (p.get("series") or {}).get("name") or "", "at": p.get("posted_at") or ""} for p in fn_posts]
+    index = json.dumps({"posts": posts, "faq": faq}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    main = f"""<div class="page page-wide every-page search-page">
+<div class="page-intro"><h1>Search</h1><p>{esc(intro)}</p></div>
+<div class="pack-filters" data-pack="all" data-search data-scopes></div>
+<div class="search-results" id="search-results" aria-live="polite" hidden></div>
+<section class="search-places" aria-labelledby="places-title">
+<h2 id="places-title">Start with a place</h2>
+<div class="every-top"><div class="home-slot" id="home-slot" aria-live="polite"></div>{any_card}{every_state}</div>
+</section>
+<section class="search-list" aria-labelledby="list-title">
+<div class="search-list-head"><h2 id="list-title">All missions</h2><p class="hand">{esc(count_line)}</p></div>
+<div class="cards pack-cards">{"".join(mission_card(m, with_pack=True) for m in in_order)}</div>
+</section>
+{ideas_html(collections)}
+<template id="fn-cards">{"".join(fieldnotes.card(p) for p in fn_posts)}</template>
+<script type="application/json" id="search-index">{index}</script>
+</div>"""
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "url": f"{BASE}/search/", "name": "Search", "description": intro}
+    write("/search/", page(f"Search · {SITE_NAME}", intro, "/search/", main, ld, brand, current="search",
+                           extra_script=ALL_SCRIPTS + '<script src="/js/done.js" defer></script>\n<script src="/js/profile.js" defer></script>\n'
+                                        '<script src="/js/every.js" defer></script>\n<script src="/js/sitesearch.js" defer></script>\n',
+                           image=share_card("page-search", f"Search: {intro}", badge="hive", eyebrow="Date & adventure ideas",
+                                            title="Search", text=intro, note="amblebee.com/search")))
+
+    # The old addresses: Every mission (/missions/) and All missions (/missions/all/) became Search. GitHub Pages can't
+    # redirect, so each is a small page that sends you on with your ?q=, ?pack= and #search (site/js/moved.js), a meta
+    # refresh without JavaScript, and a canonical link to /search/. They're left out of the sitemap.
+    for old in ("/missions/", "/missions/all/"):
+        f = Path(out) / old.strip("/") / "index.html"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Search · {SITE_NAME}</title>
+<link rel="canonical" href="{BASE}/search/">
+<script src="/js/moved.js"></script>
+<meta http-equiv="refresh" content="0; url=/search/">
+</head>
+<body>
+<p>This page moved to <a href="/search/">Search</a>.</p>
+</body>
+</html>
+""", encoding="utf-8")
 
     for name, (title, desc) in INFO_PAGES.items():
         path = PAGE_PATHS.get(name, f"/{name}/")
@@ -1087,7 +1124,7 @@ def build_pages(out):
     (Path(out) / "404.html").write_text(text.replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1), encoding="utf-8")
 
     newest = max(lastmod.values(), default=None)
-    for u in ("/", "/missions/", "/missions/all/"):
+    for u in ("/", "/search/"):
         if newest:
             lastmod[u] = newest
     if dates.get("roadmap.yaml"):
