@@ -145,6 +145,53 @@ function themeFamilyCounts(root) {
     if (b) b.textContent = n ? String(n) : "";
   });
 }
+// The two filter tabs, "The basics" and "Kinds of mission", on the mission lists' Filters panel (packfilter.js) and the
+// homepage's Where are you? sheet (main.js). Each tab's aria-controls names its panel, inside `root`. Click, or arrow keys / Home /
+// End once a tab has focus; only the picked tab is in the Tab order. The picked tab's pill slides (AmbleUtil.slidePill).
+// Returns pick(id, focus).
+function filterTabs(tabs, root, onPick) {
+  const all = [...tabs.querySelectorAll("[role=tab]")];
+  const slide = window.AmbleUtil ? window.AmbleUtil.slidePill(tabs, () => tabs.querySelector('[aria-selected="true"]')) : () => {};
+  function pick(id, focus) {
+    all.forEach((t) => {
+      const on = t.dataset.tab === id, panel = root.querySelector(`#${t.getAttribute("aria-controls")}`);
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (panel) panel.hidden = !on;
+      if (on && focus) t.focus();
+    });
+    if (onPick) onPick(id);
+    slide();
+  }
+  tabs.addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) pick(t.dataset.tab); });
+  tabs.addEventListener("keydown", (e) => {
+    const at = all.indexOf(document.activeElement);
+    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
+    if (at < 0 || to == null) return;
+    e.preventDefault();
+    pick(all[(to + all.length) % all.length].dataset.tab, true);
+  });
+  pick(all[0].dataset.tab);
+  return pick;
+}
+// "Find a kind": narrows the theme chips in their families by name as you type; a family with nothing left hides, and
+// `note` says when nothing matches. Escape empties the box (without closing what it's in). Returns the redraw, for Clear.
+function findKinds(input, chips, note) {
+  function draw() {
+    const q = fold(input.value).trim();
+    let any = 0;
+    chips.querySelectorAll(".tf").forEach((g) => {
+      let k = 0;
+      g.querySelectorAll("label").forEach((l) => { const hit = !q || fold(l.querySelector("span").firstChild.textContent).includes(q); l.hidden = !hit; k += hit; });
+      g.hidden = !k;
+      any += k;
+    });
+    note.textContent = any ? "" : "No kind of mission by that name.";
+  }
+  input.addEventListener("input", draw);
+  input.addEventListener("keydown", (e) => { if (e.key === "Escape" && input.value) { e.stopPropagation(); e.preventDefault(); input.value = ""; draw(); } });
+  return draw;
+}
 const ICON = {   // interface artwork only (never mission data). Pack icons come from icons/packs/ via icons.json
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>',

@@ -74,6 +74,7 @@ function bestRelax(f) {
 }
 function clearAll() {
   document.querySelectorAll("#filters input").forEach((i) => { i.checked = false; });
+  if ($("#find-kind").value) { $("#find-kind").value = ""; if (S.findKind) S.findKind(); }   // Find a kind empties too
   document.querySelector('input[name="mode"][value="any"]').checked = true;
   $("#within-select").value = "";
   if (!pool().length) $("#pack-select").value = "all";
