@@ -134,6 +134,17 @@ h1, h2, h3 { font-family: var(--display); font-variation-settings: "SOFT" 100; f
   background: var(--fill); color: #FFFDF8; box-shadow: 0 3px 0 var(--fill-shadow);
 }
 .chips input:focus-visible + span, .modes input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* ---- sliding toggles (AmbleUtil.slidePill in site/js/util.js): the moods, the Filters tabs, mi / km. A .seg-thumb inside
+   the group glides under the picked segment; .seg-live means it's placed, so the picked segment drops its own pill
+   (each toggle says how, next to its own rules). Without the script, or before it runs, the picked one keeps its pill.
+   The thumb is sage-tint by default; a toggle can recolor it. No glide with reduced motion. ---- */
+.seg-thumb { display: none; }
+.seg-live { position: relative; }
+.seg-live > .seg-thumb { display: block; position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; border-radius: 22px;
+  background: var(--sage-tint); box-shadow: inset 0 0 0 2px var(--sage); }
+.seg-live > :not(.seg-thumb) { position: relative; z-index: 1; }
+.seg-glide > .seg-thumb { transition: transform .22s ease, width .22s ease, height .22s ease; }
+@media (prefers-reduced-motion: reduce) { .seg-glide > .seg-thumb { transition: none; } }
 /* theme chips: 40-odd of them, so a little tighter, with the mission count after the name */
 .chips.themes { gap: 6px; }
 .chips.themes span { min-height: 40px; padding: 0 12px; gap: 6px; font-size: .92rem; }
@@ -160,6 +171,13 @@ main { width: 100%; flex: 1 0 auto; max-width: 1200px; margin: 0 auto; padding: 
 .roll .hand { margin-top: .5rem; font-size: 1.8rem; }
 .lede { margin: 1rem 0 1.4rem; max-width: 34rem; color: var(--walnut); }
 .modes { margin-bottom: 18px; }
+/* the homepage's moods are a sliding toggle too (the "sliding toggles" block): one track, a solid sage pill that glides */
+.mood-track { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-radius: 18px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); }
+.mood-track span { box-shadow: none; background: transparent; color: var(--walnut); transition: color .22s ease; }
+.mood-track input:checked + span { background: var(--fill); color: #FFFDF8; box-shadow: none; }
+.mood-track .seg-thumb { border-radius: 14px; background: var(--fill); box-shadow: none; }
+.mood-track.seg-live input:checked + span { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .mood-track span { transition: none; } }
 .modes legend { font-size: .95rem; }
 .roll-row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
 .pack-pick { display: flex; flex-direction: column; gap: 6px; font-weight: 800; font-size: .95rem; }
@@ -272,8 +290,6 @@ details.extra li { margin: 2px 0; }
 .fmatch b { color: var(--sage-deep); font-size: 1.35rem; }
 .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 22px 28px; }
 #themes-field { grid-column: 1 / -1; }   /* themes get their own full-width row under the other filters */
-.right-now-hint { align-self: center; margin: 0; }   /* the cell next to "Right now" */
-@media (max-width: 640px) { .right-now-hint { margin-top: -14px; } }   /* one column: stays snug under the chips */
 .near-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .within { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -318,6 +334,10 @@ details.extra li { margin: 2px 0; }
   font: 800 .95rem var(--body); color: var(--walnut-soft); cursor: pointer;
 }
 .units button[aria-pressed="true"] { background: var(--fill); color: #FFFDF8; }
+.units button { transition: color .22s ease; }
+.units .seg-thumb { border-radius: 10px; background: var(--fill); box-shadow: none; }   /* a sliding toggle */
+.units.seg-live button[aria-pressed="true"] { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .units button { transition: none; } }
 
 /* ---- browse ---- */
 .browse { padding: 0 0 24px; }
@@ -1735,7 +1755,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .plan-cal-part[hidden], .plan-when[hidden], .plan-sheet .done-field[hidden] { display: none; }
 .plan-someday-line { margin: 4px 0 10px; }
 
-/* ---- the filter panel (homepage More filters and the mission lists' Filters panel): 44px chips that fit a row, the
+/* ---- the filter panel (the homepage sheet and the mission lists' Filters panel): 44px chips that fit a row, the
    themes across the whole width in families (core.js themeFamilyGroups), the count as a quiet number inside its chip,
    and a check mark on picked chips so a pick never relies on color alone ---- */
 .filters .filter-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px 28px; }
@@ -1867,11 +1887,26 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .pick-sheet [hidden] { display: none !important; }
 .sheet-h { margin: 18px 0 14px; font-size: 1.35rem; }
 .sheet-h span { font: 700 .95rem var(--body); color: var(--walnut-soft); }
-.pick-sheet .filter-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 24px; }
-.more-filters { margin: 18px 0 6px; }
-.more-filters > summary { cursor: pointer; font-weight: 800; color: var(--sage-deep); padding: 8px 0; }
-.more-filters > summary span { font-weight: 600; color: var(--walnut-soft); margin-left: 6px; }
-.more-filters[open] > summary { margin-bottom: 14px; }
+/* the sheet's filters: the Filters panel's two tabs (they stay at the top as the sheet scrolls), The basics as one
+   column of labelled segmented rows, Kinds of mission as the theme families in a linen band with Find a kind */
+/* the sheet is linen, so its tracks and the themes band are paper (the Filters panel is the other way round) */
+.sheet-tabs { position: sticky; top: -26px; z-index: 2; margin: 0 -6px; padding: 12px 52px 10px 6px; background: var(--linen); }   /* sticks at the sheet's very top (past .sheet-body's padding), clear of the X */
+.pick-sheet .pf-tabs, .pick-sheet .pf-basics .chips { background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); }
+.pick-sheet .pf-basics .chips input:not(:checked) + span:hover, .pick-sheet .pf-tabs [role="tab"]:not([aria-selected="true"]):hover { background: var(--linen); }
+.sheet-tabs .pf-tabs { display: flex; width: max-content; max-width: 100%; }
+.pick-sheet .pf-basics { display: grid; gap: 10px; padding: 4px 0 8px; }
+.pick-sheet .pf-basics > fieldset > .hint { grid-column: 2; margin: -4px 0 4px; font-size: .88rem; }
+.pick-sheet .pf-kinds { padding: 0 0 6px; }
+.pick-sheet .pf-find { width: auto; margin: 0 0 10px; }
+.pick-sheet .pf-themes { padding: 4px 16px 8px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); }
+.pick-sheet .pf-themes .tf:not([hidden]) ~ .tf { border-top-color: var(--linen); }
+.pick-sheet .pf-themes .chips.themes:has(.tf) { display: block; }
+.pick-sheet .pf-kinds > .hint { margin: 8px 4px 0; font-size: .88rem; }
+@media (max-width: 760px) {   /* the rows stack (the Filters panel's phone rules): the hint goes under its chips */
+  .pick-sheet .pf-basics > fieldset > .hint { grid-column: 1; margin: 0; }
+  .sheet-tabs .pf-tabs { width: auto; }
+  .pick-sheet .pf-themes { padding: 2px 12px 8px; }
+}
 .pick-sheet .filters-bar { position: static; margin: 0; padding: 14px 26px; border-radius: 0; flex-shrink: 0; }
 .pick-sheet .fmatch { flex: 1 1 auto; font-size: 1rem; }
 .pick-sheet .fmatch b { font-size: 1.15rem; }
@@ -1899,6 +1934,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
   .roll ~ .share .btn { width: 100%; }
   .pick-sheet[open] { width: 100vw; max-width: 100vw; margin: auto 0 0; max-height: 92dvh; border-radius: 26px 26px 0 0; }
   .sheet-body { padding: 22px 18px 6px; }
+  .sheet-tabs { top: -22px; }   /* the filter tabs stick past the padding */
   .pick-sheet .filters-bar { padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }
   #sheet-open { flex: 1 1 auto; }
 }
@@ -1916,21 +1952,16 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
   font: 700 1.05rem var(--body); }
 .pf-search::placeholder { color: var(--walnut-soft); font-weight: 600; }
 .pf-search:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-/* the moods are a sliding toggle: three equal segments and one sage-tint pill (::before) that glides to the picked one */
+/* the moods are a sliding toggle (AmbleUtil.slidePill, the "sliding toggles" block): three equal segments, one sage-tint pill */
 .pf-bar .pf-modes { position: relative; flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 4px;
   border-radius: 24px; background: var(--linen); }
 .pf-bar .pf-modes label { position: relative; z-index: 1; }
 .pf-bar .pf-modes span { width: 100%; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 20px; background: transparent; box-shadow: none;
   color: var(--walnut); white-space: nowrap; transition: color .22s ease; }
 .pf-bar .pf-modes input:checked + span { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
-@supports selector(:has(*)) {   /* browsers without :has() keep the pill on the picked label itself, just without the slide */
-  .pf-bar .pf-modes::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 20px;
-    background: var(--sage-tint); box-shadow: inset 0 0 0 2px var(--sage); transition: transform .22s ease; }
-  .pf-bar .pf-modes:has(input[value="date"]:checked)::before { transform: translateX(100%); }
-  .pf-bar .pf-modes:has(input[value="adventure"]:checked)::before { transform: translateX(200%); }
-  .pf-bar .pf-modes input:checked + span { background: transparent; box-shadow: none; }
-}
-@media (prefers-reduced-motion: reduce) { .pf-bar .pf-modes::before, .pf-bar .pf-modes span { transition: none; } }
+.pf-bar .pf-modes .seg-thumb { border-radius: 20px; }
+.pf-bar .pf-modes.seg-live input:checked + span { background: transparent; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .pf-bar .pf-modes span { transition: none; } }
 .pf-bar2 { margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--linen); }
 .pf-from-pill { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 14px; color: var(--walnut-soft); }
 .pf-from { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
@@ -1963,8 +1994,11 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .pf-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 25px; background: var(--linen); }
 .pf-tabs [role="tab"] { appearance: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
   border-radius: 22px; background: transparent; font: 800 .98rem var(--body); color: var(--walnut); white-space: nowrap; }
-.pf-tabs [role="tab"]:hover { background: var(--paper); }
+.pf-tabs [role="tab"]:not([aria-selected="true"]):hover { background: var(--paper); }
 .pf-tabs [role="tab"][aria-selected="true"] { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
+.pf-tabs [role="tab"] { transition: color .22s ease; }
+.pf-tabs.seg-live [role="tab"][aria-selected="true"] { background: transparent; box-shadow: none; }   /* the pill slides (sliding toggles) */
+@media (prefers-reduced-motion: reduce) { .pf-tabs [role="tab"] { transition: none; } }
 .pf-tabs [role="tab"]:focus-visible, .pf-x:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pf-find { position: relative; margin-left: auto; width: 17rem; color: var(--walnut-soft); }
 .pf-panel:not(.pf-on-kinds) .pf-find { display: none; }
@@ -1981,17 +2015,17 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .pf-basics > fieldset { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; gap: 12px; }
 .pf-basics > fieldset > legend { float: left; display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; font-weight: 800; color: var(--walnut); }
 .pf-basics .chips { justify-self: start; display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 25px; background: var(--linen); }
-.pf-panel .pf-basics .chips span { padding: 0 15px; border-radius: 22px; background: transparent; box-shadow: none; color: var(--walnut); font-size: .95rem; }
-.pf-panel .pf-basics .chips span:hover { background: var(--paper); }
-.pf-panel .chips input:checked + span { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
+:is(.pf-panel, .pick-sheet) .pf-basics .chips span { padding: 0 15px; border-radius: 22px; background: transparent; box-shadow: none; color: var(--walnut); font-size: .95rem; }
+:is(.pf-panel, .pick-sheet) .pf-basics .chips span:hover { background: var(--paper); }
+:is(.pf-panel, .pick-sheet) .chips input:checked + span { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
 .pf-kinds { padding: 8px 8px 12px; }
 .pf-themes { margin: 0; padding: 8px 18px 10px; border-radius: 20px; background: var(--linen); }
 .pf-themes .chips.themes:has(.tf) { gap: 0; }
 .pf-themes .tf { display: grid; grid-template-columns: 11rem 1fr; gap: 12px; align-items: start; padding: 8px 0; }
 .pf-themes .tf:not([hidden]) ~ .tf { border-top: 2px solid var(--paper); }   /* a line between the families showing */
 .pf-themes .tf-h { margin: 12px 0 0; }
-.pf-panel .chips.themes span { padding: 0 14px; border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); color: var(--ink); }
-.pf-panel .chips.themes span:hover { box-shadow: inset 0 0 0 2px var(--line-strong); }
+:is(.pf-panel, .pick-sheet) .chips.themes span { padding: 0 14px; border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); color: var(--ink); }
+:is(.pf-panel, .pick-sheet) .chips.themes span:hover { box-shadow: inset 0 0 0 2px var(--line-strong); }
 .pf-nokind { margin: 4px 0; color: var(--walnut-soft); font-weight: 700; }
 .pf-nokind:empty { display: none; }
 .pf-panel .filters-bar { margin: 0 2px 2px; padding: 12px 14px 12px 22px; border-radius: 0 0 24px 24px; background: var(--paper); border-top: 2px solid var(--linen);
@@ -2006,7 +2040,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
   .pf-basics > fieldset { grid-template-columns: 1fr; gap: 6px; }
   .pf-basics .chips { display: flex; justify-self: stretch; }
   .pf-basics .chips label { flex: 1 1 auto; }
-  .pf-panel .pf-basics .chips span { justify-content: center; padding: 0 6px; font-size: .92rem; white-space: nowrap; }
+  :is(.pf-panel, .pick-sheet) .pf-basics .chips span { justify-content: center; padding: 0 6px; font-size: .92rem; white-space: nowrap; }
   .pf-kinds { padding: 4px 6px 10px; }
   .pf-themes { padding: 6px 12px 10px; }
   .pf-themes .tf { grid-template-columns: 1fr; gap: 8px; padding: 10px 0; }
