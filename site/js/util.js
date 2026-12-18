@@ -303,7 +303,14 @@
     group.addEventListener("change", place);
     group.addEventListener("click", function () { requestAnimationFrame(place); });
     if (window.ResizeObserver) {   // a font arriving, a phone turning, a panel opening
-      var ro = new ResizeObserver(function () { place(); });
+      // placed on the next frame, not inside the callback: moving the pill there can resize what's watched, which
+      // WebKit reports as an error ("ResizeObserver loop completed with undelivered notifications")
+      var queued = false;
+      var ro = new ResizeObserver(function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; place(); });
+      });
       ro.observe(group);
       Array.prototype.forEach.call(group.children, function (c) { if (c !== thumb) ro.observe(c); });
     }
