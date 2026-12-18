@@ -849,6 +849,7 @@ main:focus { outline: none; }
 }
 .top nav .menu-panel a { display: flex; min-height: 44px; border-radius: 12px; }
 .top nav .menu-panel a.phone-only { display: none; }
+.top nav .menu-panel a[aria-current="page"] { background: var(--sage-tint); color: var(--sage-ink); }   /* you are here, in More and Menu too */
 @media (max-width: 860px) {
   .top { flex-wrap: nowrap; }
   .top nav > a { display: none; }
