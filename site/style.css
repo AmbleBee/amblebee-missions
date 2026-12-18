@@ -1621,16 +1621,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .current-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 
 /* ---- filters and sorting on a pack page (site/js/packfilter.js) ---- */
-.pack-filters { margin: 8px 0 16px; }
-.pf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-.pf-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-.pf-sort { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 0; background: var(--paper); color: var(--ink); font: 700 .95rem var(--body);
-  box-shadow: inset 0 0 0 2px var(--line-strong); }
-.pf-more .pf-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 6px; padding: 0 6px; border-radius: 999px;
-  background: var(--fill); color: #FFFDF8; font-size: .78rem; }
-.pf-panel { margin: 14px 0 0; }
-.pf-count { margin: 10px 0 0; font-weight: 800; color: var(--sage-deep); }
-.pf-count:empty { display: none; }
+/* the toolbar itself is further down ("the toolbar: a tidy tray") */
 .pf-empty { margin: 8px 0 0; padding: 16px 18px; border-radius: 16px; background: var(--linen); }
 .pf-empty > p { margin: 0; }
 .pf-empty[hidden] { display: none; }
@@ -1653,7 +1644,6 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .zero-asked { margin: 0; font-weight: 800; color: var(--sage-ink); }
 .pf-asked { margin: 12px 0 0 !important; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-weight: 800; color: var(--sage-ink); }
 .cards .card[hidden] { display: none; }
-@media (max-width: 640px) { .pf-right { margin-left: 0; width: 100%; } .pf-sort { flex: 1; } }
 
 /* ---- Add to plan: Someday, Save to My plans, then calendars as an extra (site/js/plans.js) ---- */
 .plan-someday { margin-top: 8px; }
@@ -1682,17 +1672,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
   .filters .chips span { min-height: 40px; padding: 0 12px; }
 }
 
-/* pack pages: Distance from (site/js/packfilter.js) */
-.pf-place-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 12px 0 0; }
-.pf-from { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pf-from-lbl { font-weight: 800; color: var(--walnut); }
-.pf-place { width: 11rem; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink);
-  font: 600 1rem var(--body); box-shadow: inset 0 0 0 2px var(--line-strong); }
-.pf-place:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.pf-place-msg { margin: 0; font-size: .9rem; color: var(--walnut-soft); }
-.pf-place-msg:empty { display: none; }
 .card .meta .pf-dist { background: var(--sage-tint); color: var(--sage-ink, var(--ink)); }
-@media (max-width: 640px) { .pf-from { width: 100%; flex-wrap: nowrap; } .pf-place { flex: 1; width: auto; min-width: 0; } }
 
 /* ---- home page, simplified (November 2026): one big button, Near you + Filters in a sheet, then how it works,
    browse by vibe, the story and suggestions. The list and search live on /missions/ and /missions/all/ now. ---- */
@@ -1809,12 +1789,6 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 #sheet-open:disabled { opacity: .55; cursor: default; }
 .sheet-skip { flex: 1 1 100%; text-align: right; }
 
-/* All missions (/missions/all/): the search box over the filters */
-.pf-search-row { margin: 0 0 12px; }
-.pf-search { width: 100%; max-width: 36rem; min-height: 52px; padding: 0 18px; border: 0; border-radius: 16px;
-  background: var(--paper); color: var(--ink); font: 700 1.05rem var(--body); box-shadow: inset 0 0 0 2px var(--line-strong); }
-.pf-search::placeholder { color: var(--walnut-soft); font-weight: 600; }
-.pf-search:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 @media (max-width: 860px) {
   .roll { padding: 22px 0 40px; }
@@ -1840,27 +1814,69 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 }
 .pick-sheet .pack-pick > span { white-space: nowrap; }
 .pick-sheet .pack-pick { color: var(--walnut); }
-/* with a pack menu too: on phones it gets its own line, then sort + Filters */
-@media (max-width: 640px) {
-  .pf-right { flex-wrap: wrap; }
+/* ---- the toolbar: a tidy tray (site/js/packfilter.js), the same language as the site header's tray.
+   Line 1: search (All missions, Every mission, vibe pages) and the moods as one segmented pill; line 2: Distance from,
+   then the pack menu, sort and Filters, the tray's one honey button. Under it: the count and the place note. ---- */
+.pack-filters { margin: 8px 0 26px; }
+.pf-tray { padding: 8px; border-radius: 26px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line), 0 4px 12px rgba(90, 62, 43, .07); }
+.pf-bar { display: flex; align-items: center; gap: 8px; }
+.pf-search-row { position: relative; flex: 1; min-width: 0; color: var(--walnut-soft); }
+.pf-search-row svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.pf-search { width: 100%; height: 48px; padding: 0 18px 0 46px; border: 0; border-radius: 20px; background: var(--linen); color: var(--ink);
+  font: 700 1.05rem var(--body); }
+.pf-search::placeholder { color: var(--walnut-soft); font-weight: 600; }
+.pf-search:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pf-bar .pf-modes { flex: none; margin: 0; gap: 2px; padding: 4px; border-radius: 24px; background: var(--linen); }
+.pf-bar .pf-modes span { min-height: 40px; padding: 0 16px; border-radius: 20px; background: transparent; box-shadow: none; color: var(--walnut); white-space: nowrap; }
+.pf-bar .pf-modes input:checked + span { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
+.pf-bar2 { margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--linen); }
+.pf-from-pill { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 14px; color: var(--walnut-soft); }
+.pf-from { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+.pf-from-lbl { font-weight: 700; color: var(--walnut); white-space: nowrap; }
+.pf-place { width: 9.5rem; height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: var(--linen); color: var(--ink); font: 700 1rem var(--body); }
+.pf-place:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pf-from .btn.small { min-height: 40px; padding: 0 14px; border-radius: 20px; box-shadow: inset 0 0 0 2px var(--sage); font-size: .92rem; }
+.pf-right { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.pf-sep { flex: none; width: 2px; height: 24px; margin: 0 2px; background: var(--line); }
+.pf-sort { min-height: 44px; padding: 0 36px 0 14px; border-radius: 22px; box-shadow: none; background-color: transparent; cursor: pointer;
+  color: var(--walnut); font: 700 .95rem var(--body); }   /* the chevron is the shared select's */
+.pf-sort:hover { background-color: var(--linen); }
+.pf-sort option { color: var(--ink); background: var(--paper); }
+.pf-more.btn.small { min-height: 44px; margin-left: 4px; border-radius: 22px; background: var(--honey); box-shadow: none; color: #3A2718; }
+.pf-more.btn.small:hover { background: var(--honey); filter: brightness(1.06); }
+.pf-more .pf-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 8px; padding: 0 6px; border-radius: 999px;
+  background: #3A2718; color: #F6E6C6; font-size: .78rem; }
+/* in dark mode a solid honey pill glares on the dark tray, so Filters keeps a honey ring, like the header's Contribute */
+@media (prefers-color-scheme: dark) {
+  .pf-more.btn.small, .pf-more.btn.small:hover { background: var(--honey-tint); box-shadow: inset 0 0 0 2px var(--honey); color: var(--ink); filter: none; }
+  .pf-more .pf-n { background: var(--honey); color: #3A2718; }
+  .pf-sort { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23C9B79A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+}
+.pf-panel { margin: 14px 0 0; }
+.pf-under { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 12px 4px 0; }
+.pf-under:has(.pf-count:empty):has(.pf-place-msg:empty) { display: none; }
+.pf-count { margin: 0; font-weight: 800; color: var(--sage-deep); }
+.pf-count:empty { display: none; }
+.pf-place-msg { margin: 0; font-size: .9rem; color: var(--walnut-soft); }
+.pf-place-msg:empty { display: none; }
+@media (max-width: 760px) {
+  .pf-tray { border-radius: 22px; }
+  .pf-bar { flex-wrap: wrap; }
+  .pf-search-row { flex-basis: 100%; }
+  .pf-bar .pf-modes { flex: 1 1 100%; }
+  .pf-bar .pf-modes label { flex: 1; }
+  .pf-bar .pf-modes span { width: 100%; justify-content: center; min-height: 44px; padding: 0 8px; font-size: .95rem; }
+  .pf-bar2 { row-gap: 4px; }
+  .pf-from-pill { flex: 1 1 100%; padding-left: 12px; }
+  .pf-from { flex: 1; }
+  .pf-place { flex: 1; width: auto; min-width: 0; height: 44px; }
+  .pf-from .btn.small { min-height: 44px; }
+  .pf-right { flex: 1 1 100%; flex-wrap: wrap; margin-left: 0; }
+  .pf-bar .pf-modes + .pf-right { margin-top: 4px; }
+  .pf-sep { display: none; }
   .pf-right .pf-pack { flex: 1 1 100%; }
-  .pf-sort { min-width: 0; }
+  .pf-sort { flex: 1; min-width: 0; }
 }
-
-/* the toolbar in two lines: search + moods, then Distance from + pack, sort and Filters */
-.pf-bar .pf-search-row { flex: 1 1 22rem; margin: 0; }
-.pf-bar .pf-search { max-width: none; height: 44px; min-height: 44px; border-radius: 12px; }   /* the same height as the mood chips */
-.pf-bar .pf-modes { margin: 0; }
-.pf-bar2 { margin-top: 12px; }
-.pf-bar2 .pf-place { width: 9.5rem; }
-.pf-place-msg { margin-top: 6px; }
-@media (max-width: 640px) {
-  .pf-bar .pf-search-row { flex-basis: 100%; }
-  .pf-bar2 .pf-from { width: 100%; }
-}
-/* a line under the toolbar, so it's clear where the filters end and the missions begin */
-.pack-filters { padding-bottom: 18px; margin-bottom: 26px; border-bottom: 2px dashed var(--line-strong); }
-.pack-filters:empty { border: 0; padding: 0; }
 
 /* ---- the site footer (tools/build_pages.py footer_html): the bee and line, two link columns in two rows each, Follow along, the safety strip ---- */
 .foot { padding-top: 0; padding-bottom: 0; }
@@ -2089,25 +2105,26 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 
 /* ---- Your profile: the shared top with tabs (tools/build_pages.py profile_page, site/js/metabs.js) ---- */
 .me-hero { padding-bottom: 34px; }
-.me-tabs { display: flex; flex-wrap: wrap; gap: 6px; width: max-content; max-width: 100%; margin-top: 24px; padding: 6px; border-radius: 18px;
-  background: var(--paper); box-shadow: 0 2px 0 var(--line); }
-.me-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 13px; font-weight: 800;
+/* the tabs are a tidy tray, like the site header and the mission list's toolbar: the current tab is a sage-tint pill */
+.me-tabs { display: flex; flex-wrap: wrap; gap: 2px; width: max-content; max-width: 100%; margin-top: 24px; padding: 5px; border-radius: 28px;
+  background: var(--paper); box-shadow: inset 0 0 0 2px var(--line), 0 4px 12px rgba(90, 62, 43, .07); }
+.me-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 22px; font-weight: 800;
   color: var(--walnut); text-decoration: none; }
 .me-tab svg { color: var(--sage-deep); flex-shrink: 0; }
 .me-tab:hover { background: var(--linen); color: var(--ink); }
 .me-tab:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.me-tab[aria-current="page"] { background: var(--fill); color: #FFFDF8; box-shadow: 0 3px 0 var(--fill-shadow); }
-.me-tab[aria-current="page"] svg { color: #FFFDF8; }
+.me-tab[aria-current="page"] { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
+.me-tab[aria-current="page"] svg { color: var(--sage-ink); }
 .me-tab-n { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
   background: var(--honey-tint); color: var(--honey-deep); font-size: .78rem; }
-.me-tab[aria-current="page"] .me-tab-n { background: rgba(255, 253, 248, .22); color: #FFFDF8; }
+
 .me-tab-n[hidden], .me-tab-dot[hidden] { display: none; }
 .me-tab-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--honey); }
 .me-band > :first-child { margin-top: 0; }
 .me-band .profile-bar { margin: 0 0 24px; }
 .me-band .me-book h2, .me-band .coming-up h2, .me-band .current-slot h2 { font-size: clamp(1.6rem, 3vw, 1.9rem); }
 @media (max-width: 640px) {
-  .me-tabs { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .me-tabs { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 26px; }
   .me-tabs::-webkit-scrollbar { display: none; }
   .me-tab { padding: 0 14px; flex-shrink: 0; }
 }
