@@ -840,7 +840,9 @@ def t_filters_panel_tabs_families_and_find(site, catalog):
     assert page.inner_text(".pf-panel .pf-show") == f"Show {free} missions", "step 12"
     tick = page.evaluate("""() => getComputedStyle(document.querySelector('[data-pf="cost"] input:checked + span'), '::before').content""")
     assert tick not in ("none", "normal"), "a picked chip has a check mark, not just a color"
-    assert page.locator('[data-pf="cost"] label span').first.bounding_box()["height"] >= 44, "step 15"
+    chip = page.locator('[data-pf="cost"] label span').first
+    assert chip.bounding_box()["height"] >= 44, f"chips are 44px tall: {chip.bounding_box()} " + \
+        chip.evaluate("e => { const c = getComputedStyle(e); return [c.display, c.minHeight, c.height, c.fontSize, e.getBoundingClientRect().height, e.parentElement.getBoundingClientRect().height].join(' ') }")
     basics.focus()
     tab_pill = "document.querySelector('.pf-tabs .seg-thumb').getBoundingClientRect().left"
     at = page.evaluate(tab_pill)
