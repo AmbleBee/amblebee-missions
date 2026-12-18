@@ -745,6 +745,62 @@ def t_all_missions_search_works_with_distance_and_filters(site, catalog):
     assert all(by_name[n]["cost"] == "$$$" for n in names)
 
 
+def t_filters_panel_tabs_families_and_find(site, catalog):
+    """The Filters panel (2026-12-18, option D): two tabs with picked counts and real tab keys, the themes in their
+    families with a Find a kind search, check marks on picks, 44px chips, and a footer that says what you'll get."""
+    page = all_missions(site)
+    page.click(".pf-more")
+    basics, kinds = page.locator("#pf-tab-basics"), page.locator("#pf-tab-kinds")
+    assert basics.get_attribute("aria-selected") == "true" and page.is_visible("#pf-basics") and page.is_hidden("#pf-kinds")
+    assert basics.get_attribute("aria-controls") == "pf-basics" and page.get_attribute("#pf-kinds", "role") == "tabpanel"
+    assert page.is_hidden(".pf-find"), "Find a kind is only on the Kinds tab"
+    page.click('.pf-panel [data-pf="cost"] label:has(input[value="free"])')
+    free = sum(1 for m in catalog["missions"] if m["cost"] == "free")
+    assert basics.inner_text().split()[-1] == "1", "the tab counts its picks"
+    assert page.inner_text(".pf-panel .pf-show") == f"Show {free} missions"
+    tick = page.evaluate("""() => getComputedStyle(document.querySelector('[data-pf="cost"] input:checked + span'), '::before').content""")
+    assert tick not in ("none", "normal"), "a picked chip has a check mark, not just a color"
+    assert page.locator('[data-pf="cost"] label span').first.bounding_box()["height"] >= 44
+    basics.focus()
+    page.keyboard.press("ArrowRight")
+    assert page.evaluate("document.activeElement.id") == "pf-tab-kinds" and kinds.get_attribute("aria-selected") == "true"
+    assert basics.get_attribute("tabindex") == "-1" and page.is_visible("#pf-kinds") and page.is_hidden("#pf-basics")
+    page.keyboard.press("End")
+    assert kinds.get_attribute("aria-selected") == "true"
+    page.keyboard.press("Home")
+    assert basics.get_attribute("aria-selected") == "true"
+    kinds.click()
+    fams = page.eval_on_selector_all('[data-pf="themes"] .tf-h', "e => e.map(x => x.firstChild.textContent)")
+    assert fams[:2] == ["Trails & views", "Water"], fams
+    group = page.locator('[data-pf="themes"] .tf[role=group]').nth(1)
+    assert group.get_attribute("aria-labelledby") and "Waterfalls" in group.inner_text()
+    page.click('[data-pf="themes"] label:has(input[value="waterfalls"])')
+    assert group.locator(".tf-n").inner_text() == "1" and kinds.inner_text().split()[-1] == "1"
+    page.fill(".pf-find-in", "wat")
+    shown = page.eval_on_selector_all('[data-pf="themes"] label:visible', "e => e.map(x => x.querySelector('input').value)")
+    assert "waterfalls" in shown and "hiking" not in shown, shown
+    page.fill(".pf-find-in", "zzzz")
+    assert page.inner_text(".pf-nokind") == "No kind of mission by that name."
+    page.click(".pf-panel .filters-bar .linkish")
+    assert page.input_value(".pf-find-in") == "" and page.locator('.pf-panel input:checked').count() == 0, "Clear all clears the search too"
+    assert page.is_visible('[data-pf="themes"] label:has(input[value="hiking"])')
+    page.click(".pf-x")
+    assert page.is_hidden("#pf-panel") and page.get_attribute(".pf-more", "aria-expanded") == "false"
+
+
+def t_home_more_filters_themes_in_families(site, catalog):
+    """The homepage's More filters shows the same theme families, and the chips stay in them as counts change."""
+    page = site.home()
+    more_filters(page)
+    fams = page.eval_on_selector_all("#themes-field .tf-h", "e => e.map(x => x.firstChild.textContent)")
+    assert fams[0] == "Trails & views" and "Mood" in fams, fams
+    page.click('#themes-field label:has(input[value="hiking"])')
+    page.click('#filters .chips[data-filter="cost"] label:has(input[value="free"])')
+    page.wait_for_timeout(200)
+    first = page.locator("#themes-field .tf").first
+    assert first.locator('input[value="hiking"]').count() == 1 and first.locator(".tf-n").inner_text() == "1"
+
+
 def t_a_pick_without_a_zip_offers_real_places(site, catalog):
     page = site.home()
     page.click("#roll-btn")

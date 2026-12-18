@@ -19,6 +19,7 @@ The mission catalog is the authored source of experiences, organized as individu
 - Mission identity is tied to pack/file identifiers; renaming or moving a file can affect links, completed-history references and other consumers.
 - Draft visibility and verification metadata matter across build output, cards, routes, packs and program membership. A valid draft is not permission to publish.
 - The standalone manager carries a schema copy checked by `tools/check_copies.py`; schema changes require synchronized copies and checker tests.
+- `catalog.json` lists `themes` (id, label and `family`) and `theme_families` (id and label) in display order, from `THEMES` and `THEME_FAMILIES` in `amble_checks.py`. Families only group the website's theme chips; `test_checker.py` checks every theme has exactly one. The Mission Manager and Intake's suggestion form still group themes their own way (`THEME_GROUPS` in the manager, `theme_groups` in Intake's schema).
 - The Hive (photo frame and AmbleCam's dock, private `amblebee-hive` repository) is the intended downloader of `catalog.json`; the builder's content hash and "Hive never downloads it" exclusions exist for it. The Hive's current code still reads its own separate YAML catalog, so compatibility with this output is not yet tested. See the Hive's `docs/systems/mission-catalog.md` before changing the output shape.
 
 ## When changing this system

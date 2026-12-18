@@ -270,7 +270,7 @@ async function start() {
   const order = (p) => (p.id === "anywhere" ? "0" : p.id === "general" ? "2" : "1") + (p.name || p.id);
   S.packs = (data.packs || []).filter((p) => p.count).sort((a, b) => order(a).localeCompare(order(b)));
   S.packById = Object.fromEntries(S.packs.map((p) => [p.id, p]));
-  // theme chips (More filters): only themes some published mission has, each with its count. The whole
+  // theme chips (More filters): only themes some published mission has, each with its count, in their families. The whole
   // group stays hidden until missions have themes, so the site looks the same during the backfill.
   S.themeLabel = Object.fromEntries((data.themes || []).map((t) => [t.id, t.label]));
   const themeChips = (data.themes || [])
@@ -279,7 +279,7 @@ async function start() {
     .map(([t, n]) => h("label", {}, h("input", { type: "checkbox", value: t.id }),
       h("span", {}, t.label, h("small", { class: "count" }, String(n)))));
   if (themeChips.length) {
-    $('[data-filter="themes"]').replaceChildren(...themeChips);
+    $('[data-filter="themes"]').replaceChildren(...themeFamilyGroups(data, themeChips, "tf"));
     $("#themes-field").hidden = false;
   }
 

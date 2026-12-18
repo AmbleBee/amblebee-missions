@@ -17,8 +17,10 @@ function renderThemeCounts(f) {
   });
   // themes you can get right now first, A to Z, then the dimmed ones, A to Z. Picking a theme never changes
   // the counts (they ignore the theme picks), so chips only move when another filter changes.
+  // Each family (core.js themeFamilyGroups) keeps its own chips; the picked counts on the family names follow too.
   rows.sort((a, b) => (a.n === 0) - (b.n === 0) || a.name.localeCompare(b.name));
-  labels[0].parentElement.append(...rows.map((r) => r.l));
+  rows.forEach((r) => r.l.parentElement.append(r.l));
+  themeFamilyCounts(document.querySelector('[data-filter="themes"]'));
 }
 // When the filters leave nothing: "Want us to look into it?" sends the ZIP (or the city typed), the distance and the
 // filters to AmbleBee, only when tapped (AmbleBee Intake, app/nomatch.py). Nothing about the person, and never sent otherwise.

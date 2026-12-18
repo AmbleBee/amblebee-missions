@@ -113,6 +113,20 @@ THEMES = {
     "small-towns": "Small towns",
     "make-something": "Make or learn something",
 }
+# Theme families: how the website's Filters panel groups the theme chips ("Kinds of mission"). Display only: a
+# mission still lists themes, never a family. Every theme sits in exactly one family (test_checker.py checks it).
+# Published in catalog.json as "theme_families" plus a "family" on each theme. Order here is the order they show in.
+THEME_FAMILIES = {
+    "trails-views": ("Trails & views", ["views", "hiking", "walks", "mountains", "forests", "deserts", "parks", "sunsets",
+                                         "road-trips", "biking"]),
+    "water": ("Water", ["waterfalls", "beach", "lakes-rivers", "swimming", "boating"]),
+    "nature": ("Nature up close", ["wildlife", "gardens", "stars", "caves", "rocks-fossils"]),
+    "culture": ("Culture & learning", ["history", "museums", "science", "art", "architecture", "vehicles", "small-towns",
+                                       "make-something"]),
+    "food-out": ("Food & going out", ["food", "drinks", "markets", "picnic", "movies", "shows", "games"]),
+    "mood": ("Mood", ["romantic", "relaxing", "playful", "quirky", "spooky", "thrills", "holidays"]),
+}
+THEME_FAMILY = {t: fid for fid, (_, ids) in THEME_FAMILIES.items() for t in ids}   # theme id -> family id
 THEMES_MAX = 6          # more than this and a mission shows up under every chip, which makes filtering useless
 THEMES_REQUIRED = False  # flip to True once every mission has themes; until then a missing themes line is fine
 # A note like "# APPROX: set at the entrance before publishing" means the pin isn't checked yet. Drafts can have
