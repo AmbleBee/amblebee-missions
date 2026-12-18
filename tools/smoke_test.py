@@ -1667,18 +1667,17 @@ def t_mark_done_keeps_the_mission_and_how_it_went(site, catalog):
     page = site.open(path)
     mark(page)
     assert "Done" in page.inner_text(".done-head")
-    assert page.locator(".done-entry[open]").count() == 1, "the new chip opens, ready for how it went"
-    assert page.evaluate("document.activeElement.closest('.done-entry') !== null")
+    assert page.locator(".done-now").count() == 1 and page.locator("details.done-entry").count() == 0, "one time: the tray, no rows"
+    assert page.evaluate("document.activeElement.classList.contains('done-head')"), "focus lands on Done, ready for how it went"
+    assert page.locator(".done-title .done-day input[type=date]").count() == 1, "the day sits in the title line"
+    assert page.evaluate("document.querySelector('.done-day input').labels[0].textContent") == "Day you did it", "and keeps its label"
+    assert page.locator(".done-title .pc-open").count() == 1 and page.locator(".done-foot .done-remove").count() == 1
     page.click('[data-rate="up"]')
     assert page.get_attribute('[data-rate="up"]', "aria-pressed") == "true"
     page.fill(".done-note textarea", "Best sandwich of the year.")
     page.locator(".done-note textarea").blur()
     page.reload()
     page.wait_for_selector(".done-head")
-    assert page.locator(".done-entry[open]").count() == 0, "after a reload each time is a closed chip"
-    summary = page.inner_text(".done-entry summary")
-    assert summary.startswith("Done ") and "Loved it" in summary and "Note" in summary
-    page.click(".done-entry summary")
     assert page.get_attribute('[data-rate="up"]', "aria-pressed") == "true", "the rating survives a reload"
     assert page.input_value(".done-note textarea") == "Best sandwich of the year.", "and so does the note"
     page.goto(site.base + "/me/")
@@ -1687,12 +1686,11 @@ def t_mark_done_keeps_the_mission_and_how_it_went(site, catalog):
     assert mission["name"] in row.inner_text() and "Loved it" in row.inner_text()
     assert "Best sandwich of the year." in row.inner_text()
     page.goto(site.base + path)
-    page.click(".done-entry summary")
     page.click(".done-remove")
     sure = page.inner_text(".done-remove-sure")
     assert "takes back" in sure and "First Steps" in sure and "comes back if you mark it done again" in sure.replace("They come", "It comes"), sure
     page.click(".done-remove-keep")
-    assert page.locator(".done-entry").count() == 1, "Keep it keeps it"
+    assert page.locator(".done-now").count() == 1, "Keep it keeps it"
     page.click(".done-remove")
     page.click(".done-remove-yes")
     page.wait_for_selector(".done-lead")
@@ -1706,14 +1704,18 @@ def t_done_again_counts_and_the_day_can_change(site, catalog):
     page = site.open(f"/missions/{mission['id']}/")
     mark(page)
     page.fill('.done-box input[type="date"]', "2025-06-01")
-    page.wait_for_function("() => document.querySelector('.done-entry summary').textContent.includes('June 1, 2025')")
+    page.wait_for_function("() => JSON.parse(localStorage.getItem('amble.done')).done[0].done_at.startsWith('2025-06-01')")
+    assert page.input_value(".done-day input") == "2025-06-01"
     assert page.inner_text(".done-mark") == "Mark done again", "the done button stays, for next time"
     assert "null" not in page.inner_text(".done-box"), "no stray null"
     mark(page)
     page.wait_for_selector(".done-times")
     assert "2 times" in page.inner_text(".done-head")
-    assert page.locator(".done-entry").count() == 2 and page.locator(".done-entry[open]").count() == 1
-    assert page.locator(".done-entry summary").nth(1).inner_text().startswith("Done June 1, 2025"), "newest first"
+    assert page.locator(".done-now").count() == 1 and page.locator(".done-older details.done-entry:not([open])").count() == 1, \
+        "the newest is the tray, the earlier time a collapsed row under it"
+    assert page.inner_text(".done-older summary").startswith("Done June 1, 2025"), "newest first"
+    page.click(".done-older summary")
+    assert page.input_value(".done-older input[type=date]") == "2025-06-01", "the row opens to its own day"
     page.goto(site.base + f"/packs/{mission['pack']}/")
     chip = page.locator(f'a.card[href="/missions/{mission["id"]}/"] .done-chip')
     chip.wait_for()
@@ -2044,7 +2046,7 @@ def t_photo_card_from_mark_done_stays_on_the_device(site, catalog):
     sent = []
     page.on("request", lambda r: sent.append(r.url) if r.method != "GET" else None)   # a photo could only leave in a POST or PUT
     mark(page)
-    page.click(".done-entry[open] .pc-open")
+    page.click(".done-title .pc-open")
     page.wait_for_selector(".pc-dialog[open]")
     assert page.inner_text(".pc-dialog h2 .beta-tag").lower() == "beta", "it says it's a beta"
     assert "never leaves this device" in page.inner_text(".pc-promise") and "never uploads or stores it" in page.inner_text(".pc-promise")
@@ -2084,7 +2086,7 @@ def t_photo_card_date_asks_before_changing_the_completion(site, catalog):
     page = site.open(f"/missions/{mission['id']}/")
     mark(page)
     page.fill('.done-box input[type="date"]', "2026-06-21")
-    page.wait_for_function("() => document.querySelector('.done-entry summary').textContent.includes('June 21, 2026')")
+    page.wait_for_function("() => JSON.parse(localStorage.getItem('amble.done')).done[0].done_at.startsWith('2026-06-21')")
     page.goto(site.base + "/me/")
     page.wait_for_selector(".me-list li .pc-open")
     page.click(".me-list li .pc-open")

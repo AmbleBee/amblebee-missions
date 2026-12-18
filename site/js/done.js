@@ -529,6 +529,11 @@
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     up: '<path d="M7 10.5V20H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1z"/><path d="M7 10.5l3.6-6.6a1.8 1.8 0 0 1 3.3 1.3L13 9.5h5.4a2 2 0 0 1 2 2.4l-1.4 6.4a2 2 0 0 1-2 1.7H7"/>',
     down: '<path d="M7 13.5V4H4.5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1z"/><path d="M7 13.5l3.6 6.6a1.8 1.8 0 0 0 3.3-1.3L13 14.5h5.4a2 2 0 0 0 2-2.4l-1.4-6.4a2 2 0 0 0-2-1.7H7"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+    user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+    trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+    again: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/>',
   };
   function icon(name, size) {
     var t = document.createElement("template");
@@ -537,8 +542,9 @@
   }
 
   // info: { mission (full id), slug, name, pack, mode, setting, time_of_day, themes }
-  // Each time you've done the mission is its own chip ("Done November 16, 2026") that opens to its day, rating and
-  // note. The Mark done button stays, so doing it again adds another chip.
+  // The Tidy tray (docs/standards/design.md): the newest time you did it fills the box ("Done on [day]", the photo
+  // card, how it went, the note, then quiet actions). Earlier times sit under it as collapsed rows ("Done November 16,
+  // 2026") that open to the same pieces. The Mark done button stays, so doing it again adds another time.
   function box(info) {
     var root = el("section", { class: "done-box", "aria-label": "Your log for this mission" });
     var live = el("p", { class: "sr", "aria-live": "polite" });
@@ -609,7 +615,7 @@
         el("div", { class: "backup-row" }, send));
     }
 
-    function entry(c) {
+    function entry(c, top) {
       // when: today by default, or an earlier day for missions done before they were marked
       var dateId = "done-date-" + c.rid;
       var date = el("input", { id: dateId, type: "date", value: ymd(new Date(c.done_at)), max: ymd(new Date()), onchange: function (e) {
@@ -618,6 +624,7 @@
         var was = new Date(c.done_at);
         var t = new Date(+p[1], +p[2] - 1, +p[3], was.getHours(), was.getMinutes());
         if (t > new Date()) return;
+        open[c.rid] = 1;   // if it's no longer the newest it becomes a row under the tray: open, so focus stays with it
         api.update(c.rid, { done_at: t.toISOString() }); var got = stampCheck(); draw(); say("Date changed to " + pretty(t.toISOString()) + "." + got);
         var d = document.getElementById(dateId); if (d) d.focus();
       } });
@@ -654,6 +661,23 @@
         onchange: function (e) { clearTimeout(saveTimer); api.update(c.rid, { note: e.target.value }); } });
       note.value = c.note;
 
+      // "We did this one as a date" is a toggle pill; the whole pill is still the real checkbox's label
+      if (asDate) { asDate.classList.add("done-tog"); asDate.insertBefore(icon("heart", 18), asDate.lastChild); }
+      var photo = window.AmblePhotoCard ? window.AmblePhotoCard.button(c, true) : null;   // site/js/photocard.js
+      var parts = [
+        el("div", { class: "done-band" }, rate, asDate ? el("span", { class: "done-sep", "aria-hidden": "true" }) : null, asDate),
+        c.rating ? feedbackBox(c) : null,
+        hide,
+        el("div", { class: "done-field done-note" }, el("label", { for: noteId }, icon("lock", 16), "Personal note ", el("span", { class: "opt", text: "(just for you, optional)" })), note,
+          el("p", { class: "done-note-hint", text: "Kept on your device, and locked if you have a profile. AmbleBee never sees it." }))];
+
+      // the newest time: its day sits in the title line ("Done on [day]"), its Remove with the tray's actions
+      if (top) {
+        return { rid: c.rid, photo: photo, remove: removeBit(c),
+          day: el("div", { class: "done-field done-day" }, el("label", { for: dateId, class: "sr", text: "Day you did it" }), el("span", { "aria-hidden": "true", text: "on" }), date),
+          body: el.apply(null, ["div", { class: "done-entry done-now", "data-rid": c.rid }].concat(parts)) };
+      }
+
       var bits = [];
       if (c.rating === "up") bits.push("Loved it");
       if (c.rating === "down") bits.push("Not really");
@@ -661,16 +685,10 @@
       var d = el("details", { class: "done-entry", "data-rid": c.rid, open: !!open[c.rid] },
         el("summary", {}, icon("check", 18), el("span", { class: "done-when" }, "Done ", el("time", { datetime: c.done_at, text: pretty(c.done_at) })),
           bits.length ? el("small", { text: bits.join(" · ") }) : null),
-        el("div", { class: "done-entry-body" },
+        el.apply(null, ["div", { class: "done-entry-body" },
           el("div", { class: "done-grid" },
             el("div", { class: "done-field" }, el("label", { for: dateId, text: "Day you did it" }), date),
-            rate),
-          window.AmblePhotoCard ? el("div", { class: "done-photo" }, window.AmblePhotoCard.button(c, true)) : null,   // site/js/photocard.js
-          c.rating ? feedbackBox(c) : null,
-          hide, asDate,
-          el("div", { class: "done-field done-note" }, el("label", { for: noteId }, "Personal note: just for you, never shown to anyone else ", el("span", { class: "opt", text: "(optional)" })), note,
-            el("p", { class: "done-note-hint", text: "Kept on your device, and locked if you have a profile. AmbleBee never sees it." })),
-          removeBit(c)));
+            photo)].concat(parts, [removeBit(c)])));
       d.addEventListener("toggle", function () { if (d.open) open[c.rid] = 1; else delete open[c.rid]; });
       return d;
     }
@@ -695,7 +713,7 @@
           el("div", { class: "backup-row" },
             el("button", { type: "button", class: "btn small done-remove-yes", text: "Yes, remove it", onclick: go }), keep)));
         keep.focus();
-      } }, "Remove this one");
+      } }, icon("trash", 16), "Remove this one");
       wrap.append(btn);
       return wrap;
     }
@@ -745,12 +763,19 @@
         mine.length > 1 ? el("span", { class: "done-times", text: " · " + mine.length + " times" }) : null));
       var landing = landed.length && window.AmbleStamps ? window.AmbleStamps.landing(landed, landNow) : null;
       landNow = false;   // it lands once; later redraws (a rating, a note) show it standing still
-      root.append.apply(root, [head, landing,
-        el.apply(null, ["div", { class: "done-entries" }].concat(mine.map(entry))),
-        el("div", { class: "done-foot" }, mark, el("a", { href: "/me/" }, "See your profile")),
+      var now = entry(mine[0], true), older = mine.slice(1).map(function (c) { return entry(c, false); });
+      mark.replaceChild(icon("again", 20), mark.firstChild);   // Mark done again: a quiet ringed button, not a second check
+      root.append.apply(root, [
+        el("div", { class: "done-title" }, head, now.day, now.photo),
+        landing, now.body,
+        el("div", { class: "done-foot" }, mark, el("a", { href: "/me/", class: "done-profile" }, icon("user", 18), "See your profile"),
+          el("span", { class: "done-grow" }), now.remove),
         window.AmbleUtil.savedLine("Saved to your profile.", "Saved on this device only. Start a free profile to keep it safe."),
+        older.length ? el("div", { class: "done-older" },
+          el("h3", { text: older.length === 1 ? "The time before" : "Earlier times" }),
+          el.apply(null, ["div", { class: "done-entries" }].concat(older))) : null,
         live].filter(Boolean));   // landing is null when no stamp just landed
-      if (focus === "new") { var s = root.querySelector(".done-entry summary"); if (s) s.focus(); }
+      if (focus === "new") head.focus();
       if (focus === "mark") mark.focus();
     }
 

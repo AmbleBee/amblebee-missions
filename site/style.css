@@ -1045,7 +1045,8 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 /* ---- "Mark done" under a mission, and the Your missions page (site/js/done.js, site/js/me.js) ---- */
 .done-slot:empty { display: none; }
 .done-box { margin: 22px 0 6px; padding: 18px 22px 16px; border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); }
-.done-box.is-done { box-shadow: inset 0 0 0 2.5px var(--sage); }
+/* Done: the Tidy tray (docs/standards/design.md), one paper tray like the header's, with no box inside a box */
+.done-box.is-done { padding: 20px 22px 18px; border-radius: 26px; box-shadow: inset 0 0 0 2px var(--line), 0 4px 12px rgba(90, 62, 43, .07); }
 .reveal .done-box { margin: 18px auto 0; max-width: 40rem; text-align: left; }
 .done-lead { margin: 0 0 12px; color: var(--walnut); }
 .done-lead b { color: var(--ink); }
@@ -1077,6 +1078,84 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .done-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin-top: 10px; }
 .done-foot a { font-weight: 800; }
 .done-box .hint { margin: 2px 0 0; }
+
+/* the title line: "Done on [day]" (the day field is the pill) and the tray's one honey button, Make a photo card */
+.done-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; }
+.done-title .done-head { margin: 0; font-size: 1.45rem; }
+.done-title .done-head svg { width: 32px; height: 32px; padding: 5px; color: var(--sage-ink); background: var(--sage-tint); }
+.done-day { display: inline-flex; align-items: center; gap: 2px; margin: 0; min-height: 44px; padding: 0 4px 0 14px; border-radius: 22px;
+  background: var(--linen); color: var(--walnut-soft); font-weight: 700; }
+.done-day input[type="date"] { width: auto; min-height: 40px; padding: 0 8px; border-radius: 18px; background: transparent; box-shadow: none; font-weight: 800; color: var(--ink); }
+.done-day:focus-within { box-shadow: inset 0 0 0 2px var(--line-strong); }
+.done-title .pc-open { margin-left: auto; border-radius: 22px; background: var(--honey); color: #3A2718; box-shadow: none; }
+.done-title .pc-open:hover { background: var(--honey); filter: brightness(1.06); }
+.done-title .pc-open .beta-tag { background: #3A2718; color: var(--honey); box-shadow: none; }
+/* in dark mode the honey pill would glare, so it becomes a honey ring, like the header's Contribute */
+@media (prefers-color-scheme: dark) {
+  .done-title .pc-open, .done-title .pc-open:hover { background: var(--honey-tint); color: var(--ink); box-shadow: inset 0 0 0 2px var(--honey); filter: none; }
+  .done-title .pc-open .beta-tag { background: var(--honey); color: #3A2718; }
+}
+.done-box.is-done .stamp-landing { flex-wrap: nowrap; gap: 12px; padding: 8px 14px 8px 10px; border-radius: 20px; }
+.done-box.is-done .stamp-landing .stamp-img { width: 46px; }
+.done-box.is-done .stamp-landing > div:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.done-box.is-done .stamp-landing p { margin: 0; }
+
+/* how it went: one linen band with How was it? as a segmented pill (chosen = sage tint) and the "as a date" toggle */
+.done-band { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px; border-radius: 24px; background: var(--linen); }
+.done-band .done-rate { display: flex; align-items: center; gap: 10px; }
+.done-band .done-rate legend { float: left; margin: 0 2px 0 8px; }
+.done-band .done-rate-row { gap: 2px; padding: 3px; border-radius: 24px; background: var(--paper); }
+.done-band .chip-btn { min-height: 44px; border-radius: 21px; padding: 0 14px; background: transparent; box-shadow: none; }
+.done-band .chip-btn:hover { background: var(--linen); }
+.done-band .chip-btn.on { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
+.done-sep { flex: none; width: 2px; height: 26px; background: var(--line); }
+.done-box label.check.done-tog { position: relative; align-items: center; gap: 8px; margin: 0; min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; background: var(--paper); }
+.done-box label.check.done-tog svg { flex: none; }
+.done-box label.check.done-tog input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.done-box label.check.done-tog:has(input:checked) { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
+.done-box label.check.done-tog:has(input:checked) svg { fill: currentColor; }
+.done-box label.check.done-tog:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.done-entry.done-now { border-radius: 0; background: none; box-shadow: none; }
+.done-now .done-fb { margin: 12px 0 0; border-radius: 20px; }
+.done-now .done-note, .done-entry-body .done-note { margin: 16px 2px 0; }
+.done-box .done-note > label { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.done-box .done-note > label svg { flex: none; }
+.done-box .done-note textarea { min-height: 64px; border-radius: 18px; box-shadow: none; }
+.done-box .done-note textarea:focus { box-shadow: inset 0 0 0 2px var(--line-strong); }
+
+/* quiet actions after a thin rule: Mark done again (ringed), See your profile, and a small Remove at the far right */
+.done-box.is-done .done-foot { gap: 8px 10px; margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--linen); }
+.done-box.is-done .done-mark { min-height: 44px; margin: 0; border-radius: 22px; background: transparent; color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
+.done-box.is-done .done-mark:hover { background: var(--sage-tint); }
+.done-box.is-done .done-mark:active { transform: none; }
+.done-profile { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 22px; color: var(--walnut); text-decoration: none; }
+.done-profile:hover { background: var(--linen); color: var(--walnut); }
+.done-grow { flex: 1; }
+.done-foot .done-remove-wrap { margin: 0; }
+.done-foot .done-remove-wrap:has(.done-remove-sure) { flex-basis: 100%; }
+.done-box .done-remove { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .92rem; color: var(--walnut-soft); }
+.done-box.is-done .saved-where { margin: 10px 4px 0; }
+
+/* earlier times: collapsed rows under the tray, each opening to the same pieces */
+.done-older { margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--linen); }
+.done-older h3 { margin: 0 0 8px; font: 800 1rem var(--body); color: var(--walnut-soft); }
+.done-older .done-entries { margin: 0; }
+.done-older .done-entry[open] { background: var(--paper); box-shadow: inset 0 0 0 2px var(--line-strong); }
+.done-older .done-entry summary > svg { color: var(--sage-ink); background: var(--sage-tint); }
+.done-older .done-grid { align-items: center; }
+.done-older .done-band { margin-top: 12px; }
+.done-older .done-entry-body .done-remove-wrap { margin-top: 8px; }
+
+@media (max-width: 640px) {
+  .done-box.is-done { padding: 16px 14px; }
+  .done-title .pc-open { margin-left: 0; width: 100%; justify-content: center; }
+  .done-band .done-rate { display: block; width: 100%; }
+  .done-band .done-rate legend { float: none; margin: 4px 8px 8px; }
+  .done-band .done-rate-row { flex-wrap: nowrap; }
+  .done-band .chip-btn { flex: 1; justify-content: center; }
+  .done-sep { display: none; }
+  .done-box label.check.done-tog { flex: 1 1 auto; justify-content: center; }
+}
 
 .me-done, .me-hidden, .me-backup { margin: 22px 0; padding: 20px 22px; border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); }
 .me-done h2, .me-hidden h2, .me-backup h2 { font-size: 1.35rem; margin: 0 0 .2rem; }
@@ -1199,6 +1278,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .done-entry-body { padding: 4px 16px 14px; }
 .done-entry-body .done-remove { margin-top: 12px; }
 .done-foot .done-mark { margin-right: 6px; }
+.done-box.is-done .done-foot .done-mark { margin-right: 0; }
 .card .done-chip {
   display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 2px 9px 2px 5px; border-radius: 999px;
   background: var(--fill); color: #FFFDF8; font: 800 .76rem/1.4 var(--body);
