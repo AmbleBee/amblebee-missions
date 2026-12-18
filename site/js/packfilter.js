@@ -28,7 +28,43 @@
   const SORTS = [["pack", everything ? "By state" : box.dataset.pack === "program" ? "A to Z" : "Pack order"], ["near", "Closest first"], ["far", "Farthest first"], ["new", "Newest first"], ["az", "A to Z"]]
     .filter(([v]) => !(box.dataset.pack === "program" && v === "az"));   // a program page is A to Z already
 
-  fetch("/catalog.json", { cache: "force-cache" }).then((r) => r.json()).then(init, () => { /* no filters, the full list stays */ });
+  // The toolbar is drawn straight away, before catalog.json (about 1 MB) arrives, so the page doesn't jump when it does.
+  // Only the pack menu's choices, the filter panel and the wiring wait for the catalog. If it never comes, the toolbar
+  // goes again and the full list stays.
+  const chip = (name, value, label, type = "checkbox") =>
+    h("label", {}, h("input", { type, name, value }), h("span", {}, label));
+  const moods = h("div", { class: "modes pf-modes", role: "radiogroup", "aria-label": "In the mood for" },
+    chip("pf-mode", "any", "Anything", "radio"), chip("pf-mode", "date", "A date", "radio"), chip("pf-mode", "adventure", "An adventure", "radio"));
+  moods.querySelector("input").checked = true;
+  const sort = h("select", { class: "pf-sort", "aria-label": "Sort" }, SORTS.map(([v, l]) => h("option", { value: v, disabled: v === "near" || v === "far" }, l)));
+  // the pack menu, on pages with missions from more than one pack (filled in once the catalog says which)
+  let packSel = everything ? h("select", { class: "pf-sort pf-pack", "aria-label": "Show missions from" }, h("option", { value: "all" }, "Every state")) : null;
+  // "Distance from": a ZIP (or "City, ST"), the same lookup files as the homepage; remembered ZIPs fill it in
+  const placeIn = h("input", { class: "pf-place", placeholder: "ZIP or city (US)", autocomplete: "postal-code", "aria-label": "Distance from: ZIP code or city" });
+  const placeMsg = h("p", { class: "pf-place-msg", role: "status" });
+  const placeForm = h("form", { class: "pf-from", novalidate: true },
+    h("label", { class: "pf-from-lbl" }, "Distance from"), placeIn, h("button", { type: "submit", class: "btn small" }, "Set"));
+  let early = true, setEarly = false;   // a Set before the catalog is here waits for it
+  placeForm.addEventListener("submit", (e) => { if (early) { e.preventDefault(); setEarly = true; } });
+  const more = h("button", { type: "button", class: "btn small pf-more", "aria-expanded": "false", "aria-controls": "pf-panel" }, "Filters");
+  const count = h("p", { class: "pf-count", "aria-live": "polite" });
+  // All missions: a search box over the same words the old home page list searched
+  const search = searchable ? h("input", { type: "search", id: "search", class: "pf-search", placeholder: "Search: waterfall, Seattle, oysters, rainy day…",
+    autocomplete: "off", enterkeyhint: "search", "aria-label": everything ? "Search these missions" : "Search this pack" }) : null;
+  // a "tidy tray", like the site header: line 1 is the search (where there is one) with the moods beside it; line 2
+  // is Distance from, then the pack menu, sort and Filters on the right. Under the tray: the count and the place note.
+  // A pack page has no search, so its moods share line 1 with sort and Filters, and Distance from has line 2.
+  const packSep = packSel ? h("span", { class: "pf-sep", "aria-hidden": "true" }) : null;
+  const right = h("div", { class: "pf-right" }, packSel, packSep, sort, more);
+  const fromPill = h("div", { class: "pf-from-pill" }, svg(ICON.pin, 18), placeForm);
+  const tray = h("div", { class: "pf-tray" },
+    search ? h("div", { class: "pf-bar" }, h("div", { class: "pf-search-row", role: "search" }, svg(ICON.search, 20), search), moods)
+      : h("div", { class: "pf-bar" }, moods, right),
+    h("div", { class: "pf-bar pf-bar2" }, fromPill, search ? right : ""));
+  const under = h("div", { class: "pf-under" }, count, placeMsg);
+  box.replaceChildren(tray, under);
+
+  fetch("/catalog.json", { cache: "force-cache" }).then((r) => r.json()).then(init, () => { box.replaceChildren(); });   // no filters, the full list stays
 
   function init(cat) {
     const byId = {};
@@ -40,35 +76,24 @@
       const id = (/\/missions\/([^/]+)\//.exec(c.getAttribute("href") || "") || [])[1];
       return { c, m: byId[id], i };
     }).filter((r) => r.m);
-    if (rows.length < 2) return;
+    if (rows.length < 2) { box.replaceChildren(); return; }
+    early = false;
     const themeLabel = {};
     (cat.themes || []).forEach((t) => { themeLabel[t.id] = t.label; });
     const themes = [...new Set(rows.flatMap((r) => r.m.themes || []))].filter((t) => themeLabel[t])
       .sort((a, b) => themeLabel[a].localeCompare(themeLabel[b]));
 
-    const chip = (name, value, label, type = "checkbox") =>
-      h("label", {}, h("input", { type, name, value }), h("span", {}, label));
-    const moods = h("div", { class: "modes pf-modes", role: "radiogroup", "aria-label": "In the mood for" },
-      chip("pf-mode", "any", "Anything", "radio"), chip("pf-mode", "date", "A date", "radio"), chip("pf-mode", "adventure", "An adventure", "radio"));
-    moods.querySelector("input").checked = true;
-    const sort = h("select", { class: "pf-sort", "aria-label": "Sort" }, SORTS.map(([v, l]) => h("option", { value: v }, l)));
-    // the pack menu, on pages with missions from more than one pack: Amble Anywhere first, then A to Z, with counts
+    // the pack menu: Amble Anywhere first, then A to Z, with counts; gone again if the page has only one pack
     const onPage = {};
     rows.forEach((r) => { onPage[r.m.pack] = (onPage[r.m.pack] || 0) + 1; });
     const packIds = Object.keys(onPage).sort((a, b) => (b === "anywhere") - (a === "anywhere")
       || ((S.packById[a] || {}).name || a).localeCompare((S.packById[b] || {}).name || b));
-    const packSel = packIds.length > 1 ? h("select", { class: "pf-sort pf-pack", "aria-label": "Show missions from" },
-      h("option", { value: "all" }, `Every state (${rows.length})`),
-      packIds.map((id) => h("option", { value: id }, `${(S.packById[id] || {}).name || id} (${onPage[id]})`))) : null;
-    const wanted = new URLSearchParams(location.search).get("pack");   // e.g. from a link to one state
-    if (packSel && onPage[wanted]) packSel.value = wanted;
-    // "Distance from": a ZIP (or "City, ST"), the same lookup files as the homepage; remembered ZIPs fill it in
-    const placeIn = h("input", { class: "pf-place", placeholder: "ZIP or city (US)", autocomplete: "postal-code", "aria-label": "Distance from: ZIP code or city" });
-    const placeMsg = h("p", { class: "pf-place-msg", role: "status" });
-    const placeForm = h("form", { class: "pf-from", novalidate: true },
-      h("label", { class: "pf-from-lbl" }, "Distance from"), placeIn, h("button", { type: "submit", class: "btn small" }, "Set"));
-    const more = h("button", { type: "button", class: "btn small pf-more", "aria-expanded": "false", "aria-controls": "pf-panel" }, "Filters");
-    const count = h("p", { class: "pf-count", "aria-live": "polite" });
+    if (packSel && packIds.length > 1) {
+      packSel.replaceChildren(h("option", { value: "all" }, `Every state (${rows.length})`),
+        ...packIds.map((id) => h("option", { value: id }, `${(S.packById[id] || {}).name || id} (${onPage[id]})`)));
+      const wanted = new URLSearchParams(location.search).get("pack");   // e.g. from a link to one state
+      if (onPage[wanted]) packSel.value = wanted;
+    } else if (packSel) { packSel.remove(); packSep.remove(); packSel = null; }
     const doneField = h("label", { hidden: true }, h("input", { type: "checkbox", class: "pf-hidedone" }), h("span", {}, "Hide ones we've done"));
     // the Filters panel: a tray with two tabs, "The basics" (labelled rows of segmented pills) and "Kinds of mission"
     // (the themes in families, with a "Find a kind" search), and a footer with Clear all and "Show N missions".
@@ -134,9 +159,6 @@
       noKind.textContent = any ? "" : "No kind of mission by that name.";
     }
     panel.addEventListener("keydown", (e) => { if (e.key === "Escape") toggle(false); });
-    // All missions: a search box over the same words the old home page list searched
-    const search = searchable ? h("input", { type: "search", id: "search", class: "pf-search", placeholder: "Search: waterfall, Seattle, oysters, rainy day…",
-      autocomplete: "off", enterkeyhint: "search", "aria-label": everything ? "Search these missions" : "Search this pack" }) : null;
     // An empty search can offer to send its words to AmbleBee as a mission idea ("Want us to look into it?"): the words,
     // and the ZIP or city set in "Distance from" (with its state) if there is one, so we know where to look. Only when
     // you tap it: nothing you type is sent otherwise (app/wishes.py in AmbleBee Intake).
@@ -169,16 +191,7 @@
         h("p", { class: "pf-ask-note" }, label ? `Sends these words and ${label} (your Distance from) to AmbleBee, nothing else.`
           : "Only these words are sent, with nothing about you. Set Distance from first and we'll know where to look."));
     }
-    // a "tidy tray", like the site header: line 1 is the search (where there is one) with the moods beside it; line 2
-    // is Distance from, then the pack menu, sort and Filters on the right. Under the tray: the count and the place note.
-    // A pack page has no search, so its moods share line 1 with sort and Filters, and Distance from has line 2.
-    const right = h("div", { class: "pf-right" }, packSel, packSel ? h("span", { class: "pf-sep", "aria-hidden": "true" }) : "", sort, more);
-    const fromPill = h("div", { class: "pf-from-pill" }, svg(ICON.pin, 18), placeForm);
-    box.replaceChildren(h("div", { class: "pf-tray" },
-      search ? h("div", { class: "pf-bar" }, h("div", { class: "pf-search-row", role: "search" }, svg(ICON.search, 20), search), moods)
-        : h("div", { class: "pf-bar" }, moods, right),
-      h("div", { class: "pf-bar pf-bar2" }, fromPill, search ? right : "")),
-      panel, h("div", { class: "pf-under" }, count, placeMsg));
+    tray.after(panel);
     grid.after(empty);
 
     function toggle(on) {
@@ -343,6 +356,7 @@
     window.addEventListener("amble:done", apply);
     distances();
     const remembered = readPref("zip");   // the ZIP you chose to remember on the homepage
-    if (remembered) setPlace(remembered, true);
+    if (setEarly) setPlace(placeIn.value);
+    else if (remembered && !placeIn.value.trim()) setPlace(remembered, true);
   }
 })();
