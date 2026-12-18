@@ -10,7 +10,7 @@
    Website stamps are the starter set minus the three that need photos (those are Hive only).
    Our Year of Adventures is one stamp per calendar year from 2026 on, earned with that year's first mission; it carries
    how many missions were done that year (year_count), which keeps growing as the year goes on.
-   window.AmbleStamps: { all, pages, states, compute(list, settings), earned(), fresh(), landing(news) } */
+   window.AmbleStamps: { all, pages, states, compute(list, settings), earned(), held(), gained(before), fresh(), landing(news) } */
 (function () {
   "use strict";
   var U = window.AmbleUtil, ymd = U.ymd;
@@ -249,6 +249,23 @@
   }
   if (!Array.isArray(readSeen())) writeSeen(earned().map(function (s) { return s.key; }));
 
+  // What one action just earned (Mark done, a backup brought in, a setting saved): take held() right before it and
+  // pass that to gained() right after. Only stamps that action added come back, never ones that were already yours.
+  // Don't use fresh() for this: its "seen" list goes stale when stamps arrive without being looked at (a profile
+  // sync from another device, Had My Say, a thank-you stamp), and then old stamps would land as new.
+  function held() { return earned().map(function (s) { return s.key; }); }
+  function gained(before) {
+    var had = {};
+    (before || []).forEach(function (k) { had[k] = 1; });
+    var news = earned().filter(function (s) { return !had[s.key]; });
+    var seen = readSeen();
+    if (Array.isArray(seen)) {   // shown now, so the stamp book and homepage won't land them a second time
+      var add = news.map(function (s) { return s.key; }).filter(function (k) { return seen.indexOf(k) < 0; });
+      if (add.length) writeSeen(seen.concat(add));
+    }
+    return news;
+  }
+
   // ---- the moment a stamp lands (under the Mark done box) ----
   function landing(news, animate) {
     if (!news || !news.length) return null;
@@ -277,6 +294,6 @@
 
   window.AmbleStamps = {
     all: STAMPS, pages: PAGES, states: STATES,
-    compute: compute, earned: earned, fresh: fresh, freshGifts: freshGifts, landing: landing, wouldLose: wouldLose,
+    compute: compute, earned: earned, held: held, gained: gained, fresh: fresh, freshGifts: freshGifts, landing: landing, wouldLose: wouldLose,
   };
 })();
