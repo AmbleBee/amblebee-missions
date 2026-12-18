@@ -831,35 +831,35 @@ def t_filters_panel_tabs_families_and_find(site, catalog):
     page = all_missions(site)
     page.click(".pf-more")
     basics, kinds = page.locator("#pf-tab-basics"), page.locator("#pf-tab-kinds")
-    assert basics.get_attribute("aria-selected") == "true" and page.is_visible("#pf-basics") and page.is_hidden("#pf-kinds")
-    assert basics.get_attribute("aria-controls") == "pf-basics" and page.get_attribute("#pf-kinds", "role") == "tabpanel"
+    assert basics.get_attribute("aria-selected") == "true" and page.is_visible("#pf-basics") and page.is_hidden("#pf-kinds"), "step 6"
+    assert basics.get_attribute("aria-controls") == "pf-basics" and page.get_attribute("#pf-kinds", "role") == "tabpanel", "step 7"
     assert page.is_hidden(".pf-find"), "Find a kind is only on the Kinds tab"
     page.click('.pf-panel [data-pf="cost"] label:has(input[value="free"])')
     free = sum(1 for m in catalog["missions"] if m["cost"] == "free")
     assert basics.inner_text().split()[-1] == "1", "the tab counts its picks"
-    assert page.inner_text(".pf-panel .pf-show") == f"Show {free} missions"
+    assert page.inner_text(".pf-panel .pf-show") == f"Show {free} missions", "step 12"
     tick = page.evaluate("""() => getComputedStyle(document.querySelector('[data-pf="cost"] input:checked + span'), '::before').content""")
     assert tick not in ("none", "normal"), "a picked chip has a check mark, not just a color"
-    assert page.locator('[data-pf="cost"] label span').first.bounding_box()["height"] >= 44
+    assert page.locator('[data-pf="cost"] label span').first.bounding_box()["height"] >= 44, "step 15"
     basics.focus()
     tab_pill = "document.querySelector('.pf-tabs .seg-thumb').getBoundingClientRect().left"
     at = page.evaluate(tab_pill)
     page.keyboard.press("ArrowRight")
-    assert page.evaluate("document.activeElement.id") == "pf-tab-kinds" and kinds.get_attribute("aria-selected") == "true"
+    assert page.evaluate("document.activeElement.id") == "pf-tab-kinds" and kinds.get_attribute("aria-selected") == "true", "step 20"
     page.wait_for_timeout(400)
     assert page.evaluate(tab_pill) > at, "the tab pill slides like the moods"
-    assert basics.get_attribute("tabindex") == "-1" and page.is_visible("#pf-kinds") and page.is_hidden("#pf-basics")
+    assert basics.get_attribute("tabindex") == "-1" and page.is_visible("#pf-kinds") and page.is_hidden("#pf-basics"), "step 23"
     page.keyboard.press("End")
-    assert kinds.get_attribute("aria-selected") == "true"
+    assert kinds.get_attribute("aria-selected") == "true", "step 25"
     page.keyboard.press("Home")
-    assert basics.get_attribute("aria-selected") == "true"
+    assert basics.get_attribute("aria-selected") == "true", "step 27"
     kinds.click()
     fams = page.eval_on_selector_all('[data-pf="themes"] .tf-h', "e => e.map(x => x.firstChild.textContent)")
     assert fams[:2] == ["Trails & views", "Water"], fams
     group = page.locator('[data-pf="themes"] .tf[role=group]').nth(1)
-    assert group.get_attribute("aria-labelledby") and "Waterfalls" in group.inner_text()
+    assert group.get_attribute("aria-labelledby") and "Waterfalls" in group.inner_text(), "step 32"
     page.click('[data-pf="themes"] label:has(input[value="waterfalls"])')
-    assert group.locator(".tf-n").inner_text() == "1" and kinds.inner_text().split()[-1] == "1"
+    assert group.locator(".tf-n").inner_text() == "1" and kinds.inner_text().split()[-1] == "1", "step 34"
     page.fill(".pf-find-in", "wat")
     shown = page.eval_on_selector_all('[data-pf="themes"] label:visible', "e => e.map(x => x.querySelector('input').value)")
     assert "waterfalls" in shown and "hiking" not in shown, shown
@@ -867,9 +867,9 @@ def t_filters_panel_tabs_families_and_find(site, catalog):
     assert page.inner_text(".pf-nokind") == "No kind of mission by that name."
     page.click(".pf-panel .filters-bar .linkish")
     assert page.input_value(".pf-find-in") == "" and page.locator('.pf-panel input:checked').count() == 0, "Clear all clears the search too"
-    assert page.is_visible('[data-pf="themes"] label:has(input[value="hiking"])')
+    assert page.is_visible('[data-pf="themes"] label:has(input[value="hiking"])'), "step 42"
     page.click(".pf-x")
-    assert page.is_hidden("#pf-panel") and page.get_attribute(".pf-more", "aria-expanded") == "false"
+    assert page.is_hidden("#pf-panel") and page.get_attribute(".pf-more", "aria-expanded") == "false", "step 44"
 
 
 def t_home_sheet_filters_in_two_tabs(site, catalog):
