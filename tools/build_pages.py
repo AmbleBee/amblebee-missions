@@ -272,8 +272,10 @@ def footer_html():
     # Each column's six links sit in a 3 x 2 grid (.foot-links), which keeps the footer short
     col = lambda title, links: (f'<nav class="foot-col" aria-label="{title}"><h2>{title}</h2><div class="foot-links">'
                                 + "".join(f'<a href="{h}"{extra}>{t}</a>' for t, h, extra in links) + "</div></nav>")
+    # The platform's name shows in a tooltip on hover and keyboard focus; screen readers get it from aria-label alone
     social = "".join(f'<a href="{h}" target="_blank" rel="me noopener" aria-label="AmbleBee on {t} (opens in a new tab)">'
-                     f'<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="{d}"/></svg></a>'
+                     f'<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="{d}"/></svg>'
+                     f'<span class="foot-tip" aria-hidden="true">{t}</span></a>'
                      for t, h, d in SOCIAL)
     clock = ('<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
              'stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>')

@@ -2064,6 +2064,23 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .foot-bee:focus-visible, .foot-hexes a:focus-visible { outline: none; }
 .foot-bee:focus-visible::before, .foot-hexes a:focus-visible::after { background: var(--foot-link); }   /* a cream hexagon ring */
 @media (prefers-reduced-motion: reduce) { .foot-hexes a { transition: none; } .foot-hexes a:hover { transform: none; } }
+/* Each hexagon's platform name, in a white tooltip on hover and keyboard focus (aria-hidden: the link's aria-label already says it).
+   The end ones line up with their hexagon's outer edge so they never run past the footer. */
+.foot-hexes a:hover, .foot-hexes a:focus-visible { z-index: 1; }
+.foot-tip { position: absolute; top: calc(100% + 9px); left: 50%; padding: 4px 10px; border-radius: 8px; background: #FFFFFF; color: #4A3323;
+  font: 800 .82rem/1.25 var(--body); white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+  opacity: 0; visibility: hidden; transform: translate(-50%, -4px); transition: opacity .12s, transform .12s, visibility .12s; }
+.foot-tip::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; }   /* bridges the gap, so the pointer can move onto the tip */
+.foot-tip::after { content: ""; position: absolute; left: 50%; bottom: 100%; margin-left: -6px; border: 6px solid transparent; border-top: 0; border-bottom-color: #FFFFFF; }
+.foot-hexes a:first-child .foot-tip { left: 0; transform: translateY(-4px); }
+.foot-hexes a:first-child .foot-tip::after { left: 12px; margin-left: 0; }
+.foot-hexes a:last-child .foot-tip { left: auto; right: 0; transform: translateY(-4px); }
+.foot-hexes a:last-child .foot-tip::after { left: auto; right: 12px; margin-left: 0; }
+.foot-hexes a:hover .foot-tip, .foot-hexes a:focus-visible .foot-tip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.foot-hexes a:first-child:hover .foot-tip, .foot-hexes a:first-child:focus-visible .foot-tip,
+.foot-hexes a:last-child:hover .foot-tip, .foot-hexes a:last-child:focus-visible .foot-tip { transform: none; }
+@media (prefers-reduced-motion: reduce) { .foot-tip { transition: none; transform: translateX(-50%); }
+  .foot-hexes a:first-child .foot-tip, .foot-hexes a:last-child .foot-tip { transform: none; } }
 .foot .foot-safe { display: flex; align-items: center; gap: 14px; margin: 0; padding: 12px 18px; border-radius: 16px;
   background: rgba(255, 253, 248, .06); box-shadow: inset 0 0 0 1.5px rgba(246, 230, 198, .16); }
 .foot-safe svg { flex-shrink: 0; color: var(--honey); }
@@ -2083,6 +2100,9 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
   .foot-links { grid-template-columns: repeat(3, minmax(0, auto)); gap: 10px 18px; font-size: .92rem; }
   .foot-col a { white-space: normal; }
   .foot-col .foot-hexes a { width: 40px; height: 46px; }
+  .foot-social { padding-bottom: 18px; }   /* room for the name tooltips, so they never cover the safety strip */
+  .foot-hexes a:first-child .foot-tip::after { left: 14px; }
+  .foot-hexes a:last-child .foot-tip::after { right: 14px; }
   .foot .foot-safe { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }
   .foot-safe a { grid-column: 2; margin-left: 0; }
 }
