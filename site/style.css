@@ -1859,29 +1859,52 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .pack-filters { padding-bottom: 18px; margin-bottom: 26px; border-bottom: 2px dashed var(--line-strong); }
 .pack-filters:empty { border: 0; padding: 0; }
 
-/* ---- the site footer (tools/build_pages.py footer_html): the logo and line, three columns, the safety strip ---- */
+/* ---- the site footer (tools/build_pages.py footer_html): the bee and line, two link columns in two rows each, Follow along, the safety strip ---- */
 .foot { padding-top: 0; padding-bottom: 0; }
-.foot-top { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; padding: 50px 0 32px; }
-.foot-logo { display: inline-flex; padding: 8px 16px 6px; border-radius: 16px; background: #EFE7D8; box-shadow: 0 3px 0 rgba(0, 0, 0, .18); }
-.foot-logo:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.foot-logo img { display: block; height: 52px; width: auto; }
-.foot .foot-tag { margin: 14px 0 0; max-width: 15rem; font: 700 1.6rem/1.12 var(--hand); color: var(--foot-link); }
-.foot-col { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.foot-col h2 { margin: 4px 0 4px; font: 800 .82rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--honey); }
-.foot-col a { font-weight: 700; text-decoration: none; }
+.foot-top { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 22px; align-items: start; padding: 34px 0 24px; }
+/* The bee on its own (the favicon), on cream in a honey-rimmed hexagon: the full logo stays in the header */
+.foot-brand { display: flex; align-items: center; gap: 16px; }
+.foot-bee { position: relative; flex: none; display: grid; place-items: center; width: 70px; height: 81px; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .28)); }
+.foot-bee::before { content: ""; position: absolute; inset: 0; background: var(--honey); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.foot-bee::after { content: ""; position: absolute; inset: 4px 3.5px; background: #EFE7D8; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.foot-bee img { position: relative; z-index: 1; display: block; width: 46px; height: 46px; }
+.foot .foot-tag { margin: 0; max-width: 8.6rem; font: 700 1.3rem/1.1 var(--hand); color: var(--foot-link); }
+.foot-col h2 { margin: 2px 0 12px; font: 800 .82rem var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--honey); }
+.foot-links { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 10px 14px; font-size: .93rem; }
+.foot-col a { font-weight: 700; text-decoration: none; white-space: nowrap; }
 .foot-col a:hover { text-decoration: underline; }
-.foot-col a.foot-suggest { margin-top: 6px; color: var(--honey); font-weight: 800; }
-.foot .foot-safe { display: flex; align-items: center; gap: 14px; margin: 0; padding: 16px 20px; border-radius: 16px;
+.foot-col a.foot-suggest { color: var(--honey); font-weight: 800; }
+/* Follow along: honey hexagons around each platform's own mark (unaltered, one color; tools/build_pages.py SOCIAL) */
+.foot-hexes { display: flex; flex-wrap: wrap; gap: 5px; }
+.foot-col .foot-hexes a { position: relative; display: grid; place-items: center; width: 36px; height: 42px; color: var(--foot-bg);
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .28)); transition: transform .15s; }
+.foot-hexes a::before { content: ""; position: absolute; inset: 0; background: var(--honey); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.foot-hexes a::after { content: ""; position: absolute; inset: -5px; z-index: -1; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.foot-hexes svg { position: relative; }
+.foot-hexes a:hover { transform: translateY(-2px); }
+.foot-hexes a:hover::before { background: #E3B66C; }
+.foot-bee:focus-visible, .foot-hexes a:focus-visible { outline: none; }
+.foot-bee:focus-visible::before, .foot-hexes a:focus-visible::after { background: var(--foot-link); }   /* a cream hexagon ring */
+@media (prefers-reduced-motion: reduce) { .foot-hexes a { transition: none; } .foot-hexes a:hover { transform: none; } }
+.foot .foot-safe { display: flex; align-items: center; gap: 14px; margin: 0; padding: 12px 18px; border-radius: 16px;
   background: rgba(255, 253, 248, .06); box-shadow: inset 0 0 0 1.5px rgba(246, 230, 198, .16); }
 .foot-safe svg { flex-shrink: 0; color: var(--honey); }
 .foot-safe a { margin-left: auto; font-weight: 800; white-space: nowrap; color: var(--honey) !important; }
-.foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 26px; padding: 20px 0 30px;
+.foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 18px; padding: 14px 0 22px;
   border-top: 1.5px solid rgba(246, 230, 198, .16); font-size: .9rem; color: #C9B79A; }
 .foot .foot-bottom p { margin: 0; }
 .foot-bottom a { color: var(--foot-ink); }
+@media (max-width: 1180px) {   /* the four parts only fit side by side on a wide screen */
+  .foot-top { grid-template-columns: repeat(2, auto); gap: 26px 28px; }
+}
 @media (max-width: 760px) {
-  .foot-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; padding: 38px 0 26px; }
-  .foot-brand { grid-column: 1 / -1; }
+  .foot-top { grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 22px; padding: 28px 0 20px; }
+  .foot-bee { width: 64px; height: 74px; }
+  .foot-bee img { width: 42px; height: 42px; }
+  .foot .foot-tag { max-width: none; font-size: 1.35rem; }
+  .foot-links { grid-template-columns: repeat(3, minmax(0, auto)); gap: 10px 18px; font-size: .92rem; }
+  .foot-col a { white-space: normal; }
+  .foot-col .foot-hexes a { width: 40px; height: 46px; }
   .foot .foot-safe { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }
   .foot-safe a { grid-column: 2; margin-left: 0; }
 }

@@ -254,25 +254,32 @@ def page(title, description, path, main, jsonld, brand, extra_script="", current
 # The one site footer, on every page (site/index.html and site/roadmap.html at their <!--site-footer--> line).
 # build_pages() fills in the live count and date once the catalog is built.
 FOOT = {"line": ""}
-SOCIAL = [("Pinterest", "https://www.pinterest.com/AmbleBeeHQ/"), ("Bluesky", "https://bsky.app/profile/amblebeehq.bsky.social"),
-          ("X", "https://x.com/AmbleBeeHQ"), ("Facebook", "https://www.facebook.com/AmbleBeeHQ/"),
-          ("GitHub", "https://github.com/AmbleBee/amblebee-missions")]
+# Follow along: each account with its platform's official mark, unaltered and in one color (paths from Simple Icons 16.41.0,
+# simpleicons.org, CC0). Brand rules forbid redrawing or reshaping these marks, so only the honey hexagon around them is ours.
+SOCIAL = [("Pinterest", "https://www.pinterest.com/AmbleBeeHQ/", "M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"),
+          ("Bluesky", "https://bsky.app/profile/amblebeehq.bsky.social", "M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"),
+          ("X", "https://x.com/AmbleBeeHQ", "M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"),
+          ("Facebook", "https://www.facebook.com/AmbleBeeHQ/", "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"),
+          ("GitHub", "https://github.com/AmbleBee/amblebee-missions", "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12")]
 
 
 def footer_html():
-    col = lambda title, links: (f'<nav class="foot-col" aria-label="{title}"><h2>{title}</h2>'
-                                + "".join(f'<a href="{h}"{extra}>{t}</a>' for t, h, extra in links) + "</nav>")
-    social = "".join(f'<a href="{h}" target="_blank" rel="me noopener" aria-label="AmbleBee on {t} (opens in a new tab)">{t}</a>' for t, h in SOCIAL)
+    # Each column's six links sit in a 3 x 2 grid (.foot-links), which keeps the footer short
+    col = lambda title, links: (f'<nav class="foot-col" aria-label="{title}"><h2>{title}</h2><div class="foot-links">'
+                                + "".join(f'<a href="{h}"{extra}>{t}</a>' for t, h, extra in links) + "</div></nav>")
+    social = "".join(f'<a href="{h}" target="_blank" rel="me noopener" aria-label="AmbleBee on {t} (opens in a new tab)">'
+                     f'<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="{d}"/></svg></a>'
+                     for t, h, d in SOCIAL)
     clock = ('<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
              'stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>')
     return f"""<footer class="foot">
   <div class="foot-top">
-    <div class="foot-brand"><a class="foot-logo" href="/" aria-label="AmbleBee, home"><img src="/logo.webp" alt="" width="540" height="179" loading="lazy"></a>
+    <div class="foot-brand"><a class="foot-bee" href="/" aria-label="AmbleBee, home"><img src="/favicon.svg" alt="" width="46" height="46" loading="lazy"></a>
       <p class="foot-tag">A little nudge to get out the door together.</p></div>
     {col("AmbleBee Missions", [("Give me a mission", "/", ""), ("Every mission", "/missions/", ""), ("All in one list", "/missions/all/", ""),
                       ("Browse by vibe", "/#browse", ""), ("Mission map", "/map/", ""), ("Suggest a mission →", "/contribute/#suggest", ' class="foot-suggest"')])}
     {col("AmbleBee", [("About", "/about/", ""), ("Contribute", "/contribute/", ""), ("Field notes", "/fieldnotes/", ""), ("Bee trail", "/roadmap.html", ""), ("FAQ", "/faq/", ""), ("Contact", "/contact/", "")])}
-    <nav class="foot-col foot-social" aria-label="Follow along"><h2>Follow along</h2>{social}</nav>
+    <nav class="foot-col foot-social" aria-label="Follow along"><h2>Follow along</h2><div class="foot-hexes">{social}</div></nav>
   </div>
   <p class="foot-safe">{clock}<span>Check hours, tickets and conditions before you go. Places change.</span><a href="/safety/">Safety tips →</a></p>
   <div class="foot-bottom"><p>Missions are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a><span id="catalog-meta">{FOOT["line"]}</span></p><p><a href="/privacy/">Privacy</a></p></div>

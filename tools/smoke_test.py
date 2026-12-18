@@ -1234,12 +1234,15 @@ def t_footer_is_dark_on_short_pages_too(site, catalog):
     assert page.evaluate("getComputedStyle(document.querySelector('.foot')).backgroundColor") == "rgb(74, 51, 35)"
     for path in ("/contact/", "/", "/roadmap.html"):      # Follow along: the AmbleBeeHQ accounts, in a new tab
         page = site.open(path)
-        page.locator(".foot .foot-logo").scroll_into_view_if_needed()   # it loads lazily, once it's near the screen
-        page.wait_for_function("() => document.querySelector('.foot-logo img').naturalWidth > 0")
+        page.locator(".foot .foot-bee").scroll_into_view_if_needed()   # the bee loads lazily, once it's near the screen
+        page.wait_for_function("() => document.querySelector('.foot-bee img').naturalWidth > 0")
+        assert page.locator(".foot-bee").get_attribute("aria-label") == "AmbleBee, home"
         assert f"{len(catalog['missions'])} live missions" in page.inner_text(".foot-bottom"), f"{path}: the live count"
         assert page.locator(".foot a[href='/contribute/#suggest']").count() == 1 and page.locator(".foot a[href='/safety/']").count() == 1
         social = page.locator(".foot .foot-social a")
-        assert social.all_inner_texts() == ["Pinterest", "Bluesky", "X", "Facebook", "GitHub"], f"{path}: the footer's Follow along links"
+        names = [social.nth(i).get_attribute("aria-label") for i in range(social.count())]   # icons only: each name is in its label
+        assert names == [f"AmbleBee on {n} (opens in a new tab)" for n in ("Pinterest", "Bluesky", "X", "Facebook", "GitHub")], f"{path}: the footer's Follow along links"
+        assert social.locator("svg[aria-hidden='true']").count() == 5, f"{path}: each link shows its platform's mark, hidden from screen readers"
         assert social.nth(3).get_attribute("href") == "https://www.facebook.com/AmbleBeeHQ/"
         for i in range(5):
             link = social.nth(i)
