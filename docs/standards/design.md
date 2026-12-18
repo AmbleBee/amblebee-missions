@@ -19,6 +19,7 @@ Extend the existing AmbleBee site vocabulary rather than inventing a new look fo
 - Preserve meaning without color alone; a status label and usable contrast matter more than ornamental treatment.
 - Do not add intrusive or gamified retention elements that conflict with the product principles. Keep clear action copy and useful empty/error states.
 - A feature being tested carries the `.beta-tag` pill (honey, small capitals) beside its title and button, first used by [photo cards](../systems/photo-cards.md). Drop the tag rather than restyle it when a feature graduates.
+- The site footer (`footer_html` in `tools/build_pages.py`, `.foot` rules in `site/style.css`) is kept short: the bee mark alone (`site/favicon.svg`) in a honey-rimmed hexagon, each link column as a 3 x 2 grid, and Follow along as honey hexagons. Each hexagon holds its platform's official mark (paths from Simple Icons, CC0) unaltered and in one color, because the platforms' brand rules forbid redrawing or reshaping them; the link's `aria-label` carries the name and the icon is `aria-hidden`. Adding an account means adding its official path to `SOCIAL`, not drawing one.
 - Compare static templates and dynamically created cards: updates to shared visual components should feel consistent across routes.
 
 ## When changing this system
