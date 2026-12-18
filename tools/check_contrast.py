@@ -21,7 +21,7 @@ PAIRS += [("sage-ink", "sage-tint"), ("honey-deep", "paper"), (WHITE, "fill"), (
           ("paper", "ink"),   # the 21+ badge
           ("honey-deep", "honey-tint"), ("honey-deep", "oat"), ("honey-deep", "sand"),   # deal flags, honey icons and tags
           ("walnut", "line"), ("ink", "line"), ("paper", "alert"),   # walnut-soft is too light on line: not for text there
-          ("paper", "walnut")]   # the Search scope pill: paper text on its solid walnut pill (light on dark, and dark on light in dark mode)
+          ("paper", "walnut")]   # the Search scope pill: paper text on its solid walnut pill (light mode; dark mode uses the sage ring)
 FOCUS_MIN = 3.0   # the keyboard focus ring is a shape, not text: 3:1 against what it's drawn on (WCAG 1.4.11)
 FOCUS_ON = PAPERS + ["line"]
 
