@@ -1247,6 +1247,18 @@ def t_footer_is_dark_on_short_pages_too(site, catalog):
         for i in range(5):
             link = social.nth(i)
             assert link.get_attribute("target") == "_blank" and "AmbleBee on" in (link.get_attribute("aria-label") or "")
+    tips = page.locator(".foot-hexes .foot-tip")   # each name shows in a tooltip on hover and keyboard focus, hidden from screen readers
+    assert [tips.nth(i).text_content() for i in range(5)] == ["Pinterest", "Bluesky", "X", "Facebook", "GitHub"], "the names under the icons"
+    assert tips.locator("xpath=self::*[@aria-hidden='true']").count() == 5, "the link's aria-label already says the name"
+    assert not tips.nth(1).is_visible(), "the names stay hidden until asked for"
+    social.nth(1).hover()
+    page.wait_for_function("() => getComputedStyle(document.querySelectorAll('.foot-tip')[1]).opacity === '1'")
+    page.mouse.move(0, 0)
+    page.locator(".foot a[href='/safety/']").focus()
+    page.keyboard.press("Shift+Tab")                   # back onto GitHub, from the keyboard
+    page.wait_for_function("() => document.activeElement.matches('.foot-hexes a:last-child') && getComputedStyle(document.activeElement.querySelector('.foot-tip')).opacity === '1'")
+    tip, foot = page.locator(".foot-hexes a:last-child .foot-tip").bounding_box(), page.locator(".foot").bounding_box()
+    assert tip["x"] + tip["width"] <= foot["x"] + foot["width"], "the last name doesn't run past the footer"
 
 
 def t_idea_pages_gather_missions_and_link_both_ways(site, catalog):
