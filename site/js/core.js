@@ -123,11 +123,34 @@ function svg(markup, size = 22) {
   t.innerHTML = `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${markup}</svg>`;
   return t.content.firstChild;
 }
+// Theme chips grouped into families ("Kinds of mission"; catalog.json theme_families, missions/SCHEMA.md Theme
+// Families): each family is a labelled group, with a count of its picks that themeFamilyCounts() keeps up to date.
+// Themes with no family, or every theme when an older cached catalog has no families, go in a last group.
+function themeFamilyGroups(cat, labels, idPrefix) {
+  const fams = (cat.theme_families || []).map((f) => ({ id: f.id, label: f.label, chips: [] }));
+  const byId = Object.fromEntries(fams.map((f) => [f.id, f]));
+  const famOf = Object.fromEntries((cat.themes || []).map((t) => [t.id, t.family]));
+  const rest = { id: "more", label: fams.length ? "More" : "", chips: [] };
+  labels.forEach((l) => (byId[famOf[l.querySelector("input").value]] || rest).chips.push(l));
+  return [...fams, rest].filter((f) => f.chips.length).map((f) => {
+    const id = `${idPrefix}-${f.id}`;
+    return h("div", { class: "tf", role: f.label ? "group" : null, "aria-labelledby": f.label ? id : null },
+      f.label ? h("h3", { class: "tf-h", id }, f.label, h("b", { class: "tf-n", "aria-hidden": "true" })) : null,
+      h("div", { class: "tf-chips" }, f.chips));
+  });
+}
+function themeFamilyCounts(root) {
+  root.querySelectorAll(".tf").forEach((g) => {
+    const n = g.querySelectorAll("input:checked").length, b = g.querySelector(".tf-n");
+    if (b) b.textContent = n ? String(n) : "";
+  });
+}
 const ICON = {   // interface artwork only (never mission data). Pack icons come from icons/packs/ via icons.json
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>',
   pin: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
   checkmark: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
   arrow: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   bag: '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',

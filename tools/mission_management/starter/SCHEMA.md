@@ -895,6 +895,16 @@ The `romantic` theme is reserved for missions with `mode: date` or `mode: both`.
 | `small-towns` | Small towns |
 | `make-something` | Make or learn something |
 
+### Theme Families
+
+The website's Filters panel groups the themes into six families under "Kinds of mission": Trails & views, Water,
+Nature up close, Culture & learning, Food & going out, and Mood. Families are for display only. A mission lists
+themes, never a family, and the headings above are just for reading this list.
+
+Each theme belongs to exactly one family. The assignments live in `THEME_FAMILIES` in
+`tools/mission_management/amble_checks.py` and are published in `catalog.json` as `theme_families` (id and label,
+in display order) and a `family` on each entry of `themes`. A new theme needs a family before the checks pass.
+
 ### Tags
 
 The `tags` field supports additional searchable keywords.

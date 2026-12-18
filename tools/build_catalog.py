@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from missions_lib import (THEMES, check_catalog, live_stats, load_catalog, load_programs, pack_tier,  # noqa: E402
+from missions_lib import (THEME_FAMILIES, THEME_FAMILY, THEMES, check_catalog, live_stats, load_catalog, load_programs, pack_tier,  # noqa: E402
                           tier_place, tier_table)
 
 PRIVATE_KEYS = {"file", "about", "suggestion", "unit_issues", "metric_long", "unit_words", "skip_check", "reminder", "remind_date"}  # local paths never go into the published file; a mission's about is for its
@@ -54,8 +54,10 @@ def build(folder):
         "source": {**{k: info.get(k) for k in ("name", "source_id", "author")}, "updated": last_changed(folder)},
         "stats": stats,
         "packs": list(packs.values()),
-        # the theme list (filter chips): id + label, in display order; missions list theirs under "themes"
-        "themes": [{"id": t, "label": label} for t, label in THEMES.items()],
+        # the theme list (filter chips): id + label + family, in display order; missions list theirs under "themes"
+        "themes": [{"id": t, "label": label, "family": THEME_FAMILY[t]} for t, label in THEMES.items()],
+        # how the Filters panel groups the themes ("Kinds of mission"), in display order
+        "theme_families": [{"id": fid, "label": label} for fid, (label, _) in THEME_FAMILIES.items()],
         # pack maturity tiers, lowest first: the website's pack pages, All Missions and map all read this one table
         "tiers": tier_table(),
         "missions": out_missions,

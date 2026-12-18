@@ -1,6 +1,7 @@
 /* AmbleBee Missions: the scrapbook look from the Hive mockups (oat paper, sage, walnut, honey). */
 :root { color-scheme: light; }
 :root {
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --oat: #EFE7D8;
   --linen: #FAF5EC;
   --paper: #FFFDF8;
@@ -1734,23 +1735,31 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .plan-cal-part[hidden], .plan-when[hidden], .plan-sheet .done-field[hidden] { display: none; }
 .plan-someday-line { margin: 4px 0 10px; }
 
-/* ---- the filter panel, tightened (homepage More filters and pack pages): smaller chips that fit a row,
-   the themes across the whole width, and the count as a small number inside its chip, not a second pill ---- */
+/* ---- the filter panel (homepage More filters and the mission lists' Filters panel): 44px chips that fit a row, the
+   themes across the whole width in families (core.js themeFamilyGroups), the count as a quiet number inside its chip,
+   and a check mark on picked chips so a pick never relies on color alone ---- */
 .filters .filter-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px 28px; }
 .filters .chips { gap: 6px; }
-.filters .chips span { min-height: 40px; padding: 0 13px; border-radius: 12px; font-size: .93rem; }
+.filters .chips span { min-height: 44px; padding: 0 13px; border-radius: 12px; font-size: .93rem; gap: 6px; }
 .filters fieldset:has(.chips.themes) { grid-column: 1 / -1; }
-.filters .chips.themes span { min-height: 36px; padding: 0 11px; font-size: .88rem; }
-.filters .chips .count {
-  display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 2px; padding: 0 6px; border-radius: 999px;
-  background: var(--linen); color: var(--walnut-soft); font-size: .72rem; font-weight: 800; box-shadow: none;
+.filters .chips.themes span { min-height: 44px; padding: 0 12px; font-size: .9rem; }
+.filters .chips .count { margin-left: 0; color: var(--walnut-soft); font-size: .8rem; font-weight: 700; }
+.filters .chips input:checked + span .count { color: inherit; }
+.filters .chips input:checked + span::before {
+  content: ""; flex: none; width: 14px; height: 14px; margin-right: -1px; background: currentColor;
+  -webkit-mask: var(--check-mark) center / contain no-repeat; mask: var(--check-mark) center / contain no-repeat;
 }
-.filters .chips input:checked + span .count { background: rgba(255, 253, 248, .22); color: #FFFDF8; }
 .filters .chips.themes label.is-empty span { opacity: .55; }
-.filters .chips.themes label.is-empty .count { background: transparent; }
+.filters .chips.themes:has(.tf) { display: grid; gap: 12px; }
+.tf-h { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font: 800 .82rem var(--body); letter-spacing: .04em; text-transform: uppercase; color: var(--walnut-soft); }
+.tf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tf-n, .pf-nb { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; box-sizing: border-box;
+  background: var(--sage-tint); color: var(--sage-ink); font: 800 .78rem var(--body); letter-spacing: 0; }
+.tf-n:empty, .pf-nb:empty { display: none; }
+.filters .tf[hidden], .filters .tf label[hidden] { display: none; }
 @media (max-width: 640px) {
   .filters .filter-grid { gap: 16px; }
-  .filters .chips span { min-height: 40px; padding: 0 12px; }
+  .filters .chips span { padding: 0 12px; }
 }
 
 .card .meta .pf-dist { background: var(--sage-tint); color: var(--sage-ink, var(--ink)); }
@@ -1945,7 +1954,65 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
   .pf-more .pf-n { background: var(--honey); color: #3A2718; }
   .pf-sort { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23C9B79A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
 }
-.pf-panel { margin: 14px 0 0; }
+/* the Filters panel: a paper tray like the toolbar, with two tabs (a segmented pill like the moods): The basics, as
+   labelled rows of segmented pills in two columns, and Kinds of mission, the theme families in a linen band with
+   Find a kind in the header. A sticky footer: Clear all and "Show N missions". */
+.pf-panel.filters { margin: 12px 0 0; padding: 0; border-radius: 26px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line), 0 4px 12px rgba(90, 62, 43, .07); }
+.pf-panel [hidden] { display: none !important; }
+.pf-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 4px; }
+.pf-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 25px; background: var(--linen); }
+.pf-tabs [role="tab"] { appearance: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  border-radius: 22px; background: transparent; font: 800 .98rem var(--body); color: var(--walnut); white-space: nowrap; }
+.pf-tabs [role="tab"]:hover { background: var(--paper); }
+.pf-tabs [role="tab"][aria-selected="true"] { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
+.pf-tabs [role="tab"]:focus-visible, .pf-x:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pf-find { position: relative; margin-left: auto; width: 17rem; color: var(--walnut-soft); }
+.pf-panel:not(.pf-on-kinds) .pf-find { display: none; }
+.pf-find svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.pf-find-in { box-sizing: border-box; width: 100%; height: 44px; padding: 0 14px 0 40px; border: 0; border-radius: 22px; font: 600 .95rem var(--body);
+  color: var(--ink); background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); }
+.pf-find-in::placeholder { color: var(--walnut-soft); }
+.pf-find-in:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pf-x { appearance: none; border: 0; background: transparent; color: var(--walnut); width: 44px; height: 44px; flex: none; border-radius: 22px;
+  display: grid; place-items: center; cursor: pointer; margin-left: auto; }
+.pf-on-kinds .pf-x { margin-left: 0; }
+.pf-x:hover { background: var(--linen); }
+.pf-panel .pf-basics { grid-template-columns: 1fr 1fr; gap: 6px 28px; padding: 14px 24px 18px; }
+.pf-basics > fieldset { display: grid; grid-template-columns: 8.5rem 1fr; align-items: center; gap: 12px; }
+.pf-basics > fieldset > legend { float: left; display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; font-weight: 800; color: var(--walnut); }
+.pf-basics .chips { justify-self: start; display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 25px; background: var(--linen); }
+.pf-panel .pf-basics .chips span { padding: 0 15px; border-radius: 22px; background: transparent; box-shadow: none; color: var(--walnut); font-size: .95rem; }
+.pf-panel .pf-basics .chips span:hover { background: var(--paper); }
+.pf-panel .chips input:checked + span { background: var(--sage-tint); color: var(--sage-ink); box-shadow: inset 0 0 0 2px var(--sage); }
+.pf-kinds { padding: 8px 8px 12px; }
+.pf-themes { margin: 0; padding: 8px 18px 10px; border-radius: 20px; background: var(--linen); }
+.pf-themes .chips.themes:has(.tf) { gap: 0; }
+.pf-themes .tf { display: grid; grid-template-columns: 11rem 1fr; gap: 12px; align-items: start; padding: 8px 0; }
+.pf-themes .tf:not([hidden]) ~ .tf { border-top: 2px solid var(--paper); }   /* a line between the families showing */
+.pf-themes .tf-h { margin: 12px 0 0; }
+.pf-panel .chips.themes span { padding: 0 14px; border-radius: 22px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); color: var(--ink); }
+.pf-panel .chips.themes span:hover { box-shadow: inset 0 0 0 2px var(--line-strong); }
+.pf-nokind { margin: 4px 0; color: var(--walnut-soft); font-weight: 700; }
+.pf-nokind:empty { display: none; }
+.pf-panel .filters-bar { margin: 0 2px 2px; padding: 12px 14px 12px 22px; border-radius: 0 0 24px 24px; background: var(--paper); border-top: 2px solid var(--linen);
+  justify-content: space-between; }
+.pf-show.btn { min-height: 48px; padding: 0 24px; }
+@media (max-width: 760px) {
+  .pf-head { flex-wrap: wrap; padding: 8px 6px 2px 8px; }
+  .pf-tabs { flex: 1; }
+  .pf-tabs [role="tab"] { flex: 1 1 auto; justify-content: center; padding: 0 8px; gap: 6px; font-size: .9rem; }
+  .pf-find { order: 3; width: 100%; margin: 4px 2px 0; }
+  .pf-panel .pf-basics { grid-template-columns: 1fr; padding: 10px 14px 14px; gap: 14px; }
+  .pf-basics > fieldset { grid-template-columns: 1fr; gap: 6px; }
+  .pf-basics .chips { display: flex; justify-self: stretch; }
+  .pf-basics .chips label { flex: 1 1 auto; }
+  .pf-panel .pf-basics .chips span { justify-content: center; padding: 0 6px; font-size: .92rem; white-space: nowrap; }
+  .pf-kinds { padding: 4px 6px 10px; }
+  .pf-themes { padding: 6px 12px 10px; }
+  .pf-themes .tf { grid-template-columns: 1fr; gap: 8px; padding: 10px 0; }
+  .pf-themes .tf-h { margin: 0; }
+  .pf-panel .filters-bar { padding: 10px 12px 10px 18px; }
+}
 .pf-under { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 12px 4px 0; }
 .pf-under:has(.pf-count:empty):has(.pf-place-msg:empty) { display: none; }
 .pf-count { margin: 0; font-weight: 800; color: var(--sage-deep); }

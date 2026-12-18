@@ -55,6 +55,12 @@ class CheckerTest(unittest.TestCase):
         self.assertEqual(self.problems(), [])
 
     # ---- suggestion (the AmbleBee Intake number a mission came from) ----
+    def test_every_theme_is_in_exactly_one_family(self):
+        # the website's Filters panel groups theme chips by family (catalog.json theme_families)
+        listed = [t for _, ids in lib.THEME_FAMILIES.values() for t in ids]
+        self.assertEqual(sorted(listed), sorted(lib.THEMES), "each theme in one family, and no unknown ones")
+        self.assertEqual(len(listed), len(set(listed)), "no theme in two families")
+
     def test_suggestion_number_passes(self):
         self.assertEqual(self.problems(extra="suggestion: 12\n"), [])
 

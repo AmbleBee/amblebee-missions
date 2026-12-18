@@ -95,18 +95,70 @@
       if (onPage[wanted]) packSel.value = wanted;
     } else if (packSel) { packSel.remove(); packSep.remove(); packSel = null; }
     const doneField = h("label", { hidden: true }, h("input", { type: "checkbox", class: "pf-hidedone" }), h("span", {}, "Hide ones we've done"));
-    const themeChips = h("div", { class: "chips themes", "data-pf": "themes" },
-      themes.map((t) => h("label", {}, h("input", { type: "checkbox", value: t }), h("span", {}, themeLabel[t], h("small", { class: "count" })))));
-    const clear = h("button", { type: "button", class: "linkish" }, "Clear filters");
-    const panel = h("div", { class: "filters pf-panel", id: "pf-panel", hidden: true },
-      h("div", { class: "filter-grid" },
-        GROUPS.map(([key, legend, opts]) => h("fieldset", {}, h("legend", {}, legend),
-          h("div", { class: "chips", "data-pf": key }, opts.map(([v, l]) => chip("pf-" + key, v, l))))),
-        h("fieldset", {}, h("legend", {}, "Right now"),
-          h("div", { class: "chips" }, h("label", {}, h("input", { type: "checkbox", class: "pf-season" }), h("span", {}, "In season now")), doneField)),
-        themes.length > 1 ? h("fieldset", { class: "pf-themes" }, h("legend", {}, "What kind of mission"), themeChips) : null),
-      h("div", { class: "filters-bar" }, clear,
-        h("button", { type: "button", class: "btn primary small", onclick: () => toggle(false) }, "Done")));
+    // the Filters panel: a tray with two tabs, "The basics" (labelled rows of segmented pills) and "Kinds of mission"
+    // (the themes in families, with a "Find a kind" search), and a footer with Clear all and "Show N missions".
+    // Every chip is still a <label><input> inside its [data-pf] box, so read(), Clear all and links work as before.
+    const themeLabels = themes.map((t) => h("label", {}, h("input", { type: "checkbox", value: t }), h("span", {}, themeLabel[t], h("small", { class: "count" }))));
+    const themeChips = h("div", { class: "chips themes", "data-pf": "themes" }, themeFamilyGroups(cat, themeLabels, "pf-tf"));
+    const clear = h("button", { type: "button", class: "linkish" }, "Clear all");
+    const show = h("button", { type: "button", class: "btn primary pf-show", onclick: () => toggle(false) }, "Done");
+    const nb = () => h("b", { class: "pf-nb" });
+    const tab = (id, label) => h("button", { type: "button", role: "tab", id: `pf-tab-${id}`, "aria-controls": `pf-${id}`, "data-tab": id }, label, " ", nb());
+    const tabs = themes.length > 1 ? h("div", { class: "pf-tabs", role: "tablist", "aria-label": "Filters" }, tab("basics", "The basics"), tab("kinds", "Kinds of mission")) : null;
+    const find = h("input", { type: "search", class: "pf-find-in", placeholder: "Find a kind: caves, art…", autocomplete: "off", "aria-label": "Find a kind of mission" });
+    const findBox = tabs ? h("div", { class: "pf-find" }, svg(ICON.search, 18), find) : null;
+    const noKind = h("p", { class: "pf-nokind", role: "status" });
+    const basics = h("div", { class: "filter-grid pf-basics", id: "pf-basics", role: tabs ? "tabpanel" : null, "aria-labelledby": tabs ? "pf-tab-basics" : null },
+      GROUPS.map(([key, legend, opts]) => h("fieldset", {}, h("legend", {}, legend, " ", h("b", { class: "pf-nb", "aria-hidden": "true" })),
+        h("div", { class: "chips", "data-pf": key }, opts.map(([v, l]) => chip("pf-" + key, v, l))))),
+      h("fieldset", {}, h("legend", {}, "Right now", " ", h("b", { class: "pf-nb", "aria-hidden": "true" })),
+        h("div", { class: "chips" }, h("label", {}, h("input", { type: "checkbox", class: "pf-season" }), h("span", {}, "In season now")), doneField)));
+    const kinds = tabs ? h("div", { class: "pf-kinds", id: "pf-kinds", role: "tabpanel", "aria-labelledby": "pf-tab-kinds", hidden: true },
+      h("fieldset", { class: "pf-themes" }, h("legend", { class: "sr" }, "What kind of mission"), themeChips, noKind)) : null;
+    const panel = h("div", { class: "filters pf-panel", id: "pf-panel", role: "region", "aria-label": "Filters", hidden: true },
+      h("div", { class: "pf-head" }, tabs, findBox,
+        h("button", { type: "button", class: "pf-x", "aria-label": "Close filters", onclick: () => toggle(false) }, svg(ICON.close, 20))),
+      basics, kinds,
+      h("div", { class: "filters-bar" }, clear, show));
+    // tabs: click, or arrow keys / Home / End once a tab has focus (only the chosen tab is in the Tab order)
+    function pickTab(id, focus) {
+      if (!tabs) return;
+      tabs.querySelectorAll("[role=tab]").forEach((t) => {
+        const on = t.dataset.tab === id;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      basics.hidden = id !== "basics";
+      kinds.hidden = id !== "kinds";
+      panel.classList.toggle("pf-on-kinds", id === "kinds");
+    }
+    if (tabs) {
+      pickTab("basics");
+      tabs.addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) pickTab(t.dataset.tab); });
+      tabs.addEventListener("keydown", (e) => {
+        const all = [...tabs.querySelectorAll("[role=tab]")], at = all.indexOf(document.activeElement);
+        const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
+        if (at < 0 || to == null) return;
+        e.preventDefault();
+        pickTab(all[(to + all.length) % all.length].dataset.tab, true);
+      });
+      // Find a kind: narrows the theme chips by name as you type; a family with nothing left hides
+      find.addEventListener("input", findKinds);
+      find.addEventListener("keydown", (e) => { if (e.key === "Escape" && find.value) { e.stopPropagation(); find.value = ""; findKinds(); } });
+    }
+    function findKinds() {
+      const q = fold(find.value);
+      let any = 0;
+      themeChips.querySelectorAll(".tf").forEach((g) => {
+        let k = 0;
+        g.querySelectorAll("label").forEach((l) => { const hit = !q || fold(l.querySelector("span").firstChild.textContent).includes(q); l.hidden = !hit; k += hit; });
+        g.hidden = !k;
+        any += k;
+      });
+      noKind.textContent = any ? "" : "No kind of mission by that name.";
+    }
+    panel.addEventListener("keydown", (e) => { if (e.key === "Escape") toggle(false); });
     // An empty search can offer to send its words to AmbleBee as a mission idea ("Want us to look into it?"): the words,
     // and the ZIP or city set in "Distance from" (with its state) if there is one, so we know where to look. Only when
     // you tap it: nothing you type is sent otherwise (app/wishes.py in AmbleBee Intake).
@@ -158,6 +210,7 @@
     }
     function clearAll() {
       box.querySelectorAll(".pf-panel input").forEach((i) => { i.checked = false; });
+      if (tabs && find.value) { find.value = ""; findKinds(); }
       if (search) search.value = "";
       if (packSel) packSel.value = "all";
       moods.querySelector("input").checked = true;
@@ -255,8 +308,17 @@
         l.classList.toggle("is-empty", !k);
         l.dataset.n = k;
       });
-      // like the homepage: themes you can get now first, then the dimmed ones (each A to Z, as built)
-      [...themeChips.children].sort((a, b) => (+b.dataset.n > 0) - (+a.dataset.n > 0)).forEach((l) => themeChips.append(l));
+      // like the homepage: in each family, themes you can get now first, then the dimmed ones (each A to Z, as built)
+      themeChips.querySelectorAll(".tf-chips").forEach((fc) => [...fc.children].sort((a, b) => (+b.dataset.n > 0) - (+a.dataset.n > 0)).forEach((l) => fc.append(l)));
+      // picked counts on the tabs and families, and what the footer button will show
+      if (tabs) {
+        const [nBasics, nKinds] = tabs.querySelectorAll(".pf-nb");
+        nBasics.textContent = basics.querySelectorAll("input:checked").length || "";
+        nKinds.textContent = f.themes.length || "";
+      }
+      basics.querySelectorAll("fieldset").forEach((fs) => { fs.querySelector("legend .pf-nb").textContent = fs.querySelectorAll("input:checked").length || ""; });
+      themeFamilyCounts(themeChips);
+      show.textContent = shown ? `Show ${shown} ${shown === 1 ? "mission" : "missions"}` : "Nothing fits yet";
       const order = rows.slice();
       if (sort.value === "near" || sort.value === "far") {
         const sign = sort.value === "near" ? 1 : -1;   // missions with no pin go last either way
@@ -282,7 +344,7 @@
         if (window.ambleTrack) window.ambleTrack("search_none", {});
       }, 1500);
     }
-    box.addEventListener("change", (e) => { if (e.target !== placeIn && e.target !== search) apply(); });
+    box.addEventListener("change", (e) => { if (e.target !== placeIn && e.target !== search && e.target !== find) apply(); });
     if (search) {
       let timer = null;
       search.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(apply, 120); });
