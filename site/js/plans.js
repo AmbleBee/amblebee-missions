@@ -348,9 +348,10 @@
     var no = el("button", { type: "button", class: "btn small plan-no" }, "We didn't go");
     mark.addEventListener("click", function () {
       var D = window.AmbleDone; if (!D) return;
+      var ST = window.AmbleStamps, before = ST ? ST.held() : [];
       var c = D.add(doneInfo(p, by[p.mission]), dateOf(p.day, p.time));
       if (!c) return;
-      var news = window.AmbleStamps ? window.AmbleStamps.fresh() : [];
+      var news = ST ? ST.gained(before) : [];   // only what this one earned (site/js/stamps.js)
       say("Marked done for " + prettyDay(p.day) + "." + (news.length ? " New stamp: " + news.map(function (s) { return s.name; }).join(", ") + "." : ""),
           news.length && window.AmbleStamps && window.AmbleStamps.landing ? window.AmbleStamps.landing(news, true) : null);
     });
