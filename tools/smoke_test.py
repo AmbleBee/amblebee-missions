@@ -697,7 +697,7 @@ def t_filters_narrow_the_pick_and_clear(site, catalog):
 
 def t_search_matches_words_and_typos(site, catalog):
     page = all_missions(site)
-    assert page.evaluate("document.activeElement.id") != "search", "only the Search link puts you in the box"
+    assert page.evaluate("document.activeElement.id") != "pf-q", "only the Search link puts you in the box"
 
     def search(text):
         page.fill(".pf-search", text)
@@ -1243,7 +1243,10 @@ def t_computer_menu_and_search_link(site, catalog):
     page.mouse.click(5, 400)
     assert not page.is_visible(".menu-panel")
     page.click('.top nav > a[href="/missions/all/#search"]')
-    page.wait_for_function("() => document.activeElement && document.activeElement.id === 'search'")
+    page.wait_for_function("() => document.activeElement && document.activeElement.id === 'pf-q'")
+    page.wait_for_load_state("load")
+    assert page.evaluate("scrollY") == 0 and page.is_visible(".top .brand"), \
+        "Search opens at the top with the header showing, not scrolled down to the box"
     assert page.locator(".top .brand img[src*='logo.webp']").evaluate("i => i.complete && i.naturalWidth > 0"), "the logo loads"
     assert page.locator('.menu-panel a[href="/me/"]').count() == 0, "Your missions moved out of More"
     profile = page.locator('.top nav > a.nav-profile')
@@ -1268,7 +1271,9 @@ def t_old_list_links_find_their_new_home(site, catalog):
     page = site.browser.new_page()
     page.goto(site.base + "/#search")
     page.wait_for_url("**/missions/all/#search")
-    page.wait_for_function("() => document.activeElement && document.activeElement.id === 'search'")
+    page.wait_for_function("() => document.activeElement && document.activeElement.id === 'pf-q'")
+    page.wait_for_load_state("load")
+    assert page.evaluate("scrollY") == 0, "the old link opens at the top too"
     page.goto(site.base + "/?q=waterfall")
     page.wait_for_url("**/missions/all/?q=waterfall#search")
     page.wait_for_function("() => document.querySelector('.pf-count').textContent.includes('waterfall')")

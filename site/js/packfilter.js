@@ -49,7 +49,7 @@
   const more = h("button", { type: "button", class: "btn small pf-more", "aria-expanded": "false", "aria-controls": "pf-panel" }, "Filters");
   const count = h("p", { class: "pf-count", "aria-live": "polite" });
   // All missions: a search box over the same words the old home page list searched
-  const search = searchable ? h("input", { type: "search", id: "search", class: "pf-search", placeholder: "Search: waterfall, Seattle, oysters, rainy day…",
+  const search = searchable ? h("input", { type: "search", id: "pf-q", class: "pf-search", placeholder: "Search: waterfall, Seattle, oysters, rainy day…",
     autocomplete: "off", enterkeyhint: "search", "aria-label": everything ? "Search these missions" : "Search this pack" }) : null;
   // a "tidy tray", like the site header: line 1 is the search (where there is one) with the moods beside it; line 2
   // is Distance from, then the pack menu, sort and Filters on the right. Under the tray: the count and the place note.
@@ -351,7 +351,14 @@
       search.addEventListener("keydown", (e) => { if (e.key === "Escape") { search.value = ""; apply(); } });
       const q = new URLSearchParams(location.search).get("q");   // an old home page search link lands here
       if (q) search.value = q.slice(0, 80);
-      if (location.hash === "#search" || q) search.focus();
+      // The header's Search link ends in #search: put the cursor in the box but keep the page at the top, header and
+      // heading in view. The box's id isn't "search" so the browser doesn't jump to it, and focus only scrolls if the
+      // box would otherwise be out of sight.
+      if (location.hash === "#search" || q) {
+        search.focus({ preventScroll: true });
+        const r = search.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) search.scrollIntoView({ block: "nearest" });
+      }
     }
     window.addEventListener("amble:done", apply);
     distances();
