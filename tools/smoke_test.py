@@ -3359,6 +3359,55 @@ def t_start_mission_bar(site, catalog):
     assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth"), "the bar fits a phone"
 
 
+def t_all_missions_toolbar_is_there_before_the_catalog(site, catalog):
+    """The toolbar is drawn before catalog.json arrives, so the list doesn't jump down when it does; a Set made while it
+    loads still counts, the moods' pill moves to the one picked, and with no catalog the toolbar goes and the list stays."""
+    ctx = site.browser.new_context(viewport=DESKTOP, reduced_motion="reduce")
+    held = []
+    ctx.route("**/catalog.json*", lambda route: held.append(route))
+
+    def opened():
+        held.clear()
+        page = ctx.new_page()
+        page.set_default_timeout(TIMEOUT_MS)
+        page.on("pageerror", lambda e: site.errors.append(f"/missions/all/: {e}"))
+        page.goto(site.base + "/missions/all/")
+        page.wait_for_selector(".pf-tray .pf-search")
+        assert held and not page.locator(".pf-panel").count(), "the toolbar is there while the catalog is still on its way"
+        return page
+
+    page = opened()
+    top = page.evaluate("document.querySelector('.pack-cards').getBoundingClientRect().top")
+    held[0].continue_()
+    page.wait_for_selector(".pf-panel", state="attached")
+    assert page.evaluate("document.querySelector('.pack-cards').getBoundingClientRect().top") == top, "the list didn't move"
+    assert page.locator(".pf-pack option").count() > 2, "the pack menu got its packs"
+    pill = "getComputedStyle(document.querySelector('.pf-modes'), '::before').transform"
+    assert page.evaluate(pill) in ("none", "matrix(1, 0, 0, 1, 0, 0)"), "the pill starts on Anything"
+    page.click(".pf-modes label:has-text('An adventure')")
+    assert page.evaluate(pill) not in ("none", "matrix(1, 0, 0, 1, 0, 0)"), "and moves to the one picked"
+    page.close()
+
+    page = opened()
+    assert page.is_disabled(".pf-sort:not(.pf-pack) option[value=near]"), "no place yet: no distance sorts"
+    page.fill(".pf-place", "97201")
+    page.click(".pf-from button")
+    assert page.url == site.base + "/missions/all/", "the form doesn't send the page away"
+    held[0].continue_()
+    page.wait_for_selector(".pack-cards .pf-dist")
+    assert "97201" in page.inner_text(".pf-place-msg") and page.input_value(".pf-sort:not(.pf-pack)") == "near", "the early Set counts"
+    ctx.close()
+
+    ctx = site.browser.new_context(viewport=DESKTOP, reduced_motion="reduce")
+    ctx.route("**/catalog.json*", lambda route: route.fulfill(status=500, body=""))
+    page = ctx.new_page()
+    page.set_default_timeout(TIMEOUT_MS)
+    page.goto(site.base + "/missions/all/")
+    page.wait_for_function("() => !document.querySelector('.pack-filters').children.length")
+    assert page.locator(".pack-cards a.card:visible").count() > 2, "no catalog: no toolbar, the full list"
+    ctx.close()
+
+
 def t_pack_page_filters_and_sort(site, catalog):
     """A pack page narrows and sorts its own cards with the homepage's filters (site/js/packfilter.js), and the
     popup ticket's "Mission 3 in Amble Oregon" links to the pack page."""
