@@ -158,10 +158,15 @@ def nav_html(current=""):
 
     # When the links don't fit beside the logo, site/nav.js folds them into More, highest number first; 0 never folds
     FOLD = {"Bee trail": 6, "Field notes": 5, "About": 4, "Search": 3, "Every mission": 2}
+    # The page each link opens, as page() names it in current=, so that link shows as "you are here" (aria-current).
+    # Search opens the All missions list, so it lights up there.
+    HERE = {"/about/": "about", "/fieldnotes/": "fieldnotes", "/missions/": "missions", "/missions/all/#search": "all",
+            "/roadmap.html": "roadmap", "/contribute/": "contribute", "/map/": "map", "/safety/": "safety",
+            "/privacy/": "privacy", "/faq/": "faq", "/contact/": "contact"}
 
     def link(href, text, cls=""):
         cls = " nav-share" if cls != "phone-only" and text == "Contribute" else cls
-        here = ' aria-current="page"' if (href, current) in (("/roadmap.html", "roadmap"), ("/about/", "about"), ("/fieldnotes/", "fieldnotes")) else ""
+        here = ' aria-current="page"' if HERE.get(href) == current else ""
         attr = f' class="{cls.strip()}"' if cls else ""
         fold = f' data-fold="{FOLD[text]}"' if text in FOLD else ""
         return f'<a href="{href}"{attr}{fold}{here}>{text}</a>'
@@ -990,7 +995,7 @@ def build_pages(out):
     (Path(out) / "missions").mkdir(parents=True, exist_ok=True)
     (Path(out) / "missions" / "index.html").write_text(
         page(f"Every mission · {SITE_NAME}", intro, "/missions/", main, ld, brand,
-             extra_script='<script src="/js/done.js" defer></script>\n<script src="/js/profile.js" defer></script>\n'
+             current="missions", extra_script='<script src="/js/done.js" defer></script>\n<script src="/js/profile.js" defer></script>\n'
                           '<script src="/js/every.js" defer></script>\n',
              image=share_card("page-missions", f"Every mission: {intro}", badge="hive", eyebrow="Date & adventure ideas",
                               title="Every mission", text=intro, note="amblebee.com/missions")), encoding="utf-8")
@@ -1010,7 +1015,7 @@ def build_pages(out):
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "CollectionPage", "@id": f"{BASE}/missions/all/", "url": f"{BASE}/missions/all/", "name": "All missions", "description": all_intro},
         crumbs_ld([("Every mission", "/missions/"), ("All missions", "/missions/all/")])]}
-    write("/missions/all/", page(f"All missions · {SITE_NAME}", all_intro, "/missions/all/", main, ld, brand, extra_script=ALL_SCRIPTS,
+    write("/missions/all/", page(f"All missions · {SITE_NAME}", all_intro, "/missions/all/", main, ld, brand, extra_script=ALL_SCRIPTS, current="all",
                                  image=share_card("page-missions-all", f"All missions: {all_intro}", badge="hive", eyebrow="Date & adventure ideas",
                                                   title="All missions", text=all_intro, note="amblebee.com/missions/all")))
 
