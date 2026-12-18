@@ -10,8 +10,12 @@ function renderWithin() {
   sel.value = WITHIN[S.unit].includes(Number(keep)) ? keep : "";
   sel.disabled = !S.here;
   document.querySelectorAll(".units button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.unit === S.unit)));
+  slideAll();
   rollLabel();
 }
+// the sliding toggles here (AmbleUtil.slidePill): the moods and mi / km. A tap moves the pill itself; a change made
+// in code (a link's ?mode=, Clear all, a remembered unit) moves it here.
+function slideAll() { (S.slides || []).forEach((place) => place()); }
 // "Where are you?" stays short until a place is set (no distance or units yet), and the Near you button under
 // the big one says where it's picking from: "Near 97201", a pack's name, or just "Near you" before anything is set
 function rollLabel() {
@@ -234,6 +238,7 @@ function tapRoll() {
 // ---- wiring --------------------------------------------------------------------------------------
 function refresh() {
   renderBrowse();
+  slideAll();
   if (!revealing()) renderTeaser();
 }
 // a sealed letter stays sealed: it picks up the new distance when it's opened
@@ -270,7 +275,7 @@ async function start() {
   const order = (p) => (p.id === "anywhere" ? "0" : p.id === "general" ? "2" : "1") + (p.name || p.id);
   S.packs = (data.packs || []).filter((p) => p.count).sort((a, b) => order(a).localeCompare(order(b)));
   S.packById = Object.fromEntries(S.packs.map((p) => [p.id, p]));
-  // theme chips (More filters): only themes some published mission has, each with its count, in their families. The whole
+  // theme chips (Kinds of mission): only themes some published mission has, each with its count, in their families. The whole
   // group stays hidden until missions have themes, so the site looks the same during the backfill.
   S.themeLabel = Object.fromEntries((data.themes || []).map((t) => [t.id, t.label]));
   const themeChips = (data.themes || [])
@@ -278,10 +283,16 @@ async function start() {
     .filter(([, n]) => n > 0)
     .map(([t, n]) => h("label", {}, h("input", { type: "checkbox", value: t.id }),
       h("span", {}, t.label, h("small", { class: "count" }, String(n)))));
+  // With themes, the sheet's filters get their two tabs (core.js filterTabs, shared with the Filters panel): The basics
+  // and Kinds of mission, which has Find a kind. Without, The basics is all there is and no tabs show.
   if (themeChips.length) {
     $('[data-filter="themes"]').replaceChildren(...themeFamilyGroups(data, themeChips, "tf"));
-    $("#themes-field").hidden = false;
+    $(".sheet-tabs").hidden = false;
+    filterTabs($(".sheet-tabs [role=tablist]"), $("#filters"));
+    S.findKind = findKinds($("#find-kind"), $('[data-filter="themes"]'), $("#no-kind"));
   }
+  S.slides = [window.AmbleUtil.slidePill($(".mood-track"), () => $(".mood-track input:checked + span")),
+    window.AmbleUtil.slidePill($(".units"), () => $('.units [aria-pressed="true"]'))];
 
   const sel = $("#pack-select");
   S.packs.forEach((p) => sel.append(h("option", { value: p.id }, p.name)));

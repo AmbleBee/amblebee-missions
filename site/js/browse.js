@@ -1,7 +1,7 @@
 /* How many missions fit the picks: the line under the button, the Filters count and the sheet's total. */
 "use strict";
 
-// theme chip counts follow the other picks (pack, mode, distance, More filters), so "Waterfalls 3" means
+// theme chip counts follow the other picks (pack, mode, distance, The basics), so "Waterfalls 3" means
 // 3 waterfall missions you could actually get right now. Chips with none left are dimmed, not removed.
 function renderThemeCounts(f) {
   const labels = document.querySelectorAll('[data-filter="themes"] label');
@@ -87,6 +87,8 @@ function renderBrowse() {
   if (S.booted && mc.textContent) announce(mc.textContent);
   const fc = $("#filters-count");
   fc.hidden = !active; fc.textContent = String(active);
+  const tabN = document.querySelectorAll(".sheet-tabs .pf-nb");   // the sheet's tabs count their own picks
+  if (tabN.length) { tabN[0].textContent = active - f.themes.length || ""; tabN[1].textContent = f.themes.length || ""; }
   const fl = $("#filters-label");   // the "where and filters" line under the big button
   if (fl) fl.textContent = active ? (active === 1 ? "filter" : "filters") : "no filters";
   fc.setAttribute("aria-label", `${active} on`);

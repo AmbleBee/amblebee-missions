@@ -25,7 +25,14 @@ CHECK = r"""
   const hex = (c) => "#" + c.slice(0, 3).map(x => Math.round(x).toString(16).padStart(2, "0")).join("").toUpperCase();
   function behind(el) {   // the solid color under el, or null when an image or gradient is in the way
     const layers = [];
+    const at = el.getBoundingClientRect(), x = at.left + at.width / 2, y = at.top + at.height / 2;
     for (let e = el; e; e = e.parentElement) {
+      // a sliding toggle (AmbleUtil.slidePill): the pill under the picked segment is a sibling, not an ancestor
+      const thumb = e.classList.contains("seg-live") && e.querySelector(":scope > .seg-thumb");
+      if (thumb) {
+        const r = thumb.getBoundingClientRect(), t = parse(getComputedStyle(thumb).backgroundColor);
+        if (t && t[3] > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) { layers.push(t); if (t[3] >= 1) break; }
+      }
       const cs = getComputedStyle(e);
       if (cs.backgroundImage && cs.backgroundImage !== "none") return null;
       const b = parse(cs.backgroundColor);

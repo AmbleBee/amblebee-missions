@@ -36,6 +36,7 @@
   const moods = h("div", { class: "modes pf-modes", role: "radiogroup", "aria-label": "In the mood for" },
     chip("pf-mode", "any", "Anything", "radio"), chip("pf-mode", "date", "A date", "radio"), chip("pf-mode", "adventure", "An adventure", "radio"));
   moods.querySelector("input").checked = true;
+  const moodSlide = window.AmbleUtil.slidePill(moods, () => moods.querySelector("input:checked + span"));   // the pill glides
   const sort = h("select", { class: "pf-sort", "aria-label": "Sort" }, SORTS.map(([v, l]) => h("option", { value: v, disabled: v === "near" || v === "far" }, l)));
   // the pack menu, on pages with missions from more than one pack (filled in once the catalog says which)
   let packSel = everything ? h("select", { class: "pf-sort pf-pack", "aria-label": "Show missions from" }, h("option", { value: "all" }, "Every state")) : null;
@@ -120,44 +121,9 @@
         h("button", { type: "button", class: "pf-x", "aria-label": "Close filters", onclick: () => toggle(false) }, svg(ICON.close, 20))),
       basics, kinds,
       h("div", { class: "filters-bar" }, clear, show));
-    // tabs: click, or arrow keys / Home / End once a tab has focus (only the chosen tab is in the Tab order)
-    function pickTab(id, focus) {
-      if (!tabs) return;
-      tabs.querySelectorAll("[role=tab]").forEach((t) => {
-        const on = t.dataset.tab === id;
-        t.setAttribute("aria-selected", String(on));
-        t.tabIndex = on ? 0 : -1;
-        if (on && focus) t.focus();
-      });
-      basics.hidden = id !== "basics";
-      kinds.hidden = id !== "kinds";
-      panel.classList.toggle("pf-on-kinds", id === "kinds");
-    }
-    if (tabs) {
-      pickTab("basics");
-      tabs.addEventListener("click", (e) => { const t = e.target.closest("[role=tab]"); if (t) pickTab(t.dataset.tab); });
-      tabs.addEventListener("keydown", (e) => {
-        const all = [...tabs.querySelectorAll("[role=tab]")], at = all.indexOf(document.activeElement);
-        const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
-        if (at < 0 || to == null) return;
-        e.preventDefault();
-        pickTab(all[(to + all.length) % all.length].dataset.tab, true);
-      });
-      // Find a kind: narrows the theme chips by name as you type; a family with nothing left hides
-      find.addEventListener("input", findKinds);
-      find.addEventListener("keydown", (e) => { if (e.key === "Escape" && find.value) { e.stopPropagation(); find.value = ""; findKinds(); } });
-    }
-    function findKinds() {
-      const q = fold(find.value);
-      let any = 0;
-      themeChips.querySelectorAll(".tf").forEach((g) => {
-        let k = 0;
-        g.querySelectorAll("label").forEach((l) => { const hit = !q || fold(l.querySelector("span").firstChild.textContent).includes(q); l.hidden = !hit; k += hit; });
-        g.hidden = !k;
-        any += k;
-      });
-      noKind.textContent = any ? "" : "No kind of mission by that name.";
-    }
+    // tabs and Find a kind: shared with the homepage sheet (core.js filterTabs, findKinds)
+    const findAgain = tabs ? findKinds(find, themeChips, noKind) : null;
+    if (tabs) filterTabs(tabs, panel, (id) => panel.classList.toggle("pf-on-kinds", id === "kinds"));
     panel.addEventListener("keydown", (e) => { if (e.key === "Escape") toggle(false); });
     // An empty search can offer to send its words to AmbleBee as a mission idea ("Want us to look into it?"): the words,
     // and the ZIP or city set in "Distance from" (with its state) if there is one, so we know where to look. Only when
@@ -210,10 +176,11 @@
     }
     function clearAll() {
       box.querySelectorAll(".pf-panel input").forEach((i) => { i.checked = false; });
-      if (tabs && find.value) { find.value = ""; findKinds(); }
+      if (tabs && find.value) { find.value = ""; findAgain(); }
       if (search) search.value = "";
       if (packSel) packSel.value = "all";
       moods.querySelector("input").checked = true;
+      moodSlide();
       apply();
     }
     clear.addEventListener("click", clearAll);

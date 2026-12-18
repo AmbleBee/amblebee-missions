@@ -281,9 +281,46 @@
   }
   function sent(kind) { try { sessionStorage.removeItem("amble.rid." + kind); } catch (e) { /* nothing kept */ } }
 
+  // A sliding pill for a segmented toggle: the moods (Anything / A date / An adventure), the Filters tabs, mi / km.
+  // One .seg-thumb inside the group glides to the picked segment, whatever the segments' widths. picked() returns the
+  // element to sit under. Until this runs (or without it), the picked segment wears its own pill: .seg-live hands the
+  // pill to the thumb. The slide is off with reduced motion (style.css). Returns place(), to call after a change made
+  // in code (a link's ?mode=, Clear all) rather than by a tap.
+  function slidePill(group, picked) {
+    var thumb = el("span", { class: "seg-thumb", "aria-hidden": "true" }), shown = false;
+    group.insertBefore(thumb, group.firstChild);
+    function place() {
+      var on = picked(), g = group.getBoundingClientRect();
+      if (!on || !g.width) { shown = false; return; }   // hidden (a closed panel, the other tab): placed once it shows
+      var r = on.getBoundingClientRect();
+      if (!shown) group.classList.remove("seg-glide");   // the first showing jumps straight there, no slide in
+      thumb.style.width = r.width + "px";
+      thumb.style.height = r.height + "px";
+      thumb.style.transform = "translate(" + (r.left - g.left - group.clientLeft) + "px, " + (r.top - g.top - group.clientTop) + "px)";
+      group.classList.add("seg-live");
+      if (!shown) { shown = true; void thumb.offsetWidth; group.classList.add("seg-glide"); }
+    }
+    group.addEventListener("change", place);
+    group.addEventListener("click", function () { requestAnimationFrame(place); });
+    if (window.ResizeObserver) {   // a font arriving, a phone turning, a panel opening
+      // placed on the next frame, not inside the callback: moving the pill there can resize what's watched, which
+      // WebKit reports as an error ("ResizeObserver loop completed with undelivered notifications")
+      var queued = false;
+      var ro = new ResizeObserver(function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; place(); });
+      });
+      ro.observe(group);
+      Array.prototype.forEach.call(group.children, function (c) { if (c !== thumb) ro.observe(c); });
+    }
+    place();
+    return place;
+  }
+
   window.AmbleUtil = {
     API: API, tierOf: tierOf, tierCard: tierCard, scrollHow: scrollHow,
-    add: add, el: el, pad: pad, requestId: requestId, sent: sent, ymd: ymd, today: today, load: load, save: save,
+    add: add, el: el, slidePill: slidePill, pad: pad, requestId: requestId, sent: sent, ymd: ymd, today: today, load: load, save: save,
     placeState: placeState, foreignCity: foreignCity, US_ONLY: US_ONLY, trouble: trouble, savedLine: savedLine, noteHidden: noteHidden, hideNote: hideNote, noteTapped: noteTapped, noteFollowed: noteFollowed,
     notice: { ready: function () { return noticeReady; }, phase: function () { return noticePhase; }, blocking: blocking, message: noticeMessage, current: function () { return notice; } }
   };

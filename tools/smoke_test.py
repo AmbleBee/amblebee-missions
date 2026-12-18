@@ -556,11 +556,12 @@ def sheet(page):
     page.wait_for_selector("#pick-sheet[open]")
 
 
-def more_filters(page):
-    """The sheet's More filters fold: effort, time of day, right now, done ones and themes."""
+def more_filters(page, tab="basics"):
+    """The sheet's filter tabs: The basics (who, how long, cost, inside or out, effort, time of day, right now, done
+    ones) or Kinds of mission (the themes)."""
     sheet(page)
-    if page.get_attribute("#more-filters", "open") is None:
-        page.click("#more-filters summary")
+    if page.get_attribute(f"#ft-{tab}", "aria-selected") != "true":
+        page.click(f"#ft-{tab}")
 
 
 def set_place(page, text):
@@ -762,8 +763,12 @@ def t_filters_panel_tabs_families_and_find(site, catalog):
     assert tick not in ("none", "normal"), "a picked chip has a check mark, not just a color"
     assert page.locator('[data-pf="cost"] label span').first.bounding_box()["height"] >= 44
     basics.focus()
+    tab_pill = "document.querySelector('.pf-tabs .seg-thumb').getBoundingClientRect().left"
+    at = page.evaluate(tab_pill)
     page.keyboard.press("ArrowRight")
     assert page.evaluate("document.activeElement.id") == "pf-tab-kinds" and kinds.get_attribute("aria-selected") == "true"
+    page.wait_for_timeout(400)
+    assert page.evaluate(tab_pill) > at, "the tab pill slides like the moods"
     assert basics.get_attribute("tabindex") == "-1" and page.is_visible("#pf-kinds") and page.is_hidden("#pf-basics")
     page.keyboard.press("End")
     assert kinds.get_attribute("aria-selected") == "true"
@@ -788,17 +793,65 @@ def t_filters_panel_tabs_families_and_find(site, catalog):
     assert page.is_hidden("#pf-panel") and page.get_attribute(".pf-more", "aria-expanded") == "false"
 
 
-def t_home_more_filters_themes_in_families(site, catalog):
-    """The homepage's More filters shows the same theme families, and the chips stay in them as counts change."""
-    page = site.home()
-    more_filters(page)
+def t_home_sheet_filters_in_two_tabs(site, catalog):
+    """The homepage sheet's filters (2026-12-18) use the Filters panel's two tabs, so the sheet is short: The basics
+    (every basic filter and its help) and Kinds of mission (the theme families, Find a kind). The tabs count their picks,
+    the picked tab's pill slides, and the location stays out of the address."""
+    page = site.home(viewport=PHONE)
+    sheet(page)
+    basics, kinds = page.locator("#ft-basics"), page.locator("#ft-kinds")
+    assert basics.get_attribute("aria-selected") == "true" and page.is_visible("#fp-basics") and page.is_hidden("#fp-kinds")
+    for f in ("who", "duration", "cost", "setting", "effort", "time"):
+        assert page.is_visible(f'#fp-basics [data-filter="{f}"]'), f
+    assert page.is_visible("#who-hint") and page.is_visible("#right-now-hint") and page.is_visible("#f-gonow + span")
+    assert page.locator("#more-filters").count() == 0, "no More filters fold any more"
+    short = page.evaluate("document.querySelector('.sheet-body').scrollHeight")
+    assert short < 1500, f"The basics keeps the phone scroll short ({short}px)"
+    page.click('#pick-sheet [data-filter="cost"] label:has(input[value="free"])')
+    assert basics.inner_text().split()[-1] == "1", "the tab counts its picks"
+    thumb = "document.querySelector('.sheet-tabs .seg-thumb').getBoundingClientRect().left"
+    at = page.evaluate(thumb)
+    basics.focus()
+    page.keyboard.press("ArrowRight")
+    assert page.evaluate("document.activeElement.id") == "ft-kinds" and kinds.get_attribute("aria-selected") == "true"
+    assert page.is_visible("#fp-kinds") and page.is_hidden("#fp-basics")
+    page.wait_for_timeout(400)
+    assert page.evaluate(thumb) > at, "the pill slid to Kinds of mission"
     fams = page.eval_on_selector_all("#themes-field .tf-h", "e => e.map(x => x.firstChild.textContent)")
     assert fams[0] == "Trails & views" and "Mood" in fams, fams
     page.click('#themes-field label:has(input[value="hiking"])')
-    page.click('#filters .chips[data-filter="cost"] label:has(input[value="free"])')
-    page.wait_for_timeout(200)
-    first = page.locator("#themes-field .tf").first
-    assert first.locator('input[value="hiking"]').count() == 1 and first.locator(".tf-n").inner_text() == "1"
+    assert kinds.inner_text().split()[-1] == "1" and page.locator("#themes-field .tf").first.locator(".tf-n").inner_text() == "1"
+    page.wait_for_function("location.search.includes('themes=hiking') && location.search.includes('cost=free')")
+    page.fill("#find-kind", "wat")
+    shown = page.eval_on_selector_all("#themes-field label:visible", "e => e.map(x => x.querySelector('input').value)")
+    assert "waterfalls" in shown and "picnics" not in shown, shown
+    page.keyboard.press("Escape")
+    assert page.input_value("#find-kind") == "" and page.is_visible("#pick-sheet"), "Escape empties Find a kind, the sheet stays"
+    page.fill("#find-kind", "zzzz")
+    assert page.inner_text("#no-kind") == "No kind of mission by that name."
+    page.click("#filters-reset")
+    assert page.input_value("#find-kind") == "" and page.locator("#filters input:checked").count() == 0
+    set_place(page, "97201")
+    page.wait_for_selector(".zip-set")
+    assert "97201" not in page.url and "Portland" not in page.url, "where you are never goes in the address"
+
+
+def t_toggles_slide(site, catalog):
+    """The segmented toggles share one sliding pill (AmbleUtil.slidePill): the homepage moods move it to the pick,
+    a link's ?mode= puts the pill there, and it glides unless reduced motion is on."""
+    page = site.home("/?mode=adventure")
+    pill = page.locator(".mood-track .seg-thumb")
+    span = page.locator('.mood-track input[value="adventure"] + span')
+    page.wait_for_function("document.querySelector('.mood-track').classList.contains('seg-live')")
+    near = lambda a, b: abs(a["x"] - b["x"]) < 2 and abs(a["width"] - b["width"]) < 2
+    assert near(pill.bounding_box(), span.bounding_box()), "the link's mood has the pill"
+    page.click('.mood-track label:has(input[value="date"])')
+    page.wait_for_timeout(400)
+    assert near(pill.bounding_box(), page.locator('.mood-track input[value="date"] + span').bounding_box())
+    glide = "getComputedStyle(document.querySelector('.mood-track .seg-thumb')).transitionDuration"
+    assert set(page.evaluate(glide).split(", ")) == {"0s"}, "the tests run with reduced motion: no slide"
+    page.emulate_media(reduced_motion="no-preference")
+    assert "0.22s" in page.evaluate(glide), "otherwise it glides"
 
 
 def t_a_pick_without_a_zip_offers_real_places(site, catalog):
@@ -1997,7 +2050,7 @@ def t_hide_ones_we_have_done_filter(site, catalog):
     page.wait_for_selector("#ticket-slot .env", state="attached")
     more_filters(page)
     page.select_option("#pack-select", "all")
-    page.click("#new-field label:has(#f-new)")
+    page.click("#new-field")
     page.wait_for_function("location.search.includes('new=1')")
     ids = page.evaluate("pool().map((m) => m.id)")
     assert len(ids) == len(catalog["missions"]) - 1 and done["id"] not in ids, "every mission but the done one"
@@ -3457,10 +3510,13 @@ def t_all_missions_toolbar_is_there_before_the_catalog(site, catalog):
     page.wait_for_selector(".pf-panel", state="attached")
     assert page.evaluate("document.querySelector('.pack-cards').getBoundingClientRect().top") == top, "the list didn't move"
     assert page.locator(".pf-pack option").count() > 2, "the pack menu got its packs"
-    pill = "getComputedStyle(document.querySelector('.pf-modes'), '::before').transform"
-    assert page.evaluate(pill) in ("none", "matrix(1, 0, 0, 1, 0, 0)"), "the pill starts on Anything"
+    pill = "document.querySelector('.pf-modes .seg-thumb').getBoundingClientRect().left"
+    first = page.evaluate("document.querySelector('.pf-modes span').getBoundingClientRect().left")
+    page.wait_for_selector(".pf-modes.seg-live")
+    assert abs(page.evaluate(pill) - first) < 2, "the pill starts on Anything"
     page.click(".pf-modes label:has-text('An adventure')")
-    assert page.evaluate(pill) not in ("none", "matrix(1, 0, 0, 1, 0, 0)"), "and moves to the one picked"
+    page.wait_for_timeout(400)
+    assert page.evaluate(pill) > first + 20, "and slides to the one picked"
     page.close()
 
     page = opened()
