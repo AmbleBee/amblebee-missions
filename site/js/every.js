@@ -34,14 +34,18 @@
 
   function homeCard(s) {
     var a = el("a", { class: "home-card", href: "/packs/" + s.pack + "/" });
+    // the name on its own line, then the tier and the count on one line under it. The tier pill's own colors are
+    // for paper cards; on the solid sage card it's a light pill (style.css), so its inline colors go
     var pill = s.a.querySelector("template").content.querySelector(".tier-pill");
-    var head = el("span", { class: "home-name" }, el("b", { text: s.name }), pill ? pill.cloneNode(true) : null,
+    if (pill) { pill = pill.cloneNode(true); pill.removeAttribute("style"); }
+    var head = el("b", { class: "home-name", text: s.name });
+    var meta = el("span", { class: "home-meta" }, pill,
       el("span", { class: "state-n", text: s.count + (s.count === "1" ? " mission" : " missions") }));
     var badge = s.a.querySelector(".badge").cloneNode(true);
     badge.querySelector("svg").setAttribute("width", "32");
     badge.querySelector("svg").setAttribute("height", "32");
     a.append(badge, el("span", { class: "state-text" },
-      el("small", {}, "Your home state · ", el("span", { class: "home-change", text: "change" })), head,
+      el("small", {}, "Your home state · ", el("span", { class: "home-change", text: "change" })), head, meta,
       s.desc ? el("span", { class: "home-desc", text: s.desc }) : null));
     // "change" goes to the setting, the rest of the card to the pack
     a.querySelector(".home-change").addEventListener("click", function (e) { e.preventDefault(); location.href = SETTINGS; });

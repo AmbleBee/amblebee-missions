@@ -582,7 +582,8 @@ def shown_cards(page):
     return page.eval_on_selector_all(".pack-cards a.card:not([hidden]) h2", "hs => hs.map(h => h.textContent)")
 
 
-def all_missions(site, path="/search/", viewport=DESKTOP):
+def all_missions(site, path="/search/?in=missions", viewport=DESKTOP):
+    """Search in the Missions scope, with the whole toolbar (moods, Distance from, Filters); Search opens on All."""
     page = site.open(path, viewport)
     page.wait_for_selector(".pf-search")
     return page
@@ -641,6 +642,17 @@ def t_search_starts_with_a_place(site, catalog):
         assert "your home state" in page.inner_text("#home-slot").lower()
         tier = next(t["name"] for t in catalog["tiers"] if oregon["count"] >= t["min"] and (t["max"] is None or oregon["count"] <= t["max"]))
         assert page.locator("#home-slot .tier-pill").inner_text() == tier
+        # the three place cards are one height in a row, and the tier pill sits on its own line under the name,
+        # lined up with it, with the count beside it (Max, Dec 2026: the home card was shorter, the pill adrift)
+        box = lambda sel: page.locator(sel).bounding_box()
+        home, name, pill = box("#home-slot .home-card"), box("#home-slot .home-name"), box("#home-slot .tier-pill")
+        for other in (".any-card", "#st-card"):
+            if page.locator(other).count():
+                assert abs(box(other)["height"] - home["height"]) < 2, f"{other} and the home card are one height"
+        assert abs(pill["x"] - name["x"]) < 2 and pill["y"] >= name["y"] + name["height"] - 1, "the pill sits under the name"
+        assert page.get_attribute("#home-slot .tier-pill", "style") is None and page.evaluate(
+            "getComputedStyle(document.querySelector('#home-slot .tier-pill')).boxShadow") != "none", \
+            "on the sage card the pill is a light ring, not its paper-card colors (which vanished there)"
         page.wait_for_function("() => document.querySelector('#st-title').textContent === 'Near your home state'")
         names = chips.evaluate_all("els => els.map(e => e.dataset.name)")
         assert names[0] == "Oregon" and page.locator("#st-chips .st-chip.is-here").count() == 1, names
@@ -649,6 +661,7 @@ def t_search_starts_with_a_place(site, catalog):
         assert names[1:1 + len(has)] == has, f"the neighbors come right after it: {names}"
     missouri = next((p for p in places if p["id"] == "missouri"), None)
     if missouri:
+        page.click('.pf-scope label:has-text("Missions")')   # Distance from is in the Missions scope
         page.fill(".pf-place", "63101")
         page.click(".pf-from button")
         page.wait_for_function("() => document.querySelector('#st-title').textContent === 'States near 63101'")
@@ -669,9 +682,10 @@ def t_old_mission_list_addresses_move_to_search(site, catalog):
     page.wait_for_url("**/search/")
     pack = next(p for p in catalog["packs"] if p["count"] and p["id"] != "anywhere")
     page.goto(site.base + f"/missions/all/?q=waterfall&pack={pack['id']}#search")
-    page.wait_for_url(f"**/search/?q=waterfall&pack={pack['id']}#search")
+    page.wait_for_url(lambda u: f"/search/?q=waterfall&pack={pack['id']}" in u and u.endswith("#search"))
     page.wait_for_selector(".pf-panel", state="attached")
     assert page.input_value(".pf-search") == "waterfall" and page.input_value(".pf-pack") == pack["id"]
+    assert page.is_checked('.pf-scope input[value="missions"]'), "a link to one state opens in Missions, where the state menu is"
     page.close()
     sitemap = (Path(site.folder) / "sitemap.xml").read_text(encoding="utf-8")
     assert "/search/</loc>" in sitemap and "/missions/</loc>" not in sitemap and "/missions/all/" not in sitemap
@@ -682,15 +696,18 @@ def t_old_mission_list_addresses_move_to_search(site, catalog):
 def t_search_scopes_all_and_field_notes(site, catalog):
     """The scope pill: All searches missions, Field notes and the FAQ from what's built into the page (nothing typed is
     sent), with jump chips and See all; Field notes has topics and the post cards; Missions is the full toolbar.
-    The scope is in the address (?in=), the default has none."""
+    The scope is in the address (?in=); the default, All (Max, Dec 2026), has none."""
     sent = []
     page = site.open("/search/")
     page.on("request", lambda r: sent.append(r.url))   # what typing sends: nothing to the Intake
     page.wait_for_selector(".pf-panel", state="attached")
-    assert page.is_checked('.pf-scope input[value="missions"]') and page.is_visible(".pf-bar2 .pf-modes") and page.is_visible(".pf-more")
-    page.click('.pf-scope label:has-text("All")')
-    page.wait_for_url("**/search/?in=all")
+    assert page.is_checked('.pf-scope input[value="all"]'), "Search opens on All"
     assert not page.is_visible(".pf-more") and "Searching missions, Field notes and the FAQ" in page.inner_text(".pf-ctx")
+    page.click('.pf-scope label:has-text("Missions")')
+    page.wait_for_url("**/search/?in=missions")
+    assert page.is_visible(".pf-bar2 .pf-modes") and page.is_visible(".pf-more")
+    page.click('.pf-scope label:has-text("All")')
+    page.wait_for_url(lambda u: u.endswith("/search/"))
     tray = page.evaluate("document.querySelector('.pf-tray').getBoundingClientRect().top")
     page.fill(".pf-search", "kids")
     page.wait_for_selector("#sr-missions")
@@ -705,7 +722,7 @@ def t_search_scopes_all_and_field_notes(site, catalog):
     page.fill(".pf-search", "kids")
     page.wait_for_selector("#sr-missions")
     page.locator(".sr-go", has_text="See all").click()
-    page.wait_for_url("**/search/")
+    page.wait_for_url("**/search/?in=missions")
     assert page.is_checked('.pf-scope input[value="missions"]') and page.is_visible(".search-list")
     assert "missions match" in page.inner_text(".pf-count")
     posts = json.loads(page.inner_text("#search-index"))["posts"]
@@ -723,8 +740,8 @@ def t_search_scopes_all_and_field_notes(site, catalog):
         n = sum(1 for p in posts if topic in p["topics"])
         page.wait_for_function("n => document.querySelectorAll('.sr-posts a.fn-card').length === n", arg=n)
     assert not [u for u in sent if INTAKE in u and ("kids" in u or "q=" in u)], "nothing typed was sent to the Intake"
-    page = site.open("/search/?in=all")
-    assert page.is_checked('.pf-scope input[value="all"]'), "a link can pick the scope"
+    page = site.open("/search/?in=missions")
+    assert page.is_checked('.pf-scope input[value="missions"]'), "a link can pick the scope"
 
 
 def t_picker_comes_before_the_story(site, catalog):
@@ -933,6 +950,20 @@ def t_toggles_slide(site, catalog):
     assert set(page.evaluate(glide).split(", ")) == {"0s"}, "the tests run with reduced motion: no slide"
     page.emulate_media(reduced_motion="no-preference")
     assert "0.22s" in page.evaluate(glide), "otherwise it glides"
+    # Search's scope pill and the toolbar moods: the thumb glides its position, not just its color. A rule for the
+    # segments' spans once caught the thumb (a span too) and gave it only a color transition, so the pill jumped.
+    page = all_missions(site)
+    page.emulate_media(reduced_motion="no-preference")
+    for group in (".pf-scope", ".pf-bar2 .pf-modes"):
+        page.wait_for_function("g => document.querySelector(g).classList.contains('seg-glide')", arg=group)
+        how = page.evaluate("g => { const t = getComputedStyle(document.querySelector(g + ' > .seg-thumb'));"
+                            " return { props: t.transitionProperty, bg: t.backgroundColor }; }", group)
+        assert "transform" in how["props"] and "width" in how["props"], f"{group} glides: {how}"
+        assert how["bg"] not in ("rgba(0, 0, 0, 0)", "transparent"), f"{group}'s pill can be seen: {how}"
+    page.click('.pf-bar2 .pf-modes label:has(input[value="date"])')
+    page.wait_for_timeout(500)
+    assert near(page.locator(".pf-bar2 .pf-modes .seg-thumb").bounding_box(),
+                page.locator('.pf-bar2 .pf-modes input[value="date"] + span').bounding_box()), "the moods' pill follows the pick"
 
 
 def t_a_pick_without_a_zip_offers_real_places(site, catalog):
@@ -3580,7 +3611,7 @@ def t_all_missions_toolbar_is_there_before_the_catalog(site, catalog):
         page = ctx.new_page()
         page.set_default_timeout(TIMEOUT_MS)
         page.on("pageerror", lambda e: site.errors.append(f"/search/: {e}"))
-        page.goto(site.base + "/search/")
+        page.goto(site.base + "/search/?in=missions")
         page.wait_for_selector(".pf-tray .pf-search")
         assert held and not page.locator(".pf-panel").count(), "the toolbar is there while the catalog is still on its way"
         return page
@@ -3592,7 +3623,7 @@ def t_all_missions_toolbar_is_there_before_the_catalog(site, catalog):
     assert page.evaluate("document.querySelector('.pack-cards').getBoundingClientRect().top") == top, "the list didn't move"
     assert page.locator(".pf-pack option").count() > 2, "the pack menu got its packs"
     pill = "document.querySelector('.pf-modes .seg-thumb').getBoundingClientRect().left"
-    first = page.evaluate("document.querySelector('.pf-modes span').getBoundingClientRect().left")
+    first = page.evaluate("document.querySelector('.pf-modes label > span').getBoundingClientRect().left")
     page.wait_for_selector(".pf-modes.seg-live")
     assert abs(page.evaluate(pill) - first) < 2, "the pill starts on Anything"
     page.click(".pf-modes label:has-text('An adventure')")
@@ -3604,7 +3635,7 @@ def t_all_missions_toolbar_is_there_before_the_catalog(site, catalog):
     assert page.is_disabled(".pf-sort:not(.pf-pack) option[value=near]"), "no place yet: no distance sorts"
     page.fill(".pf-place", "97201")
     page.click(".pf-from button")
-    assert page.url == site.base + "/search/", "the form doesn't send the page away"
+    assert page.url == site.base + "/search/?in=missions", "the form doesn't send the page away"
     held[0].continue_()
     page.wait_for_selector(".pack-cards .pf-dist")
     assert "97201" in page.inner_text(".pf-place-msg") and page.input_value(".pf-sort:not(.pf-pack)") == "near", "the early Set counts"
@@ -4581,7 +4612,7 @@ def t_all_missions_picks_a_pack_and_shows_its_tier_first(site, catalog):
     it isn't a result. Every state, or Amble Anywhere: no card."""
     pack = a_place_pack(catalog)
     p, t = tier_for(catalog, pack["id"])
-    page = site.open("/search/")
+    page = site.open("/search/?in=missions")
     page.wait_for_selector(".pf-pack")
     assert page.locator(".tier-card").count() == 0, "no card for every state"
     page.select_option(".pf-pack", p["id"])
