@@ -2762,6 +2762,45 @@ h1[tabindex="-1"]:focus { outline: none; }
 .st-all-list span { color: var(--walnut-soft); font-weight: 600; }
 .st-horizon { margin: 8px 6px 0; font-size: .9rem; }
 .st-map { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--sage-deep); white-space: nowrap; }
+/* "All N states…" with JavaScript: a button (looks like the summary it replaces) that opens the states pop-up, so the
+   card keeps its height. The pop-up is a paper tray: a header with the X, "Find a state", then the states in three
+   columns (two on phones) with their counts. On phones it's a bottom sheet. Rows hover and focus as a sage ring, the
+   same in dark mode, so no light patch glares there */
+.st-all-btn { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px;
+  background: var(--linen); box-shadow: inset 0 0 0 2px var(--line-strong); color: var(--walnut); font: 700 1rem var(--body); text-align: left; cursor: pointer; }
+.st-all-btn:hover { box-shadow: inset 0 0 0 2px var(--sage); }
+.st-all-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.st-dialog { width: min(720px, calc(100vw - 24px)); }   /* one height while you type, so it does not jump */
+.st-dialog-body { display: flex; flex-direction: column; height: min(680px, calc(100vh - 40px)); height: min(680px, calc(100dvh - 40px));
+  background: var(--paper); box-shadow: inset 0 0 0 2px var(--line); overflow: hidden; }
+.st-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 10px 24px; }
+.st-dialog-head small { display: block; font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--sage-deep); }
+.st-dialog-head h2 { font-size: 1.6rem; line-height: 1.2; }
+.st-find-row { position: relative; display: block; margin: 0 24px; color: var(--walnut-soft); }
+.st-find-row svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.st-find { width: 100%; height: 48px; padding: 0 18px 0 46px; border: 0; border-radius: 20px; background: var(--linen); color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--line); font: 700 1.05rem var(--body); }
+.st-find::placeholder { color: var(--walnut-soft); font-weight: 600; }
+.st-find:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.st-find-note { margin: 6px 24px 0; min-height: 1.3em; font-size: .9rem; font-weight: 700; color: var(--walnut-soft); }
+.st-dialog .st-all-list { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start; gap: 2px 10px; padding: 4px 18px 12px; }
+.st-dialog .st-all-list a { min-height: 44px; padding: 0 12px; border-radius: 22px; }
+.st-dialog .st-all-list a[hidden] { display: none; }
+.st-dialog .st-all-list a:hover { background: transparent; box-shadow: inset 0 0 0 2px var(--sage); }
+.st-dialog .st-all-list a:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px var(--focus); }
+.st-dialog .st-horizon { margin: 0; padding: 12px 24px 18px; border-top: 2px solid var(--line); background: var(--linen); }
+@media (max-width: 560px) {
+  .st-dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; max-height: 88vh; max-height: 88dvh; }
+  .st-dialog-body { height: 88vh; height: 88dvh; border-radius: 24px 24px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .st-dialog[open] { animation: st-sheet-up .22s ease-out; }
+  .st-dialog .st-all-list { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 12px 12px; }
+  .st-dialog-head { padding: 16px 14px 8px 20px; }
+  .st-find-row { margin: 0 16px; }
+  .st-find-note { margin: 6px 20px 0; }
+  .st-dialog .st-horizon { padding: 12px 20px 16px; }
+}
+@keyframes st-sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 /* the scope pill beside the search: All | Missions | Field notes. Like the moods, but its pill is solid sage (like the
    homepage moods and mi / km) so it reads as the top level over the sage-tint moods. In dark mode it is the shared
    sage ring (see the block after it) */
