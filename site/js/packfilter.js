@@ -356,8 +356,11 @@
         noneCounted = q.toLowerCase();
         if (window.ambleTrack) window.ambleTrack("search_none", {});
       }, 1500);
-      // for site/js/sitesearch.js: All shows the first few of these cards and the count
-      box.dispatchEvent(new CustomEvent("pf:applied", { detail: { shown, words } }));
+      // for site/js/sitesearch.js: All shows the count and the best few of these cards. Best across every state, by
+      // search score: the list itself keeps each card in its own state's section, so its first cards are Amble Anywhere's
+      const best = rows.filter((r) => !r.c.hidden).sort((a, b) => (score.get(b) || 0) - (score.get(a) || 0) || a.i - b.i)
+        .slice(0, 4).map((r) => r.c);
+      box.dispatchEvent(new CustomEvent("pf:applied", { detail: { shown, words, best } }));
     }
     applyNow = apply;
     box.addEventListener("change", (e) => { if (e.target !== placeIn && e.target !== search && e.target !== find && e.target.name !== "pf-in") apply(); });
