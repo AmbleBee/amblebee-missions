@@ -225,6 +225,10 @@
 .rm-status.s-done { background: var(--honey-tint); color: var(--ink); }
 .rm-status.s-doing { background: var(--honey); color: #4A3323; }
 .rm-status.s-doing::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #5A3E2B; animation: pulse 1.4s ease-in-out infinite; }
+@media (prefers-color-scheme: dark) {   /* a honey ring, like the header's Contribute, not a light honey patch */
+  .rm-status.s-doing { background: var(--honey-tint); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--honey); }
+  .rm-status.s-doing::before { background: var(--honey); }
+}
 @keyframes pulse { 50% { opacity: .25; } }
 .rm-status.s-next { background: var(--sage-tint); color: var(--sage-ink); }
 .rm-status.s-later { background: var(--sand); color: var(--walnut-soft); }

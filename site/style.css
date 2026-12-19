@@ -558,6 +558,10 @@ body.revealing main > :not(#reveal) { display: none !important; }
   box-shadow: 0 2px 0 rgba(90, 62, 43, .3), inset 0 0 0 3px rgba(168, 117, 49, .55), inset 0 0 0 5px rgba(255, 226, 160, .25);
 }
 .env.flap .env-flap { transform: rotateX(180deg); z-index: 0; }
+@media (prefers-color-scheme: dark) {   /* the back and flap darken with the pocket (honey-tint), so no light patch glares */
+  .env-back::before { background: #3F3220; box-shadow: 0 14px 22px rgba(0, 0, 0, .35); }
+  .env-flap { background: #56452A; }
+}
 .env-card {
   position: absolute; left: 6%; right: 6%; top: 6%; bottom: 8%; z-index: 1; border-radius: 14px; overflow: hidden;
   transition: transform .6s cubic-bezier(.2, .8, .2, 1);
@@ -1332,6 +1336,9 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .btn.skip-btn { background: var(--paper); color: var(--alert); box-shadow: inset 0 0 0 2.5px var(--alert); }
 .btn.skip-btn:hover { background: color-mix(in srgb, var(--alert) 12%, var(--paper)); }
 .btn.skip-btn.on { background: var(--alert); color: var(--paper); }
+@media (prefers-color-scheme: dark) {   /* set: a coral tint inside the ring, not a light coral fill */
+  .btn.skip-btn.on, .btn.skip-btn.on:hover { background: color-mix(in srgb, var(--alert) 26%, var(--paper)); color: var(--ink); }
+}
 .btn.want-btn { background: var(--paper); color: var(--honey-deep); box-shadow: inset 0 0 0 2.5px var(--honey-deep); }
 .btn.want-btn:hover { background: var(--honey-tint); }
 .btn.want-btn.on { background: var(--honey-tint); color: var(--ink); }
@@ -2212,6 +2219,12 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .pg-more { margin-top: 14px !important; font-weight: 800; }
 .btn.honey-btn { background: var(--honey); color: #4A3323; box-shadow: 0 4px 0 var(--honey-deep); }
 .btn.honey-btn:hover { background: var(--honey); filter: brightness(1.05); color: #4A3323; }
+/* in dark mode a solid honey button would glare, so every one becomes a honey ring, like the header's Contribute */
+@media (prefers-color-scheme: dark) {
+  .btn.plan-btn, .btn.plan-btn:hover, .btn.plan-btn:active, .btn.path-go, .btn.honey-btn, .btn.honey-btn:hover {
+    background: var(--honey-tint); color: var(--ink); box-shadow: inset 0 0 0 2px var(--honey); filter: none;
+  }
+}
 .pg-facts { list-style: none; margin: 0; padding: 0; }
 .pg-facts li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1.5px dashed var(--line); font-size: .95rem; line-height: 1.45; }
 .pg-facts li:first-child { border-top: 0; padding-top: 0; }
@@ -2681,7 +2694,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 .every-card b { color: var(--ink); }
 .every-card:hover { box-shadow: inset 0 0 0 2px var(--sage), 0 2px 0 var(--line); color: var(--walnut); }
 .pack-pills { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
-.pack-pill { border-radius: 999px; padding: 3px 11px; font-size: .82rem; font-weight: 800; }
+.pack-pill { border-radius: 999px; padding: 3px 11px; font-size: .82rem; font-weight: 800; background: var(--tier-fill); color: var(--tier-text); }
+@media (prefers-color-scheme: dark) {   /* the tier's color as a ring around a dark tint of it, not a light fill */
+  .pack-pill { background: color-mix(in srgb, var(--tier-fill) 16%, var(--paper)); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--tier-fill); }
+}
 .pack-pills-note { color: var(--walnut-soft); font-size: .85rem; }
 .map-card { flex-direction: row; align-items: center; gap: 20px; background: var(--fill); color: #FFFDF8; box-shadow: 0 5px 0 var(--fill-shadow); }
 .map-card:hover { background: var(--fill-hover); color: #FFFDF8; }

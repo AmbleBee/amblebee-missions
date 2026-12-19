@@ -210,7 +210,7 @@ function packPills(data) {
   const picks = pool.slice(0, 3);
   box.replaceChildren(...picks.map((p) => {
     const t = tierOf(p.count);
-    return h("span", { class: "pack-pill", style: `background:${t.fill};color:${t.text}` }, `${p.region || p.name} · ${t.name}`);
+    return h("span", { class: "pack-pill", style: `--tier-fill:${t.fill};--tier-text:${t.text}` }, `${p.region || p.name} · ${t.name}`);
   }));
   $("#pack-pills-note").hidden = picks.length < 2;
 }

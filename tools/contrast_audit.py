@@ -80,6 +80,7 @@ CHECK = r"""
     if (!matchMedia("(prefers-color-scheme: dark)").matches) return;
     document.querySelectorAll("body *").forEach(el => {
       if (el.closest("[hidden],svg,img,video,canvas,picture,iframe")) return;
+      if (el.matches(".foot-tip")) return;   // the footer's icon names: white on purpose (Max, Dec 2026), and the footer is dark in both modes
       const cs = getComputedStyle(el), b = parse(cs.backgroundColor);
       if (!b || b[3] < .6 || lum(b) < .45) return;
       const r = el.getBoundingClientRect();
@@ -101,7 +102,7 @@ def run(scheme):
     pages, found = [], {}
     real_new_context = None
 
-    def patched_open(self, path="/", viewport=st.DESKTOP, first_visit=False):
+    def patched_open(self, path="/", viewport=st.DESKTOP, first_visit=False, watch=None):
         nonlocal real_new_context
         browser = self.browser
         if real_new_context is None:
@@ -113,7 +114,7 @@ def run(scheme):
                 ctx.on("page", lambda p: pages.append(p))
                 return ctx
             browser.new_context = new_context
-        return original_open(self, path, viewport, first_visit)
+        return original_open(self, path, viewport, first_visit, watch)
 
     def harvest():
         for p in pages:
@@ -140,8 +141,9 @@ def run(scheme):
     try:
         sys.argv = [sys.argv[0]]
         st.main()
-    except SystemExit:
-        pass
+    except SystemExit as e:   # failed tests, or no built site: say so, since the report alone would read as all clear
+        if e.code:
+            print(f"  ({scheme}) {e.code}")
     finally:
         st.Site.open = original_open
     return found
