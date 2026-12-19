@@ -3204,7 +3204,8 @@ def t_no_profile_and_nothing_saved_gets_the_full_page(site, catalog):
     other.keyboard.press("Escape")
     other.wait_for_selector(".profile-bar.is-saved")
     assert other.is_visible(".me-tabs")
-    assert other.evaluate("document.activeElement.tagName") == "H1", "focus isn't lost when the full page goes"
+    # the dialog's close event (which moves focus) is queued after Escape, so wait for it rather than read focus at once
+    other.wait_for_function("() => document.activeElement && document.activeElement.tagName === 'H1'", timeout=3000)   # focus isn't lost when the full page goes
 
 
 def t_local_nudge_explains_and_comes_back_with_a_new_stamp(site, catalog):
