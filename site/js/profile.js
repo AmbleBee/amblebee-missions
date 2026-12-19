@@ -402,7 +402,7 @@
       if (left) return false;
       var st = load();
       if (st && st.key && st.device && !st.gone) post("/profile/devices", { sign_out: "this" }, st.key).then(null, function () { /* offline: it's dropped after 90 days unseen */ });
-      save(null); keepEmail(""); D.removeAll();
+      save(null); keepEmail(""); D.clearDevice();
       return true;
     });
   }
@@ -504,7 +504,11 @@
     if (fromMark && declined()) return;
     if (!dlg) {
       dlg = el("dialog", { class: "profile-dlg", "aria-labelledby": "profile-dlg-title" });
-      dlg.addEventListener("close", function () { if (opener && opener.isConnected) opener.focus(); });
+      dlg.addEventListener("close", function () {
+        // the button that opened it may be gone by now (the full page on /me/ goes once a profile starts): then the heading
+        if (opener && opener.isConnected && opener.getClientRects().length) { opener.focus(); return; }
+        var h = document.querySelector("h1"); if (h) { h.tabIndex = -1; h.focus(); }
+      });
       document.body.append(dlg);
     }
     opener = document.activeElement;

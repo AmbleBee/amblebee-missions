@@ -69,28 +69,14 @@
   window.addEventListener("storage", function (e) { if (e.key === "amble.profile") paint(); });
 })();
 
-/* The profile menu (docs/systems/profiles.md): the profile button opens a short menu instead of going
-   straight to Your profile. Without JavaScript it's still a plain link to /me/. Messages joined in branch 2, with a red
-   dot when AmbleBee has replied (the only red dots on the site); Votes joins later. */
+/* The profile button's dot (docs/systems/profiles.md): the button goes straight to Your profile, and a dot on it says
+   something is waiting there. Honey: plans to check or ended votes; red: AmbleBee replied (the only red dots on the
+   site). The same dots show on the Plans, Votes and Messages tabs (site/js/metabs.js). */
 (function () {
   var btn = document.querySelector(".top nav > a.nav-profile");
-  var nav = btn && btn.parentElement;
-  if (!btn || !nav) return;
-  var panel = document.createElement("div");
-  panel.className = "profile-menu";
-  panel.id = "profile-menu";
-  panel.hidden = true;
-  nav.appendChild(panel);
-  btn.setAttribute("aria-controls", "profile-menu");
-  btn.setAttribute("aria-expanded", "false");
-  btn.setAttribute("aria-haspopup", "true");
-
-  function has() {
-    try { var st = JSON.parse(localStorage.getItem("amble.profile") || "null"); return !!(st && st.key && !st.gone); } catch (e) { return false; }
-  }
-  // plans whose day has passed, waiting on "Did you go?" (site/js/plans.js): a honey dot on the icon and on My plans
-  // (red dots are only ever for replies from AmbleBee)
-  // ended votes nobody's looked at yet (site/js/votes.js keeps the list): a honey dot next to Votes and on the icon
+  if (!btn) return;
+  // plans whose day has passed, waiting on "Did you go?" (site/js/plans.js), and ended votes nobody's looked at yet
+  // (site/js/votes.js keeps the list): a honey dot
   function votesWaiting() {
     try {
       var now = Date.now();
@@ -128,73 +114,4 @@
   window.addEventListener("amble:votes", paintDot);
   window.addEventListener("amble:profile", function () { setTimeout(paintDot, 0); });
   window.addEventListener("storage", function (e) { if (e.key === "amble.done" || e.key === "amble.profile") setTimeout(paintDot, 0); });
-  function item(href, text, here, dots, red) {
-    var a = document.createElement("a");
-    a.href = href;
-    a.textContent = text;
-    if (here) a.setAttribute("aria-current", "page");
-    if (dots) {
-      var d = document.createElement("span"); d.className = "nav-dot" + (red ? " is-reply" : ""); d.setAttribute("aria-hidden", "true");
-      var sr = document.createElement("span"); sr.className = "sr";
-      sr.textContent = red ? " (" + dots + (dots === 1 ? " new reply)" : " new replies)") : " (Did you go? " + dots + " waiting)";
-      a.append(d, sr);
-    }
-    return a;
-  }
-  function fill() {
-    var path = location.pathname;
-    var items = [
-      item("/me/", has() ? "My profile" : "My stamps and missions", path === "/me/"),
-      item("/me/plans/", "My plans", path === "/me/plans/", waiting()),
-      item("/me/saved/", "Saved for later", path === "/me/saved/"),
-    ];
-    if (has()) items.push(item("/me/messages/", "Messages", path === "/me/messages/", unread(), true));
-    items.push(item("/me/votes/", "Voting", path === "/me/votes/" || path === "/vote/", votesWaiting()));
-    items.push(item("/contact/", "Support", path === "/contact/"));
-    if (!has()) items.push(item("/me/settings/", "Start a free profile", false));
-    panel.replaceChildren.apply(panel, items);
-    if (!has()) panel.lastChild.className = "profile-menu-start";
-  }
-  function place() {
-    var n = nav.getBoundingClientRect(), b = btn.getBoundingClientRect();
-    panel.style.right = Math.max(0, n.right - b.right) + "px";
-  }
-  function show(focusFirst) {
-    fill(); place();
-    panel.hidden = false;
-    btn.setAttribute("aria-expanded", "true");
-    if (focusFirst && panel.firstChild) panel.firstChild.focus();
-  }
-  function hide(refocus) {
-    if (panel.hidden) return;
-    panel.hidden = true;
-    btn.setAttribute("aria-expanded", "false");
-    if (refocus) btn.focus();
-  }
-  // From the keyboard: Enter or Space on the button opens it and moves to the first item. Handled on keydown (whose
-  // default is stopped, so no click follows), because browsers don't agree on how to tell a keyboard click apart.
-  btn.addEventListener("keydown", function (e) {
-    if ((e.key === "Enter" || e.key === " ") && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) {
-      e.preventDefault();
-      if (panel.hidden) show(true); else hide(true);
-    }
-  });
-  btn.addEventListener("click", function (e) {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // "open in a new tab" still works
-    e.preventDefault();
-    if (panel.hidden) show(false); else hide(false);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (panel.hidden) return;
-    if (e.key === "Escape") { hide(true); return; }
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      var links = Array.prototype.slice.call(panel.querySelectorAll("a"));
-      var i = links.indexOf(document.activeElement);
-      e.preventDefault();
-      links[(i + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length].focus();
-    }
-  });
-  document.addEventListener("click", function (e) { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) hide(false); });
-  panel.addEventListener("focusout", function (e) { if (!panel.hidden && e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== btn) hide(false); });
-  window.addEventListener("resize", function () { if (!panel.hidden) place(); });
 })();
