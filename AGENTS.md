@@ -5,8 +5,10 @@
 - Read this file and [docs/INDEX.md](docs/INDEX.md) at task start.
 - Select only the notes relevant to the requested task. Ordinary links are references, not instructions to load every file.
 - Inspect the identified implementation and tests before changing behavior. Expand scope when a dependency is affected.
-- Use targeted file/search queries; do not read the whole repository or full documentation tree by default.
-- Do not load generated output, binary assets, complete Git history, large lookup data, or runtime records just for orientation.
+- Search before reading: grep for the function, selector, test or section banner, then read only that range (about 200 lines at a time). Do not open a large file whole; `site/style.css` and `tools/build_pages.py` start with a contents comment that says what to grep for.
+- Do not read the whole repository or full documentation tree. Open the `docs/systems` note for the system you are changing; open `docs/standards/design.md` or `accessibility.md` only for visible changes, and only the headings that apply.
+- Skip by name unless the task is about them: `_site/`, `build/`, `__pycache__/`, `.venv/`, `data/zips.json`, `data/cities.json`, images, fonts, `tools/mission_management/app.html` (unless the task is the Mission Manager's page), complete Git history, runtime records, and every mission YAML file the task doesn't name.
+- Don't repeat another thread's investigation. When the task brief, a docs note or a linked plan already states a finding (file, cause, decision), use it and verify only the part you change. Write new lasting findings into the relevant system note.
 - Direct source and approved specifications outrank a summary if they disagree. Report conflicts and uncertainty.
 - Keep the working tree and user changes intact. Make the smallest correct change and avoid unrelated rewrites.
 
@@ -39,4 +41,5 @@
 - Authored sources are missions, site, pages, tools and data; never fix generated _site output in place. Do not read the entire mission catalog for a single mission edit.
 - Keep optional Intake integration compatible; do not expose profile/status capabilities or unpublished details.
 - Use [docs/workflows/validation.md](docs/workflows/validation.md) and [docs/workflows/testing.md](docs/workflows/testing.md) to select checks.
+- Test narrowly while working, with the full suite in CI as the gate: run the feature's browser tests (see the testing note's "Pick tests") and the related checks locally. Every pull request runs every browser test in three engines, and a PR isn't ready until that is green. Run the full local suite only for cross-cutting changes (the smoke harness, `site/js/util.js`, `site/nav.js`, `page()` in `tools/build_pages.py`, shared CSS).
 - Never publish or push an actual release unless asked and authorized. Root docs must not be added to the deployed site.

@@ -16,6 +16,7 @@ The map and distance filters use catalog coordinates plus committed lookup data.
 - [tools/check_pins.py](../../tools/check_pins.py)
 - [data/zips.json](../../data/zips.json)
 - [data/cities.json](../../data/cities.json)
+- CSS: the map page's own `<style>` in [pages/map.html](../../pages/map.html); in [site/style.css](../../site/style.css), "Every mission and Browse by map" (the home page's map card) and "pack maturity card" (tier colors)
 
 ## How it works and what to preserve
 
