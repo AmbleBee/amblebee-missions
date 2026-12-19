@@ -16,6 +16,7 @@ Extend the existing AmbleBee site vocabulary rather than inventing a new look fo
 
 - Preserve global typography, theme tokens and the site's existing buttons, cards, sheets and navigation patterns. Fonts/assets have their own licensing.
 - Prefer reusable styling over repeated inline declarations. Consider both light/dark colors, mobile and desktop breakpoints, long names and narrow panels.
+- In dark mode nothing stays a light patch on the dark page. A solid honey button or tag (Plan this mission, Suggest a mission, Build the mission, Bee Trail's Buzzing on it) becomes a honey ring on dark honey, like the header's Contribute; a set Not for us is a coral tint inside its ring; the home page's pack pills are a dark tint ringed in their tier color (set as `--tier-fill` / `--tier-text`); the sealed letter's back and flap darken with its pocket. The only light box kept on purpose is the footer's white icon names, since the footer is dark in both modes. `tools/contrast_audit.py` flags any other light box.
 - Preserve meaning without color alone; a status label and usable contrast matter more than ornamental treatment.
 - Do not add intrusive or gamified retention elements that conflict with the product principles. Keep clear action copy and useful empty/error states.
 - A feature being tested carries the `.beta-tag` pill (honey, small capitals) beside its title and button, first used by [photo cards](../systems/photo-cards.md). Drop the tag rather than restyle it when a feature graduates.

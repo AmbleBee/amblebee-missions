@@ -1501,7 +1501,8 @@ def t_footer_is_dark_on_short_pages_too(site, catalog):
     page = site.open("/contact/", {"width": 1280, "height": 1600})
     box = page.locator(".foot").bounding_box()
     assert box["y"] + box["height"] >= 1599, "the footer should reach the bottom of a short page"
-    assert page.evaluate("getComputedStyle(document.querySelector('.foot')).backgroundColor") == "rgb(74, 51, 35)"
+    dark = page.evaluate("matchMedia('(prefers-color-scheme: dark)').matches")   # the contrast audit runs every test in dark mode too
+    assert page.evaluate("getComputedStyle(document.querySelector('.foot')).backgroundColor") == ("rgb(59, 43, 32)" if dark else "rgb(74, 51, 35)")
     for path in ("/contact/", "/", "/roadmap.html"):      # Follow along: the AmbleBeeHQ accounts, in a new tab
         page = site.open(path)
         page.locator(".foot .foot-bee").scroll_into_view_if_needed()   # the bee loads lazily, once it's near the screen
