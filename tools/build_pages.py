@@ -328,7 +328,8 @@ def profile_page(name, body):
         f'{CURRENT if n == name else ""}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" '
         f'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{art}</svg>{label}'
         + ('<span class="me-tab-n" hidden></span>' if label in ("Plans", "Saved for later") else "")
-        + ('<span class="me-tab-dot" hidden><span class="sr">New reply</span></span>' if label == "Messages" else "") + "</a>"
+        + ('<span class="me-tab-dot is-reply" hidden><span class="sr">New reply</span></span>' if label == "Messages" else
+           '<span class="me-tab-dot" hidden><span class="sr">Waiting for you</span></span>' if label in ("Plans", "Votes") else "") + "</a>"
         for n, href, label, _, art in ME_TABS)
     return (f'<section class="pg-hero me-hero">\n  <p class="eyebrow">Your profile</p>\n  <h1>{title}</h1>\n'
             f'  <p class="hand">{line.group(1).strip() if line else ""}</p>\n'

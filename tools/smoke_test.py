@@ -1420,9 +1420,9 @@ def t_computer_menu_and_search_link(site, catalog):
     page.goto(site.base + "/")
     page.click('.top nav > a:has-text("Contribute")')
     page.wait_for_url("**/contribute/")
-    page.get_by_role("link", name="Profile").click()     # opens the profile menu (site/nav.js)
-    page.locator("#profile-menu a", has_text="My stamps and missions").click()
+    page.get_by_role("link", name="Profile").click()     # straight to Your profile, no menu
     page.wait_for_url("**/me/")
+    assert page.locator(".profile-menu").count() == 0
     assert page.locator('.nav-profile[aria-current="page"]').count() == 1
     page.goto(site.base + "/me/settings/")
     assert page.locator('.nav-profile[aria-current="page"]').count() == 1
@@ -1885,6 +1885,11 @@ def mark(page, within=""):
         page.wait_for_selector(".profile-dlg[open]", state="detached")
 
 
+def use_local(page):
+    """This browser picked "Use local for now" (site/js/me.js), so an empty /me/ is the normal profile, not the full page."""
+    page.evaluate("localStorage.setItem('amble.local', '1')")
+
+
 def give_profile(site, page):
     """This browser gets a profile on FakeIntake (Settings only shows its other sections with one). Reloads the page."""
     key = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(22))
@@ -1934,6 +1939,9 @@ def t_mark_done_keeps_the_mission_and_how_it_went(site, catalog):
     page.wait_for_selector(".done-lead")
     page.wait_for_function("() => [...document.querySelectorAll('.done-box .sr')].some(e => e.textContent.includes('taken back too'))")   # and says so
     page.goto(site.base + "/me/")
+    page.wait_for_selector(".me-welcome")                     # nothing left on this device and no profile: the full page
+    use_local(page)
+    page.reload()
     page.wait_for_selector("text=Nothing marked done yet")
 
 
@@ -2185,27 +2193,35 @@ def t_mark_done_mentions_stamps_until_the_first(site, catalog):
     assert page.locator(".done-stamp-hint").count() == 0, "once a stamp is earned, the hint has done its job"
 
 
-def t_profile_nudges_for_a_recovery_email_and_masks_it(site, catalog):
+def t_no_recovery_email_warns_only_when_signing_out_and_masks_it(site, catalog):
     page = site.open("/me/")
     assert "has-profile" not in (page.get_attribute(".top .nav-profile", "class") or "")
     key = give_profile(site, page)
     page.wait_for_selector(".profile-bar.is-saved")
     assert "has-profile" in page.get_attribute(".top .nav-profile", "class"), "the header shows there's a profile"
-    assert "your link is the only way back in" in page.inner_text(".profile-bar"), "the gentle nudge (decision 49)"
-    page.click(".profile-bar .nudge-later")
-    assert page.locator(".profile-bar-nudge").count() == 0, "Not now hides it"
-    page.reload()
-    page.wait_for_selector(".profile-bar.is-saved")
-    assert page.locator(".profile-bar-nudge").count() == 0, "for 30 days, not just this visit"
-    page.evaluate("localStorage.removeItem('amble.nudge.email')")
+    bar = page.inner_text(".profile-bar")
+    assert "only way back in" not in bar and "Add an email" not in bar, "signed in is signed in: no nag on the bar (Max, Dec 2026)"
+    assert page.locator(".profile-bar a, .profile-bar button").all_inner_texts() == ["Profile link and recovery", "Sign out"]
+    page.click(".profile-bar .me-bar-out")
+    page.wait_for_selector(".me-out-confirm")
+    assert page.evaluate("document.activeElement.id") == "me-out-title", "focus moves to the confirm"
+    assert page.get_attribute(".me-bar-out", "aria-expanded") == "true"
+    text = page.inner_text(".me-out-confirm")
+    assert "haven't added a recovery email" in text and page.is_visible(".me-out-copy"), "the warning lives only in the sign out confirm"
+    assert "already sent stay counted" in text
+    page.keyboard.press("Escape")
+    assert page.locator(".me-out-confirm").count() == 0 and page.evaluate("document.activeElement.classList.contains('me-bar-out')")
     site.intake.profiles[key]["email"] = True
     page.evaluate("localStorage.setItem('amble.email', 'maxwell@example.com');"
                   "const p = JSON.parse(localStorage.getItem('amble.profile')); p.email = true;"
                   "localStorage.setItem('amble.profile', JSON.stringify(p))")
     page.reload()
     page.wait_for_selector(".profile-bar.is-saved")
-    assert "only way back in" not in page.inner_text(".profile-bar")
-    assert "null" not in page.inner_text(".profile-bar"), "no stray null where the nudge was"
+    assert "null" not in page.inner_text(".profile-bar"), "no stray null"
+    page.click(".profile-bar .me-bar-out")
+    assert "recovery email" not in page.inner_text(".me-out-confirm") and page.locator(".me-out-copy").count() == 0, \
+        "with a recovery email, no warning"
+    page.click(".me-out-cancel")
     page.goto(site.base + "/me/settings/")
     page.wait_for_selector("label[for=me-email]")
     label = page.inner_text("label[for=me-email]")
@@ -2249,15 +2265,15 @@ def t_mark_done_offers_a_free_profile_until_not_now(site, catalog):
     page.click(".done-mark")
     assert page.locator(".profile-dlg[open]").count() == 0, "on every page of this browser"
     page.goto(site.base + "/me/")
-    page.wait_for_selector(".profile-bar.is-local")
-    assert "Only on this device" in page.inner_text(".profile-bar")
+    page.wait_for_selector(".profile-bar.is-nudge")
+    assert "only on this device" in page.inner_text(".profile-bar")
     page.click('.profile-bar button:has-text("Start a free profile")')
     page.wait_for_selector(".profile-dlg[open]")   # asking for one still works
     assert "Start a free profile" in page.inner_text(".profile-dlg h2")
     page.keyboard.press("Escape")
     page.goto(site.base + "/me/settings/")
     sections = page.locator(".me-app > section").evaluate_all("els => els.map(e => e.id)")
-    assert sections == ["profile"], f"without a profile, Settings is only Your profile: {sections}"
+    assert sections == ["profile", "remove"], f"without a profile, Settings is Your profile and Delete what's on this device: {sections}"
     assert not [p for p, _ in site.intake.posts[before:] if p.startswith("/profile")], "nothing goes to the server without a profile"
 
 
@@ -2410,7 +2426,7 @@ def t_start_a_profile_and_it_keeps_up(site, catalog):
     assert prof["email"] is False
     assert page.evaluate("localStorage.getItem('amble.email')") is None, "removing it forgets it here too"
     page.click(".me-sign-out")
-    page.click(".me-sign-out")
+    page.click(".me-out-yes")
     page.wait_for_selector(".me-start")
     assert page.evaluate("localStorage.getItem('amble.profile')") is None
     assert page.evaluate("JSON.parse(localStorage.getItem('amble.done')).done.length") == 0, "signing out forgets the missions here"
@@ -2457,8 +2473,8 @@ def t_signing_out_or_switching_offline_keeps_unsent_changes(site, catalog):
     mark(page)
     page.goto(site.base + "/me/settings/")
     page.click(".me-sign-out")
-    page.click(".me-sign-out")
-    page.wait_for_selector(".me-sign-out:has-text('Sign out anyway')")
+    page.click(".me-out-yes")
+    page.wait_for_selector(".me-out-yes:has-text('Sign out anyway')")
     assert "haven't reached your profile yet" in page.inner_text("body")
     assert page.evaluate("JSON.parse(localStorage.getItem('amble.profile')).key") == key, "still signed in"
     assert page.evaluate("JSON.parse(localStorage.getItem('amble.done')).done.length") == 1, "and the mission is still here"
@@ -2484,7 +2500,7 @@ def t_signing_out_or_switching_offline_keeps_unsent_changes(site, catalog):
     site.intake.mode = "up"                      # back online: signing out sends what waited, then signs out
     page.goto(site.base + "/me/settings/")
     page.click(".me-sign-out")
-    page.click(".me-sign-out")
+    page.click(".me-out-yes")
     page.wait_for_selector(".me-start")
     assert page.evaluate("localStorage.getItem('amble.profile')") is None
     assert mission["full_id"] in [c["mission"] for c in site.intake.profiles[key]["done"].values()], "the profile got it first"
@@ -2548,8 +2564,8 @@ def t_backup_code_moves_the_list(site, catalog):
     with page.expect_download() as saved:
         page.click('button:has-text("Download a backup file")')
     assert saved.value.suggested_filename.startswith("amblebee-missions-")
-    other = site.open("/me/")   # a fresh browser: nothing there yet
-    other.wait_for_selector("text=Nothing marked done yet")
+    other = site.open("/me/")   # a fresh browser: nothing there yet, so the full page
+    other.wait_for_selector(".me-welcome")
     other.goto(site.base + "/me/settings/")
     give_profile(site, other)
     other.fill("#me-paste", "not a real code")
@@ -2708,6 +2724,8 @@ def t_mark_done_lands_only_the_stamps_it_earned(site, catalog):
 
 def t_stamp_book_in_order_with_find_pages(site, catalog):
     page = site.open("/me/")
+    use_local(page)
+    page.reload()
     page.wait_for_selector(".book")
     assert page.evaluate("document.querySelector('.me-book').compareDocumentPosition(document.querySelector('.me-done')) & 4"), \
         "the stamp book comes first, then the missions done"
@@ -2766,6 +2784,8 @@ def t_stamp_book_in_order_with_find_pages(site, catalog):
     assert page.inner_text(".stamp-dialog .stamp-year-count") == "1 mission in 2027."
     page.keyboard.press("Escape")
     phone = site.open("/me/", viewport={"width": 390, "height": 900})
+    use_local(phone)
+    phone.reload()
     phone.wait_for_selector(".book")
     assert phone.locator(".book-page").count() == 1, "one page at a time on a phone"
     phone.set_viewport_size({"width": 1100, "height": 900})   # turned sideways or a wider window: two pages, once it redraws
@@ -2824,8 +2844,8 @@ def t_stamp_settings_are_kept_and_backed_up(site, catalog):
     other.wait_for_selector(".me-start")
     assert other.locator("#me-ann-month").count() == 0, "no profile any more: Settings is back to just Your profile"
     other.goto(site.base + "/me/")
-    other.wait_for_selector("text=Nothing marked done yet")
-    assert other.locator(".book .stamp").count() == 0, "and the stamps with it"
+    other.wait_for_selector(".me-welcome")     # nothing left here and no profile: the full page, and the stamps went too
+    assert other.evaluate("JSON.parse(localStorage.getItem('amble.done')).done.length") == 0, "and the stamps with it"
 
 
 # ---- Plans: Add to calendar, My plans, "Did you go?" and Planned Ahead (site/js/plans.js; docs/systems/planning.md) ----
@@ -3081,45 +3101,164 @@ def t_plans_sync_with_the_profile(site, catalog):
     page.wait_for_function("() => document.querySelectorAll('.plan-item').length === 1")
 
 
-def t_profile_menu(site, catalog):
+def t_profile_button_goes_straight_to_the_profile(site, catalog):
     page = site.open("/about/")
     btn = page.locator(".top nav > a.nav-profile")
-    assert btn.get_attribute("aria-expanded") == "false"
-    btn.focus()
-    page.keyboard.press("Enter")
-    page.wait_for_selector("#profile-menu:not([hidden])")
-    assert btn.get_attribute("aria-expanded") == "true"
-    labels = page.locator("#profile-menu a").all_inner_texts()
-    assert labels == ["My stamps and missions", "My plans", "Saved for later", "Voting", "Support", "Start a free profile"], labels
-    assert page.evaluate("document.activeElement.textContent") == "My stamps and missions", "the keyboard lands on the first item"
-    page.keyboard.press("ArrowDown")
-    assert page.evaluate("document.activeElement.textContent") == "My plans"
-    page.keyboard.press("Escape")
-    assert page.is_hidden("#profile-menu") and page.evaluate("document.activeElement.classList.contains('nav-profile')")
-    page.keyboard.press(" ")
-    assert page.is_visible("#profile-menu") and page.evaluate("document.activeElement.textContent") == "My stamps and missions", "Space opens it too"
-    page.keyboard.press("Escape")
-    btn.click()
-    assert page.is_visible("#profile-menu"), "a click after using the keyboard still opens it"
-    page.keyboard.press("Escape")
-    btn.click()
-    page.mouse.click(5, 600)
-    assert page.is_hidden("#profile-menu"), "a tap outside closes it"
+    assert btn.get_attribute("aria-expanded") is None and page.locator(".profile-menu").count() == 0, "no popup menu any more"
+    assert page.locator('.menu-panel a[href="/contact/"]').count() == 1, "Support stays in More, as Contact"
     assert page.is_hidden(".nav-profile .nav-dot"), "no dot with nothing waiting"
     put_plan(page, catalog["missions"][1], -2, -6)                           # a plan whose day has passed: a honey dot
     page.reload()
     assert page.is_visible(".nav-profile .nav-dot") and "1 plan to check" in page.inner_text(".nav-profile .sr")
-    page.click(".top nav > a.nav-profile")
-    assert page.is_visible("#profile-menu a[href='/me/plans/'] .nav-dot"), "and next to My plans"
-    page.locator("#profile-menu a", has_text="My plans").click()
+    btn.focus()
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/me/")
+    page.wait_for_selector(".me-tab[data-tab='plans'] .me-tab-dot", state="visible")    # the same dot on the Plans tab
+    assert "1 plan to check" in page.inner_text(".me-tab[data-tab='plans'] .me-tab-dot .sr")
+    assert not page.locator(".me-tab-dot.is-reply").is_visible(), "red only for replies"
+    page.click(".me-tab[data-tab='plans']")
     page.wait_for_selector(".plan-ask")
     page.click(".plan-ask .plan-no")
     page.wait_for_function("() => document.querySelector('.nav-profile .nav-dot').hidden")
+    page.wait_for_selector(".me-tab[data-tab='plans'] .me-tab-dot", state="hidden")
     phone = site.open("/contact/", PHONE)
     phone.click(".top nav > a.nav-profile")
-    phone.locator("#profile-menu a", has_text="My plans").click()
-    phone.wait_for_url("**/me/plans/")
+    phone.wait_for_url("**/me/")
     assert phone.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+
+def t_no_profile_and_nothing_saved_gets_the_full_page(site, catalog):
+    page = site.open("/me/")
+    page.wait_for_selector(".me-welcome")
+    assert page.inner_text(".me-welcome h2") == "Keep your stamps, plans and notes"
+    assert [h.strip() for h in page.locator(".me-welcome h3").all_inner_texts()] == ["Start a free profile", "Open my profile", "Use this device for now"]
+    assert page.is_hidden(".me-tabs") and page.is_hidden(".me-book") and page.is_hidden(".profile-bar"), "tabs and the empty book step aside"
+    page.click(".me-welcome-lost")                     # Lost it? opens the recovery email form in the card
+    assert page.is_visible(".me-welcome .me-lost-form") and page.evaluate("document.activeElement.id") == "me-lost"
+    page.fill("#me-welcome-open", "nope")
+    page.click(".me-welcome .me-open-form button")
+    assert "doesn't look like a profile link" in page.inner_text(".me-welcome .form-status")
+    page.click(".me-welcome-local")
+    page.wait_for_selector(".me-book", state="visible")
+    assert page.is_hidden(".me-welcome") and page.is_visible(".me-tabs")
+    assert page.evaluate("document.activeElement.id") == "me-book-title", "focus lands on the stamp book"
+    assert page.is_hidden(".profile-bar"), "nothing saved yet, so no nudge either"
+    page.reload()
+    page.wait_for_selector(".me-book", state="visible")
+    assert page.locator(".me-welcome").count() == 0, "Use local for now is remembered"
+    # a new browser: starting a profile from the full page leaves the normal profile
+    other = site.open("/me/")
+    other.click(".me-welcome-start")
+    other.wait_for_selector(".profile-dlg[open]")
+    other.click(".profile-dlg .profile-start")
+    other.click(".profile-dlg .profile-continue")
+    other.check("#profile-understand")
+    other.click(".profile-dlg .profile-without")
+    other.wait_for_selector("#profile-link")
+    other.wait_for_selector(".me-welcome", state="hidden")
+    other.keyboard.press("Escape")
+    other.wait_for_selector(".profile-bar.is-saved")
+    assert other.is_visible(".me-tabs")
+    assert other.evaluate("document.activeElement.tagName") == "H1", "focus isn't lost when the full page goes"
+
+
+def t_local_nudge_explains_and_comes_back_with_a_new_stamp(site, catalog):
+    m = catalog["missions"][2]
+    page = site.open(f"/missions/{m['id']}/")
+    page.evaluate("localStorage.setItem('amble.profile.declined', new Date().toISOString())")   # no offer dialog on Mark done
+    mark(page)
+    page.goto(site.base + "/me/")
+    page.wait_for_selector(".profile-bar.is-nudge")
+    assert page.locator(".me-welcome").count() == 0, "something saved: the normal profile with a nudge, not the full page"
+    tip = page.locator(".profile-bar .toggletip")
+    assert tip.get_attribute("aria-expanded") == "false"
+    tip.click()
+    assert page.is_visible(".toggletip-bubble") and tip.get_attribute("aria-expanded") == "true", "a tap or click opens it"
+    assert "unless you keep a backup" in page.inner_text(".toggletip-bubble")
+    page.mouse.move(5, 700)
+    assert page.is_visible(".toggletip-bubble"), "clicked open, it stays open when the pointer leaves"
+    page.keyboard.press("Escape")
+    assert page.is_hidden(".toggletip-bubble")
+    page.mouse.click(5, 700)
+    page.hover(".profile-bar .toggletip")
+    assert page.is_visible(".toggletip-bubble"), "and hover opens it"
+    page.mouse.move(5, 700)
+    assert page.is_hidden(".toggletip-bubble")
+    phone = site.open("/me/", PHONE)
+    phone.evaluate("d => localStorage.setItem('amble.done', d)", page.evaluate("localStorage.getItem('amble.done')"))
+    phone.reload()
+    phone.click(".profile-bar .toggletip")
+    assert phone.is_visible(".toggletip-bubble"), "a tap on a phone opens it"
+    box = phone.locator(".toggletip-bubble").bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= PHONE["width"], "the bubble stays on screen"
+    page.click(".me-nudge-keep")
+    assert page.is_hidden(".profile-bar") and "earn a new stamp" in page.inner_text(".me-app .form-status")
+    page.reload()
+    page.wait_for_selector(".me-book")
+    assert page.is_hidden(".profile-bar"), "Keep using local is remembered"
+    page.goto(site.base + f"/missions/{catalog['missions'][5]['id']}/")
+    mark(page)                                         # a second mission: no new stamp... unless it earns one
+    page.goto(site.base + "/me/")
+    page.wait_for_selector(".me-book")
+    held = page.evaluate("JSON.parse(localStorage.getItem('amble.nudge.local'))")
+    now = page.evaluate("AmbleStamps.held()")
+    assert page.is_visible(".profile-bar.is-nudge") == any(k not in held for k in now), (held, now)
+    page.evaluate("localStorage.setItem('amble.nudge.local', JSON.stringify(AmbleStamps.held().slice(1)))")   # one stamp is new since
+    page.reload()
+    page.wait_for_selector(".profile-bar.is-nudge")
+
+
+def t_sign_out_confirm_on_the_profile_bar_clears_this_device(site, catalog):
+    m = catalog["missions"][6]
+    page = site.open(f"/missions/{m['id']}/")
+    key = give_profile(site, page)
+    mark(page)
+    page.evaluate("""() => { localStorage.setItem('amble.zip', '97201');
+      localStorage.setItem('amble.votes', JSON.stringify([{ pub: 'Vtestvote0000003', name: 'Picnic', role: 'voter' }]));
+      localStorage.setItem('amble.voter', 'v'.repeat(22));
+      localStorage.setItem('amble.submissions', JSON.stringify([{ ref: 'x1' }])); }""")
+    page.goto(site.base + "/me/")
+    page.wait_for_selector(".profile-bar.is-saved:has-text('Saved to your profile')")
+    page.click(".me-bar-out")
+    chips = page.locator(".me-out-confirm .me-forget li").all_inner_texts()
+    assert chips[0] == "1 mission done" and "Your list of votes" in chips and "Your ZIP code" in chips and "Forms you've sent" in chips, chips
+    page.click(".me-out-yes")
+    page.wait_for_selector(".me-welcome")
+    assert page.evaluate("document.activeElement.id") == "me-welcome-title"
+    assert "Signed out" in page.inner_text(".me-welcome .form-status")
+    left = page.evaluate("['amble.profile', 'amble.zip', 'amble.votes', 'amble.voter', 'amble.submissions'].map(k => localStorage.getItem(k))")
+    assert left == [None] * 5, left
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.done')).done.length") == 0
+    assert key in site.intake.profiles and site.intake.profiles[key]["done"], "the profile, and what it holds, stay on the server"
+
+
+def t_without_a_profile_delete_whats_on_this_device(site, catalog):
+    m = catalog["missions"][7]
+    page = site.open(f"/missions/{m['id']}/")
+    page.evaluate("localStorage.setItem('amble.profile.declined', new Date().toISOString())")
+    mark(page)
+    page.evaluate("localStorage.setItem('amble.zip', '97201')")
+    page.goto(site.base + "/me/settings/")
+    assert page.locator(".me-sign-out, .me-bar-out").count() == 0 and "Sign out" not in page.inner_text(".me-app"), "no Sign out without a profile"
+    assert page.inner_text("#me-remove-title") == "Delete what's on this device"
+    page.click(".me-delete-open")
+    assert page.is_visible(".me-delete-steps") and "Back up first" in page.inner_text(".me-delete-steps")
+    assert "still count for your friends" in page.inner_text(".me-delete-local")
+    assert "Your ZIP code" in page.locator(".me-delete-local .me-forget li").all_inner_texts()
+    page.click(".me-delete-cancel")
+    assert page.is_hidden(".me-delete-steps") and page.evaluate("document.activeElement.classList.contains('me-delete-open')")
+    page.click(".me-delete-open")
+    with page.expect_download() as saved:
+        page.click('.me-delete-local button:has-text("Download a backup file")')
+    assert saved.value.suggested_filename.startswith("amblebee-missions-")
+    page.click(".me-delete-yes")
+    assert "Tick the box first" in page.inner_text(".me-delete-local .form-status") and page.evaluate("document.activeElement.id") == "me-delete-ok"
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.done')).done.length") == 1, "nothing goes before the tick"
+    page.check("#me-delete-ok")
+    page.click(".me-delete-yes")
+    page.wait_for_selector("text=Everything AmbleBee kept on this device is deleted")
+    assert page.evaluate("JSON.parse(localStorage.getItem('amble.done')).done.length") == 0
+    assert page.evaluate("localStorage.getItem('amble.zip')") is None
 
 
 def t_add_to_calendar_in_the_popup(site, catalog):
@@ -3259,9 +3398,9 @@ def t_messages_red_dot_and_reply(site, catalog):
     page.reload()
     page.wait_for_selector(".top .nav-profile .nav-dot.is-reply", state="visible")
     assert "1 new reply" in page.inner_text(".top .nav-profile .sr")
-    page.click(".top .nav-profile")
-    page.wait_for_selector(".profile-menu a[href='/me/messages/'] .nav-dot.is-reply")
-    page.click(".profile-menu a[href='/me/messages/']")
+    assert page.locator(".top .nav-profile").get_attribute("aria-haspopup") is None, "the button is a plain link now"
+    page.wait_for_selector(".me-tab[data-tab='messages'] .me-tab-dot.is-reply", state="visible")   # the same dot on the tab
+    page.click(".me-tab[data-tab='messages']")
     page.wait_for_selector(".msg-list li")
     assert page.locator(".msg-list li").count() == 2 and "is-unread" in page.get_attribute(".msg-list li >> nth=0", "class")
     closed = page.inner_text(".msg-list li.is-closed")
@@ -3535,8 +3674,10 @@ def t_votes_in_the_menu(site, catalog):
     page.reload()
     page.wait_for_selector(".top .nav-profile .nav-dot", state="visible")
     page.click(".top .nav-profile")
-    page.wait_for_selector(".profile-menu a[href='/me/votes/'] .nav-dot")
-    page.click(".profile-menu a[href='/me/votes/']")
+    page.wait_for_url("**/me/")
+    page.wait_for_selector(".me-tab[data-tab='votes'] .me-tab-dot", state="visible")   # the ended vote's dot is on Votes
+    assert page.locator(".me-welcome:visible").count() == 0, "a list of votes counts as something saved here"
+    page.click(".me-tab[data-tab='votes']")
     page.wait_for_selector(".vote-app .vote-row")
     assert "Movie night" in page.inner_text(".vote-app")
 

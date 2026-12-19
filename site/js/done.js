@@ -388,6 +388,21 @@
       try { localStorage.removeItem(KEY); localStorage.removeItem("amble.stamps.seen"); } catch (e) { /* private mode */ }
       write(empty()); changed();
     },
+    // Sign out and "Delete what's on this device" (docs/systems/profiles.md): removeAll, plus this device's other
+    // copies: the list of votes it's in and its voter code, its ZIP, the list of forms it sent, drafts never sent and the
+    // profile page's own reminders. What already reached Intake (votes, feedback, sent forms) stays there and counts.
+    clearDevice: function () {
+      this.removeAll();
+      try {
+        ["amble.votes", "amble.voter", "amble.vote.draft", "amble.zip", "amble.submissions", "amble.draft.mission",
+         "amble.nudge.email", "amble.local", "amble.nudge.local"].forEach(function (k) { localStorage.removeItem(k); });
+        for (var i = localStorage.length - 1; i >= 0; i--) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf("amble.draft.") === 0) localStorage.removeItem(k);   // form drafts (site/js/intake.js)
+        }
+      } catch (e) { /* private mode */ }
+      try { window.dispatchEvent(new CustomEvent("amble:votes")); } catch (e) { /* old browser */ }
+    },
     // adds what's missing (the same mission on the same day counts as already there); returns how many were added
     importText: function (text) {
       text = String(text || "").trim();

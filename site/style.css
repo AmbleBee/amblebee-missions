@@ -1359,7 +1359,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .me-profile h2 { font-size: 1.35rem; margin: 0 0 .3rem; }
 .me-profile form { margin: 16px 0 0; }
 .me-profile label { display: block; font-weight: 800; color: var(--ink); margin: 0 0 6px; }
-.me-profile input[type="email"], .me-profile input[type="text"], .link-box {
+.me-profile input[type="email"], .me-profile input[type="text"], .me-welcome input[type="email"], .me-welcome input[type="text"], .link-box {
   flex: 1 1 16rem; min-width: 0; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 14px;
   font: 600 1rem/1.4 var(--body); color: var(--ink); background: var(--linen); box-shadow: inset 0 0 0 2px var(--line-strong);
 }
@@ -1406,15 +1406,6 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 
 /* ---- plans: Add to calendar, the "Plan this mission" dialog, Did you go?, My plans and Coming up (site/js/plans.js) ---- */
 .top nav { position: relative; }
-.profile-menu {
-  position: absolute; top: calc(100% + 8px); z-index: 20; min-width: 14rem; padding: 8px; border-radius: 18px;
-  background: var(--paper); box-shadow: inset 0 0 0 2px var(--line), var(--shadow); display: grid; gap: 2px;
-}
-.profile-menu[hidden] { display: none; }
-.top nav .profile-menu a { display: flex; min-height: 44px; border-radius: 12px; }
-.top nav .profile-menu a[aria-current="page"] { background: var(--sage-tint); color: var(--sage-ink); }
-.top nav .profile-menu a.profile-menu-start { margin-top: 4px; background: var(--honey-tint); box-shadow: inset 0 0 0 2px var(--honey); color: var(--ink); }
-@media (max-width: 860px) { .top nav > .profile-menu { display: grid; } .top nav > .profile-menu[hidden] { display: none; } }
 
 /* "Add to calendar" sits on its own row on the left, filled honey, well apart from the red-outlined Not for us */
 .plan-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 1rem 0 .2rem; }
@@ -1503,7 +1494,6 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .nav-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--honey); box-shadow: 0 0 0 2.5px var(--paper); }
 .nav-dot[hidden] { display: none; }
 .top nav a.nav-profile .nav-dot { position: absolute; top: 0; right: 0; }
-.top nav .profile-menu a .nav-dot { margin: auto 0 auto 10px; }
 
 /* ---- start-a-profile steps, the PIN, devices, Messages (docs/systems/profiles.md) ---- */
 .nav-dot.is-reply { background: #C0392B; }                       /* red: only ever for replies from AmbleBee */
@@ -2337,6 +2327,97 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .me-band > :first-child { margin-top: 0; }
 .me-band .profile-bar { margin: 0 0 24px; }
 .me-band .me-book h2, .me-band .coming-up h2, .me-band .current-slot h2 { font-size: clamp(1.6rem, 3vw, 1.9rem); }
+.me-tab-dot.is-reply { background: #C0392B; }                     /* red: only ever for replies from AmbleBee */
+
+/* ---- Your profile without a profile, the nudge, Sign out and "Delete what's on this device" (site/js/me.js,
+   docs/systems/profiles.md). One tidy tray language: paper trays with a line ring, linen cards, the recommended card sage
+   tint with a sage ring (a ring on a dark tint in dark mode), destructive buttons a red ring. ---- */
+.me-welcoming .me-tabs, .me-welcoming .me-hero .hand, .me-welcoming .me-band > :not(.me-welcome) { display: none !important; }
+.me-welcome { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 12px; max-width: 1000px; margin: 6px auto 40px; padding: 22px;
+  border-radius: 24px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--line), 0 4px 12px rgba(90, 62, 43, .07); }
+.me-welcome[hidden] { display: none; }
+.me-welcome-top { grid-column: 1 / -1; padding: 0 4px 4px; }
+.me-welcome h2 { font-size: clamp(1.4rem, 3vw, 1.6rem); margin: 0 0 6px; }
+.me-welcome-top p { margin: 0; color: var(--walnut); }
+.me-welcome h3 { font: 700 1.25rem var(--display); color: var(--ink); margin: 0 0 8px; }
+.me-welcome-opt { display: flex; flex-direction: column; align-items: flex-start; padding: 18px; border-radius: 18px; background: var(--linen); }
+.me-welcome-opt > p { color: var(--walnut); margin: 0 0 14px; }
+.me-welcome-opt > .btn { margin-top: auto; }
+.me-welcome-opt.is-new { background: var(--sage-tint); box-shadow: inset 0 0 0 2px var(--sage); }
+.me-welcome-opt.is-new h3, .me-welcome-opt.is-new .me-ticks, .me-welcome-opt.is-new .me-welcome-tag { color: var(--sage-ink); }
+.me-welcome .me-welcome-tag { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: .78rem; font-weight: 900;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--walnut-soft); }
+.me-welcome-tag svg { width: 15px; height: 15px; }
+.me-ticks { list-style: none; padding: 0; margin: 4px 0 16px; display: grid; gap: 6px; font-weight: 700; color: var(--walnut); }
+.me-ticks li { display: flex; gap: 8px; align-items: flex-start; }
+.me-ticks svg { flex: none; margin-top: 3px; }
+.me-welcome .me-open-form { width: 100%; }
+.me-welcome .me-open-form label, .me-welcome .me-lost-form label { display: block; font-weight: 800; color: var(--walnut); margin: 0 0 6px; }
+.me-welcome .me-open-form input, .me-welcome .me-lost-form input { flex: 1 1 120px; background: var(--paper); }
+.me-welcome .backup-row { align-items: center; }
+.me-welcome-lostline { margin: 6px 0 0; }
+.me-welcome-lost { color: var(--sage-deep); font-weight: 800; }
+.me-welcome .me-lost-form { width: 100%; margin-top: 4px; }
+.me-welcome .me-lost-form[hidden] { display: none; }
+.me-welcome .me-lost-form .hint { font-size: .9rem; margin: 8px 0 0; }
+.me-welcome > .form-status { grid-column: 1 / -1; margin: 0; }
+.me-welcome > .form-status:empty { display: none; }
+@media (max-width: 900px) { .me-welcome { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
+
+/* the nudge: one line on paper, with a "?" toggletip */
+.profile-bar.is-nudge { background: var(--paper); color: var(--walnut); box-shadow: inset 0 0 0 2px var(--line); padding: 10px 12px 10px 16px; }
+.profile-bar.is-nudge > p { flex: 1 1 260px; }
+.profile-bar.is-nudge b { color: var(--ink); }
+.profile-bar-acts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.profile-bar .me-bar-out { padding: 0; font: 800 1rem var(--body); color: var(--sage-deep); text-decoration-color: currentColor; text-underline-offset: 3px; }
+.profile-bar.is-saved .me-bar-out { color: var(--sage-ink); }
+.toggletip-wrap { position: relative; display: inline-block; vertical-align: middle; }
+.toggletip { position: relative; appearance: none; width: 32px; height: 32px; margin: -4px 0 -4px 2px; padding: 0; border: 0; border-radius: 16px; cursor: pointer;
+  background: var(--linen); color: var(--walnut); box-shadow: inset 0 0 0 2px var(--line-strong); font: 900 1rem var(--body); }
+.toggletip::before { content: ""; position: absolute; inset: -6px; }      /* a 44px target around the 32px circle */
+.toggletip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.toggletip-bubble { position: absolute; z-index: 15; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: 300px; max-width: 80vw;
+  padding: 12px 14px; border-radius: 14px; background: var(--ink); color: var(--paper); box-shadow: var(--shadow);
+  font-weight: 600; font-size: .92rem; line-height: 1.45; text-align: left; }
+.toggletip-bubble[hidden] { display: none; }
+@media (prefers-color-scheme: dark) {
+  .toggletip-bubble { background: var(--sand); color: var(--ink); box-shadow: 0 10px 22px rgba(0, 0, 0, .4), inset 0 0 0 2px var(--line-strong); }
+}
+@media (max-width: 700px) {
+  /* on phones the bubble opens in the bar's own flow, under the line, so it never runs off the screen */
+  .profile-bar .toggletip-wrap { display: inline; position: static; }
+  .profile-bar .toggletip-bubble { position: static; display: block; width: auto; max-width: none; margin: 10px 0 2px; transform: none; }
+  .profile-bar.is-nudge .backup-row { width: 100%; }
+}
+
+/* the Sign out confirm and "Delete what's on this device" */
+.btn.btn-out { background: var(--paper); color: var(--alert); box-shadow: inset 0 0 0 2.5px var(--alert); }
+.btn.btn-out:hover { background: color-mix(in srgb, var(--alert) 10%, var(--paper)); }
+.me-confirm { margin: -12px 0 24px; padding: 20px 22px; border-radius: 22px; background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--line), 0 4px 12px rgba(90, 62, 43, .07); }
+.me-profile .me-confirm { margin: 12px 0 0; }
+.me-confirm h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 1.25rem var(--display); color: var(--ink); }
+.me-confirm > p, .me-delete-local p { color: var(--walnut); margin: 0 0 12px; }
+.me-confirm .hint, .me-delete-local .hint { font-size: .92rem; color: var(--walnut-soft); }
+.me-forget { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.me-forget li { padding: 8px 12px; border-radius: 12px; background: var(--linen); color: var(--walnut); font-weight: 700; font-size: .95rem; }
+.me-forget li b { color: var(--ink); }
+.me-warn { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--honey-tint); color: var(--ink); }
+.me-warn svg { flex: none; margin-top: 2px; color: var(--honey-deep); }
+.me-warn p { margin: 0 !important; color: var(--ink) !important; }
+.me-confirm .backup-row, .me-delete-local .backup-row { align-items: center; }
+.me-confirm .linkish, .me-delete-local .linkish { margin-left: 6px; font-weight: 800; color: var(--sage-deep); text-decoration-color: currentColor; }
+.me-confirm [hidden], .me-delete-local [hidden] { display: none !important; }
+.me-confirm .form-status:empty { display: none; }
+.me-confirm .form-status { margin: 10px 0 0; }
+.me-delete-local { max-width: 820px; }
+.me-delete-local h3 { font: 700 1.2rem var(--display); color: var(--ink); margin: 3px 0 4px; }
+.me-step { display: flex; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--line); }
+.me-step > div { flex: 1; min-width: 0; }
+.me-step-n { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 16px; background: var(--sage-tint); color: var(--sage-ink); font-weight: 900; }
+.me-delete-local label.check { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 0 0 8px; font-weight: 700; color: var(--walnut); cursor: pointer; }
+.me-delete-local label.check input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--fill); }
+.me-delete-local .me-code { margin-top: 10px; }
 @media (max-width: 640px) {
   .me-tabs { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 26px; }
   .me-tabs::-webkit-scrollbar { display: none; }

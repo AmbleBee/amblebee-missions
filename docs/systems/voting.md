@@ -20,6 +20,7 @@ Friend votes help groups choose missions; official polls collect community input
 - Picking an option redraws the ballot. On both ballots (friends votes in `votes.js`, AmbleBee polls in `contribute.js`), the option just picked gets focus back (`refocusOption`), and on friends votes any details already opened stay open.
 - `contribute.js` implements public official-poll browsing and ballot interaction. Community outcomes inform AmbleBee; they do not automatically decide organizational policy.
 - The public poll API belongs to Intake. Voter codes and profile credentials serve different roles; do not put them into analytics URLs or third-party logs.
+- Signing out or "Delete what's on this device" clears this browser's list of votes and its voter code (`clearDevice()`, see [profiles](profiles.md)); ballots already cast stay in Intake and still count. A signed-in ballot is keyed by the profile, so it shows as yours again after signing back in; a ballot cast without a profile can't be seen or changed from this browser after that.
 - Planning can be linked to a winner. The displayed result, closing timing and selected mission must remain consistent with the server.
 
 ## When changing this system

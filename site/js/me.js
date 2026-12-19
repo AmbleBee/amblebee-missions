@@ -81,7 +81,10 @@
     // ---- the profile: link, recovery email, another device, signing out ----
     if (P) app.append(profileSection());
     // the rest belongs to a profile: until there is one, Settings is only "Your profile"
-    if (P && (!P.has() || P.state().pinNeeded)) { app.append(status); return; }
+    if (P && (!P.has() || P.state().pinNeeded)) {
+      if (!P.state().pinNeeded) app.append(deleteLocalSection());
+      app.append(status); return;
+    }
     app.append(nameSection(), securitySection(), feedbackSection());
     // ---- the two things stamps need ----
     if (ST) app.append(stampsSection());
@@ -107,21 +110,9 @@
     }
 
     // ---- backup ----
-    var codeBox = el("textarea", { id: "me-code", class: "me-code", rows: "3", readonly: true, "aria-label": "Your backup code", hidden: true });
-    var copy = el("button", { type: "button", class: "btn small", text: "Copy a backup code" });
-    copy.addEventListener("click", async function () {
-      codeBox.value = D.exportCode(); codeBox.hidden = false;
-      try { await navigator.clipboard.writeText(codeBox.value); say("Backup code copied. Paste it somewhere safe, like a note to yourself."); }
-      catch (e) { codeBox.focus(); codeBox.select(); say("Select the code and copy it."); }
-    });
-    var file = el("button", { type: "button", class: "btn small", text: "Download a backup file" });
-    file.addEventListener("click", function () {
-      var url = URL.createObjectURL(new Blob([D.exportJson()], { type: "application/json" }));
-      var a = el("a", { href: url, download: "amblebee-missions-" + new Date().toISOString().slice(0, 10) + ".json" });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      say("Backup file saved.");
-    });
+    var codeBox = backupCodeBox("me-code");
+    var copy = copyBackupButton(codeBox, say);
+    var file = downloadBackupButton(say);
     var paste = el("textarea", { id: "me-paste", class: "me-code", rows: "3", placeholder: "AMB1:…" });
     var add = el("button", { type: "button", class: "btn small", text: "Add from this code" });
     add.addEventListener("click", function () { bring(paste.value); });
@@ -151,6 +142,150 @@
         el("label", { for: "me-file", text: "Or a backup file" }), pick)),
       status);
     app.append(removeSection());   // last, after Keep a copy
+  }
+
+  // ---- backups: the same two buttons in Keep a copy and in "Delete what's on this device" ----
+  function backupCodeBox(id) { return el("textarea", { id: id, class: "me-code", rows: "3", readonly: true, "aria-label": "Your backup code", hidden: true }); }
+  function copyBackupButton(codeBox, tell) {
+    var b = el("button", { type: "button", class: "btn small", text: "Copy a backup code" });
+    b.addEventListener("click", async function () {
+      codeBox.value = D.exportCode(); codeBox.hidden = false;
+      try { await navigator.clipboard.writeText(codeBox.value); tell("Backup code copied. Paste it somewhere safe, like a note to yourself."); }
+      catch (e) { codeBox.focus(); codeBox.select(); tell("Select the code and copy it."); }
+    });
+    return b;
+  }
+  function downloadBackupButton(tell) {
+    var b = el("button", { type: "button", class: "btn small", text: "Download a backup file" });
+    b.addEventListener("click", function () {
+      var url = URL.createObjectURL(new Blob([D.exportJson()], { type: "application/json" }));
+      var a = el("a", { href: url, download: "amblebee-missions-" + new Date().toISOString().slice(0, 10) + ".json" });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      tell("Backup file saved.");
+    });
+    return b;
+  }
+
+  // ---- what this device holds, for the sign out and delete confirms (only what's really here is listed) ----
+  function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function keep(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* this visit only */ } }
+  function listOf(k) { try { var v = JSON.parse(stored(k) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function forgetList(withHidden) {
+    var list = D.list(), n = new Set(list.map(function (c) { return c.mission; })).size, stamps = ST ? ST.held().length : 0;
+    var chips = [];
+    if (n) chips.push(el("li", {}, el("b", { text: String(n) }), n === 1 ? " mission done" : " missions done"));
+    if (stamps) chips.push(el("li", {}, el("b", { text: String(stamps) }), stamps === 1 ? " stamp" : " stamps"));
+    if (D.plans && D.plans().length) chips.push(el("li", { text: "Plans and saved" }));
+    if (list.some(function (c) { return c.note || c.rating; })) chips.push(el("li", { text: "Notes and ratings" }));
+    if (withHidden && Array.from(D.hidden()).length) chips.push(el("li", { text: "Not for us" }));
+    if (listOf("amble.votes").length) chips.push(el("li", { text: "Your list of votes" }));
+    if (stored("amble.zip")) chips.push(el("li", { text: "Your ZIP code" }));
+    if (listOf("amble.submissions").length) chips.push(el("li", { text: "Forms you've sent" }));
+    chips.push(el("li", { text: "Your settings" }));
+    return el("ul", { class: "me-forget", "aria-label": "What this device forgets" }, chips);
+  }
+  var ICONS = {
+    out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
+    warn: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+    device: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  };
+  function icon(name) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("width", "18"); svg.setAttribute("height", "18");
+    svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "2.3");
+    svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round"); svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = ICONS[name];   // our own fixed paths, never visitor text
+    return svg;
+  }
+
+  // ---- Sign out: one confirm, on the profile bar and in Settings (docs/systems/profiles.md) ----
+  // The no-recovery-email warning lives only here, at the one moment it matters. Signing out wipes this device's copy,
+  // so if changes haven't reached the profile yet it says so, and only the next press signs out anyway (outUnsent).
+  var outOpen = false, outMsg = "";
+  var OUT_MSG = "Some changes on this device haven't reached your profile yet, because we couldn't send them just now. " +
+    "Signing out would lose them. Try again once you're back online, or sign out anyway.";
+  function outConfirm(onCancel, onDone) {
+    var st = P.state();
+    var msg = el("p", { class: "form-status" + (outMsg ? " bad" : ""), role: "status", text: outMsg });
+    var yes = el("button", { type: "button", class: "btn small btn-out me-out-yes", text: outUnsent ? OUT_ANYWAY : "Sign out" });
+    yes.addEventListener("click", function () {
+      yes.disabled = true; yes.textContent = "Signing out…";
+      P.signOut(outUnsent).then(function (ok) {
+        yes.disabled = false;
+        if (ok) { outUnsent = false; outOpen = false; outMsg = ""; onDone(); return; }
+        outUnsent = true; outMsg = OUT_MSG;
+        // a sync while it tried may have redrawn the confirm: update whichever one is on the page now
+        var box = yes.isConnected ? sec : document.querySelector(".me-out-confirm") || sec;
+        var y = box.querySelector(".me-out-yes"), m = box.querySelector(".form-status");
+        y.textContent = OUT_ANYWAY; m.classList.add("bad"); m.textContent = OUT_MSG;
+        y.focus();
+      });
+    });
+    var linkRow = el("div", { hidden: true });
+    var copyLink = st.email ? null : el("button", { type: "button", class: "btn small me-out-copy" }, icon("key"), " Copy my profile link");
+    if (copyLink) copyLink.addEventListener("click", function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(P.link()) : Promise.reject()).then(function () {
+        msg.classList.remove("bad"); msg.textContent = "Your profile link is copied. Keep it somewhere safe, like a note to yourself.";
+      }, function () {
+        linkRow.replaceChildren(copy("me-out-link", P.link(), "Your profile link")); linkRow.hidden = false;
+        var i = linkRow.querySelector("input"); if (i) { i.focus(); i.select(); }
+      });
+    });
+    var cancel = el("button", { type: "button", class: "linkish me-out-cancel", text: "Cancel", onclick: function () { outOpen = false; outMsg = ""; onCancel(); } });
+    var sec = el("section", { class: "me-confirm me-out-confirm", "aria-labelledby": "me-out-title" },
+      el("h3", { id: "me-out-title", tabindex: "-1" }, icon("out"), " Sign out of this device?"),
+      el("p", { text: "This device forgets everything in your profile. It all stays safe in your profile, ready for the next time you open it." }),
+      forgetList(false),
+      el("p", { class: "hint", text: "Votes, feedback and forms you've already sent stay counted. Only this device's copy goes." }),
+      st.email ? null : el("div", { class: "me-warn" }, icon("warn"),
+        el("p", {}, el("b", { text: "You haven't added a recovery email." }), " Your profile link is the only way back in. Copy it before you go.")),
+      el("div", { class: "backup-row" }, copyLink, yes, cancel), linkRow, msg);
+    sec.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); cancel.click(); } });
+    return sec;
+  }
+
+  // ---- No profile: "Delete what's on this device", with a back-up-first step (Max, Dec 2026). There's no Sign out
+  // without a profile, because there's nothing to sign out of. ----
+  var delOpen = false;
+  function deleteLocalSection() {
+    var msg = el("p", { class: "form-status", role: "status" });
+    var tell = function (t, bad) { msg.textContent = t; msg.classList.toggle("bad", !!bad); };
+    var sec = el("section", { class: "me-remove me-delete-local", id: "remove", "aria-labelledby": "me-remove-title" },
+      el("h2", { id: "me-remove-title", tabindex: "-1", text: "Delete what's on this device" }),
+      el("p", { text: "You don't have a profile, so there's nothing to sign out of. This deletes everything AmbleBee keeps in this browser." }));
+    var ask = el("button", { type: "button", class: "btn small btn-out me-delete-open", text: "Delete what's on this device", onclick: function () {
+      delOpen = true; ask.hidden = true; steps.hidden = false; steps.querySelector("h3").focus();
+    } });
+    var ok = el("input", { type: "checkbox", id: "me-delete-ok" });
+    var codeBox = backupCodeBox("me-delete-code");
+    var steps = el("div", { class: "me-delete-steps", hidden: !delOpen },
+      forgetList(true),
+      el("p", { class: "hint", text: "Votes, feedback and forms you've already sent stay with AmbleBee and still count for your friends. Anything that was never sent is gone for good." }),
+      el("div", { class: "me-step" }, el("span", { class: "me-step-n", "aria-hidden": "true", text: "1" }), el("div", {},
+        el("h3", { tabindex: "-1", text: "Back up first" }),
+        el("p", { text: "A backup brings it all back on any device. Nothing is sent anywhere." }),
+        el("div", { class: "backup-row" }, downloadBackupButton(tell), copyBackupButton(codeBox, tell)), codeBox)),
+      el("div", { class: "me-step" }, el("span", { class: "me-step-n", "aria-hidden": "true", text: "2" }), el("div", {},
+        el("h3", { text: "Then delete" }),
+        el("p", { text: "This can't be undone." }),
+        el("label", { class: "check me-delete-check", for: "me-delete-ok" }, ok, " I have a backup, or I don't need one"),
+        el("div", { class: "backup-row" },
+          el("button", { type: "button", class: "btn small btn-out me-delete-yes", text: "Delete everything on this device", onclick: function () {
+            if (!ok.checked) { tell("Tick the box first, once you have a backup or know you don't need one.", true); ok.focus(); return; }
+            delOpen = false; D.clearDevice(); draw();
+            say("Everything AmbleBee kept on this device is deleted.");
+            refocus("me-profile-title");
+          } }),
+          el("button", { type: "button", class: "linkish me-delete-cancel", text: "Cancel", onclick: function () {
+            delOpen = false; steps.hidden = true; ask.hidden = false; ask.focus();
+          } })))),
+      msg);
+    sec.append(ask, steps);
+    if (delOpen) ask.hidden = true;
+    return sec;
   }
 
   function stampsSection() {
@@ -207,7 +342,7 @@
           var yes = this;
           yes.disabled = true;
           (P ? P.remove() : Promise.resolve()).then(function () {
-            D.removeAll(); say(P && P.has() === false ? "Your account was removed." : "Your account was removed from this device.");
+            D.clearDevice(); say(P && P.has() === false ? "Your account was removed." : "Your account was removed from this device.");
             var h = document.getElementById("me-profile-title") || document.getElementById("me-stamps-title"); if (h) { h.tabIndex = -1; h.focus(); }
           }, function (ex) { yes.disabled = false; say(ex.message, true); });
         } }),
@@ -302,15 +437,18 @@
       }
       sec.append(mail);
 
-      var out = el("button", { type: "button", class: "btn small me-sign-out", id: "me-sign-out", text: outUnsent ? OUT_ANYWAY : "Sign out of this device", onclick: function () {
-        if (out.dataset.sure || outUnsent) {
-          signOutHere(out, function () { say("Signed out. Your profile is still there; open your link to come back."); draw(); refocus("me-profile-title"); });
-          return;
-        }
-        out.dataset.sure = "1"; out.textContent = "Sign out? This device forgets your missions";
+      var outBox = el("div", { class: "me-out" });
+      var out = el("button", { type: "button", class: "btn small me-sign-out", id: "me-sign-out", text: "Sign out of this device", onclick: function () {
+        outOpen = true; showOut(true);
       } });
-      sec.append(el("div", { class: "me-out" }, out,
-        el("p", { class: "hint", text: "Your profile stays on our server. Save your link first: it's how you open it again." })));
+      var showOut = function (focus) {
+        outBox.replaceChildren(outConfirm(function () { showOut(); refocus("me-sign-out"); },
+          function () { say("Signed out. Your profile is still there; open your link to come back."); draw(); refocus("me-profile-title"); }));
+        if (!outOpen) outBox.replaceChildren(out, el("p", { class: "hint", text: "Your profile stays on our server. Save your link first: it's how you open it again." }));
+        else if (focus) outBox.querySelector("#me-out-title").focus();
+      };
+      showOut();
+      sec.append(outBox);
       return sec;
     }
 
@@ -319,30 +457,38 @@
     sec.append(el("p", {}, el("button", { type: "button", class: "btn primary me-start", text: "Start a free profile", onclick: function () { P.offer(false); } })));
 
     // already have one: paste the link or code, or get a new link by email
-    var code = el("input", { id: "me-open", type: "text", autocomplete: "off", spellcheck: "false", placeholder: "Your profile link or recovery code" });
-    var openForm = el("form", { class: "me-open-form" },
-      el("label", { for: "me-open", text: "Already have a profile? Paste its link or recovery code" }),
-      el("div", { class: "backup-row" }, code, el("button", { type: "submit", class: "btn small", text: "Open it here" })));
-    openForm.addEventListener("submit", function (e) {
+    sec.append(openForm("me-open", "Already have a profile? Paste its link or recovery code", "Your profile link or recovery code", "Open it here", say),
+      lostForm(busy, free));
+    return sec;
+  }
+
+  // paste a profile link or recovery code (Settings, and the full page on /me/ without a profile)
+  function openForm(id, label, placeholder, btnText, tell) {
+    var code = el("input", { id: id, type: "text", autocomplete: "off", spellcheck: "false", placeholder: placeholder });
+    var form = el("form", { class: "me-open-form" },
+      el("label", { for: id, text: label }),
+      el("div", { class: "backup-row" }, code, el("button", { type: "submit", class: "btn small", text: btnText })));
+    form.addEventListener("submit", function (e) {
       e.preventDefault();
       var m = /([A-Za-z0-9_-]{22})\s*$/.exec(code.value.trim());
-      if (!m) { say("That doesn't look like a profile link or recovery code. Check you copied all of it.", true); code.focus(); return; }
-      say("Opening your profile…");
+      if (!m) { tell("That doesn't look like a profile link or recovery code. Check you copied all of it.", true); code.focus(); return; }
+      tell("Opening your profile…");
       P.open(m[1]).then(function (s2) {
         // changes here haven't reached the current profile yet: switching would lose them, so ask first
         return s2 && s2.unsent && window.confirm(s2.error + " Switch anyway?") ? P.open(m[1], true) : s2;
       }).then(function (s2) {
-        if (s2 && s2.gone) say("That link has stopped working. If you asked for a new one, use the link in your newest email.", true);
-        else if (s2 && s2.error) say(s2.error, true);
-        else say("Your profile is open on this device.");
-        draw(); refocus("me-profile-title");
+        var bad = s2 && (s2.gone || s2.error);
+        if (s2 && s2.gone) tell("That link has stopped working. If you asked for a new one, use the link in your newest email.", true);
+        else if (s2 && s2.error) tell(s2.error, true);
+        if (!bad) say("Your profile is open on this device.");
+        draw(); profileBar(); refocus(VIEW === "settings" ? "me-profile-title" : bad ? id : "me-book-title");
       });
     });
-    sec.append(openForm, lostForm(busy, free));
-    return sec;
+    return form;
   }
 
-  function lostForm(busy, free, label) {
+  function lostForm(busy, free, label, tell) {
+    tell = tell || say;
     var startedAt = Date.now();
     var lostIn = el("input", { id: "me-lost", type: "email", autocomplete: "email", placeholder: "you@example.com" });
     var lostBtn = el("button", { type: "submit", class: "btn small", text: "Email me a new link" });
@@ -355,8 +501,8 @@
       busy(lostBtn, "Sending…");
       P.lost(lostIn.value.trim(), startedAt).then(function () {
         free(lostBtn); lostIn.value = "";
-        say("If a profile has that recovery email, a new link is on its way. Check your spam folder too.");
-      }, function (ex) { free(lostBtn); say(ex.message, true); lostIn.focus(); });
+        tell("If a profile has that recovery email, a new link is on its way. Check your spam folder too.");
+      }, function (ex) { free(lostBtn); tell(ex.message, true); lostIn.focus(); });
     });
     return form;
   }
@@ -528,11 +674,35 @@
   }
 
   // ---- the profile line at the top of /me/ ----
-  // "Not now" on the no-email nudge hides it for 30 days (decision 49)
-  var NUDGE = "amble.nudge.email", nudgeHidden = false;
-  function nudgeLater() {
-    if (nudgeHidden) return true;
-    try { var t = parseInt(localStorage.getItem(NUDGE) || "0", 10); return !!t && Date.now() - t < 30 * 864e5; } catch (e) { return false; }
+  // No profile, but something saved here: a one-line nudge (Start a free profile, Keep using local, a "?").
+  // "Keep using local" remembers the stamps held then; the nudge comes back only once a new stamp is earned.
+  var LOCAL_OK = "amble.local", LOCAL_NUDGE = "amble.nudge.local";
+  function savedHere() {
+    return D.list().length > 0 || (D.plans ? D.plans().length > 0 : false) || Array.from(D.hidden()).length > 0 || listOf("amble.votes").length > 0;
+  }
+  function nudgeOff() {
+    var was = stored(LOCAL_NUDGE);
+    if (was == null) return false;
+    try { was = JSON.parse(was) || []; } catch (e) { was = []; }
+    return !(ST ? ST.held() : []).some(function (k) { return was.indexOf(k) < 0; });
+  }
+  // a "?" toggletip: opens on hover, on focus, or on a tap or click (which keeps it open); Escape or a tap outside closes it
+  var tipN = 0;
+  function toggletip(label, text) {
+    var id = "me-tip-" + (++tipN), pinned = false;
+    var bubble = el("span", { class: "toggletip-bubble", id: id, hidden: true, text: text });
+    var b = el("button", { type: "button", class: "toggletip", "aria-label": label, "aria-expanded": "false", "aria-controls": id,
+                           "aria-describedby": id, text: "?" });
+    var wrap = el("span", { class: "toggletip-wrap" }, b, bubble);
+    function set(on) { bubble.hidden = !on; b.setAttribute("aria-expanded", String(on)); if (!on) pinned = false; }
+    b.addEventListener("click", function () { if (bubble.hidden) { pinned = true; set(true); } else if (pinned) set(false); else pinned = true; });
+    b.addEventListener("focus", function () { set(true); });
+    b.addEventListener("blur", function () { if (!pinned) set(false); });
+    wrap.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") set(true); });
+    wrap.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse" && !pinned && document.activeElement !== b) set(false); });
+    wrap.addEventListener("keydown", function (e) { if (e.key === "Escape" && !bubble.hidden) { e.stopPropagation(); set(false); } });
+    document.addEventListener("click", function (e) { if (!bubble.hidden && !wrap.contains(e.target)) set(false); });
+    return wrap;
   }
   // "Try now" on a failed sync (WEB-33): no countdown, since the retry waits widen and are spread at random.
   // After a click the bar says "Saving…"; if that fails too, focus goes back to the new Try now button.
@@ -573,13 +743,10 @@
                                          title: maint ? "Not until the maintenance notice is gone" : null, onclick: function () { tryNow(this); } })]
           : w === "saving" ? el("b", { text: "Saving to your profile…" })
           : [el("b", { text: "✓ Saved to your profile" }), st.last ? " · synced " + ago(st.last) : ""]),
-        el("a", { href: "/me/settings/#profile", text: "Profile link and recovery" }),
-        st.email || nudgeLater() ? "" : el("p", { class: "profile-bar-nudge" },
-          "Without an email, your link is the only way back in. If you lose it, your profile, missions and stamps are gone for good. ",
-          el("a", { href: "/me/settings/#profile", text: "Add an email" }), " ",
-          el("button", { type: "button", class: "linkish nudge-later", text: "Not now", onclick: function () {
-            try { localStorage.setItem(NUDGE, String(Date.now())); } catch (e) { /* this visit only */ }
-            nudgeHidden = true; profileBar();
+        el("span", { class: "profile-bar-acts" },
+          el("a", { href: "/me/settings/#profile", text: "Profile link and recovery" }),
+          el("button", { type: "button", class: "linkish me-bar-out", "aria-expanded": String(outOpen), text: "Sign out", onclick: function () {
+            outOpen = !outOpen; outSlot(true);
           } })));
       if (w !== "saving" && tryAgainFocus) {
         tryAgainFocus = false;
@@ -591,20 +758,116 @@
       bar.replaceChildren(el("p", {}, el("b", { text: "This profile's link has stopped working." }),
         " If you asked for a new link, open the one in your newest email. Your missions are still on this device."),
         el("a", { href: "/me/settings/#profile", text: "Fix it in Settings" }));
+    } else if (!savedHere() || nudgeOff()) {
+      bar.className = "profile-bar";
+      bar.replaceChildren();                       // :empty hides it
     } else {
-      bar.className = "profile-bar is-local";
-      bar.replaceChildren(el("p", {}, el("b", { text: "Only on this device. " }),
-        "Clearing your browser or a new phone would lose these. A free profile keeps them safe: no name, no password."),
-        el("div", { class: "backup-row" }, el("button", { type: "button", class: "btn primary small", text: "Start a free profile", onclick: function () { P.offer(false); } }),
-          el("a", { href: "/me/settings/#profile", text: "Already have one?" })));
+      bar.className = "profile-bar is-nudge";
+      bar.replaceChildren(el("p", {}, el("b", { text: "Your missions are only on this device." }), " A free profile keeps them safe. ",
+        toggletip("What does that mean?", "They live in this browser's storage. Clearing your browser data, private browsing or a new phone would lose them, unless you keep a backup (Settings, Keep a copy).")),
+        el("div", { class: "backup-row" },
+          el("button", { type: "button", class: "btn primary small me-nudge-start", text: "Start a free profile", onclick: function () { P.offer(false); } }),
+          el("button", { type: "button", class: "btn small me-nudge-keep", text: "Keep using local", onclick: function () {
+            keep(LOCAL_NUDGE, JSON.stringify(ST ? ST.held() : []));
+            profileBar();
+            say("Okay, your missions stay on this device. We'll ask again when you earn a new stamp.");
+            refocus("me-book-title");
+          } })));
     }
+    if (!st.has || st.pinNeeded) outOpen = false;
+    outSlot(false);
+    layout();
   }
 
-  function refocus(id) { var e = document.getElementById(id); if (e) e.focus(); }
+  // the Sign out confirm opens under the profile bar (outside it, since the bar redraws on every sync)
+  function outSlot(focus) {
+    var bar = document.querySelector(".profile-bar");
+    if (!bar || VIEW !== "profile") return;
+    var slot = document.querySelector(".me-out-slot");
+    if (!slot) { slot = el("div", { class: "me-out-slot" }); bar.after(slot); }
+    var btn = bar.querySelector(".me-bar-out");
+    if (btn) btn.setAttribute("aria-expanded", String(outOpen));
+    if (!outOpen) { if (slot.firstChild) { slot.replaceChildren(); if (focus && btn) btn.focus(); } return; }
+    if (slot.firstChild && !focus) return;         // already open: a sync doesn't redraw it under the visitor's hands
+    slot.replaceChildren(outConfirm(function () { outSlot(true); },
+      function () { slot.replaceChildren(); draw(); profileBar(); welcomeSay("Signed out. Your profile is still there; open your link to come back."); }));
+    if (focus) slot.querySelector("#me-out-title").focus();
+  }
+
+  // ---- no profile and nothing saved on this device: a full page to start, open or use this device (Max, Dec 2026) ----
+  // "Use local for now" is remembered in this browser; after it, /me/ is the normal profile.
+  var welcome = null, welcomeMsg = null;
+  function welcomeNeeded() {
+    if (!P || VIEW !== "profile") return false;
+    var st = P.state();
+    if (st.has || st.gone || st.pinNeeded || stored(LOCAL_OK) === "1") return false;
+    if (/^#[A-Za-z0-9_-]{22}$/.test(location.hash)) return false;    // a profile link is opening (site/js/profile.js)
+    return !savedHere();
+  }
+  function welcomeSay(t) {
+    if (welcomeMsg && welcome && !welcome.hidden) { welcomeMsg.textContent = t; refocus("me-welcome-title"); }
+    else { say(t); var h = document.querySelector("h1"); if (h) { h.tabIndex = -1; h.focus(); } }
+  }
+  function layout() {
+    var on = welcomeNeeded(), band = document.querySelector(".me-band");
+    if (!band) return;
+    var was = !!(welcome && !welcome.hidden);
+    if (on && !welcome) {
+      welcome = buildWelcome();
+      band.prepend(welcome);
+    }
+    if (welcome) welcome.hidden = !on;
+    document.body.classList.toggle("me-welcoming", on);
+    if (was && !on) {                               // it went away (a profile opened or started): don't leave focus nowhere
+      var a = document.activeElement;
+      if (!a || a === document.body || welcome.contains(a)) { var h = document.querySelector("h1"); if (h) { h.tabIndex = -1; h.focus(); } }
+    }
+  }
+  function buildWelcome() {
+    welcomeMsg = el("p", { class: "form-status", role: "status" });
+    var busy = function (b, text) { b.disabled = true; b.dataset.was = b.textContent; b.textContent = text; };
+    var free = function (b) { b.disabled = false; if (b.dataset.was) b.textContent = b.dataset.was; };
+    var tell = function (t, bad) { welcomeMsg.textContent = t; welcomeMsg.classList.toggle("bad", !!bad); };
+    var tick = function (t) { return el("li", {}, icon("check"), el("span", { text: t })); };
+    var lost = lostForm(busy, free, "Your recovery email", tell);
+    lost.hidden = true;
+    var lostBtn = el("button", { type: "button", class: "linkish me-welcome-lost", "aria-expanded": "false", text: "Lost it? Email me a new link", onclick: function () {
+      lost.hidden = !lost.hidden; lostBtn.setAttribute("aria-expanded", String(!lost.hidden)); if (!lost.hidden) lost.querySelector("input").focus();
+    } });
+    return el("section", { class: "me-welcome", "aria-labelledby": "me-welcome-title" },
+      el("div", { class: "me-welcome-top" },
+        el("h2", { id: "me-welcome-title", tabindex: "-1", text: "Keep your stamps, plans and notes" }),
+        el("p", { text: "Mark missions done, earn stamps and plan your next date. Save them to a free profile, or just use this device." })),
+      el("div", { class: "me-welcome-opt is-new" },
+        el("p", { class: "me-welcome-tag", text: "New here" }),
+        el("h3", { text: "Start a free profile" }),
+        el("ul", { class: "me-ticks" }, tick("No name, no password"), tick("Open it on your other devices"), tick("Notes are locked before they leave")),
+        el("button", { type: "button", class: "btn primary me-welcome-start", text: "Start a free profile", onclick: function () { P.offer(false); } })),
+      el("div", { class: "me-welcome-opt is-have" },
+        el("p", { class: "me-welcome-tag" }, icon("key"), " Sign in"),
+        el("h3", { text: "Open my profile" }),
+        openForm("me-welcome-open", "Profile link or recovery code", "Paste it here", "Open", tell),
+        el("p", { class: "me-welcome-lostline" }, lostBtn), lost),
+      el("div", { class: "me-welcome-opt is-local" },
+        el("p", { class: "me-welcome-tag" }, icon("device"), " No profile"),
+        el("h3", { text: "Use this device for now" }),
+        el("p", { text: "Everything stays in this browser. You can start a profile later and it all moves in." }),
+        el("button", { type: "button", class: "btn small me-welcome-local", text: "Use local for now", onclick: function () {
+          keep(LOCAL_OK, "1"); layout(); refocus("me-book-title");
+        } })),
+      welcomeMsg);
+  }
+
+  function refocus(id) {
+    var e = document.getElementById(id);
+    if (!e) return;
+    if (/^H[1-6]$/.test(e.tagName) && !e.hasAttribute("tabindex")) e.tabIndex = -1;   // a heading takes focus only when sent there
+    e.focus();
+  }
 
   draw();
   profileBar();
-  window.addEventListener("amble:done", draw);
+  window.addEventListener("amble:done", function () { draw(); if (VIEW === "profile") profileBar(); });   // a new stamp can bring the nudge back
   window.addEventListener("amble:notice", function () { profileBar(); });   // Try now greys out, or comes back
   window.addEventListener("amble:profile", function () {
     profileBar();
@@ -612,5 +875,5 @@
     var a = document.activeElement;
     if (VIEW === "settings" && !(a && app.contains(a) && /INPUT|TEXTAREA/.test(a.tagName))) draw();
   });
-  window.addEventListener("storage", function (e) { if (e.key === "amble.done") draw(); });
+  window.addEventListener("storage", function (e) { if (e.key === "amble.done") { draw(); if (VIEW === "profile") profileBar(); } });
 })();
