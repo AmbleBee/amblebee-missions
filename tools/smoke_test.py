@@ -674,6 +674,50 @@ def t_search_starts_with_a_place(site, catalog):
         assert "63101" not in page.url, "the ZIP stays out of the address"
 
 
+def t_all_states_opens_a_popup(site, catalog):
+    """"All N states…" on the Every state card opens a pop-up list instead of opening under the card, which stretched all
+    three place cards (Max, Dec 2026). It's a modal dialog with a label, Find a state narrows it, Esc clears then closes,
+    and focus goes back to the button. On phones it's a bottom sheet."""
+    places = [p for p in catalog["packs"] if p["count"] and p["id"] != "anywhere"]
+    page = site.open("/search/")
+    page.wait_for_selector(".st-all-btn")
+    assert page.locator("#st-card details").count() == 0, "the <details> became a button"
+    tall = lambda: page.evaluate("document.querySelector('#st-card').getBoundingClientRect().height")
+    before = tall()
+    page.click(".st-all-btn")
+    page.wait_for_selector("#st-dialog[open]")
+    assert abs(tall() - before) < 1, "the card keeps its height"
+    assert page.evaluate("document.querySelector('#st-dialog').matches(':modal')"), "a modal dialog: the page behind is out of reach"
+    assert page.inner_text("#" + page.get_attribute("#st-dialog", "aria-labelledby")) == f"All {len(places)} states"
+    assert page.evaluate("document.activeElement.id") == "st-find" and page.get_attribute("#st-find", "aria-label") == "Find a state"
+    rows = page.locator("#st-dialog .st-all-list a")
+    assert rows.count() == len(places)
+    shown = lambda: page.locator("#st-dialog .st-all-list a:visible").count()
+    assert shown() == len(places)
+    oregon = next((p for p in places if p["id"] == "oregon"), places[0])
+    page.fill("#st-find", oregon["id"].replace("-", " ")[:4])
+    assert 1 <= shown() < len(places) and page.locator(f'#st-dialog .st-all-list a:visible[href="/packs/{oregon["id"]}/"]').count() == 1
+    assert "state" in page.inner_text("#st-find-note")
+    page.fill("#st-find", "zzzz")
+    assert shown() == 0 and "No state" in page.inner_text("#st-find-note")
+    page.keyboard.press("Escape")
+    assert page.input_value("#st-find") == "" and page.is_visible("#st-dialog"), "Esc clears what's typed first"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#st-dialog", state="hidden")
+    assert page.evaluate("document.activeElement.className") == "st-all-btn", "focus goes back to the button"
+    page.click(".st-all-btn")
+    page.click("#st-dialog .x-close")
+    page.wait_for_selector("#st-dialog", state="hidden")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.click(".st-all-btn")
+    page.wait_for_selector("#st-dialog[open]")
+    page.wait_for_timeout(300)   # the sheet slides up
+    r = page.evaluate("(() => { const b = document.querySelector('#st-dialog').getBoundingClientRect(); return [b.left, b.right, b.bottom]; })()")
+    assert abs(r[0]) < 1 and abs(r[1] - 390) < 1 and abs(r[2] - 844) < 1, f"a bottom sheet on phones: {r}"
+    cols = page.evaluate("getComputedStyle(document.querySelector('#st-dialog .st-all-list')).gridTemplateColumns.split(' ').length")
+    assert cols == 2, "two columns on phones"
+
+
 def t_old_mission_list_addresses_move_to_search(site, catalog):
     """Every mission (/missions/) and All missions (/missions/all/) became Search: they send you on, with ?q=, ?pack=
     and #search kept, and the sitemap lists only /search/."""

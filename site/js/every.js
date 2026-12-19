@@ -148,4 +148,59 @@
   window.addEventListener("amble:done", draw);          // the profile synced, or a setting changed
   window.addEventListener("amble:profile", draw);       // a profile was started or opened on this device
   window.addEventListener("pageshow", function (e) { if (e.persisted) draw(); });   // back from Settings
+
+  // "All N states…" opens a pop-up list (a bottom sheet on phones) instead of opening under the card, which stretched
+  // all three place cards (Max, Dec 2026). As built it's a <details>, so without JavaScript the list still opens in
+  // place. The pop-up is a modal <dialog>: the page behind it is out of reach (focus stays inside), Esc or the X or a
+  // click outside closes it, and focus goes back to the button. "Find a state" narrows the list as you type.
+  var all = card.querySelector(".st-all");
+  if (!all || typeof HTMLDialogElement !== "function") return;
+  var list = all.querySelector(".st-all-list"), horizon = all.querySelector(".st-horizon");
+  var label = all.querySelector("summary").textContent.replace(/…$/, "").trim();
+  var open = el("button", { type: "button", class: "st-all-btn", "aria-haspopup": "dialog", "aria-controls": "st-dialog", text: label + "…" });
+  var find = el("input", { type: "search", class: "st-find", id: "st-find", placeholder: "Find a state", autocomplete: "off",
+    "aria-label": "Find a state", "aria-controls": "st-dialog-list" });
+  var note = el("p", { class: "st-find-note", id: "st-find-note", role: "status", "aria-live": "polite" });
+  var close = el("button", { type: "button", class: "x-close", "aria-label": "Close" });
+  close.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var glass = el("span", { class: "st-find-row" }, find);
+  glass.insertAdjacentHTML("afterbegin", '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>');
+  list.id = "st-dialog-list";
+  list.setAttribute("aria-label", label);
+  var dlg = el("dialog", { class: "st-dialog", id: "st-dialog", "aria-labelledby": "st-dialog-title" },
+    el("div", { class: "dialog-body st-dialog-body" },
+      el("div", { class: "st-dialog-head" },
+        el("div", {}, el("small", { text: "Every state" }), el("h2", { id: "st-dialog-title", text: label })), close),
+      glass, note, list, horizon));
+  all.replaceWith(open);
+  document.body.append(dlg);
+
+  var rows = Array.prototype.slice.call(list.querySelectorAll("a"));
+  function narrow() {
+    var q = find.value.trim().toLowerCase(), shown = [];
+    rows.forEach(function (a) {
+      var hit = !q || a.firstChild.textContent.toLowerCase().indexOf(q) >= 0;
+      a.hidden = !hit;
+      if (hit) shown.push(a);
+    });
+    note.textContent = !q ? "" : shown.length ? shown.length + (shown.length === 1 ? " state" : " states") : "No state with missions by that name.";
+    return shown;
+  }
+  find.addEventListener("input", narrow);
+  find.addEventListener("keydown", function (e) {
+    // Esc clears what's typed first, then closes; Enter with one state left goes to it
+    if (e.key === "Escape" && find.value) { e.preventDefault(); e.stopPropagation(); find.value = ""; narrow(); }
+    if (e.key === "Enter") { var s = narrow(); if (s.length === 1) { e.preventDefault(); location.href = s[0].href; } }
+  });
+  open.addEventListener("click", function () {
+    if (dlg.open) return;
+    dlg.showModal();
+    find.focus();
+  });
+  close.addEventListener("click", function () { dlg.close(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });   // the backdrop
+  dlg.addEventListener("close", function () {
+    find.value = ""; narrow(); list.scrollTop = 0;
+    if (open.isConnected) open.focus();
+  });
 })();
