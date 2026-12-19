@@ -1,11 +1,15 @@
-/* Mission search, used by the All missions page (/missions/all/, site/js/packfilter.js).
+/* Mission search, used by the list toolbar (site/js/packfilter.js) and Search's All and Field notes scopes (site/js/sitesearch.js).
    Needs core.js (S, L, fold) first. */
 "use strict";
 
 // search: every word must match a whole word in the mission, so "sea" doesn't find "season".
-// Longer words also match word starts ("waterfal"); matches in the name rank highest.
+// Longer words also match word starts ("waterfal"); matches in the name rank highest. If no mission has a whole-word
+// match, short words match word starts too ("pe" finds Peak) and small typos count; one letter only matches name starts.
 const tokens = (t) => fold(t).split(/[^a-z0-9]+/).filter(Boolean);
 const stem = (w) => (w.length < 4 ? w : /(ch|sh|ss|x)es$/.test(w) ? w.slice(0, -2) : /[^s]s$/.test(w) ? w.slice(0, -1) : w);
+// the words a mission (or post, or FAQ answer) is found by. A lone letter, like the P in "J.P. Morgan" or "10 p.m.",
+// isn't a word anyone searches for, and keeping it made typing "p" find just those two missions
+const wordSet = (t) => new Set(tokens(t).filter((w) => w.length > 1 || /[0-9]/.test(w)).map(stem));
 const STOP_WORDS = new Set("a an and at by do for from fun in near of on or some the thing things to with".split(" "));
 const SEARCH_ALSO = {   // one way: "food" finds dinner, but "dinner" doesn't find all food
   hike: ["hiking", "trail"], hiking: ["hike", "trail"], trail: ["hike", "hiking"],
@@ -30,10 +34,9 @@ function searchIndex(m) {
     (m.discounts || []).length ? "discount discounts deal " + m.discounts.map((d) => `${d} ${L.discount[d] || ""}`).join(" ")
       + (m.discounts.includes("military") ? " veteran veterans" : "") + (m.discounts.includes("educator") ? " teacher" : "")
       + (m.discounts.includes("senior") ? " senior citizen" : "") : ""];
-  const stems = (t) => new Set(tokens(t).map(stem));
-  m._nameWords = stems(m.name);
-  m._tagWords = stems((m.tags || []).join(" "));
-  m._words = stems(parts.filter(Boolean).join(" "));
+  m._nameWords = wordSet(m.name);
+  m._tagWords = wordSet((m.tags || []).join(" "));
+  m._words = wordSet(parts.filter(Boolean).join(" "));
   return m;
 }
 function editDistance(a, b) {
@@ -52,6 +55,8 @@ function wordScore(m, word, loose) {
   if (all.has(w)) return weight(w);
   const also = (SEARCH_ALSO[w] || SEARCH_ALSO[word] || []).map(stem).filter((a) => all.has(a));
   if (also.length) return Math.max(...also.map(weight)) - 0.5;
+  // one letter, as the first thing typed: only the start of a word in the name, or nearly everything would match
+  if (word.length === 1 && !/[0-9]/.test(word)) { for (const t of name) if (t.startsWith(w)) return 3; return 0; }
   if (word.length >= 4 || loose) for (const t of all) if (t.startsWith(w)) return name.has(t) ? 3 : 1;
   if (loose && w.length >= 5) {
     const most = w.length >= 8 ? 2 : 1;

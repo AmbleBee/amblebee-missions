@@ -852,6 +852,27 @@ def t_search_matches_words_and_typos(site, catalog):
     assert len(shown_cards(page)) == len(catalog["missions"])
 
 
+def t_search_short_words_and_best_matches_first(site, catalog):
+    """Typing a word letter by letter: a lone letter isn't a word missions are found by (it was: "p" found only the two
+    with "J.P." and "p.m."), it matches the starts of mission names. All's four cards are the best matches from every
+    state, not the first cards of the list (Amble Anywhere, then A to Z)."""
+    page = site.open("/search/")
+    page.wait_for_selector(".pf-panel", state="attached")
+
+    def all_cards(text):
+        page.fill(".pf-search", text)
+        page.wait_for_function("t => (document.querySelector('#sr-missions') || {}).textContent?.includes(t)", arg=text)
+        return page.eval_on_selector_all(".search-results .sr-group .cards a.card h2", "hs => hs.map(h => h.textContent)")
+
+    starts_p = [m["name"] for m in catalog["missions"] if re.search(r"(^|[^a-z0-9])p", m["name"].lower())]
+    shown = all_cards("p")
+    assert len(shown) == min(4, len(starts_p)) and all(n in starts_p for n in shown), shown
+    assert f"{len(starts_p)} match" in page.inner_text("#sr-missions")
+    museums = [m["name"] for m in catalog["missions"] if "museum" in m["name"].lower()]
+    if len(museums) >= 4:
+        assert all("Museum" in n for n in all_cards("museum")), "name matches lead, wherever they are"
+
+
 def t_every_mission_and_vibe_pages_search_and_pick_a_pack(site, catalog):
     """Search and the vibe pages get search, filters and a pack menu."""
     kids = [m for m in catalog["missions"] if "kids" in (m.get("who") or [])]

@@ -4,7 +4,7 @@
    post cards in #fn-cards), with the same word rules as missions (site/js/search.js). Nothing typed leaves the page:
    no request goes to the Intake, and it works when the Intake is down. A post published since the last build isn't
    in it until the next build; /fieldnotes/ has the live list.
-   All: once something is typed, the results are grouped (4 mission cards and "See all N missions", Field notes rows,
+   All: once something is typed, the results are grouped (the 4 best mission cards from every state and "See all N missions", Field notes rows,
    FAQ answers) with jump chips in the tray's context row. Empty, it's the places and the full list, as on Missions.
    Field notes: topic chips and Newest / Oldest first in the context row, and the post cards. */
 "use strict";
@@ -18,17 +18,16 @@
   try { data = JSON.parse(dataEl.textContent); } catch (e) { /* an empty index: no posts or answers to find */ }
   const places = document.querySelector(".search-places");
   const list = document.querySelector(".search-list");
-  const stems = (t) => new Set(tokens(t).map(stem));
   // each post and answer, set up the way search.js reads a mission: the title counts most, then topics, then the rest
   const posts = (data.posts || []).map((p) => Object.assign(p, {
-    _nameWords: stems(p.title), _tagWords: stems(`${(p.topics || []).join(" ")} ${p.series}`),
-    _words: stems(`${p.title} ${p.summary} ${(p.topics || []).join(" ")} ${p.series}`) }));
+    _nameWords: wordSet(p.title), _tagWords: wordSet(`${(p.topics || []).join(" ")} ${p.series}`),
+    _words: wordSet(`${p.title} ${p.summary} ${(p.topics || []).join(" ")} ${p.series}`) }));
   const faq = (data.faq || []).map((f) => Object.assign(f, {
-    _nameWords: stems(f.q), _tagWords: stems(f.also), _words: stems(`${f.q} ${f.a} ${f.also}`) }));
+    _nameWords: wordSet(f.q), _tagWords: wordSet(f.also), _words: wordSet(`${f.q} ${f.a} ${f.also}`) }));
   const cardOf = {};
   tpl.content.querySelectorAll("a.fn-card").forEach((a) => { cardOf[(/\/fieldnotes\/([^/]+)\//.exec(a.getAttribute("href")) || [])[1]] = a; });
   const topics = [...new Set(posts.flatMap((p) => p.topics || []))].sort((a, b) => a.localeCompare(b));
-  let topic = "", oldest = false, shown = 0, words = [];
+  let topic = "", oldest = false, shown = 0, best = [], words = [];
 
   // best matches first; nothing exact anywhere? then short word starts and small typos count, as for missions
   function find(docs, ws, loose) {
@@ -78,7 +77,7 @@
     jumps.replaceChildren(...[shown && chip("#sr-missions", "Missions", shown), m.posts.length && chip("#sr-posts", "Field notes", m.posts.length),
       m.faq.length && chip("#sr-faq", "FAQ", m.faq.length)].filter(Boolean));
     if (shown) {
-      const cards = [...document.querySelectorAll(".search-list .pack-cards a.card:not([hidden])")].slice(0, 4).map((c) => c.cloneNode(true));
+      const cards = best.map((c) => c.cloneNode(true));
       parts.push(h("section", { class: "sr-group", "aria-labelledby": "sr-missions" },
         head("sr-missions", "Missions", `${shown} match “${q}”`, go(`See all ${plural(shown, "mission", "missions")}`, () => scopeTo("missions"))),
         h("div", { class: "cards" }, cards)));
@@ -131,7 +130,7 @@
     else out.replaceChildren();
   }
 
-  box.addEventListener("pf:applied", (e) => { shown = e.detail.shown; draw(); });
+  box.addEventListener("pf:applied", (e) => { shown = e.detail.shown; best = e.detail.best || []; draw(); });
   box.addEventListener("pf:scope", draw);
   // Field notes doesn't need the catalog: search as you type there even before it arrives
   box.addEventListener("input", (e) => { if (e.target.classList.contains("pf-search") && box.dataset.scope === "fieldnotes") draw(); });
