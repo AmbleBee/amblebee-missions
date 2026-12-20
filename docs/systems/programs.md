@@ -10,6 +10,7 @@ A program is an editorial collection with a public page and selected missions. T
 - [site/js/program.js](../../site/js/program.js)
 - [missions/SCHEMA.md](../../missions/SCHEMA.md)
 - CSS: [site/style.css](../../site/style.css), sections "Programs (tools/build_programs.py" (grep for the quoted banner text; the contents comment at the top lists every subject)
+- Tests: no browser tests yet
 
 ## How it works and what to preserve
 

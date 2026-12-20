@@ -10,6 +10,7 @@ The mission catalog is the authored source of experiences, organized as individu
 - [tools/build_catalog.py](../../tools/build_catalog.py)
 - [tools/check_missions.py](../../tools/check_missions.py)
 - [tools/test_checker.py](../../tools/test_checker.py)
+- Tests: `python tools/check_missions.py`, `python tools/test_checker.py`, `python tools/check_packs.py --strict`, `python tools/check_numbers.py` (see [validation](../workflows/validation.md))
 
 ## How it works and what to preserve
 

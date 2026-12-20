@@ -10,8 +10,8 @@ Plans let visitors schedule an experience and optionally add it to an external c
 - [site/js/profile.js](../../site/js/profile.js)
 - [pages/me-plans.html](../../pages/me-plans.html) and [pages/me-saved.html](../../pages/me-saved.html)
 - [site/js/stamps.js](../../site/js/stamps.js)
-- [tools/smoke_test.py](../../tools/smoke_test.py)
 - CSS: [site/style.css](../../site/style.css), sections "---- plans: Add to calendar", "Did you go?", "Coming up, on Your profile", "Add to plan: Someday", "On a mission (site/js/current.js)" (grep for the quoted banner text; the contents comment at the top lists every subject)
+- Tests: [plans.py](../../tools/smoke/plans.py) (also the Planned chip in [mark_done.py](../../tools/smoke/mark_done.py), Add to calendar in the pop-up in [profile_page.py](../../tools/smoke/profile_page.py)); `SMOKE_ONLY=plan`
 
 ## How it works and what to preserve
 

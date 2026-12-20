@@ -11,6 +11,7 @@ The public roadmap displays project entries from authored YAML. Site notices pro
 - [site/roadmap.css](../../site/roadmap.css)
 - [site/notice.json](../../site/notice.json)
 - [site/js/util.js](../../site/js/util.js)
+- Tests: `python tools/build_roadmap.py` (the CI check); the Bee trail page loads in [places_nav_pages.py](../../tools/smoke/places_nav_pages.py) (`t_built_pages_load`)
 
 ## How it works and what to preserve
 

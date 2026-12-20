@@ -6,7 +6,7 @@ Use the repository's visual and browser checks as guardrails; do not treat a pas
 
 - [tools/check_contrast.py](../../tools/check_contrast.py)
 - [tools/contrast_audit.py](../../tools/contrast_audit.py)
-- [tools/smoke_test.py](../../tools/smoke_test.py)
+- [tools/smoke_test.py](../../tools/smoke_test.py): "scripted scrolls respect reduced motion" and keyboard map use are in [tools/smoke/maps.py](../../tools/smoke/maps.py), "toggles slide" in [tools/smoke/home_search.py](../../tools/smoke/home_search.py); `python tools/contrast_audit.py` runs every browser test in dark and light mode
 - [site/js/reveal.js](../../site/js/reveal.js)
 - [site/js/faq.js](../../site/js/faq.js)
 - [site/js/program.js](../../site/js/program.js)

@@ -41,7 +41,7 @@ Source of truth: the code on `main`, together with authoritative schemas and app
 - [Frontend and mission tests](workflows/testing.md) — Browser smoke tests, contrast, manager tests, targeted regression, Pick tests (what to run for a change).
 - [Content publishing and deployment](workflows/publishing.md) — CI, GitHub Pages, PR, publish from Intake.
 
-Finding code fast: each system note's Source map names its files, CSS sections and tests. `site/style.css` and `tools/build_pages.py` open with a contents comment listing what to grep for.
+Finding code fast: each system note's Source map names its files, CSS sections and tests (the browser tests are modules in `tools/smoke/`, listed in the testing note). `site/style.css` and `tools/build_pages.py` open with a contents comment listing what to grep for.
 
 ## Decisions
 
