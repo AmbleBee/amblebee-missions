@@ -17,6 +17,7 @@ Website features call a separately deployed public API. The private staff interf
 - [pages/report.html](../../pages/report.html)
 - [pages/status.html](../../pages/status.html)
 - [pages/contact.html](../../pages/contact.html)
+- CSS: [site/style.css](../../site/style.css), sections "Suggest, Report, Contact and Status pages", "What's happened so far", "the mission builder", "site notice: planned maintenance" (grep for the quoted banner text; the contents comment at the top lists every subject)
 
 ## How it works and what to preserve
 

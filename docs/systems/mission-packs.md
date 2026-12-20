@@ -13,6 +13,7 @@ Packs organize mission files and contain metadata; curated collections are a sep
 - [tools/state_borders.py](../../tools/state_borders.py)
 - [site/js/packfilter.js](../../site/js/packfilter.js)
 - [site/js/map.js](../../site/js/map.js)
+- CSS: [site/style.css](../../site/style.css), sections "the built pages:", "a pack's own page", "Browse by idea", "filters and sorting on a pack page", "pack maturity card" (grep for the quoted banner text; the contents comment at the top lists every subject)
 
 ## How it works and what to preserve
 

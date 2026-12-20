@@ -26,6 +26,25 @@ The repository uses Python validation scripts and Playwright browser smoke tests
 - Add a regression assertion for changed behavior, not just a screenshot or a pass message. Prefer fixtures and local state; avoid modifying production or contacting real accounts.
 - CI distinguishes content-only pushes from full-test changes. Root docs edits currently fall into the full-test category; no CI rule is changed by the documentation package.
 
+## Pick tests
+
+Run what the change touches while you work; the pull request's CI runs everything (every browser test in Chromium, Firefox and WebKit) and is the gate before merging. Each feature's note in `docs/systems/` names its CSS sections and tests in its Source map.
+
+- **Browser tests need a test-ready site:** the README's Browser Testing block (no `--intake`), not `tools/preview.sh`. Rebuild after changing `site/`, `pages/` or `tools/build_*.py`.
+- `SMOKE_ONLY=<word> python tools/smoke_test.py` runs the tests whose name contains the word (`stamp`, `profile`, `vote`, `plan`, `fieldnotes`, `search`, `filter`, `notice`, `done`, `photo_card`). List names with `grep -n "^def t_" tools/smoke_test.py`.
+
+| You changed | Run locally |
+|---|---|
+| A mission or pack YAML | `python tools/check_missions.py`, `python tools/check_packs.py --strict`, `python tools/check_pins.py` |
+| The mission checker or the contributor file check | `python tools/test_checker.py`, `python tools/test_pr_files.py` |
+| The Mission Manager | its four tests in `tools/mission_management/` (`safety_test.py`, `history_test.py`, `search_test.py`, `linkcheck_test.py`) |
+| A page, script or `tools/build_pages.py` | the test-ready build, then the feature's browser tests |
+| CSS or anything visible | the feature's browser tests, then `SMOKE_ONLY=<word> python tools/contrast_audit.py` (dark and light); `python tools/check_contrast.py` for the color variables |
+| A call to Intake | the feature's browser tests; the fake and `tools/fake_intake_routes.json` together ([Intake integration](../systems/intake-integration.md)) |
+| Shared code: the smoke harness or fake Intake, `site/js/util.js`, `site/nav.js`, `page()` in `tools/build_pages.py`, shared CSS (header, buttons, pills) | the whole local suite, `python tools/smoke_test.py` |
+
+The full Chromium suite takes about 2.5 minutes. Rerun only what failed while you fix it, and report the commands you actually ran.
+
 ## When changing this system
 
 Choose tests using the source map of the affected feature. Report actual commands/outcomes, not assumed coverage. A failing unrelated test still needs disclosure; don't disable it to complete a change.

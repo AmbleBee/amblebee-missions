@@ -1,4 +1,51 @@
 /* AmbleBee Missions: the scrapbook look from the Hive mockups (oat paper, sage, walnut, honey). */
+/* Contents. Find a section by grepping for its banner text (quoted below), then read only that range:
+     grep -n '^/\*' site/style.css               every top-level comment with its line number
+     grep -n 'the ticket ----' site/style.css     one section
+   Subjects were added over time, so some have several sections; each line lists them in file order.
+   Add new rules to their subject's section, not the end of the file, and add a line here for a new subject.
+   Comments only: this list changes nothing on the page. Line numbers are left out on purpose (they move every PR).
+
+   Colors, light and dark  ":root" (top), "dark mode: the vote, poll", "dark mode: every sliding pill"
+   Header and tray         "---- header ----", "The tray: every header link", "the header menu:", "links that didn't fit",
+                           "phone header: logo"
+   Buttons, chips, pills   "---- buttons, chips ----", "---- sliding toggles", "theme chips:", "bee-trail dividers"
+   Home page               "roll (hero)", "the homepage's moods", "opener:", "Near you: keep ZIP",
+                           "home page, simplified", "how it works: a band", "browse by vibe", "more than 4 vibes",
+                           "the sheet: Where are you?", "the sheet's filters", "home page, option A"
+   Mission ticket, letter  "---- the ticket ----", "21+ (min_age)", "caution (website only)", "the reveal view",
+   and gift links          "These work anywhere", "the sealed letter", "gift links:", "sealing: the card slides",
+                           "arriving from a shared or gift link"
+   Filters, lists, toolbar "---- filters ----", "---- browse ----", "kids' version / discounts", "the filter panel (",
+                           "filters and sorting on a pack page", "the toolbar: a tidy tray", "the Filters panel: a paper tray",
+                           "Want us to look into it?"
+   Search (/search/)       "---- Search (/search/", "the Every state card", "All N states", "the scope pill beside the search",
+                           "the context row in All", "small phones: two state chips"
+   Built mission and pack  "the built pages:", "a pack's own page", "Browse by idea", "More missions nearby",
+   pages                   "About this place", "see your favorite place?", "pack maturity card"
+   Dialogs and phones      "---- about / share ----", "---- dialog ----", "mission pop-up:", "---- phones ----",
+                           "---- phones and small tablets"
+   Mark done, Not for us,  "and the Your missions page", "Done: the Tidy tray", "earlier times:", "each time you did a mission",
+   Save for later          "saved for later (a gold star)", "The marks at the bottom right", "Feedback for AmbleBee (done.js)"
+   Stamps                  "---- stamps: the new-stamp moment"
+   Your profile            "the profile page (/me/)", "---- profiles (site/js/profile.js)", "the profile link as a QR code",
+                           "start-a-profile steps", "step 2: the no-email warning", "Your profile: the shared top with tabs",
+                           "Your profile without a profile", "the nudge: one line", "the Sign out confirm"
+   Plans and calendars     "---- plans: Add to calendar", "Did you go?", "Coming up, on Your profile", "Add to plan: Someday"
+   On a mission bar        "On a mission (site/js/current.js)", "Your profile: On a mission"
+   Votes and polls         "votes with friends", "the countdown's cards", "Contribute: AmbleBee polls", "poll results:",
+                           "homepage notice: a vote", "the vote date box", "Contribute: open polls as compact rows"
+   Forms and builder       "Suggest, Report, Contact and Status pages", "What's happened so far", "the mission builder"
+   Info pages (About,      "skip link target", "---- the FAQ:", "---- Contribute (pages/contribute.html)",
+   Contact, FAQ, Privacy,  "About, Contact, FAQ, Privacy and Safety", "privacy: the short version", "safety: 911 up top",
+   Safety, Contribute)     "FAQ: a big search box", "contact: the two ways in", "the privacy page's"
+   Footer                  "the site footer", "Follow along: honey hexagons", "Each hexagon's platform name"
+   Field notes (blog)      "Field notes, the blog:", "Field Notes header:", "See more posts:", "one post", "a photo that couldn't load",
+                           "a post's summary and dates", "Field notes: a post's series"
+   Site-wide notices       "the optional visitor-stats question", "site notice: planned maintenance", "Missions are US-only"
+   Programs                "Programs (tools/build_programs.py"
+   Photo cards (BETA)      "Make a photo card (BETA)"
+*/
 :root { color-scheme: light; }
 :root {
   --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
@@ -2441,7 +2488,7 @@ button.linkish { background: none; border: 0; padding: 0; font: inherit; font-si
 .fn-route #nf { display: none; }
 /* Field Notes header: a backdrop, darkened, with the number, title and first topic on top. 1200:630 everywhere (it's also
    the link-preview size); the post page goes square on phones, using the backdrop's phone square. Sizes in cqw so it reads
-   the same at any width. Keep in step: intake app/admin.py FNH_CSS and amblebee-missions site/style.css. */
+   the same at any width. Keep in step: intake app/admin/blog.py FNH_CSS and amblebee-missions site/style.css. */
 .fnh{position:relative;aspect-ratio:1200/630;overflow:hidden;container-type:inline-size;background:#2A231D;color:#FFFDF8;isolation:isolate}
 .fnh>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .fnh .sh{position:absolute;inset:0}

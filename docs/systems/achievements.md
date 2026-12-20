@@ -13,6 +13,7 @@ The stamp book is rendered from mission completions, profile settings and option
 - [site/js/home-notes.js](../../site/js/home-notes.js)
 - [site/js/profile.js](../../site/js/profile.js)
 - [tools/smoke_test.py](../../tools/smoke_test.py)
+- CSS: [site/style.css](../../site/style.css), sections "---- stamps: the new-stamp moment", "the profile page (/me/)" (grep for the quoted banner text; the contents comment at the top lists every subject)
 
 ## How it works and what to preserve
 

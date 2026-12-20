@@ -18,6 +18,7 @@ Mission Manager is the local browser-based editor and quality dashboard. Intake 
 - [tools/mission_management/search_test.py](../../tools/mission_management/search_test.py)
 - [tools/mission_management/linkcheck_test.py](../../tools/mission_management/linkcheck_test.py)
 - [tools/check_copies.py](../../tools/check_copies.py)
+- CSS: its own, inside [tools/mission_management/app.html](../../tools/mission_management/app.html) (not `site/style.css`); grep it rather than reading it whole
 
 ## How it works and what to preserve
 

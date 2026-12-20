@@ -13,6 +13,7 @@ Friend votes help groups choose missions; official polls collect community input
 - [pages/me-votes.html](../../pages/me-votes.html)
 - [site/js/profile.js](../../site/js/profile.js)
 - [tools/smoke_test.py](../../tools/smoke_test.py)
+- CSS: [site/style.css](../../site/style.css), sections "votes with friends", "the countdown's cards", "Contribute: AmbleBee polls", "poll results:", "homepage notice: a vote", "the vote date box", "Contribute: open polls as compact rows" (grep for the quoted banner text; the contents comment at the top lists every subject)
 
 ## How it works and what to preserve
 

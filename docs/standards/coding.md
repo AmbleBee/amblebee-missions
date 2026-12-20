@@ -19,6 +19,7 @@ Use the existing lightweight static architecture unless a specific architectural
 - Treat mission/user-facing text as data. Prefer safe DOM construction with existing helpers; do not introduce unescaped HTML interpolation for untrusted values.
 - Keep Python tooling and browser logic consistent with the checker and catalog contract. Use the repository's documented dependencies and existing tests.
 - Avoid broad formatting-only rewrites; preserve comments, behavior and source attribution when making narrow fixes.
+- `site/style.css` stays one file. Put new rules in their subject's section (its contents comment at the top lists them), not at the end of the file, and add a contents line for a new subject. `tools/build_pages.py` stays one file too, with its own contents comment; keep both lists in step when adding a section or table.
 
 ## When changing this system
 

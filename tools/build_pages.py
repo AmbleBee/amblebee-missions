@@ -20,6 +20,20 @@ Finally it adds a version to every script and stylesheet link (style.css?v=1a2b.
 files as soon as a deploy lands. Drafts never get a page. URLs use the mission id, which is permanent (SCHEMA.md), so moving a mission
 to another pack doesn't break its link. Runs after the site is copied; a failure here stops the deploy.
 """
+# Contents. Grep for the quoted text, then read only that range (this file is too long to read whole):
+#   Settings and tables     "BASE = ", "CSP = ", "SHARED_HEAD = ", "INFO_PAGES = " (pages/<name>.html pages), "WIDE_PAGES = ",
+#                           "NOINDEX_PAGES = ", "PAGE_PATHS = ", "CARD_EYEBROW = ", "MODE = " (labels, as in site/js/core.js)
+#   Page shell              "def nav_html(" (header and menus), "def page(" (every page's <head> and layout),
+#                           "SOCIAL = " and "def footer_html(" (the footer), "ME_TABS = " and "def profile_page(" (Your profile tabs)
+#   Mission page parts      "def mission_html(", "def about_html(", "def checked_html(", "NEAR_NOTE = ", "def nearby_missions("
+#   Pack page parts         "def welcome_html(", "def tier_card(", "def suggest_nudge(", "def pack_heading(", "def mini_map("
+#   Collections and vibes   "def load_collections(", "VIBE_ICONS = ", "def vibes_html(", "def ideas_html(", "def vibe_card("
+#   Build steps, in order, inside "def build_pages(":
+#     mission pages "    for m in missions:", pack pages "    for p in packs:", "    # programs (", idea pages
+#     "    for c in collections:   #", "    # Field notes posts", "    # Search (/search/)", "    # The old addresses",
+#     info pages "    for name, (title, desc) in INFO_PAGES", "404.html", sitemap "sitemap.xml", home and roadmap
+#     "<!--shared-head-->", then "version_files(" (the ?v= versions on scripts and stylesheets)
+# Comments only: nothing here changes what is built.
 import argparse
 import datetime
 import hashlib
