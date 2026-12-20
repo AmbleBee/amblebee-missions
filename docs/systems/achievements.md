@@ -12,8 +12,8 @@ The stamp book is rendered from mission completions, profile settings and option
 - [site/js/contribute.js](../../site/js/contribute.js) (Had My Say lands after a poll vote)
 - [site/js/home-notes.js](../../site/js/home-notes.js)
 - [site/js/profile.js](../../site/js/profile.js)
-- [tools/smoke_test.py](../../tools/smoke_test.py)
 - CSS: [site/style.css](../../site/style.css), sections "---- stamps: the new-stamp moment", "the profile page (/me/)" (grep for the quoted banner text; the contents comment at the top lists every subject)
+- Tests: [stamps.py](../../tools/smoke/stamps.py) (also Had my say and Thank you in [contribute.py](../../tools/smoke/contribute.py), the vote stamp in [votes.py](../../tools/smoke/votes.py)); `SMOKE_ONLY=stamp` runs all 12 with stamp in the name
 
 ## How it works and what to preserve
 

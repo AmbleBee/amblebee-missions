@@ -17,6 +17,7 @@ The map and distance filters use catalog coordinates plus committed lookup data.
 - [data/zips.json](../../data/zips.json)
 - [data/cities.json](../../data/cities.json)
 - CSS: the map page's own `<style>` in [pages/map.html](../../pages/map.html); in [site/style.css](../../site/style.css), "Every mission and Browse by map" (the home page's map card) and "pack maturity card" (tier colors)
+- Tests: [maps.py](../../tools/smoke/maps.py) (map shapes, keyboard), tier colors in [packs.py](../../tools/smoke/packs.py), ZIP and city lookups in [reveal_share.py](../../tools/smoke/reveal_share.py), [places_nav_pages.py](../../tools/smoke/places_nav_pages.py); `python tools/check_pins.py`
 
 ## How it works and what to preserve
 

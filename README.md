@@ -175,6 +175,8 @@ python tools/build_cards.py --out _site
 python tools/smoke_test.py
 ```
 
+The tests are in `tools/smoke/`, one module per part of the site. While working on one part, `SMOKE_FILE=votes python tools/smoke_test.py` runs just that module (see `docs/workflows/testing.md`).
+
 The GitHub Actions workflow runs these tests in Chromium, Firefox, and WebKit on every pull request, and before a
 deployment whenever code or pages changed (pushes that only change missions, the roadmap, Field Notes or the site
 notice skip them).

@@ -9,7 +9,7 @@
 - [site/js/me.js](../../site/js/me.js) — the button on each completion in Your missions
 - [site/style.css](../../site/style.css) — "Make a photo card" section, `.beta-tag`
 - [tools/build_pages.py](../../tools/build_pages.py), [site/index.html](../../site/index.html), [pages/me.html](../../pages/me.html) — where the script loads
-- [tools/smoke_test.py](../../tools/smoke_test.py) — `t_photo_card_*`
+- Tests: [photo_cards.py](../../tools/smoke/photo_cards.py), `SMOKE_FILE=photo_cards` (`t_photo_card_*`)
 
 ## How it works and what to preserve
 

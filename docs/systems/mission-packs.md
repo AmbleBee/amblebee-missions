@@ -14,6 +14,7 @@ Packs organize mission files and contain metadata; curated collections are a sep
 - [site/js/packfilter.js](../../site/js/packfilter.js)
 - [site/js/map.js](../../site/js/map.js)
 - CSS: [site/style.css](../../site/style.css), sections "the built pages:", "a pack's own page", "Browse by idea", "filters and sorting on a pack page", "pack maturity card" (grep for the quoted banner text; the contents comment at the top lists every subject)
+- Tests: [packs.py](../../tools/smoke/packs.py) (tiers), pack page filters and distance in [toolbars_packs.py](../../tools/smoke/toolbars_packs.py), idea pages in [places_nav_pages.py](../../tools/smoke/places_nav_pages.py); `python tools/check_packs.py --strict`
 
 ## How it works and what to preserve
 

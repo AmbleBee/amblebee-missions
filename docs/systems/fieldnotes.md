@@ -11,8 +11,8 @@ Field Notes are authored in Intake and exported to the static website. Generated
 - [tools/build_fieldnotes.py](../../tools/build_fieldnotes.py)
 - [tools/build_pages.py](../../tools/build_pages.py)
 - [pages/404.html](../../pages/404.html)
-- [tools/smoke_test.py](../../tools/smoke_test.py)
 - CSS: [site/style.css](../../site/style.css), sections "Field notes, the blog:" (through "a post's summary and dates"), "Field notes: a post's series" (grep for the quoted banner text; the contents comment at the top lists every subject)
+- Tests: [fieldnotes.py](../../tools/smoke/fieldnotes.py), `SMOKE_FILE=fieldnotes`
 
 ## How it works and what to preserve
 

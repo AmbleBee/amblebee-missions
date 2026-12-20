@@ -17,8 +17,8 @@ Website history is local-first. Optional profiles synchronize history and settin
 - [pages/me.html](../../pages/me.html)
 - [pages/me-settings.html](../../pages/me-settings.html)
 - [pages/me-plans.html](../../pages/me-plans.html) and [pages/me-saved.html](../../pages/me-saved.html) (their lists are in `plans.js`, see [planning](planning.md))
-- [tools/smoke_test.py](../../tools/smoke_test.py)
 - CSS: [site/style.css](../../site/style.css), sections "and the Your missions page" (Mark done), "earlier times:", "The marks at the bottom right", "---- profiles (site/js/profile.js)", "start-a-profile steps", "Your profile: the shared top with tabs", "Your profile without a profile", "the Sign out confirm" (grep for the quoted banner text; the contents comment at the top lists every subject)
+- Tests: [profiles.py](../../tools/smoke/profiles.py), [profile_page.py](../../tools/smoke/profile_page.py), [mark_done.py](../../tools/smoke/mark_done.py); `SMOKE_ONLY=profile`
 
 ## How it works and what to preserve
 

@@ -10,7 +10,7 @@ Use the existing lightweight static architecture unless a specific architectural
 - [site/js/util.js](../../site/js/util.js)
 - [site/js/core.js](../../site/js/core.js)
 - [site/style.css](../../site/style.css)
-- [tools/smoke_test.py](../../tools/smoke_test.py)
+- [tools/smoke_test.py](../../tools/smoke_test.py) and its test modules in [tools/smoke/](../../tools/smoke/__init__.py)
 
 ## How it works and what to preserve
 

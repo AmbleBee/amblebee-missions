@@ -20,8 +20,8 @@ Mission discovery combines the compiled catalog, current visitor choices, search
 - [site/js/gift.js](../../site/js/gift.js)
 - [site/js/image.js](../../site/js/image.js)
 - [site/js/util.js](../../site/js/util.js)
-- [tools/smoke_test.py](../../tools/smoke_test.py)
 - CSS: [site/style.css](../../site/style.css), sections "roll (hero)", "home page, simplified", "home page, option A", "the sheet: Where are you?", "---- the ticket ----", "the reveal view", "the sealed letter", "gift links:", "---- filters ----", "---- browse ----", "the filter panel (", "the toolbar: a tidy tray", "the Filters panel: a paper tray", "Want us to look into it?", "---- Search (/search/" (grep for the quoted banner text; the contents comment at the top lists every subject)
+- Tests: [home_search.py](../../tools/smoke/home_search.py), [reveal_share.py](../../tools/smoke/reveal_share.py), [places_nav_pages.py](../../tools/smoke/places_nav_pages.py), [toolbars_packs.py](../../tools/smoke/toolbars_packs.py); `SMOKE_ONLY=search` or `SMOKE_ONLY=filter` for those parts
 
 ## How it works and what to preserve
 
